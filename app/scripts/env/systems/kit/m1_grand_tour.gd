@@ -24,7 +24,14 @@ const MaterialLibrary := preload("res://scripts/env/material_library.gd")
 const Reflect := preload("res://scripts/env/systems/kit/reflect.gd")
 const WINDSCREEN_SHADER := preload("res://shaders/env_gt_windscreen.gdshader")
 
-const GLB_PATH := "res://environments/m1_grand_tour/gt_2004_interior.glb"
+## The cabins, by the kit's `variant` (the room's Cabin setting): the same body, glass and anchors, so the rain panes,
+## the windscreen and the wipers fit both (tools/gt_blender has the scripts that made them).
+const GLB_PATHS := {
+	"gt_2004": "res://environments/m1_grand_tour/gt_2004_interior.glb",
+	"saloon": "res://environments/m1_grand_tour/saloon_2020s_interior.glb",
+}
+## The middle screen in each cabin's dash (m).
+const DASH_SCREENS := {"gt_2004": Vector2(0.156, 0.088), "saloon": Vector2(0.21, 0.118)}
 const PIECES: Array[String] = ["gt_2004_cabin", "gt_2004_dash"]
 
 const DOME_WARM := Color(1.0, 0.88, 0.68)
@@ -36,6 +43,7 @@ const TRIMS := {
 	"saddle":   {"hide": Color(0.77, 0.67, 0.53), "walnut": Color(0.28, 0.125, 0.055)},
 	"charcoal": {"hide": Color(0.14, 0.16, 0.21), "walnut": Color(0.18, 0.092, 0.055)},
 	"oxblood":  {"hide": Color(0.46, 0.10, 0.12), "walnut": Color(0.20, 0.095, 0.058)},
+	"linen":    {"hide": Color(0.92, 0.92, 0.90), "walnut": Color(0.16, 0.085, 0.05)},
 }
 
 ## Static immutable geometry & anchor cache parsed once from the CC0 .glb so room rebuilds take < 2 ms!
@@ -50,9 +58,15 @@ static func build(piece: String, c: Object, _xf: Transform3D, _size: Vector3, _e
 			_build_dash_and_live(c)
 
 
-static func _load_glb() -> Dictionary:
-	if not _glb_cache.is_empty():
-		return _glb_cache
+static func _variant(c: Object) -> String:
+	var v := str((c.kit.params as Dictionary).get("variant", ""))
+	return v if GLB_PATHS.has(v) else "gt_2004"
+
+
+static func _load_glb(variant: String) -> Dictionary:
+	if _glb_cache.has(variant):
+		return _glb_cache[variant]
+	var GLB_PATH: String = GLB_PATHS[variant]
 	var bytes := FileAccess.get_file_as_bytes(GLB_PATH)
 	if bytes.is_empty():
 		push_error("m1_grand_tour: missing GLB asset at %s" % GLB_PATH)
@@ -71,8 +85,8 @@ static func _load_glb() -> Dictionary:
 	var anchors := {}
 	_collect_nodes(scene, Transform3D.IDENTITY, meshes, anchors)
 	scene.free()
-	_glb_cache = {"meshes": meshes, "anchors": anchors}
-	return _glb_cache
+	_glb_cache[variant] = {"meshes": meshes, "anchors": anchors}
+	return _glb_cache[variant]
 
 
 static func _collect_nodes(node: Node, parent_xf: Transform3D, meshes: Dictionary, anchors: Dictionary) -> void:
@@ -137,7 +151,7 @@ static func _mats(c: Object) -> Dictionary:
 
 
 static func _build_cabin(c: Object) -> void:
-	var data := _load_glb()
+	var data := _load_glb(_variant(c))
 	if data.is_empty():
 		return
 	var mats := _mats(c)
@@ -151,7 +165,7 @@ static func _build_cabin(c: Object) -> void:
 
 
 static func _build_dash_and_live(c: Object) -> void:
-	var data := _load_glb()
+	var data := _load_glb(_variant(c))
 	if data.is_empty():
 		return
 	var anchors: Dictionary = data["anchors"]
@@ -167,6 +181,7 @@ static func _build_dash_and_live(c: Object) -> void:
 	# 2. Live Interactive GT Cockpit Rig (`DashScreen`, live speedo/tacho needles, wet windscreen & front wipers!)
 	var rig := GtLiveRig.new()
 	rig.name = "GtLiveRig"
+	rig.dash_screen_size = DASH_SCREENS[_variant(c)]
 	rig.setup_rig(c.room, mats, anchors)
 	c.halls.append(rig)
 
@@ -216,6 +231,7 @@ class GtLiveRig extends Node3D:
 	var _base_hide_tint := Color.WHITE
 	var _base_walnut_tint := Color.WHITE
 	var demo_film_mat: Material = null
+	var dash_screen_size := Vector2(0.156, 0.088)
 
 	func finish(kit: Node) -> void:
 		kit.own(self)
@@ -242,7 +258,7 @@ class GtLiveRig extends Node3D:
 		var ds_xf: Transform3D = anchors.get("DashScreenAnchor",
 				Transform3D(Basis(Vector3.RIGHT, -0.50), Vector3(0.0, 0.770, -1.619)))
 		var dsq := QuadMesh.new()
-		dsq.size = Vector2(0.156, 0.088)
+		dsq.size = dash_screen_size
 		_dash_screen = MeshInstance3D.new()
 		_dash_screen.name = "DashScreen"
 		_dash_screen.mesh = dsq

@@ -419,3 +419,5 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   with non-imported shrub alpha cutouts (**CC0 1.0**).
 - **2004 British grand tourer interior and coachwork** (`m1_grand_tour/gt_2004_interior.glb`): original unbranded
   vehicle interior sculpted for FrameCine in Blender with baked vertex-colour contact ambient occlusion (**CC0 1.0**).
+- **Modern saloon interior** (`m1_grand_tour/saloon_2020s_interior.glb`): original unbranded model, built in code
+  in Blender for this app (`tools/gt_blender`), on the grand tourer's body. CC0 1.0.
