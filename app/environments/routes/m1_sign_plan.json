@@ -36,9 +36,9 @@
 		"southbound": ["2", "4", "17", "21A", "23A", "35A", "43"]
 	},
 	"confirmatory": {
-		"about": "Route confirmatory signs. Each face has three places and the miles to them, so it stands at the one chainage (km) where its first line is true: Milton Keynes 18, Nottingham 24, Leeds 22 northbound; Sheffield 26, Luton 24 southbound.",
-		"northbound": {"conf_nb_south": 40.1, "conf_nb_midlands": 153.8, "conf_nb_north": 271.0},
-		"southbound": {"conf_sb_north": 287.4, "conf_sb_south": 77.5}
+		"about": "A route confirmatory sign past every junction, each way: face conf_nb_j10 and so on, each baked with the miles from where it stands (tools/m1_signs ConfirmAfterM must be after_m). None within clear_m of another sign.",
+		"after_m": 1200,
+		"clear_m": 200
 	},
 	"services": {
 		"about": "A service area's sign, and how many miles before it the face says it is.",
@@ -56,7 +56,7 @@
 	},
 	"signal_gantries": {
 		"about": "Lane signals over the carriageway (a portal with a matrix signal over each lane, blank unless the weather sets them), one every so many metres, left out within so many metres of a gantry that carries a sign.",
-		"every_m": 800,
+		"every_m": 800, "max_gap_m": 900,
 		"clear_of_sign_gantry_m": 300
 	}
 }

@@ -655,10 +655,6 @@ static func _plan_signs(out: Dictionary, path: String) -> void:
 				_verge_sign(list, atlas, s_j - dir_s * 183.0, "cd_2")
 				_verge_sign(list, atlas, s_j - dir_s * 91.0, "cd_1")
 			_verge_sign(list, atlas, s_j - dir_s * 18.0, str(f.get("exit", "")))
-		# The route confirmed, where each face's miles are true.
-		var confirmed: Dictionary = plan.get("confirmatory", {}).get(d[0], {})
-		for face: String in confirmed:
-			_verge_sign(list, atlas, float(confirmed[face]) * 1000.0, face)
 		# A service area's own sign as far before it as its face says, and the plan's sign before every one.
 		var named: Dictionary = plan.get("services", {})
 		var before: Dictionary = plan.get("before_services", {})
@@ -668,6 +664,16 @@ static func _plan_signs(out: Dictionary, path: String) -> void:
 				_verge_sign(list, atlas, s_sv - dir_s * float(named[sv_name].get("miles", 1.0)) * 1609.0,
 						str(named[sv_name].get("face", "")))
 			_verge_sign(list, atlas, s_sv - dir_s * float(before.get("metres", 2600.0)), str(before.get("face", "")))
+		# The route confirmed past every junction: a face for each (conf_nb_j10), baked with the miles from where it
+		# stands (tools/m1_signs has the same distance). Not where another sign already is.
+		var confirm: Dictionary = plan.get("confirmatory", {})
+		var after := float(confirm.get("after_m", 1200.0))
+		var clear := float(confirm.get("clear_m", 200.0))
+		var others: Array = list.duplicate()
+		for ref: String in junctions:
+			var s_c := float(junctions[ref]) + dir_s * after
+			if not others.any(func(sg: Dictionary) -> bool: return absf(float(sg["s"]) - s_c) < clear):
+				_verge_sign(list, atlas, s_c, "conf_%s_j%s" % ["nb" if dir_s > 0.0 else "sb", ref.to_lower()])
 		# Lane signals over the road all the way, clear of the gantries that carry a sign.
 		var signals: Dictionary = plan.get("signal_gantries", {})
 		var every := float(signals.get("every_m", 0.0))
@@ -694,6 +700,18 @@ static func _plan_signs(out: Dictionary, path: String) -> void:
 		out[str(d[2]).replace("signs", "offs")] = PackedFloat64Array(offs)
 		out[str(d[2]).replace("signs", "ons")] = PackedFloat64Array(ons)
 		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["s"]) < float(b["s"]))
+		# Never longer than max_gap_m without a sign: a lane-signal gantry in the middle of any longer length.
+		var max_gap := float(signals.get("max_gap_m", 0.0))
+		if max_gap > 100.0:
+			var extra: Array = []
+			for i in range(1, list.size()):
+				var from_s := float(list[i - 1]["s"])
+				var parts := ceili((float(list[i]["s"]) - from_s) / max_gap)
+				for k in range(1, parts):
+					extra.append({"s": lerpf(from_s, float(list[i]["s"]), float(k) / parts), "x": 0.0, "y": 6.65, "w": 0.0,
+							"h": 0.0, "key": "", "gantry": true})
+			list.append_array(extra)
+			list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["s"]) < float(b["s"]))
 		var at := PackedFloat64Array()
 		for sg: Dictionary in list:
 			at.append(float(sg["s"]))

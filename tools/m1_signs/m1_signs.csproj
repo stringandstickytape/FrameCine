@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>13</LangVersion>
+    <RootNamespace>M1Signs</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+  </ItemGroup>
+
+  <!-- The sign library's sources, compiled in as they are: -p:SignLibrary=<its folder>. -->
+  <ItemGroup>
+    <Compile Include="$(SignLibrary)\src\RoadSign.Core\**\*.cs"
+             Exclude="$(SignLibrary)\src\RoadSign.Core\obj\**;$(SignLibrary)\src\RoadSign.Core\bin\**" />
+    <Compile Include="$(SignLibrary)\src\RoadSign.Render.Skia\**\*.cs"
+             Exclude="$(SignLibrary)\src\RoadSign.Render.Skia\obj\**;$(SignLibrary)\src\RoadSign.Render.Skia\bin\**" />
+  </ItemGroup>
+</Project>

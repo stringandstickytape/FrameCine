@@ -128,6 +128,14 @@ func _route_and_direction(room: Node3D) -> void:
 	check("J10's slip road: a lane at %.1f m before the nose, %.1f m out 150 m past it, none 3 km before (%s)" % [
 			before.x, -after.x, none], is_equal_approx(before.x, -7.2) and before.y == 0.0 and after.x < -20.0
 			and after.y > 0.0 and none.x == INF)
+	# Distances: a route confirmatory sign past nearly every junction, each its own face.
+	var conf: Array = (mw.call("sign_schedule", "northbound") as Array).filter(
+			func(sg: Dictionary) -> bool: return str(sg["key"]).begins_with("conf_nb_j"))
+	var conf_keys := {}
+	for sg: Dictionary in conf:
+		conf_keys[sg["key"]] = true
+	check("northbound: %d route confirmatory signs, each a face of its own" % conf.size(),
+			conf.size() >= 40 and conf_keys.size() == conf.size())
 	check("speedo cruises cleanly (%.1f mph)" % float(mw.call("speed_mph")), float(mw.call("speed_mph")) > 40.0)
 
 
