@@ -385,7 +385,7 @@ class GtLiveRig extends Node3D:
 			rain = float(mw.call("rain_level"))
 			wet = float(mw.call("wet_level"))
 			wphase = float(mw.call("wiper_phase"))
-			day_l = float(mw.get("_day_level"))
+			day_l = float(mw.call("day_level"))
 
 		# 200 mph speedometer arc (-130 deg at 0 mph -> +130 deg at 200 mph; 70 mph = -39 deg!)
 		var speedo_deg := lerpf(-130.0, 130.0, clampf(mph / 200.0, 0.0, 1.0))

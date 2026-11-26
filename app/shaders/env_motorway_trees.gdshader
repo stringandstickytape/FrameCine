@@ -1,9 +1,11 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode unshaded, cull_disabled, skip_vertex_transform;
 
-// Alpha-cutout British tree & hedgerow impostors (uk_trees_impostors.png, 4x4 grid).
-// Uses ALPHA_SCISSOR_THRESHOLD so blend_layers overdraw stays strictly 0.00!
-// INSTANCE_CUSTOM: (cell_col, cell_row, shade_tint, 0)
+// The motorway's trees and hedges (scripts/env/systems/motorway.gd): two crossed cards an instance, cut out of
+// uk_trees_impostors.png (a 4 x 4 sheet). A cut-out, never blended: it costs no blended layer.
+// INSTANCE_CUSTOM: (the sheet's column, its row, a shade, 0).
+
+#include "res://shaders/env_motorway_place.gdshaderinc"
 
 uniform sampler2D tree_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform float fog_density = 0.0;
@@ -20,28 +22,26 @@ varying float v_tint;
 varying float v_hfrac;
 
 void vertex() {
-	vec2 cell = INSTANCE_CUSTOM.xy;
-	v_uv = (cell + UV) * 0.25;
+	v_uv = (INSTANCE_CUSTOM.xy + UV) * 0.25;
 	v_tint = INSTANCE_CUSTOM.z;
 	v_hfrac = 1.0 - UV.y;
-	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_dist = length(wp.xz);
+	mat4 inst = room_inv * MODEL_MATRIX;
+	vec3 origin;
+	float yaw;
+	vec3 p = mw_place(inst[3].xyz, mat3(inst) * VERTEX, 1.0, origin, yaw);
+	v_dist = length(p.xz);
+	VERTEX = mw_fit((VIEW_MATRIX * (room_xf * vec4(p, 1.0))).xyz);
 }
 
 void fragment() {
 	vec4 tex = texture(tree_atlas, v_uv);
-	if (tex.a < 0.42) {
+	// The cut-out, and the same screen-door fade out of the distance as the other things by the road.
+	if (tex.a < 0.42 || mw_dither(FRAGCOORD.xy) < smoothstep(150.0, 180.0, v_dist)) {
 		discard;
 	}
-	// Subtle crown top-to-bottom lighting gradient + golden hour / night tint
 	float crown = 0.68 + 0.38 * v_hfrac;
 	vec3 amb = mix(sky_low, sky_top, 0.4) * (0.24 + 0.76 * day_level) + vec3(0.22, 0.26, 0.38) * lightning * 0.85;
 	vec3 direct = sun_col * (0.28 + 0.62 * day_level) * (0.55 + 0.45 * v_hfrac);
 	vec3 col = tex.rgb * v_tint * crown * (amb + direct);
-
-	float fog_k = 1.0 - exp(-v_dist * (0.0046 + fog_density * 0.0185));
-	float far_fade = smoothstep(115.0, 172.0, v_dist);
-	ALBEDO = mix(col, fog_col, clamp(max(fog_k, far_fade), 0.0, 1.0));
-	ALPHA = tex.a;
-	ALPHA_SCISSOR_THRESHOLD = 0.42;
+	ALBEDO = mix(col, fog_col, clamp(mw_haze(v_dist, fog_density, 0.0046, 0.0185), 0.0, 1.0));
 }

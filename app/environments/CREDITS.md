@@ -12,6 +12,7 @@ The rooms' sounds are synthesised by `app/scripts/env/env_synth.gd`: ours, no sa
 | `routes/m1_route_meta.json` | M1 Junctions, Services, Overbridges & Skyline | OpenStreetMap (Geofabrik GB) | OpenStreetMap contributors | ODbL 1.0 | 2026-11-25 |
 | `routes/m1_signs_atlas.png` | UK TSRGD M1 Motorway Sign Atlas | UK Dept for Transport Traffic Signs Manual Ch. 7 (baked bitmaps) | Crown copyright / UK DfT (layout baked offline) | OGL 3.0 | 2026-11-25 |
 | `routes/m1_signs_atlas.json` | UK TSRGD Sign Atlas UV Metadata | Generated offline for FrameCine | FrameCine | CC0 1.0 | 2026-11-25 |
+| `routes/m1_sign_plan.json` | M1 Sign Plan (which sign face stands at which junction) | Written for FrameCine | FrameCine | CC0 1.0 | 2026-11-26 |
 | `routes/uk_trees_impostors.png` | British Roadside Trees & Hedgerows Sheet | Procedural British trees & non-imported shrub cutouts | FrameCine | CC0 1.0 | 2026-11-25 |
 
 ## Data

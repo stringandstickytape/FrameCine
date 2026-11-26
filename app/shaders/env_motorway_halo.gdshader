@@ -1,8 +1,11 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_transform;
 
-// Soft radial light halos around SOX/SON motorway streetlamps, oncoming headlights, and red HGV lamps in mist/night.
-// Billboarded via MODELVIEW_MATRIX in vertex shader; compact radius keeps blend_layers well under budget.
+// The glow round the motorway's lamps (scripts/env/systems/motorway.gd): street lamps, matrix signals, headlights and
+// tail lights at night and in mist. One quad an instance, turned to the eye. Small, so few blended layers.
+// COLOR.rgb: the lamp's colour; INSTANCE_CUSTOM.x: its speed (1: it stands by the road; a vehicle's lamp has its own).
+
+#include "res://shaders/env_motorway_place.gdshaderinc"
 
 uniform float halo_strength = 0.6;
 uniform float fog_density = 0.0;
@@ -12,14 +15,17 @@ varying float v_fade;
 
 void vertex() {
 	v_col = COLOR.rgb;
-	vec3 wp = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	float dist = length(wp.xz);
+	mat4 inst = room_inv * MODEL_MATRIX;
+	vec3 origin;
+	float yaw;
+	mw_place(inst[3].xyz, vec3(0.0), INSTANCE_CUSTOM.x, origin, yaw);
+	float dist = length(origin.xz);
 	v_fade = (1.0 - smoothstep(115.0, 178.0, dist)) * smoothstep(3.0, 12.0, dist);
-	// Camera-facing spherical billboard keeping instance scale from MODEL_MATRIX column lengths
-	float sx = length(MODEL_MATRIX[0].xyz);
-	float sy = length(MODEL_MATRIX[1].xyz);
-	vec4 view_center = VIEW_MATRIX * vec4(wp, 1.0);
-	POSITION = PROJECTION_MATRIX * (view_center + vec4(VERTEX.x * sx, VERTEX.y * sy, 0.0, 0.0));
+	// Turned to the eye: the instance's own size, on the view's axes.
+	float sx = length(inst[0].xyz);
+	float sy = length(inst[1].xyz);
+	vec3 centre = (VIEW_MATRIX * (room_xf * vec4(origin, 1.0))).xyz;
+	VERTEX = centre + vec3(VERTEX.x * sx, VERTEX.y * sy, 0.0);
 }
 
 void fragment() {

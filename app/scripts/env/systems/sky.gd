@@ -744,6 +744,15 @@ func _set_spin() -> void:
 				deg_to_rad(float(params["earth_angle"])) + _earth_spin)
 
 
+## Several live parameters at once, in one pass over the sky's materials (set_param() makes a pass for each): the
+## motorway's weather sets sixteen together.
+func set_params(values: Dictionary) -> void:
+	for k: String in values:
+		params[k] = values[k]
+	if not _materials.is_empty():
+		_apply_all()
+
+
 func _param_changed(param: String, _value: Variant) -> void:
 	if _materials.is_empty():
 		return

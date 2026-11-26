@@ -121,6 +121,8 @@ var _wet := 0.0
 var _state := ""
 ## A cue's shower or clear-up: {amount, left} (seconds left), or {}.
 var _override := {}
+## Another system leads (lead()).
+var _led := false
 
 
 func setup() -> void:
@@ -367,8 +369,29 @@ func act(action: String, args: Dictionary) -> void:
 			_override = {"amount": 0.0, "left": float(args.get("seconds", 300.0))}
 
 
+## Another system leads the weather from now on (the motorway's: its weather follows the road, and it eases the
+## amounts itself): how much falls and how wet it is, 0..1, as they are this frame. The mode, the cycle and the
+## actions are not followed while it leads; the particles, the panes, the channels and weather_changed go on as ever.
+func lead(amount: float, wet: float) -> void:
+	_led = true
+	_amount = clampf(amount, 0.0, 1.0)
+	_wet = clampf(wet, 0.0, 1.0)
+
+
 func tick(delta: float) -> void:
 	elapsed += delta
+	if not _led:
+		_ease(delta)
+	_publish()
+	_apply()
+	var s := _state_now()
+	if s != _state:
+		_state = s
+		weather_changed.emit(s)
+
+
+## The weather's own course: towards the mode's amount (or an action's), the wet after it.
+func _ease(delta: float) -> void:
 	if not _override.is_empty():
 		_override["left"] = float(_override["left"]) - delta
 		if float(_override["left"]) <= 0.0:
@@ -384,12 +407,6 @@ func tick(delta: float) -> void:
 		_wet = lerpf(_wet, falling, 1.0 - exp(-delta / WETTING)) if delta > 0.0 else _wet
 	else:
 		_wet = maxf(_wet - delta / (float(params["dry_minutes"]) * 60.0), falling)
-	_publish()
-	_apply()
-	var s := _state_now()
-	if s != _state:
-		_state = s
-		weather_changed.emit(s)
 
 
 ## What falls now, 0..1 (the eased amount times the intensity).

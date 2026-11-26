@@ -112,8 +112,11 @@ func _weather_time_and_bridges(room: Node3D) -> void:
 	room.host.step(0.2)
 	check("rain level rises in steady rain (%.2f)" % float(mw.call("rain_level")), float(mw.call("rain_level")) > 0.4)
 	# Jump onto a real OSM overbridge and verify live rain-occlusion acoustic dip + bridge_whoosh!
-	var ob0: Dictionary = (mw.get("_overbridges") as Array)[10]
-	var b_km := float(ob0["s"]) * 0.001
+	# The first road bridge from the eleventh on (a footbridge is a whoosh and no shelter).
+	var bridge := 10
+	while int((mw.get("_ob_kind") as PackedByteArray)[bridge]) == 2:
+		bridge += 1
+	var b_km := float(mw.call("overbridge_km", bridge))
 	mw.call("act", "jump_km", {"km": b_km})
 	room.host.step(0.4)
 	check("real OSM overbridge detected & dips roof/windscreen rain (shelter=%.2f)" % float(mw.call("bridge_shelter")),
@@ -164,13 +167,19 @@ func _render(doc: Dictionary) -> void:
 			room.host.step(dt)
 			await process_frame
 
+	# The signs stand where the route's own junctions put them (motorway.gd sign_schedule()): J10's sign a mile
+	# before it, its gantry half a mile before, J21's gantry likewise.
+	var j10 := float((mw.call("junctions") as Dictionary)["10"]) * 0.001
+	var j21 := float((mw.call("junctions") as Dictionary)["21"]) * 0.001
+	var towers_km := 177.8
+
 	# 1. Rear centre seat default view (Golden hour, Chilterns J10 approaching 1-mile Luton fork sign!)
 	room.host.set_setting("start_at", "chilterns_j10")
 	room.host.set_setting("direction", "northbound")
 	room.host.set_setting("trim", "saddle")
 	room.host.set_setting("time_of_day", "golden")
 	room.host.set_setting("weather", "clear")
-	mw.call("act", "jump_km", {"km": 37.448})
+	mw.call("act", "jump_km", {"km": j10 - 1.609 - 0.055})
 	await settle.call(3, 0.02)
 	cam.fov = 76.0
 	await RoomRender.shot(self, vc, Vector3(0.0, 1.20, 0.0), Vector3(0.0, 1.12, -25.0), "m1_01_centre_seat_golden")
@@ -180,21 +189,21 @@ func _render(doc: Dictionary) -> void:
 	await RoomRender.shot(self, vc, Vector3(-0.46, 1.08, -1.16), Vector3(0.24, 0.80, -1.74), "m1_02_cockpit_saddle_closeup")
 
 	# 3. Zoomed Close-up of UK TSRGD Diagram 2904 1-mile Motorway Fork Sign (`ads_nb_j10` at s=37485) in-engine!
-	mw.call("act", "jump_km", {"km": 37.460})
+	mw.call("act", "jump_km", {"km": j10 - 1.609 - 0.025})
 	await settle.call(2, 0.01)
 	cam.fov = 38.0
-	await RoomRender.shot(self, vc, Vector3(-10.2, 3.3, -12.5), Vector3(-11.7, 3.4, -25.0), "m1_03_sign_ads_j10_closeup")
+	await RoomRender.shot(self, vc, Vector3(-10.2, 3.3, -9.5), Vector3(-12.0, 3.6, -25.0), "m1_03_sign_ads_j10_closeup")
 
 	# 4. Zoomed Close-up of UK TSRGD 3-Lane Overhead Motorway Gantry (`gantry_nb_midlands` at s=143380) in-engine!
 	room.host.set_setting("time_of_day", "afternoon")
 	room.host.set_setting("weather", "clear")
-	mw.call("act", "jump_km", {"km": 143.346})
+	mw.call("act", "jump_km", {"km": j21 - 0.805 - 0.034})
 	await settle.call(2, 0.01)
 	cam.fov = 46.0
 	await RoomRender.shot(self, vc, Vector3(0.0, 4.4, -6.0), Vector3(0.0, 6.2, -34.0), "m1_04_sign_gantry_j21_closeup")
 
 	# 5. Daytime M1 drive from rear seat with Leicester J21 overhead gantry, UK trees & traffic ahead
-	mw.call("act", "jump_km", {"km": 143.335})
+	mw.call("act", "jump_km", {"km": j21 - 0.805 - 0.045})
 	await settle.call(2, 0.01)
 	cam.fov = 76.0
 	await RoomRender.shot(self, vc, Vector3(0.0, 1.20, 0.0), Vector3(0.0, 1.24, -30.0), "m1_05_daytime_gantry_cabin")
@@ -202,15 +211,20 @@ func _render(doc: Dictionary) -> void:
 	# 6. Iconic Ratcliffe-on-Soar 8 Cooling Towers rising over the Trent Valley at Golden Hour!
 	room.host.set_setting("time_of_day", "golden")
 	room.host.set_setting("weather", "clear")
-	mw.call("act", "jump_km", {"km": 177.690})
+	# From two miles off, through the windscreen, then from beside them.
+	mw.call("act", "jump_km", {"km": towers_km - 3.2})
+	await settle.call(2, 0.01)
+	cam.fov = 40.0
+	await RoomRender.shot(self, vc, Vector3(0.0, 2.2, -4.0), Vector3(20.0, 6.0, -200.0), "m1_06a_ratcliffe_two_miles_off")
+	mw.call("act", "jump_km", {"km": towers_km - 0.75})
 	await settle.call(2, 0.01)
 	cam.fov = 66.0
-	await RoomRender.shot(self, vc, Vector3(0.0, 2.2, -4.0), Vector3(68.0, 18.0, -95.0), "m1_06_ratcliffe_cooling_towers")
+	await RoomRender.shot(self, vc, Vector3(0.0, 2.2, -4.0), Vector3(90.0, 30.0, -200.0), "m1_06_ratcliffe_cooling_towers")
 
 	# 7. Foggy Night with SOX orange streetlamps + glowing steady Amber '50' Matrix Gantry Signals (`gantry_nb_south` at s=37740)!
 	room.host.set_setting("time_of_day", "night")
 	room.host.set_setting("weather", "fog")
-	mw.call("act", "jump_km", {"km": 37.702})
+	mw.call("act", "jump_km", {"km": j10 - 0.805 - 0.038})
 	await settle.call(4, 0.02)
 	cam.fov = 76.0
 	await RoomRender.shot(self, vc, Vector3(0.0, 1.20, 0.0), Vector3(0.0, 1.32, -35.0), "m1_07_foggy_night_matrix50")
