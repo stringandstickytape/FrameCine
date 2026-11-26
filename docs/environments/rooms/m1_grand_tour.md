@@ -31,7 +31,7 @@ Driven by pre-baked open geographic extracts (`app/environments/routes/m1_route.
 - **Draws:** 28 (headset budget 40)
 - **Triangles:** 84,654 (headset budget 400,000)
 - **Live lights:** 0
-- **Particles:** 550 (budget 4,000)
+- **Particles:** 1,800 (budget 4,000)
 - **Textures:** 4.3 MB (budget 96 MB)
 - **Blend layers:** 0.10 mean, peak 1 (budget 1.0)
 - **Build speed:** ~30 ms / 0.20 units (budget 2.5 units)

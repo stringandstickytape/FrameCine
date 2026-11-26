@@ -40,8 +40,8 @@ void fragment() {
 		discard;
 	}
 	float crown = 0.68 + 0.38 * v_hfrac;
-	vec3 amb = mix(sky_low, sky_top, 0.4) * (0.24 + 0.76 * day_level) + vec3(0.22, 0.26, 0.38) * lightning * 0.85;
-	vec3 direct = sun_col * (0.28 + 0.62 * day_level) * (0.55 + 0.45 * v_hfrac);
+	vec3 amb = mix(sky_low, sky_top, 0.4) * mw_light(day_level) + vec3(0.22, 0.26, 0.38) * lightning * 0.85;
+	vec3 direct = sun_col * mw_light(day_level) * (0.55 + 0.45 * v_hfrac);
 	vec3 col = tex.rgb * v_tint * crown * (amb + direct);
 	ALBEDO = mix(col, fog_col, clamp(mw_haze(v_dist, fog_density, 0.0046, 0.0185), 0.0, 1.0));
 }

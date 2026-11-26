@@ -42,18 +42,18 @@ void fragment() {
 		// A lit amber matrix signal: it carries through fog and night.
 		float lum = dot(tex.rgb, vec3(0.35, 0.55, 0.10));
 		float glow = smoothstep(0.18, 0.45, lum);
-		vec3 housing = tex.rgb * (0.24 + 0.55 * day_level);
+		vec3 housing = tex.rgb * (0.05 + 0.74 * mw_light(day_level));
 		col = mix(housing, vec3(1.0, 0.68, 0.08) * (2.6 + (1.0 - day_level) * 1.2), glow);
 	} else {
 		// Reflective sheeting: plain by day, bright in the car's own headlights after dark.
-		vec3 amb = mix(sky_low, sky_top, 0.35) * (0.26 + 0.74 * day_level) + vec3(0.22, 0.26, 0.38) * lightning * 0.7;
-		vec3 sun_lit = sun_col * (0.45 + 0.65 * day_level);
+		vec3 amb = mix(sky_low, sky_top, 0.35) * mw_light(day_level) + vec3(0.22, 0.26, 0.38) * lightning * 0.7;
+		vec3 sun_lit = sun_col * mw_light(day_level);
 		float ahead = step(v_pos.z, -2.5);
 		float retro = ahead * exp(-v_dist * 0.015) * exp(-abs(v_pos.x) * 0.045) * headlight_level;
 		// The white legend returns more light than the blue ground.
 		float is_white = smoothstep(0.45, 0.85, min(tex.r, min(tex.g, tex.b)));
 		float retro_boost = retro * (1.25 + 0.95 * is_white);
-		float sign_lamp = (1.0 - day_level) * 0.34;
+		float sign_lamp = (1.0 - day_level) * 0.04;
 		col = tex.rgb * (amb + sun_lit + vec3(sign_lamp) + vec3(0.95, 0.97, 1.0) * retro_boost);
 	}
 	float fog_k = v_self_lit > 0.5 ? mw_haze(v_dist, fog_density, 0.0012, 0.0055)

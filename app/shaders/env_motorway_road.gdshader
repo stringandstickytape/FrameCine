@@ -106,9 +106,9 @@ void fragment() {
 	stud_glow += vec3(1.0, 0.64, 0.08) * smoothstep(0.18, 0.04, abs(v_x - 5.4)) * stud_len * stud_strength;
 
 	float wet_dark = mix(1.0, 0.56, wet * (1.0 - is_median));
-	vec3 ambient_col = mix(sky_low, sky_top, 0.35) * (0.28 + 0.72 * day_level) + vec3(0.22, 0.26, 0.36) * lightning * 0.85;
+	vec3 ambient_col = mix(sky_low, sky_top, 0.35) * mw_light(day_level) + vec3(0.22, 0.26, 0.36) * lightning * 0.85;
 	float ndl = max(sun_dir.y, 0.0);
-	vec3 direct_col = sun_col * ndl * (0.55 + 0.55 * day_level);
+	vec3 direct_col = sun_col * ndl * mw_light(day_level);
 	vec3 base = mix(tarmac * wet_dark, paint_col, paint_mask * 0.92);
 	vec3 lit_road = base * (ambient_col + direct_col);
 
@@ -118,16 +118,16 @@ void fragment() {
 	float pool = exp(-(lamp_z * lamp_z) / 145.0) * smoothstep(20.0, 4.0, abs(v_x - 6.8));
 	vec3 lamp_rgb = mix(vec3(1.0, 0.48, 0.08), vec3(1.0, 0.74, 0.34), step(1.5, v_lamp_style));
 	float night_fac = 1.0 - smoothstep(0.18, 0.68, day_level);
-	lit_road += base * lamp_rgb * pool * v_lit * night_fac * (1.15 + wet * 0.65);
+	lit_road += base * lamp_rgb * pool * v_lit * night_fac * (4.5 + wet * 2.0);
 
 	// Wet tarmac: the sky and the lamps at a grazing angle.
 	float fresnel = clamp(pow(1.0 - clamp(abs(VIEW.y), 0.0, 1.0), 3.2), 0.0, 1.0);
-	vec3 refl_col = mix(sky_low, sky_top, 0.25) * (0.45 + 0.55 * day_level);
+	vec3 refl_col = mix(sky_low, sky_top, 0.25) * mw_light(day_level);
 	refl_col += lamp_rgb * exp(-(lamp_z * lamp_z) / 90.0) * v_lit * night_fac * 1.45;
 	// (18 waves in S_WRAP: no step where s wraps.)
 	float oncoming_shimmer = smoothstep(9.0, 12.5, v_x) * smoothstep(21.0, 17.5, v_x)
 			* (0.5 + 0.5 * sin(s * (TAU * 18.0 / S_WRAP) + time_sec * 3.8)) * night_fac;
-	refl_col += vec3(0.95, 0.92, 0.82) * oncoming_shimmer * 0.35;
+	refl_col += vec3(0.95, 0.92, 0.82) * oncoming_shimmer * 0.06;
 	lit_road = mix(lit_road, refl_col, wet * (1.0 - is_median) * (0.18 + 0.52 * fresnel) * (0.75 + 0.25 * tyre_track));
 
 	// The car's own dipped beams on the road ahead.
@@ -137,7 +137,7 @@ void fragment() {
 		float cone_l = exp(-pow((v_x + 0.72) / spread, 2.0));
 		float cone_r = exp(-pow((v_x - 0.72) / spread, 2.0));
 		float beam = (cone_l + cone_r) * 0.55 * exp(-d_fwd * 0.024) * smoothstep(1.5, 5.5, d_fwd);
-		lit_road += base * vec3(0.92, 0.96, 1.0) * beam * headlight_level * 2.1;
+		lit_road += base * vec3(0.92, 0.96, 1.0) * beam * headlight_level * 7.0;
 	}
 
 	lit_road += stud_glow;

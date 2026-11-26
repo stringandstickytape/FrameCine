@@ -66,6 +66,10 @@ const LAND_LEFT_COL: Array[float] = [0.0, 1.0, 2.0, 3.0, 4.0, 4.5]
 const LAND_RIGHT_X: Array[float] = [23.6, 29.0, 52.0, 86.0, 128.0, 174.0]
 const LAND_RIGHT_COL: Array[float] = [5.5, 6.0, 7.0, 8.0, 9.0, 10.0]
 const LAND_Y := -0.34
+## The route's land colours are an average of what a satellite saw in each cell, and nearly grey (most are within
+## a few steps of 130, 132, 118): their colour is drawn this much further from grey, so pasture, crop, wood and town
+## can be told apart.
+const LAND_CHROMA := 2.6
 const STRIP_RECORD_BYTES := 76
 const COLUMNS := 11
 ## The road shader's s_wrap (S_WRAP there).
@@ -547,6 +551,9 @@ static func _read_strip(path: String) -> Dictionary:
 			if rgb.size() == COLUMNS * 3:
 				c = Color(rgb[k * 3] / 255.0, rgb[k * 3 + 1] / 255.0, rgb[k * 3 + 2] / 255.0)
 			# The land cover's colours are dull as they come; a little richer, and never black or white.
+			var grey := (c.r + c.g + c.b) / 3.0
+			c = Color(grey + (c.r - grey) * LAND_CHROMA, grey + (c.g - grey) * LAND_CHROMA,
+					grey + (c.b - grey) * LAND_CHROMA)
 			colour.set_pixel(k, i, Color(clampf(c.r * 1.15, 0.04, 0.85), clampf(c.g * 1.18, 0.06, 0.88),
 					clampf(c.b * 1.08, 0.04, 0.78)))
 	return {"n": n, "step": step, "length": length, "curv": curv, "elev": elev, "grade": grade, "dh": dh,
@@ -636,12 +643,30 @@ static func _plan_signs(out: Dictionary, path: String) -> void:
 				_verge_sign(list, atlas, s_j - dir_s * 183.0, "cd_2")
 				_verge_sign(list, atlas, s_j - dir_s * 91.0, "cd_1")
 			_verge_sign(list, atlas, s_j - dir_s * 18.0, str(f.get("exit", "")))
-			# Past the junction, where the slip road has joined: the route confirmed.
-			_verge_sign(list, atlas, s_j + dir_s * 1200.0, str(f.get("confirm", "")))
+		# The route confirmed, where each face's miles are true.
+		var confirmed: Dictionary = plan.get("confirmatory", {}).get(d[0], {})
+		for face: String in confirmed:
+			_verge_sign(list, atlas, float(confirmed[face]) * 1000.0, face)
+		# A service area's own sign as far before it as its face says, and the plan's sign before every one.
 		var named: Dictionary = plan.get("services", {})
-		for sv_name: String in named:
-			if services.has(sv_name):
-				_verge_sign(list, atlas, float(services[sv_name]) - dir_s * 1609.0, str(named[sv_name]))
+		var before: Dictionary = plan.get("before_services", {})
+		for sv_name: String in services:
+			var s_sv := float(services[sv_name])
+			if named.get(sv_name) is Dictionary:
+				_verge_sign(list, atlas, s_sv - dir_s * float(named[sv_name].get("miles", 1.0)) * 1609.0,
+						str(named[sv_name].get("face", "")))
+			_verge_sign(list, atlas, s_sv - dir_s * float(before.get("metres", 2600.0)), str(before.get("face", "")))
+		# Lane signals over the road all the way, clear of the gantries that carry a sign.
+		var signals: Dictionary = plan.get("signal_gantries", {})
+		var every := float(signals.get("every_m", 0.0))
+		if every > 50.0:
+			var keep_off := float(signals.get("clear_of_sign_gantry_m", 300.0))
+			var taken: Array = list.filter(func(sg: Dictionary) -> bool: return bool(sg["gantry"]))
+			var s_g := every * 0.5
+			while s_g < float(out["length"]):
+				if not taken.any(func(sg: Dictionary) -> bool: return absf(float(sg["s"]) - s_g) < keep_off):
+					list.append({"s": s_g, "x": 0.0, "y": 6.65, "w": 0.0, "h": 0.0, "key": "", "gantry": true})
+				s_g += every
 		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["s"]) < float(b["s"]))
 		var at := PackedFloat64Array()
 		for sg: Dictionary in list:
@@ -1132,6 +1157,12 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	var overcast := clampf(clouds * 0.55 + _fog_density * 0.85 + _rain_level * 0.35, 0.0, 0.85)
 	sky_top = sky_top.lerp(grey_sky * 0.72, overcast)
 	sky_low = sky_low.lerp(grey_sky * 1.05, overcast)
+	# After dark the sky is nearly black, and blacker under cloud: what shows outside is what a lamp lights (the
+	# shaders' mw_light() does the same to the road, the land and all that stands on it).
+	var night_dim := lerpf(0.3, 1.0, smoothstep(0.06, 0.5, _day_level))
+	night_dim *= lerpf(1.0, lerpf(0.5, 1.0, smoothstep(0.06, 0.5, _day_level)), overcast)
+	sky_top *= night_dim
+	sky_low *= night_dim
 	if _lightning > 0.01:
 		sky_top = sky_top.lerp(Color(0.55, 0.64, 0.84), _lightning * 0.65)
 		sky_low = sky_low.lerp(Color(0.62, 0.68, 0.80), _lightning * 0.55)
@@ -1353,6 +1384,14 @@ func _place_barriers() -> void:
 		if ((fl >> 5) & 1) != 0:
 			_box(-9.0, 0.38, z, 0.25, 1.35, 14.2, Color(0.52, 0.55, 0.58))
 			_box(22.4, 0.38, z, 0.25, 1.35, 14.2, Color(0.52, 0.55, 0.58))
+	# At the back of the hard shoulder: a marker post every 100 m (white, a red reflector), and an emergency
+	# telephone's orange box every mile.
+	for i: int in _cells(100.0, BEHIND, NEAR_AHEAD):
+		var z := -(i * 100.0 - _s_now) * _dir
+		_box(-9.25, 0.2, z, 0.1, 1.05, 0.05, Color(0.86, 0.86, 0.84))
+		_box(-9.25, 0.6, z + 0.03, 0.08, 0.12, 0.02, Color(0.85, 0.08, 0.06), 0.0, 0.5)
+		if i % 16 == 0:
+			_box(-9.7, 0.45, z - 3.0, 0.42, 1.25, 0.34, Color(0.92, 0.42, 0.05))
 
 
 ## Street lamps on the stretches the route says are lit: a column with two arms in the central reservation every
@@ -1396,13 +1435,15 @@ func _place_signs() -> void:
 		if ahead > 0.0 and ahead < nearest:
 			nearest = ahead
 			_nearest_sign = key
-		_sign(sx, sy, z, sw, sh, key)
 		if bool(sg["gantry"]):
-			# A portal over the carriageway behind the sign, and a matrix signal over each lane under it.
+			# A portal over the carriageway and a matrix signal over each lane; the sign over them, where it has one
+			# (a portal with signals alone is lower: it has nothing to carry).
 			var steel := Color(0.40, 0.43, 0.46)
-			_box(-9.5, 4.7, z - 0.55, 0.65, 10.0, 0.65, steel)
-			_box(6.9, 4.7, z - 0.55, 0.65, 10.0, 0.65, steel)
-			_box(-1.3, 9.25, z - 0.55, 17.2, 0.72, 0.65, steel)
+			var top := 9.25 if key != "" else 5.6
+			_sign(sx, sy, z, sw, sh, key)
+			_box(-9.5, top * 0.5 - 0.15, z - 0.55, 0.65, top + 0.75, 0.65, steel)
+			_box(6.9, top * 0.5 - 0.15, z - 0.55, 0.65, top + 0.75, 0.65, steel)
+			_box(-1.3, top, z - 0.55, 17.2, 0.72, 0.65, steel)
 			_box(-1.3, 4.45, z - 0.55, 17.2, 0.36, 0.42, steel)
 			for lx: float in [-3.6, 0.0, 3.6]:
 				_sign(lx, 4.02, z + 0.06, 1.18, 1.18, "matrix_50" if _matrix_active else "matrix_blank", _matrix_active)
@@ -1410,6 +1451,7 @@ func _place_signs() -> void:
 					_halo(lx, 4.02, z + 0.18, 3.4, Color(1.0, 0.68, 0.12))
 		else:
 			# A grey back and its posts: two under a wide sign, one under a marker.
+			_sign(sx, sy, z, sw, sh, key)
 			var post := Color(0.45, 0.47, 0.49)
 			_box(sx, sy, z - 0.07, sw + 0.06, sh + 0.06, 0.08, Color(0.32, 0.34, 0.36))
 			var post_h := sy + sh * 0.35

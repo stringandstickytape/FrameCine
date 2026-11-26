@@ -72,9 +72,9 @@ void fragment() {
 		vec3 nn = normalize(v_norm);
 		float ndl = max(dot(nn, normalize(sun_dir)), 0.0);
 		float up_fac = clamp(nn.y * 0.5 + 0.5, 0.0, 1.0);
-		vec3 amb = mix(sky_low * 0.78, sky_top * 1.15, up_fac) * (0.26 + 0.74 * day_level)
+		vec3 amb = mix(sky_low * 0.78, sky_top * 1.15, up_fac) * mw_light(day_level)
 				+ vec3(0.22, 0.26, 0.38) * lightning * 0.8;
-		vec3 direct = sun_col * ndl * (0.35 + 0.72 * day_level);
+		vec3 direct = sun_col * ndl * mw_light(day_level);
 		col = v_col * (amb + direct);
 	}
 	// A lamp carries further through the air than a lit surface does.

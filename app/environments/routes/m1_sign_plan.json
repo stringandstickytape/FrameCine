@@ -1,29 +1,33 @@
 {
-	"about": "Which sign faces (m1_signs_atlas.json) stand at which M1 junctions and services. Where they stand comes from m1_route_meta.json (each junction's and each service area's own chainage), never from here. A junction that is not listed gets its 300, 200 and 100 yard countdown markers and nothing else: the atlas has no face that would be true there.",
+	"about": "Which sign faces (m1_signs_atlas.json) stand where on the M1. Every face says something particular (a junction's number, a road, a distance), so each stands only where it is true. Where a junction or a service area is comes from m1_route_meta.json (its own chainage), never from here. A junction that is not listed gets its 300, 200 and 100 yard countdown markers and nothing else: the atlas has no face that would be true there.",
 	"junctions": {
+		"about": "ads: the advance direction sign, a mile before (each face has its junction's number and '1 m'). gantry: the lane sign over the carriageway half a mile before (each has its junction's number). exit: the sign at the slip road's nose (each names the road it leaves by).",
 		"northbound": {
-			"5": {"ads": "ads_nb_j5", "gantry": "gantry_nb_south", "confirm": "conf_nb_south"},
+			"5": {"ads": "ads_nb_j5"},
 			"6A": {"ads": "ads_nb_j6a", "exit": "exit_m25"},
-			"10": {"ads": "ads_nb_j10", "exit": "exit_luton", "gantry": "gantry_nb_south", "confirm": "conf_nb_south"},
+			"10": {"ads": "ads_nb_j10", "exit": "exit_luton", "gantry": "gantry_nb_south"},
 			"14": {"ads": "ads_nb_j14"},
-			"15": {"ads": "ads_nb_j15", "exit": "exit_northampton", "confirm": "conf_nb_south"},
-			"19": {"ads": "ads_nb_j19", "gantry": "gantry_nb_midlands", "confirm": "conf_nb_midlands"},
-			"21": {"ads": "ads_nb_j21", "exit": "exit_leicester", "gantry": "gantry_nb_midlands", "confirm": "conf_nb_midlands"},
-			"24": {"ads": "ads_nb_j24", "exit": "exit_nottingham", "confirm": "conf_nb_midlands"},
-			"26": {"ads": "ads_nb_j26", "exit": "exit_nottingham"},
-			"33": {"ads": "ads_nb_j33", "exit": "exit_sheffield", "gantry": "gantry_nb_yorks", "confirm": "conf_nb_north"},
+			"15": {"ads": "ads_nb_j15", "exit": "exit_northampton"},
+			"16": {"exit": "exit_northampton"},
+			"19": {"ads": "ads_nb_j19"},
+			"21": {"ads": "ads_nb_j21", "exit": "exit_leicester", "gantry": "gantry_nb_midlands"},
+			"24": {"ads": "ads_nb_j24"},
+			"25": {"exit": "exit_nottingham"},
+			"26": {"ads": "ads_nb_j26"},
+			"33": {"ads": "ads_nb_j33", "exit": "exit_sheffield"},
 			"39": {"ads": "ads_nb_j39"},
-			"42": {"ads": "ads_nb_j42", "exit": "exit_m62", "gantry": "gantry_nb_yorks", "confirm": "conf_nb_north"}
+			"42": {"ads": "ads_nb_j42", "exit": "exit_m62", "gantry": "gantry_nb_yorks"}
 		},
 		"southbound": {
-			"42": {"ads": "ads_sb_j42", "exit": "exit_m62", "gantry": "gantry_sb_midlands", "confirm": "conf_sb_north"},
-			"33": {"ads": "ads_sb_j33", "exit": "exit_sheffield", "confirm": "conf_sb_north"},
-			"25": {"ads": "ads_sb_j25", "exit": "exit_nottingham", "confirm": "conf_sb_north"},
-			"21": {"ads": "ads_sb_j21", "exit": "exit_leicester", "gantry": "gantry_sb_midlands", "confirm": "conf_sb_south"},
-			"19": {"ads": "ads_sb_j19", "gantry": "gantry_sb_midlands", "confirm": "conf_sb_south"},
-			"15": {"ads": "ads_sb_j15", "exit": "exit_northampton", "confirm": "conf_sb_south"},
-			"10": {"ads": "ads_sb_j10", "exit": "exit_luton", "gantry": "gantry_sb_london", "confirm": "conf_sb_south"},
-			"6A": {"ads": "ads_sb_j6a", "exit": "exit_m25", "gantry": "gantry_sb_london", "confirm": "conf_sb_south"}
+			"42": {"ads": "ads_sb_j42", "exit": "exit_m62"},
+			"33": {"ads": "ads_sb_j33", "exit": "exit_sheffield"},
+			"25": {"ads": "ads_sb_j25", "exit": "exit_nottingham"},
+			"21": {"ads": "ads_sb_j21", "exit": "exit_leicester"},
+			"19": {"ads": "ads_sb_j19", "gantry": "gantry_sb_midlands"},
+			"16": {"exit": "exit_northampton"},
+			"15": {"ads": "ads_sb_j15", "exit": "exit_northampton"},
+			"10": {"ads": "ads_sb_j10", "exit": "exit_luton"},
+			"6A": {"ads": "ads_sb_j6a", "exit": "exit_m25", "gantry": "gantry_sb_london"}
 		}
 	},
 	"no_exit": {
@@ -31,12 +35,28 @@
 		"northbound": ["1", "24A"],
 		"southbound": ["2", "4", "17", "21A", "23A", "35A", "43"]
 	},
+	"confirmatory": {
+		"about": "Route confirmatory signs. Each face has three places and the miles to them, so it stands at the one chainage (km) where its first line is true: Milton Keynes 18, Nottingham 24, Leeds 22 northbound; Sheffield 26, Luton 24 southbound.",
+		"northbound": {"conf_nb_south": 40.1, "conf_nb_midlands": 153.8, "conf_nb_north": 271.0},
+		"southbound": {"conf_sb_north": 287.4, "conf_sb_south": 77.5}
+	},
 	"services": {
-		"Toddington Services": "svc_toddington",
-		"Watford Gap Services": "svc_watford_gap",
-		"Leicester Forest East Services": "svc_lfe",
-		"Trowell Services": "svc_trowell",
-		"Woodall Services": "svc_woodall",
-		"Woolley Edge Services": "svc_woolley"
+		"about": "A service area's sign, and how many miles before it the face says it is.",
+		"Toddington Services": {"face": "svc_toddington", "miles": 1.0},
+		"Watford Gap Services": {"face": "svc_watford_gap", "miles": 1.0},
+		"Leicester Forest East Services": {"face": "svc_lfe", "miles": 0.5},
+		"Trowell Services": {"face": "svc_trowell", "miles": 1.0},
+		"Woodall Services": {"face": "svc_woodall", "miles": 1.0},
+		"Woolley Edge Services": {"face": "svc_woolley", "miles": 1.0}
+	},
+	"before_services": {
+		"about": "A sign that stands this many metres before every service area in the route's data.",
+		"face": "tired",
+		"metres": 2600
+	},
+	"signal_gantries": {
+		"about": "Lane signals over the carriageway (a portal with a matrix signal over each lane, blank unless the weather sets them), one every so many metres, left out within so many metres of a gantry that carries a sign.",
+		"every_m": 800,
+		"clear_of_sign_gantry_m": 300
 	}
 }

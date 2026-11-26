@@ -59,6 +59,13 @@ vec3 mw_fit(vec3 view_pos) {
 	return view_pos;
 }
 
+// How much of the sky's and the sun's light there is, from the system's day_level: all of it by day, a fifth at
+// dusk, next to none at night. After dark the road and the land are black but for what a lamp, a headlight or
+// lightning puts on them (until 2026-11-26 a night kept a third of the day's light).
+float mw_light(float day) {
+	return 0.012 + 0.988 * smoothstep(0.06, 0.62, day);
+}
+
 // A screen-door pattern (interleaved gradient noise) for things that come out of the distance: 0..1 per pixel.
 float mw_dither(vec2 frag) {
 	return fract(52.9829189 * fract(dot(frag, vec2(0.06711056, 0.00583715))));

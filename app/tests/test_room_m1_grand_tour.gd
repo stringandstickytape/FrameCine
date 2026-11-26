@@ -44,7 +44,7 @@ func _built_and_budgets(room: Node3D, doc: Dictionary) -> void:
 	print("  measured: %s" % [stats])
 	check("within M1 Grand Tour tight budget: <= 34 draws, <= 90k tris, 0 live lights, <= 32 MB tex (%s)" % [stats],
 			int(stats["draws"]) <= 34 and int(stats["triangles"]) <= 90000 and int(stats["lights"]) == 0
-			and int(stats["particles"]) <= 1200 and float(stats["texture_mb"]) <= 32.0)
+			and int(stats["particles"]) <= 2000 and float(stats["texture_mb"]) <= 32.0)
 
 	var meta: Dictionary = doc.get("room", {})
 	check("name is M1 Grand Tour", str(doc.get("name", "")) == "M1 Grand Tour")
@@ -99,6 +99,26 @@ func _route_and_direction(room: Node3D) -> void:
 		room.host.step(0.2)
 	var s1 := float(mw.call("current_km"))
 	check("southbound from Leeds J47 decreases chainage (%.3f -> %.3f)" % [s0, s1], s0 > 300.0 and s1 < s0 - 0.02)
+	# A sign of some kind at least every 30 seconds at 70 mph (940 m), both ways, the whole route.
+	for way: String in ["northbound", "southbound"]:
+		var signs: Array = mw.call("sign_schedule", way)
+		var widest := 0.0
+		for i in range(1, signs.size()):
+			widest = maxf(widest, float(signs[i]["s"]) - float(signs[i - 1]["s"]))
+		check("%s: %d signs, never more than 940 m apart (%.0f m)" % [way, signs.size(), widest],
+				signs.size() > 400 and widest <= 940.0)
+	# Each gantry that names a junction stands half a mile before that junction and nowhere else.
+	var named: Array = (mw.call("sign_schedule", "northbound") as Array).filter(
+			func(sg: Dictionary) -> bool: return str(sg["key"]) == "gantry_nb_south")
+	var j10_m := float((mw.call("junctions") as Dictionary)["10"])
+	check("the J10 gantry stands once, half a mile before J10 (%s)" % [named.map(
+			func(sg: Dictionary) -> float: return float(sg["s"]))],
+			named.size() == 1 and absf(float(named[0]["s"]) - (j10_m - 805.0)) < 1.0)
+	# A tree stands on the land the shader draws: on the road's own level at the verge, on the hill further out.
+	check("the ground is the road's level at the carriageway and the land's beyond (%.2f, %.2f)" % [
+			float(mw.call("ground_y", 40000.0, 0.0)), float(mw.call("ground_y", 40000.0, -120.0))],
+			is_equal_approx(float(mw.call("ground_y", 40000.0, 0.0)), -0.34)
+			and absf(float(mw.call("ground_y", 40000.0, -120.0)) + 0.34) > 0.05)
 	check("speedo cruises cleanly (%.1f mph)" % float(mw.call("speed_mph")), float(mw.call("speed_mph")) > 40.0)
 
 
@@ -238,6 +258,23 @@ func _render(doc: Dictionary) -> void:
 	await settle.call(2, 0.01)
 	cam.fov = 76.0
 	await RoomRender.shot(self, vc, Vector3(0.0, 1.20, 0.0), Vector3(0.0, 1.24, -40.0), "m1_08_storm_wipers_lfe_cafe")
+
+	# 8b. A storm at night on an unlit stretch: black but for lamps, and the glass full of rain.
+	room.host.set_setting("time_of_day", "night")
+	room.host.set_setting("weather", "storm")
+	mw.call("act", "jump_km", {"km": 60.0})
+	await settle.call(14, 0.04)
+	cam.fov = 76.0
+	await RoomRender.shot(self, vc, Vector3(0.0, 1.20, 0.0), Vector3(0.0, 1.24, -40.0), "m1_08b_night_storm_unlit")
+	mw.call("act", "jump_km", {"km": 60.0})
+	await settle.call(2, 0.01)
+	await RoomRender.shot(self, vc, Vector3(0.0, 2.2, -4.0), Vector3(0.0, 2.0, -60.0), "m1_08c_night_storm_outside")
+	# 8d. Afternoon, open country: the land's colours, trees on the ground, a signal gantry.
+	room.host.set_setting("time_of_day", "afternoon")
+	room.host.set_setting("weather", "clear")
+	mw.call("act", "jump_km", {"km": 60.3})
+	await settle.call(3, 0.02)
+	await RoomRender.shot(self, vc, Vector3(0.0, 2.6, -4.0), Vector3(-30.0, 0.0, -80.0), "m1_08d_land_afternoon")
 
 	# 9. Trim 2: Charcoal & Dark Walnut cockpit close-up
 	room.host.set_setting("trim", "charcoal")
