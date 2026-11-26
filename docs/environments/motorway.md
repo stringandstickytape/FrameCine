@@ -61,7 +61,7 @@ second at 70 mph. Before, every frame wrote every instance: 0.9 ms.
   can kill" before every service area; a lane-signal gantry every 800 m (amber 50 in fog and storms); a marker post
   every 100 m and an emergency telephone every mile. The plan puts a signal gantry in any length over 900 m with no sign, and the room's test holds the gap under 940 m (30 s).
   Signs are their real size; the verge is clear of hedge and tree for 80 m before each.
-- **Slip roads**: a way off and a way on at every junction that has one (`slip_at()`), lengths of tarmac over the
+- **Slip roads**: a way off and a way on at every junction that has one (`slip_at()`), a lane beside lane 1 that leaves over the
   land, nothing growing on them. No markings change on the main carriageway there, and no traffic uses them.
 - **Lamps** every 42 m on the stretches the route says are lit, sodium of the kind it says.
 - **Traffic**: each lane a line of vehicles at its own speed, placed from the odometer (a pause holds the road):

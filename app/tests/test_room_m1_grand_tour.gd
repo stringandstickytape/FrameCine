@@ -126,7 +126,7 @@ func _route_and_direction(room: Node3D) -> void:
 	var after: Vector2 = mw.call("slip_at", j10_m + 150.0)
 	var none: Vector2 = mw.call("slip_at", j10_m - 3000.0)
 	check("J10's slip road: a lane at %.1f m before the nose, %.1f m out 150 m past it, none 3 km before (%s)" % [
-			before.x, -after.x, none], is_equal_approx(before.x, -7.2) and before.y == 0.0 and after.x < -20.0
+			before.x, -after.x, none], is_equal_approx(before.x, -8.8) and before.y == 0.0 and after.x < -20.0
 			and after.y > 0.0 and none.x == INF)
 	# Distances: a route confirmatory sign past nearly every junction, each its own face.
 	var conf: Array = (mw.call("sign_schedule", "northbound") as Array).filter(

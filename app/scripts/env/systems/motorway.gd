@@ -80,8 +80,8 @@ const SLIP_BEND := 100.0
 const SLIP_SLOPE := 0.1
 const SLIP_OUT := 42.0
 const SLIP_ON_AFTER := 650.0
-const SLIP_X := -7.2
-const SLIP_WIDTH := 7.4
+const SLIP_X := -8.8
+const SLIP_WIDTH := 7.2
 ## The route's land colours are an average of what a satellite saw in each cell, and nearly grey (most are within
 ## a few steps of 130, 132, 118): their colour is drawn this much further from grey, so pasture, crop, wood and town
 ## can be told apart.
@@ -1053,6 +1053,7 @@ func _send_frame() -> void:
 	_terrain_mat.set_shader_parameter("row_frac", rows - floor(rows))
 	_terrain_mat.set_shader_parameter("s_travel", _s_now)
 	_road_mat.set_shader_parameter("s_wrap", fposmod(_s_now, S_WRAP))
+	_props_mat.set_shader_parameter("s_wrap", fposmod(_s_now, S_WRAP))
 	_road_mat.set_shader_parameter("time_sec", _drive_time)
 	_props_mat.set_shader_parameter("time_sec", _drive_time)
 
@@ -1261,8 +1262,9 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		mat.set_shader_parameter("fog_col", Vector3(fog_col.r, fog_col.g, fog_col.b))
 	for mat: ShaderMaterial in [_road_mat, _terrain_mat, _props_mat]:
 		mat.set_shader_parameter("sun_dir", sun_dir)
-	_road_mat.set_shader_parameter("dir_sign", _dir)
-	_road_mat.set_shader_parameter("wet", _wet_level)
+	for mat: ShaderMaterial in [_road_mat, _props_mat]:
+		mat.set_shader_parameter("dir_sign", _dir)
+		mat.set_shader_parameter("wet", _wet_level)
 	_road_mat.set_shader_parameter("headlight_level", _headlight_now)
 	_terrain_mat.set_shader_parameter("dir_sign", _dir)
 	_terrain_mat.set_shader_parameter("wet", _wet_level)
@@ -1321,7 +1323,7 @@ func _play(bed_id: String) -> void:
 ## A box. glow: above 0 it is a lamp. speed: 1 stands by the road. afar: seen from further than the land reaches.
 ## spin: a turbine's blade (radians a second); roll: where the blade is in its turn.
 func _box(x: float, y: float, z: float, sx: float, sy: float, sz: float, col: Color, yaw := 0.0, glow := 0.0,
-		speed := 1.0, afar := false, spin := 0.0, roll := 0.0) -> void:
+		speed := 1.0, afar := false, spin := 0.0, roll := 0.0, surface := false) -> void:
 	if _box_i >= _boxes_mm.instance_count:
 		return
 	var b := Basis(Vector3.UP, yaw)
@@ -1331,7 +1333,8 @@ func _box(x: float, y: float, z: float, sx: float, sy: float, sz: float, col: Co
 	c.a = 0.0 if afar else 1.0
 	_boxes_mm.set_instance_transform(_box_i, Transform3D(b.scaled_local(Vector3(sx, sy, sz)), Vector3(x, y, z)))
 	_boxes_mm.set_instance_color(_box_i, c)
-	_boxes_mm.set_instance_custom_data(_box_i, Color(glow, speed, spin, 0.0))
+	# w below 0: a road's surface, lit as the carriageway is (env_motorway_props.gdshader).
+	_boxes_mm.set_instance_custom_data(_box_i, Color(glow, speed, spin, -1.0 if surface else 0.0))
 	_box_i += 1
 
 
@@ -1738,24 +1741,24 @@ func _place_slips() -> void:
 		var z := -(s_c - _s_now) * _dir
 		var yaw := atan(slip.y)
 		# 6 cm over the road beside it, or on the land where the land is higher.
-		var top := maxf(ground_y(s_c, slip.x), LAND_Y) + 0.06
+		var top := maxf(maxf(ground_y(s_c, slip.x), ground_y(s_c, slip.x - SLIP_WIDTH * 0.5)), LAND_Y) + 0.06
 		var inner := slip.x + SLIP_WIDTH * 0.5
-		_box(slip.x, top - 0.3, z, SLIP_WIDTH, 0.6, 10.4, tarmac, yaw)
-		_box(slip.x - SLIP_WIDTH * 0.5 + 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw)
+		_box(slip.x, top - 0.3, z, SLIP_WIDTH, 0.6, 10.4, tarmac, yaw, 0.0, 1.0, false, 0.0, 0.0, true)
+		_box(slip.x - SLIP_WIDTH * 0.5 + 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw, 0.0, 1.0, false, 0.0, 0.0, true)
 		if slip.y == 0.0:
 			# Beside lane 1: the short wide marks of a lane that leaves or joins.
 			for k in 3:
-				_box(inner - 0.2, top + 0.005, z + (k - 1) * 3.3, 0.2, 0.02, 1.4, paint)
+				_box(inner - 0.2, top + 0.005, z + (k - 1) * 3.3, 0.2, 0.02, 1.4, paint, 0.0, 0.0, 1.0, false, 0.0, 0.0, true)
 			continue
-		_box(inner - 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw)
+		_box(inner - 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw, 0.0, 1.0, false, 0.0, 0.0, true)
 		# The nose: tarmac between the two roads while they are less than 9 m apart, with white chevrons on it.
 		var road_edge := SLIP_X + SLIP_WIDTH * 0.5
 		var gap := road_edge - inner
 		if gap > 0.6 and gap < 9.0:
-			_box(road_edge - gap * 0.5, top - 0.31, z, gap + 0.4, 0.6, 10.4, tarmac)
+			_box(road_edge - gap * 0.5, top - 0.31, z, gap + 0.4, 0.6, 10.4, tarmac, 0.0, 0.0, 1.0, false, 0.0, 0.0, true)
 			for k in 2:
 				_box(road_edge - gap * 0.5, top + 0.005, z + (k - 0.5) * 5.0, 0.5, 0.02, gap * 1.25, paint,
-						(PI * 0.25) * (1.0 if slip.y > 0.0 else -1.0) * _dir)
+						(PI * 0.25) * (1.0 if slip.y > 0.0 else -1.0) * _dir, 0.0, 1.0, false, 0.0, 0.0, true)
 
 
 ## Trees and hedges on the banks, in cells of 7.5 m along the road: a hedge at the fence, a belt of trees behind it,
