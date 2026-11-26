@@ -15,6 +15,7 @@ uniform float day_level = 0.5;
 uniform float fog_density = 0.0;
 uniform float lightning = 0.0;
 uniform float time_sec = 0.0;
+uniform float headlight_level = 0.0;
 uniform vec3 sky_top = vec3(0.08, 0.14, 0.28);
 uniform vec3 sky_low = vec3(0.24, 0.28, 0.34);
 uniform vec3 sun_dir = vec3(0.3, 0.6, -0.7);
@@ -26,6 +27,7 @@ varying float v_emissive;
 varying vec3 v_norm;
 varying float v_dist;
 varying float v_near_only;
+varying vec2 v_road;
 
 void vertex() {
 	vec3 v = VERTEX;
@@ -57,6 +59,7 @@ void vertex() {
 	v_emissive = INSTANCE_CUSTOM.x;
 	v_near_only = COLOR.a;
 	v_dist = length(p.xz);
+	v_road = p.xz;
 	VERTEX = mw_fit((VIEW_MATRIX * (room_xf * vec4(p, 1.0))).xyz);
 	NORMAL = normalize((VIEW_MATRIX * (room_xf * vec4(v_norm, 0.0))).xyz);
 }
@@ -76,6 +79,14 @@ void fragment() {
 				+ vec3(0.22, 0.26, 0.38) * lightning * 0.8;
 		vec3 direct = sun_col * ndl * mw_light(day_level);
 		col = v_col * (amb + direct);
+		// The car's own dipped beams, as on the road (env_motorway_road.gdshader): what stands ahead and near the
+		// carriageway shows in them after dark.
+		float ahead = -v_road.y;
+		if (headlight_level > 0.01 && ahead > 1.5) {
+			float across = v_road.x / (3.5 + ahead * 0.16);
+			float beam = exp(-across * across) * exp(-ahead * 0.024) * smoothstep(1.5, 5.5, ahead);
+			col += v_col * vec3(0.92, 0.96, 1.0) * beam * headlight_level * 0.8;
+		}
 	}
 	// A lamp carries further through the air than a lit surface does.
 	float fog_k = v_emissive > 0.2 ? mw_haze(v_dist, fog_density, 0.0028, 0.011)

@@ -564,6 +564,11 @@ func sound_room() -> Dictionary:
 			var lo := RoomSchema.vec3(a["box"]["min"])
 			var hi := RoomSchema.vec3(a["box"]["max"])
 			out["box"] = AABB(lo, hi - lo)
+		elif k == "speakers":
+			var named := {}
+			for ch: String in a["speakers"]:
+				named[ch] = RoomSchema.vec3(a["speakers"][ch])
+			out["speakers"] = named
 		elif k == "reflect":
 			out["reflect"] = (a["reflect"] as Array).map(func(x: Variant) -> float: return float(x))
 		else:

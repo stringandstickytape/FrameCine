@@ -116,6 +116,10 @@ const ACOUSTICS_OPTIONS := {
 	"array": {"type": "int", "min": 1, "max": 5},
 	"array_spacing": {"type": "float", "min": 0.5, "max": 10.0},
 	"ring": {"type": "bool"},
+	# Where the film's channels stand in this room, where the room has speakers of its own (a car's doors): the
+	# room's frame. A channel left out stands where the layout puts it (speaker_layouts.gd place()).
+	"speakers": {"type": "object", "fields": {"FL": {"type": "vec3"}, "FR": {"type": "vec3"}, "FC": {"type": "vec3"},
+			"SL": {"type": "vec3"}, "SR": {"type": "vec3"}, "BL": {"type": "vec3"}, "BR": {"type": "vec3"}}},
 	"distance": {"type": "float", "min": 0.5, "max": 30.0},
 }
 const AUDIO_OPTIONS := {

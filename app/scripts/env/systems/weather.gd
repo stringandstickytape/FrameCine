@@ -250,8 +250,9 @@ func _build_panes() -> void:
 		var centre := _vec3(entry.get("center", [0.0, 1.5, -3.0]))
 		var size := _vec2(entry.get("size", [1.2, 1.0]))
 		var basis := Basis(Vector3.UP, deg_to_rad(float(entry.get("yaw", 0.0))))
-		# lean: the pane's top tipped back from the side it faces (a car's side glass leans in towards the roof).
-		basis = basis * Basis(Vector3.RIGHT, -deg_to_rad(float(entry.get("lean", 0.0))))
+		# lean: the pane's top tipped towards the side it faces (a car's side glass faces the cabin and leans in
+		# towards the roof). Until 2026-11-27 it tipped the other way, out over the road.
+		basis = basis * Basis(Vector3.RIGHT, deg_to_rad(float(entry.get("lean", 0.0))))
 		var right := basis * Vector3.RIGHT
 		var up := basis * Vector3.UP
 		var fwd := basis * Vector3.BACK

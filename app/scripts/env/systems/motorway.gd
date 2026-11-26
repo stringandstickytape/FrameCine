@@ -1210,7 +1210,9 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	if _lightning > 0.01:
 		sky_top = sky_top.lerp(Color(0.55, 0.64, 0.84), _lightning * 0.65)
 		sky_low = sky_low.lerp(Color(0.62, 0.68, 0.80), _lightning * 0.55)
-	var fog_col := sky_low.lerp(Color(0.56, 0.59, 0.62) * (0.20 + 0.80 * _day_level), _fog_density * 0.65)
+	# The air's own colour: the sky's at the horizon, greyer in fog; after dark as dark as the sky (until 2026-11-27
+	# its grey was not darkened with the sky, and trees a little way off stood grey against a black sky).
+	var fog_col := sky_low.lerp(Color(0.56, 0.59, 0.62) * (0.20 + 0.80 * _day_level) * night_dim, _fog_density * 0.65)
 
 	var sky_sys: Node = host.system("sky") if host != null else null
 	if sky_sys != null:
@@ -1254,6 +1256,7 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	_terrain_mat.set_shader_parameter("dir_sign", _dir)
 	_terrain_mat.set_shader_parameter("wet", _wet_level)
 	_signs_mat.set_shader_parameter("headlight_level", _headlight_now)
+	_props_mat.set_shader_parameter("headlight_level", _headlight_now)
 	_halo_mat.set_shader_parameter("halo_strength", clampf((1.0 - _day_level) * 0.92 + _fog_density * 0.95, 0.0, 1.25))
 	_halo_mat.set_shader_parameter("fog_density", _fog_density)
 
@@ -1678,12 +1681,25 @@ func _place_slips() -> void:
 			continue
 		var z := -(s_c - _s_now) * _dir
 		var yaw := atan(slip.y)
-		# 4 cm over the road beside it, or on the land where the land is higher.
+		# 6 cm over the road beside it, or on the land where the land is higher.
 		var top := maxf(ground_y(s_c, slip.x), LAND_Y) + 0.06
+		var inner := slip.x + SLIP_WIDTH * 0.5
 		_box(slip.x, top - 0.3, z, SLIP_WIDTH, 0.6, 10.4, tarmac, yaw)
 		_box(slip.x - SLIP_WIDTH * 0.5 + 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw)
-		if slip.y != 0.0:
-			_box(slip.x + SLIP_WIDTH * 0.5 - 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw)
+		if slip.y == 0.0:
+			# Beside lane 1: the short wide marks of a lane that leaves or joins.
+			for k in 3:
+				_box(inner - 0.2, top + 0.005, z + (k - 1) * 3.3, 0.2, 0.02, 1.4, paint)
+			continue
+		_box(inner - 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw)
+		# The nose: tarmac between the two roads while they are less than 9 m apart, with white chevrons on it.
+		var road_edge := SLIP_X + SLIP_WIDTH * 0.5
+		var gap := road_edge - inner
+		if gap > 0.6 and gap < 9.0:
+			_box(road_edge - gap * 0.5, top - 0.31, z, gap + 0.4, 0.6, 10.4, tarmac)
+			for k in 2:
+				_box(road_edge - gap * 0.5, top + 0.005, z + (k - 0.5) * 5.0, 0.5, 0.02, gap * 1.25, paint,
+						(PI * 0.25) * (1.0 if slip.y > 0.0 else -1.0) * _dir)
 
 
 ## Trees and hedges on the banks, in cells of 7.5 m along the road: a hedge at the fence, a belt of trees behind it,
