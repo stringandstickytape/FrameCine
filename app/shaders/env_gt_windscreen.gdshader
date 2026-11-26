@@ -85,12 +85,13 @@ void fragment() {
 		float drops_vis = clamp(beads + runs * 0.8, 0.0, 1.0) * smoothstep(0.03, 0.3, rain) * (1.0 - cleared * 0.94);
 		float mist_film = (0.16 * rain + 0.05 * wet) * (1.0 - cleared * 0.92);
 
-		// By day a bead is bright with the sky; at night it has only what little light there is.
+		// By day a bead is bright with the sky; at night it has the cabin's light and the lamps ahead in it (half
+		// the day's: at a fifth, until 2026-11-27, the beads were lost against a night sky and the glass looked bare).
 		vec3 drop_col = mix(vec3(0.42, 0.50, 0.62), vec3(0.88, 0.92, 0.98), 0.35 + 0.55 * day_level)
-				* (0.22 + 0.78 * smoothstep(0.06, 0.6, day_level));
+				* (0.5 + 0.5 * smoothstep(0.06, 0.6, day_level));
 		col = mix(col * (0.3 + 0.7 * smoothstep(0.06, 0.6, day_level)), drop_col,
 				clamp(mist_film * 2.2 + drops_vis * 0.75, 0.0, 0.92));
-		base_alpha += mist_film * 0.48 + drops_vis * 0.42;
+		base_alpha += mist_film * 0.48 + drops_vis * 0.5;
 	}
 
 	ALBEDO = col;
