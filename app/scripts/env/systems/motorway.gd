@@ -66,6 +66,18 @@ const LAND_LEFT_COL: Array[float] = [0.0, 1.0, 2.0, 3.0, 4.0, 4.5]
 const LAND_RIGHT_X: Array[float] = [23.6, 29.0, 52.0, 86.0, 128.0, 174.0]
 const LAND_RIGHT_COL: Array[float] = [5.5, 6.0, 7.0, 8.0, 9.0, 10.0]
 const LAND_Y := -0.34
+## Slip roads. A way off: a lane beside lane 1 from SLIP_LANE_FROM before the junction's nose, which leaves the
+## road from SLIP_LEAVES before it, bending away to a steady SLIP_SLOPE over SLIP_BEND metres, and is drawn until
+## it is SLIP_OUT from the road (the trees have it by then). A way on is the same the other way round, joining
+## SLIP_ON_AFTER past the junction. The lane's middle is at SLIP_X; it is SLIP_WIDTH wide.
+const SLIP_LANE_FROM := 250.0
+const SLIP_LEAVES := 100.0
+const SLIP_BEND := 100.0
+const SLIP_SLOPE := 0.1
+const SLIP_OUT := 42.0
+const SLIP_ON_AFTER := 650.0
+const SLIP_X := -7.2
+const SLIP_WIDTH := 7.4
 ## The route's land colours are an average of what a satellite saw in each cell, and nearly grey (most are within
 ## a few steps of 130, 132, 118): their colour is drawn this much further from grey, so pasture, crop, wood and town
 ## can be told apart.
@@ -667,6 +679,20 @@ static func _plan_signs(out: Dictionary, path: String) -> void:
 				if not taken.any(func(sg: Dictionary) -> bool: return absf(float(sg["s"]) - s_g) < keep_off):
 					list.append({"s": s_g, "x": 0.0, "y": 6.65, "w": 0.0, "h": 0.0, "key": "", "gantry": true})
 				s_g += every
+		# The slip roads: a way off wherever the junction has one this way; a way on wherever it has a way off the
+		# other way (a junction with half its slip roads has the matching halves).
+		var other: Array = plan.get("no_exit", {}).get("southbound" if dir_s > 0.0 else "northbound", [])
+		var offs: Array = []
+		var ons: Array = []
+		for ref: String in junctions:
+			if not no_exit.has(ref):
+				offs.append(float(junctions[ref]))
+			if not other.has(ref):
+				ons.append(float(junctions[ref]) + dir_s * SLIP_ON_AFTER)
+		offs.sort()
+		ons.sort()
+		out[str(d[2]).replace("signs", "offs")] = PackedFloat64Array(offs)
+		out[str(d[2]).replace("signs", "ons")] = PackedFloat64Array(ons)
 		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["s"]) < float(b["s"]))
 		var at := PackedFloat64Array()
 		for sg: Dictionary in list:
@@ -1175,13 +1201,13 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		var open_sky := clampf(1.0 - overcast * 1.25, 0.0, 1.0)
 		var dark := smoothstep(0.55, 0.95, dusk)
 		# The sunset's glow on the clouds goes grey under an overcast; lightning lights them blue-white, not orange.
-		var glow_level := (0.04 if tm == "night" else lerpf(0.12, 0.55, dusk)) * (1.0 - overcast * 0.8)
+		var glow_level := (0.04 if tm == "night" else lerpf(0.0, 0.55, smoothstep(0.1, 0.6, dusk))) * (1.0 - overcast * 0.8)
 		var cloud_glow := Color(1.0, 0.62, 0.32).lerp(Color(0.72, 0.80, 1.0), clampf(_lightning * 2.0, 0.0, 1.0))
 		var sets := {
 			"hour": hour, "dusk": dusk, "clouds": clouds,
 			"stars": dark * open_sky, "milky_way": 0.08 * dark * open_sky, "moon": 0.38 * open_sky,
-			"afterglow": 0.0 if tm == "night" else (0.30 if tm in ["golden", "dusk"] else 0.08),
-			"glow": _rgb(fog_col) if tm == "night" else [0.92, 0.54, 0.28],
+			"afterglow": 0.30 if tm in ["golden", "dusk"] else (0.2 * smoothstep(0.1, 0.5, dusk) if tm == "progress" else 0.0),
+			"glow": [0.92, 0.54, 0.28] if tm in ["golden", "dusk", "progress"] else _rgb(sky_low),
 			"twilight_zenith": _rgb(sky_top), "twilight_horizon": _rgb(sky_low),
 			"night_zenith": _rgb(sky_top * 0.72), "night_horizon": _rgb(sky_low * 0.82),
 			"cloud_colour": _rgb(grey_sky * 0.88), "cloud_glow": _rgb(cloud_glow),
@@ -1357,6 +1383,7 @@ func _place_rest() -> void:
 	_place_lamps()
 	_place_bridges()
 	_place_traffic()
+	_place_slips()
 	_place_landmarks()
 	_place_skyline()
 	_boxes_mm.visible_instance_count = _box_i
@@ -1591,6 +1618,56 @@ func _place_skyline() -> void:
 							TAU * blade / 3.0 + float(i))
 
 
+## Where a slip road's middle is beside the road at a chainage: Vector2(x, how fast it leaves the road, per metre
+## travelled: negative when it is coming in), or Vector2(INF, 0) where there is none.
+func slip_at(s_m: float) -> Vector2:
+	var southbound := _dir < 0.0
+	for way in 2:
+		var key := ("offs" if way == 0 else "ons") + ("_sb" if southbound else "_nb")
+		var at: PackedFloat64Array = _r.get(key, PackedFloat64Array())
+		var i := at.bsearch(s_m)
+		for k: int in [i - 1, i]:
+			if k < 0 or k >= at.size():
+				continue
+			# How far past where it begins to leave (a way off), or short of where it has joined (a way on).
+			var t := (s_m - at[k]) * _dir + SLIP_LEAVES
+			if way == 1:
+				t = (at[k] - s_m) * _dir - (SLIP_LANE_FROM - SLIP_LEAVES)
+			if t < -(SLIP_LANE_FROM - SLIP_LEAVES):
+				continue
+			var out := 0.0
+			var slope := 0.0
+			if t > SLIP_BEND:
+				out = SLIP_SLOPE * SLIP_BEND * 0.5 + SLIP_SLOPE * (t - SLIP_BEND)
+				slope = SLIP_SLOPE
+			elif t > 0.0:
+				out = SLIP_SLOPE * t * t / (2.0 * SLIP_BEND)
+				slope = SLIP_SLOPE * t / SLIP_BEND
+			if out <= SLIP_OUT:
+				return Vector2(SLIP_X - out, slope if way == 0 else -slope)
+	return Vector2(INF, 0.0)
+
+
+## The slip roads in view: lengths of tarmac 10 m long with a white line at each edge, on the land where they leave
+## the road's own level.
+func _place_slips() -> void:
+	var tarmac := Color(0.20, 0.20, 0.21)
+	var paint := Color(0.86, 0.87, 0.85)
+	for i: int in _cells(10.0, BEHIND, NEAR_AHEAD):
+		var s_c := i * 10.0
+		var slip := slip_at(s_c)
+		if slip.x == INF:
+			continue
+		var z := -(s_c - _s_now) * _dir
+		var yaw := atan(slip.y)
+		# 4 cm over the road beside it, or on the land where the land is higher.
+		var top := maxf(ground_y(s_c, slip.x), LAND_Y) + 0.06
+		_box(slip.x, top - 0.3, z, SLIP_WIDTH, 0.6, 10.4, tarmac, yaw)
+		_box(slip.x - SLIP_WIDTH * 0.5 + 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw)
+		if slip.y != 0.0:
+			_box(slip.x + SLIP_WIDTH * 0.5 - 0.3, top + 0.005, z, 0.15, 0.02, 10.4, paint, yaw)
+
+
 ## Trees and hedges on the banks, in cells of 7.5 m along the road: a hedge at the fence, a belt of trees behind it,
 ## woods behind those where the route's data has woodland; shrubs in the central reservation where the route has
 ## them.
@@ -1630,6 +1707,10 @@ func _place_trees() -> void:
 			var before := (c.x - s_t) * _dir
 			if before > -6.0 and before < 80.0:
 				keep_clear = maxf(keep_clear, c.y)
+		# Nothing grows on a slip road, or for 2 m either side of it.
+		var slip := slip_at(s_t)
+		if slip.x != INF:
+			keep_clear = maxf(keep_clear, SLIP_WIDTH * 0.5 + 2.0 - slip.x)
 		for side in 2:
 			var belt := belt_left if side == 0 else belt_right
 			var wood := wood_left if side == 0 else wood_right
@@ -1664,6 +1745,8 @@ func _place_trees() -> void:
 					continue
 				var out := 27.5 + hb * 36.0 + bi * 14.0
 				var bx := -out if side == 0 else 14.0 + out
+				if side == 0 and out <= keep_clear:
+					continue
 				var slot := absi(cell * 13 + bi * 7 + side * 5) % 8
 				var bh := 10.5 + hb2 * 9.0
 				_tree(bx, ground_y(s_t, bx) - 0.25, z + (hb - 0.5) * 7.5, bh * (0.58 if slot == 7 else 0.90), bh, slot,

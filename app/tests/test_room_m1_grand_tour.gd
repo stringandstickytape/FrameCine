@@ -119,6 +119,15 @@ func _route_and_direction(room: Node3D) -> void:
 			float(mw.call("ground_y", 40000.0, 0.0)), float(mw.call("ground_y", 40000.0, -120.0))],
 			is_equal_approx(float(mw.call("ground_y", 40000.0, 0.0)), -0.34)
 			and absf(float(mw.call("ground_y", 40000.0, -120.0)) + 0.34) > 0.05)
+	# A way off: beside lane 1 before the junction's nose, leaving the road after it; none in open country.
+	room.host.set_setting("direction", "northbound")
+	room.host.step(0.05)
+	var before: Vector2 = mw.call("slip_at", j10_m - 200.0)
+	var after: Vector2 = mw.call("slip_at", j10_m + 150.0)
+	var none: Vector2 = mw.call("slip_at", j10_m - 3000.0)
+	check("J10's slip road: a lane at %.1f m before the nose, %.1f m out 150 m past it, none 3 km before (%s)" % [
+			before.x, -after.x, none], is_equal_approx(before.x, -7.2) and before.y == 0.0 and after.x < -20.0
+			and after.y > 0.0 and none.x == INF)
 	check("speedo cruises cleanly (%.1f mph)" % float(mw.call("speed_mph")), float(mw.call("speed_mph")) > 40.0)
 
 
@@ -275,6 +284,24 @@ func _render(doc: Dictionary) -> void:
 	mw.call("act", "jump_km", {"km": 60.3})
 	await settle.call(3, 0.02)
 	await RoomRender.shot(self, vc, Vector3(0.0, 2.6, -4.0), Vector3(-30.0, 0.0, -80.0), "m1_08d_land_afternoon")
+
+	# 8e. The glass in rain, by day: the side windows' and the windscreen's fill their openings.
+	room.host.set_setting("weather", "rain")
+	await settle.call(40, 0.1)
+	cam.fov = 80.0
+	await RoomRender.shot(self, vc, Vector3(0.0, 1.20, 0.0), Vector3(-1.0, 1.15, -0.9), "m1_08e_side_glass_rain")
+	cam.fov = 60.0
+	await RoomRender.shot(self, vc, Vector3(0.0, 1.25, -0.9), Vector3(0.0, 1.2, -2.0), "m1_08f_windscreen_rain")
+	room.host.set_setting("weather", "clear")
+
+	# 8g. A junction's way off: the lane beside lane 1, the slip road leaving, its markers and sign.
+	mw.call("act", "jump_km", {"km": j10 - 0.19})
+	await settle.call(3, 0.02)
+	cam.fov = 70.0
+	await RoomRender.shot(self, vc, Vector3(0.0, 2.6, -4.0), Vector3(-8.0, 0.5, -70.0), "m1_08g_slip_road_off")
+	mw.call("act", "jump_km", {"km": j10 + 0.38})
+	await settle.call(3, 0.02)
+	await RoomRender.shot(self, vc, Vector3(0.0, 2.6, -4.0), Vector3(-10.0, 0.5, -70.0), "m1_08h_slip_road_on")
 
 	# 9. Trim 2: Charcoal & Dark Walnut cockpit close-up
 	room.host.set_setting("trim", "charcoal")

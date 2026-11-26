@@ -291,8 +291,10 @@ class GtLiveRig extends Node3D:
 		# 3. Raked Laminated Windscreen Pane (`env_gt_windscreen.gdshader` — wet rain + live wiped dry-arc mask!)
 		var ws_xf: Transform3D = anchors.get("WindscreenAnchor",
 				Transform3D(Basis(Vector3.RIGHT, 0.772), Vector3(0.0, 1.202, -1.780)))
-		var wsq := QuadMesh.new()
-		wsq.size = Vector2(1.52, 0.82)
+		# The glass fills the opening the model leaves (1.64 m wide at the scuttle, 1.58 m at the header, 0.84 m up
+		# the slope) and is bowed as a windscreen is: its middle 5 cm ahead of its edges. Until 2026-11-26 it was a
+		# flat rectangle 1.52 m wide, which left a strip with no rain on it at each pillar.
+		var wsq := _windscreen_mesh(1.64, 1.58, 0.84, 0.05)
 		_windscreen_mat = ShaderMaterial.new()
 		_windscreen_mat.shader = WINDSCREEN_SHADER
 		var ws_mi := MeshInstance3D.new()
@@ -330,6 +332,29 @@ class GtLiveRig extends Node3D:
 				_wiper_l = piv
 			else:
 				_wiper_r = piv
+
+	## A windscreen in its own plane (x across, y up the slope, +z towards the cabin): wider at the foot than at the
+	## head, its edges `bow` nearer the cabin than its middle. UV as a QuadMesh's (0, 0 at the top left).
+	static func _windscreen_mesh(foot: float, head: float, height: float, bow: float) -> ArrayMesh:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var across := 12
+		var up := 4
+		for iy in up + 1:
+			var v := float(iy) / up
+			var w := lerpf(head, foot, v)
+			for ix in across + 1:
+				var u := float(ix) / across
+				var e := u * 2.0 - 1.0
+				st.set_normal(Vector3(-e * bow * 2.0, 0.0, 1.0).normalized())
+				st.set_uv(Vector2(u, v))
+				st.add_vertex(Vector3(e * w * 0.5, (0.5 - v) * height, e * e * bow - bow * 0.5))
+		for iy in up:
+			for ix in across:
+				var a := iy * (across + 1) + ix
+				for k: int in [a, a + 1, a + across + 2, a, a + across + 2, a + across + 1]:
+					st.add_index(k)
+		return st.commit()
 
 	func tick(delta: float) -> void:
 		_time += delta
