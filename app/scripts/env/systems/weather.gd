@@ -83,7 +83,8 @@ static func spec() -> Dictionary:
 							"center": {"type": "vec3", "min": -200.0, "max": 200.0},
 							"size": {"type": "vec2", "min": 0.1, "max": 10.0},
 							"yaw": {"type": "float", "min": -180.0, "max": 180.0},
-							"lean": {"type": "float", "min": -60.0, "max": 60.0}}},
+							"lean": {"type": "float", "min": -60.0, "max": 60.0},
+							"taper": {"type": "vec2", "min": 0.0, "max": 5.0}}},
 					"description": "several window panes merged into one rain-glass mesh (one draw)"},
 			"pane_salt": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0,
 					"description": "dried sea-salt spray rime near the edges of the window panes"},
@@ -267,9 +268,12 @@ func _build_panes() -> void:
 		var hh := size.y * 0.5
 		var first := v.size()
 		# QuadMesh UV convention: UV (0, 0) top-left, (1, 1) bottom-right.
+		# taper: metres the top edge stops short at its left and its right end (a car's side glass under a raked
+		# pillar). The drops keep their shape: the UVs are cut with the corners.
+		var taper := _vec2(entry.get("taper", [0.0, 0.0]))
 		var corners := [
-			[centre - right * hw + up * hh, Vector2(0.0, 0.0)],
-			[centre + right * hw + up * hh, Vector2(1.0, 0.0)],
+			[centre - right * (hw - taper.x) + up * hh, Vector2(taper.x / size.x, 0.0)],
+			[centre + right * (hw - taper.y) + up * hh, Vector2(1.0 - taper.y / size.x, 0.0)],
 			[centre + right * hw - up * hh, Vector2(1.0, 1.0)],
 			[centre - right * hw - up * hh, Vector2(0.0, 1.0)],
 		]
