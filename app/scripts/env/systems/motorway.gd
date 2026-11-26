@@ -66,6 +66,10 @@ const LAND_LEFT_COL: Array[float] = [0.0, 1.0, 2.0, 3.0, 4.0, 4.5]
 const LAND_RIGHT_X: Array[float] = [23.6, 29.0, 52.0, 86.0, 128.0, 174.0]
 const LAND_RIGHT_COL: Array[float] = [5.5, 6.0, 7.0, 8.0, 9.0, 10.0]
 const LAND_Y := -0.34
+## Street lighting (lamp_plan()): the length of road that is dark or lit as one, and the share of the lit road's
+## lengths that are dark all the same.
+const LAMP_BLOCK := 600.0
+const LAMP_DARK := 0.2
 ## Slip roads. A way off: a lane beside lane 1 from SLIP_LANE_FROM before the junction's nose, which leaves the
 ## road from SLIP_LEAVES before it, bending away to a steady SLIP_SLOPE over SLIP_BEND metres, and is drawn until
 ## it is SLIP_OUT from the road (the trees have it by then). A way on is the same the other way round, joining
@@ -1024,9 +1028,9 @@ func _rebuild_profile() -> void:
 		_curve_prof[i] = Vector4(x, y, 0.0, 0.0)
 	# Whether each slot's stretch is lit, and by which lamps.
 	for i in CURVE_SLOTS:
-		var fl := _sample_flags(_s_now + _dir * (i * step_z - Z_BACK))
-		_curve_prof[i].z = 1.0 if (fl & 1) != 0 else 0.0
-		_curve_prof[i].w = float((fl >> 1) & 3)
+		var plan := lamp_plan(_s_now + _dir * (i * step_z - Z_BACK))
+		_curve_prof[i].z = 1.0 if plan.x > 0 else 0.0
+		_curve_prof[i].w = float(plan.x)
 
 
 ## What changes every frame: the profile, how far the placed things have come, where the car is on the route.
@@ -1451,24 +1455,69 @@ func _place_barriers() -> void:
 
 ## Street lamps on the stretches the route says are lit: a column with two arms in the central reservation every
 ## 42 m, at the multiples of 42 m (the road shader puts their light on the road there).
+## The street lighting at a chainage: Vector2i(style, metres between columns), style 0 where it is dark.
+##   1  low-pressure sodium (deep orange), twin arms on a column in the central reservation, every 42 m
+##   2  high-pressure sodium (golden), the same
+##   3  white LED on single-arm columns on both verges, every 36 m (the newer stretches, with a concrete barrier
+##      and no room for columns in the middle)
+##   4  high-pressure sodium in the middle, every 63 m: dark between the pools
+## Where the route's data says the road is lit, a fifth of it (in lengths of LAMP_BLOCK) is dark all the same, and
+## the kind of lighting changes only across such a dark length. env_motorway_road.gdshader draws the pools of light
+## from the same styles and spacings (all divide S_WRAP).
+func lamp_plan(s_m: float) -> Vector2i:
+	var fl := _sample_flags(s_m)
+	if (fl & 1) == 0:
+		return Vector2i.ZERO
+	var block := int(floor(s_m / LAMP_BLOCK))
+	if _hash_u(block * 37 + 11) < LAMP_DARK:
+		return Vector2i.ZERO
+	var first := block
+	var n := 0
+	while n < 40 and _hash_u((first - 1) * 37 + 11) >= LAMP_DARK:
+		first -= 1
+		n += 1
+	var h := _hash_u(first * 101 + 7)
+	if h < 0.45:
+		return Vector2i(2 if ((fl >> 1) & 3) == 2 else 1, 42)
+	return Vector2i(3, 36) if h < 0.72 else Vector2i(4, 63)
+
+
 func _place_lamps() -> void:
 	var pole := Color(0.46, 0.49, 0.52)
-	for i: int in _cells(42.0, BEHIND, NEAR_AHEAD):
-		var s_l := i * 42.0
-		var fl := _sample_flags(s_l)
-		if (fl & 1) == 0:
-			continue
-		var z := -(s_l - _s_now) * _dir
-		# High-pressure sodium is golden, low-pressure a deep orange.
-		var lamp := Color(1.0, 0.76, 0.34) if ((fl >> 1) & 3) == 2 else Color(1.0, 0.48, 0.08)
-		_box(7.3, 5.4, z, 0.22, 11.4, 0.22, pole)
-		_box(7.3, 10.95, z, 5.2, 0.16, 0.18, pole)
-		var head := lamp if _lamps_lit else Color(0.75, 0.76, 0.78)
-		var glow := 3.6 if _lamps_lit else 0.0
-		_box(4.8, 10.82, z, 1.25, 0.28, 0.44, head, 0.0, glow)
-		_box(9.8, 10.82, z, 1.25, 0.28, 0.44, head, 0.0, glow)
-		_halo(4.8, 10.72, z, 6.2, lamp * 1.15)
-		_halo(9.8, 10.72, z, 6.2, lamp * 1.15)
+	for pitch: int in [42, 36, 63]:
+		for i: int in _cells(float(pitch), BEHIND, NEAR_AHEAD):
+			var s_l := float(i * pitch)
+			var plan := lamp_plan(s_l)
+			if plan.x == 0 or plan.y != pitch:
+				continue
+			var z := -(s_l - _s_now) * _dir
+			# Low-pressure sodium is a deep orange, high-pressure golden, LED white.
+			var lamp := Color(1.0, 0.48, 0.08)
+			if plan.x == 3:
+				lamp = Color(0.86, 0.92, 1.0)
+			elif plan.x != 1:
+				lamp = Color(1.0, 0.76, 0.34)
+			var head := lamp if _lamps_lit else Color(0.75, 0.76, 0.78)
+			var glow := 3.6 if _lamps_lit else 0.0
+			if plan.x == 3:
+				# A column on each verge, its arm over the hard shoulder (none where a slip road is in its place).
+				for side: Array in [[-12.6, 1.0], [25.4, -1.0]]:
+					var cx: float = side[0]
+					var inward: float = side[1]
+					if inward > 0.0 and slip_at(s_l).x != INF:
+						continue
+					var foot := ground_y(s_l, cx) if inward > 0.0 else LAND_Y
+					_box(cx, foot + 6.0, z, 0.2, 12.0, 0.2, pole)
+					_box(cx + inward * 1.4, foot + 11.9, z, 2.8, 0.14, 0.16, pole)
+					_box(cx + inward * 2.6, foot + 11.8, z, 0.9, 0.16, 0.4, head, 0.0, glow)
+					_halo(cx + inward * 2.6, foot + 11.7, z, 5.4, lamp * 1.1)
+				continue
+			_box(7.3, 5.4, z, 0.22, 11.4, 0.22, pole)
+			_box(7.3, 10.95, z, 5.2, 0.16, 0.18, pole)
+			_box(4.8, 10.82, z, 1.25, 0.28, 0.44, head, 0.0, glow)
+			_box(9.8, 10.82, z, 1.25, 0.28, 0.44, head, 0.0, glow)
+			_halo(4.8, 10.72, z, 6.2, lamp * 1.15)
+			_halo(9.8, 10.72, z, 6.2, lamp * 1.15)
 
 
 ## The signs in view, their posts and gantries.

@@ -112,11 +112,17 @@ void fragment() {
 	vec3 base = mix(tarmac * wet_dark, paint_col, paint_mask * 0.92);
 	vec3 lit_road = base * (ambient_col + direct_col);
 
-	// The street lamps' light on the road, under each column: they stand every 42 m, at the multiples of 42 m (the
-	// system puts the columns there), on the stretches that are lit.
-	float lamp_z = abs(mod(s + 21.0, 42.0) - 21.0);
-	float pool = exp(-(lamp_z * lamp_z) / 145.0) * smoothstep(20.0, 4.0, abs(v_x - 6.8));
-	vec3 lamp_rgb = mix(vec3(1.0, 0.48, 0.08), vec3(1.0, 0.74, 0.34), step(1.5, v_lamp_style));
+	// The street lamps' light on the road, under each column, on the stretches that are lit (motorway.gd lamp_plan()
+	// has the styles: 1 and 2 sodium in the middle every 42 m, 3 white LED on both verges every 36 m, 4 sodium in the
+	// middle every 63 m). The columns stand at the multiples of their spacing, and every spacing divides S_WRAP.
+	float verge_led = step(2.5, v_lamp_style) * step(v_lamp_style, 3.5);
+	float pitch = v_lamp_style > 3.5 ? 63.0 : mix(42.0, 36.0, verge_led);
+	float lamp_z = abs(mod(s + pitch * 0.5, pitch) - pitch * 0.5);
+	float across = mix(smoothstep(20.0, 4.0, abs(v_x - 6.8)),
+			max(smoothstep(15.0, 2.0, abs(v_x + 4.5)), smoothstep(15.0, 2.0, abs(v_x - 18.5))), verge_led);
+	float pool = exp(-(lamp_z * lamp_z) / 145.0) * across;
+	vec3 lamp_rgb = mix(mix(vec3(1.0, 0.48, 0.08), vec3(1.0, 0.74, 0.34), step(1.5, v_lamp_style)),
+			vec3(0.86, 0.92, 1.0), verge_led);
 	float night_fac = 1.0 - smoothstep(0.18, 0.68, day_level);
 	lit_road += base * lamp_rgb * pool * v_lit * night_fac * (4.5 + wet * 2.0);
 
