@@ -121,14 +121,18 @@ func register_all() -> void:
 				{"name": "video_seconds", "type": "float", "description": "Between films, 0 to 10 seconds."}],
 		"level": "change", "returns": "{music_seconds, video_seconds}", "assistant": "room"})
 	R.register("sleep_timer", _cmd_sleep, {
-		"description": "The sleep timer: playback fades out and pauses after a time, or at the end of the file; then "
+		"description": "The sleep timer: playback fades out and pauses after a time, at the end of the file, or at "
+				+ "the end of a number of the playlist's files (set end_of_file with files: \"two episodes\" is 2); then "
 				+ "the film stays paused, the app closes, or the headset turns off (then).",
 		"params": [{"name": "set", "type": "string", "enum": SLEEP_CHOICES,
 				"description": "off, a number of minutes (15, 30, 60 or 90), or end_of_file (default: as it is)."},
+				{"name": "files", "type": "int", "min": 1, "max": 50,
+				"description": "With set end_of_file: how many files end first, the one playing counted (default 1). "
+				+ "The playlist plays on until the last of them, whatever play-on is set to."},
 				{"name": "then", "type": "string", "enum": ["pause", "close", "off"],
 				"description": "What happens once the film has paused: pause (stays paused), close (the app closes) "
 				+ "or off (the headset turns off); remembered."}],
-		"level": "control", "returns": "{active, end_of_file, remaining, status}", "assistant": "control"})
+		"level": "control", "returns": "{active, end_of_file, files_left, remaining, status, then}", "assistant": "control"})
 	R.register("time_travel", _cmd_time_travel, {
 		"description": "Time travel through television: while the film plays, the room moves forward through the "
 				+ "TV rooms, oldest set to newest, an era at a time; the film plays on.",
@@ -212,7 +216,7 @@ static func _seat_state(m: Node) -> Dictionary:
 
 static func _sleep_state(m: Node) -> Dictionary:
 	var sleep: Node = m.features.sleep
-	return {"active": bool(sleep.active), "end_of_file": bool(sleep.end_of_file),
+	return {"active": bool(sleep.active), "end_of_file": bool(sleep.end_of_file), "files_left": int(sleep.files_left),
 			"remaining": snappedf(float(sleep.remaining()), 1.0), "status": sleep.status_text(),
 			"then": str(sleep.then)}
 
@@ -564,7 +568,8 @@ func _cmd_time_travel(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 func _cmd_sleep(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 	var m := _main()
 	var sleep: Node = m.features.sleep
-	var was := [bool(sleep.active), bool(sleep.end_of_file), float(sleep.remaining()), str(sleep.then)]
+	var was := [bool(sleep.active), bool(sleep.end_of_file), float(sleep.remaining()), str(sleep.then),
+			int(sleep.files_left)]
 	if not args.has("set") and not args.has("then"):
 		return ctx.fail("give set, then or both")
 	if args.has("then"):
@@ -576,7 +581,7 @@ func _cmd_sleep(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 		"off":
 			sleep.cancel()
 		"end_of_file":
-			sleep.start_end_of_file()
+			sleep.start_end_of_file(clampi(int(args.get("files", 1)), 1, 50))
 		var minutes:
 			sleep.start(float(minutes))
 	_sync_tab()
@@ -588,7 +593,7 @@ func _cmd_sleep(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 		elif not was[0]:
 			sleep.cancel()
 		elif was[1]:
-			sleep.start_end_of_file()
+			sleep.start_end_of_file(int(was[4]))
 		else:
 			sleep.start(maxf(ceilf(was[2] / 60.0), 1.0))
 		_sync_tab()

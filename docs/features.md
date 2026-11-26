@@ -268,7 +268,9 @@ the position is saved for resume. The room and picture stay dim until playback s
 back by then.
 
 - **Choices:** 15, 30, 60 or 90 minutes, or "end of file": the fade runs over the file's last minute and it pauses at
-  the end. While end-of-file is armed, a `--dir` playlist does not go on to the next file.
+  the end. While end-of-file is armed, a `--dir` playlist does not go on to the next file. The assistant can also ask
+  for the end of a number of files, the one playing counted (`sleep_timer` {set: end_of_file, files: 2}, "two
+  episodes"): the playlist plays on until the last of them, whatever play-on is set to. The menu has no row for it.
 - **Then** (the user, 2026-11-08): what happens once the film has paused, said under the choice in the Room tab:
   **Pause the film** (as above), **Close the app**, or **Turn the headset off** (the app closes and asks the system to
   power off, `systemctl poweroff`, which the headset allows without a password; only in the headset). The film's
@@ -280,7 +282,7 @@ back by then.
 - **Room light:** a new shared node, `main.features.room_light` (`scripts/env/room_light.gd`), multiplies the user's
   room light by factors that features set with their own fade (`set_factor(name, value, fade_seconds)`), so the
   sleep timer and #20 never overwrite the user's setting or each other.
-- **API:** `main.features.sleep` (`scripts/comfort/sleep_timer.gd`). `start(minutes)`, `start_end_of_file()`,
+- **API:** `main.features.sleep` (`scripts/comfort/sleep_timer.gd`). `start(minutes)`, `start_end_of_file(files)`, `files_left`,
   `cancel()`, `cycle()` (off, 15, 30, 60, 90, off), `active`, `fading`, `remaining()`, `status_text()` ("sleep in 23
   min"), signals `changed(active, remaining)`, `fade_started`, `slept`.
 - **Overlay:** "sleep in 23 min" on the feature status line (`main.features.status_line()`, which also carries the

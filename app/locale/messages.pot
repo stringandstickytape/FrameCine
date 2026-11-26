@@ -414,6 +414,11 @@ msgstr ""
 msgid "sleep at end of file"
 msgstr ""
 
+#: scripts/comfort/sleep_timer.gd
+#, c-format
+msgid "sleep after %d files"
+msgstr ""
+
 #: scripts/comfort/sleep_timer.gd:136
 #, c-format
 msgid "sleep in %d min"

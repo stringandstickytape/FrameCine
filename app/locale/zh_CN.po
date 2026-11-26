@@ -322,6 +322,9 @@ msgstr "床上"
 msgid "sleep at end of file"
 msgstr "文件结束时睡眠"
 
+msgid "sleep after %d files"
+msgstr "播完 %d 个文件后睡眠"
+
 msgid "sleep in %d min"
 msgstr "%d 分钟后睡眠"
 

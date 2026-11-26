@@ -5,7 +5,9 @@ extends Node
 ## again; the sound level is back for then.
 ##
 ##   start(minutes)       arm the timer (replaces a running one); minutes <= 0 cancels
-##   start_end_of_file()  sleep when the file ends instead of going on to the next (fades over the last minute)
+##   start_end_of_file(files := 1)  sleep when the file ends instead of going on to the next (fades over the last
+##                        minute); files 2 or more: the playlist plays on first, and it is the end of that many
+##                        files, this one counted ("two episodes"); files_left says how many are still to end
 ##   cancel()             disarm, and undo a fade in progress
 ##   cycle()              off -> 15 -> 30 -> 60 -> 90 -> off (one button)
 ##   active, remaining() (seconds until the pause; at the end of the file for end-of-file), fading
@@ -36,6 +38,8 @@ const PICTURE_DIM := 0.25
 var main: Node3D
 var active := false
 var end_of_file := false
+## End-of-file sleep: the files still to end, this one counted (1: this file is the last). 0 when not armed so.
+var files_left := 0
 var fading := false
 var fade_seconds := FADE_SECONDS
 var then := "pause"
@@ -61,7 +65,13 @@ func _ready() -> void:
 			_undo_fade())
 	main.file_opened.connect(func(_p: String) -> void:
 		if fading and not _own:
-			_undo_fade())
+			_undo_fade()
+		# The next of the files counted: at the last one the playlist stops going on.
+		if active and end_of_file and files_left > 1:
+			files_left -= 1
+			main.auto_advance = files_left > 1
+			_prev_left = remaining()
+			changed.emit(true, remaining()))
 
 
 ## What happens once the film has paused: "pause", "close" or "off" (THENS); remembered.
@@ -81,18 +91,21 @@ func start(minutes: float) -> void:
 	_release_advance()
 	active = true
 	end_of_file = false
+	files_left = 0
 	_left = minutes * 60.0
 	main.settings.set_value("sleep", "last_minutes", int(minutes))
 	changed.emit(true, remaining())
 
 
-func start_end_of_file() -> void:
+func start_end_of_file(files := 1) -> void:
 	_undo_fade()
 	active = true
 	end_of_file = true
+	files_left = maxi(files, 1)
 	if _held_advance == null:
 		_held_advance = main.auto_advance
-		main.auto_advance = false
+	# Until the last of them the playlist goes on, whatever play-on is set to; at the last it does not.
+	main.auto_advance = files_left > 1
 	_prev_left = remaining()
 	changed.emit(true, remaining())
 
@@ -101,6 +114,7 @@ func cancel() -> void:
 	var was := active
 	active = false
 	end_of_file = false
+	files_left = 0
 	_undo_fade()
 	_release_advance()
 	if was:
@@ -131,6 +145,8 @@ func remaining() -> float:
 func status_text(localised := false) -> String:
 	if not active:
 		return ""
+	if end_of_file and files_left > 1:
+		return (tr("sleep after %d files") if localised else "sleep after %d files") % files_left
 	if end_of_file:
 		return tr("sleep at end of file") if localised else "sleep at end of file"
 	return (tr("sleep in %d min") if localised else "sleep in %d min") % ceili(_left / 60.0)
@@ -156,6 +172,10 @@ func _process(delta: float) -> void:
 		_left -= delta
 	var playing: bool = main.player.is_playing() and main.player.has_source()
 	var left := remaining()
+	if end_of_file and files_left > 1:
+		# Not the last file yet: nothing to fade.
+		_prev_left = left
+		return
 	if not fading and playing and left <= fade_seconds and (left > 0.0 or not end_of_file):
 		fading = true
 		_fade_t = clampf(fade_seconds - left, 0.0, fade_seconds) if end_of_file else 0.0
@@ -189,6 +209,7 @@ func _sleep() -> void:
 	fading = false
 	active = false
 	end_of_file = false
+	files_left = 0
 	_release_advance()
 	_dimmed = true
 	main.features.resume.save_now()
@@ -239,7 +260,7 @@ func _on_playing_changed(playing: bool) -> void:
 
 ## True while the file's end should not go on to the next file (end-of-file sleep).
 func holds_auto_advance() -> bool:
-	return active and end_of_file
+	return active and end_of_file and files_left <= 1
 
 
 func _unhandled_input(event: InputEvent) -> void:

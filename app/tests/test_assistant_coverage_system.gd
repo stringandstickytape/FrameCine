@@ -270,6 +270,12 @@ func _test_sleep() -> void:
 		_check("sleep_timer: the tab shows 30 min", (room_tab._sleep_status as Label).text.contains("30"))
 	r = await _run_cmd("sleep_timer", {"set": "end_of_file"})
 	_check("sleep_timer: end of file", r["ok"] and sleep.active and sleep.end_of_file)
+	var r2 := await _run_cmd("sleep_timer", {"set": "end_of_file", "files": 2})
+	_check("sleep_timer: after two files (the playlist plays on, nothing held yet)", r2["ok"] and sleep.files_left == 2
+			and main.auto_advance and not sleep.holds_auto_advance() and sleep.status_text() == "sleep after 2 files")
+	main.file_opened.emit(str(main.current_path))
+	_check("sleep_timer: the second file is the last (held now)", sleep.files_left == 1 and not main.auto_advance
+			and sleep.holds_auto_advance() and sleep.status_text() == "sleep at end of file")
 	(r["call"] as DevCommands.Call).undo.call()
 	_check("sleep_timer: undo back to minutes", sleep.active and not sleep.end_of_file)
 	r = await _run_cmd("sleep_timer", {"set": "off"})
