@@ -291,10 +291,10 @@ class GtLiveRig extends Node3D:
 		# 3. Raked Laminated Windscreen Pane (`env_gt_windscreen.gdshader` — wet rain + live wiped dry-arc mask!)
 		var ws_xf: Transform3D = anchors.get("WindscreenAnchor",
 				Transform3D(Basis(Vector3.RIGHT, 0.772), Vector3(0.0, 1.202, -1.780)))
-		# The glass fills the opening the model leaves (1.64 m wide at the scuttle, 1.58 m at the header, 0.84 m up
+		# The glass fills the opening the model leaves (1.60 m wide at the scuttle, 1.38 m at the header: the pillars lean in, 0.84 m up
 		# the slope) and is bowed as a windscreen is: its middle 5 cm ahead of its edges. Until 2026-11-26 it was a
 		# flat rectangle 1.52 m wide, which left a strip with no rain on it at each pillar.
-		var wsq := _windscreen_mesh(1.64, 1.58, 0.84, 0.05)
+		var wsq := _windscreen_mesh(1.60, 1.38, 0.84, 0.05)
 		_windscreen_mat = ShaderMaterial.new()
 		_windscreen_mat.shader = WINDSCREEN_SHADER
 		var ws_mi := MeshInstance3D.new()

@@ -76,12 +76,12 @@ void fragment() {
 
 		// A third of the cells in light rain, nearly all in a storm.
 		float share = mix(0.30, 0.92, smoothstep(0.1, 1.0, rain));
-		float beads = rain_layer(uv, vec2(26.0, 13.0), 0.5 + rain * 1.2, 3.1, share)
-				+ rain_layer(uv + vec2(0.37, 0.19), vec2(44.0, 23.0), 0.8 + rain * 1.6, 11.7, share) * 0.8
-				+ rain_layer(uv + vec2(0.11, 0.63), vec2(78.0, 40.0), 0.3 + rain * 0.6, 23.9, share) * 0.6
-				+ rain_layer(uv + vec2(0.71, 0.05), vec2(130.0, 66.0), 0.2, 41.3, share) * 0.45;
+		float beads = rain_layer(uv, vec2(78.0, 39.0), 0.5 + rain * 1.2, 3.1, share)
+				+ rain_layer(uv + vec2(0.37, 0.19), vec2(132.0, 69.0), 0.8 + rain * 1.6, 11.7, share) * 0.8
+				+ rain_layer(uv + vec2(0.11, 0.63), vec2(234.0, 120.0), 0.3 + rain * 0.6, 23.9, share) * 0.6
+				+ rain_layer(uv + vec2(0.71, 0.05), vec2(300.0, 152.0), 0.2, 41.3, share) * 0.45;
 		// Drops that run: tall thin cells, falling fast.
-		float runs = rain_layer(uv + vec2(0.23, 0.0), vec2(58.0, 5.0), 3.5 + rain * 5.0, 57.1, share * 0.45);
+		float runs = rain_layer(uv + vec2(0.23, 0.0), vec2(150.0, 11.0), 3.5 + rain * 5.0, 57.1, share * 0.45);
 		float drops_vis = clamp(beads + runs * 0.8, 0.0, 1.0) * smoothstep(0.03, 0.3, rain) * (1.0 - cleared * 0.94);
 		float mist_film = (0.16 * rain + 0.05 * wet) * (1.0 - cleared * 0.92);
 

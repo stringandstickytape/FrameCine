@@ -87,6 +87,8 @@ static func spec() -> Dictionary:
 					"description": "several window panes merged into one rain-glass mesh (one draw)"},
 			"pane_salt": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0,
 					"description": "dried sea-salt spray rime near the edges of the window panes"},
+			"pane_drops": {"type": "float", "min": 0.5, "max": 6.0, "default": 1.0,
+					"description": "how many times smaller, and more to the area, the drops on the panes are (a car's glass, seen close: 3)"},
 			"pane_drift": {"type": "float", "min": -2.0, "max": 2.0, "default": 0.0, "live": true,
 					"motion": {"max": 2.0},
 					"description": "how much wind along the glass blows rain streaks aft (bind to journey.speed)"},
@@ -215,6 +217,7 @@ func _build_pane() -> void:
 	_pane_material.set_shader_parameter("pane_size", size)
 	_pane_material.set_shader_parameter("salt", float(params["pane_salt"]))
 	_pane_material.set_shader_parameter("drift", float(params["pane_drift"]))
+	_pane_material.set_shader_parameter("drop_scale", float(params["pane_drops"]))
 	var quad := QuadMesh.new()
 	quad.size = size
 	_pane = MeshInstance3D.new()
@@ -236,6 +239,7 @@ func _build_panes() -> void:
 	_pane_material.shader = PANE_SHADER
 	_pane_material.set_shader_parameter("salt", float(params["pane_salt"]))
 	_pane_material.set_shader_parameter("drift", float(params["pane_drift"]))
+	_pane_material.set_shader_parameter("drop_scale", float(params["pane_drops"]))
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()

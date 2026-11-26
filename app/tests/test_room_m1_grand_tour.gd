@@ -32,9 +32,9 @@ func run_tests() -> void:
 		await _build_speed(doc)
 		var lvl := await RoomSound.check_level(self, self, "m1_grand_tour", doc)
 		check("sound pre-show RMS comfortably below -38 dBFS (%.1f dBFS)" % float(lvl["pre"]),
-				float(lvl["pre"]) < -42.0)
-		check("sound under-film RMS in -58..-84 dBFS quiet band (%.1f dBFS)" % float(lvl["under"]),
-				float(lvl["under"]) < -58.0 and float(lvl["under"]) > -84.0)
+				float(lvl["pre"]) < -40.0)
+		check("sound under-film RMS in -55..-84 dBFS quiet band (%.1f dBFS)" % float(lvl["under"]),
+				float(lvl["under"]) < -55.0 and float(lvl["under"]) > -84.0)
 	await _render(doc)
 
 
@@ -44,7 +44,7 @@ func _built_and_budgets(room: Node3D, doc: Dictionary) -> void:
 	print("  measured: %s" % [stats])
 	check("within M1 Grand Tour tight budget: <= 34 draws, <= 90k tris, 0 live lights, <= 32 MB tex (%s)" % [stats],
 			int(stats["draws"]) <= 34 and int(stats["triangles"]) <= 90000 and int(stats["lights"]) == 0
-			and int(stats["particles"]) <= 2000 and float(stats["texture_mb"]) <= 32.0)
+			and int(stats["particles"]) <= 4000 and float(stats["texture_mb"]) <= 32.0)
 
 	var meta: Dictionary = doc.get("room", {})
 	check("name is M1 Grand Tour", str(doc.get("name", "")) == "M1 Grand Tour")

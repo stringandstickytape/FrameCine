@@ -16,6 +16,9 @@ uniform float opacity = 0.55;
 // Dried sea-salt spray rime near window seals (0..1) and sideways wind drift blowing rain streaks aft (-2..2).
 uniform float salt = 0.0;
 uniform float drift = 0.0;
+// How many times smaller (and so more to the area) the drops are than the default: a car's glass is seen from
+// half a metre, a hall's window from across the room.
+uniform float drop_scale = 1.0;
 
 #include "res://shaders/env_spill.gdshaderinc"
 
@@ -93,25 +96,26 @@ vec2 runners(vec2 m, float width, float amount, float t, float span_y, float see
 }
 
 void fragment() {
-	vec2 m = vec2(UV.x, 1.0 - UV.y) * p_size;
+	vec2 m0 = vec2(UV.x, 1.0 - UV.y) * p_size;
+	vec2 m = m0 * drop_scale;
 	float present = clamp(max(rain, wet * 0.7), 0.0, 1.0);
 	float marine = step(0.001, salt);
 	vec2 a = beads(m, 0.024, present * mix(0.5, 0.28, marine), TIME, p_seed);
 	vec2 b = beads(m + 0.37, 0.048, present * mix(0.35, 0.2, marine), TIME * 0.8, 9.0 + p_seed);
 	// Wind-driven sideways shear blows rain streaks bow-to-stern while the cabin moves.
 	vec2 mr = vec2(m.x + m.y * drift * p_aft * 0.42, m.y);
-	vec2 r = runners(mr, 0.05, clamp(rain, 0.0, 1.0) * 0.55, TIME, p_size.y, p_seed);
+	vec2 r = runners(mr, 0.05, clamp(rain, 0.0, 1.0) * 0.55, TIME, p_size.y * drop_scale, p_seed);
 	float mask = max(max(a.y, b.y), r.y);
 	float spot = max(max(a.x * a.y, b.x * b.y), r.x);
 	// Dried sea-salt spray rime clinging near the rubber gaskets and bottom sills, keeping centre glass clear.
 	float salt_mask = 0.0;
 	if (salt > 0.001) {
-		float edge_d = min(min(m.x, p_size.x - m.x), min(m.y, p_size.y - m.y));
+		float edge_d = min(min(m0.x, p_size.x - m0.x), min(m0.y, p_size.y - m0.y));
 		float sill_weight = mix(0.55, 1.0, smoothstep(0.45, 0.0, UV.y));
 		float rim_band = smoothstep(0.16, 0.0, edge_d) * sill_weight;
-		float n_rime = pane_noise(m * 16.0 + vec2(p_seed, p_seed * 0.7)) * 0.6
-				+ pane_noise(m * 38.0 + vec2(p_seed * 1.9, 3.0)) * 0.4;
-		float n_streak = pane_noise(vec2(m.x * 3.5 + m.y * p_aft * 1.4, m.y * 20.0) + p_seed);
+		float n_rime = pane_noise(m0 * 16.0 + vec2(p_seed, p_seed * 0.7)) * 0.6
+				+ pane_noise(m0 * 38.0 + vec2(p_seed * 1.9, 3.0)) * 0.4;
+		float n_streak = pane_noise(vec2(m0.x * 3.5 + m0.y * p_aft * 1.4, m0.y * 20.0) + p_seed);
 		salt_mask = salt * clamp(rim_band * smoothstep(0.28, 0.78, n_rime) * 0.95
 				+ smoothstep(0.76, 0.96, n_streak) * 0.09, 0.0, 1.0);
 	}
