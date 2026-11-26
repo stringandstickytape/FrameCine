@@ -125,7 +125,9 @@ void fragment() {
 	float night_fac = 1.0 - smoothstep(0.15, 0.65, day_level);
 	if (v_urban > 0.05 && night_fac > 0.05) {
 		float spark = smoothstep(0.68, 0.92, vnoise(wp * 0.095)) * smoothstep(32.0, 75.0, abs(v_world_xz.x));
-		lit += vec3(1.0, 0.64, 0.26) * v_urban * night_fac * (0.08 + 0.55 * spark);
+		// Lights only, and only away from the road: until 2026-11-27 all the land of a town also glowed amber (0.08),
+		// so the verge beside the car was lit brown with black trees on it.
+		lit += vec3(1.0, 0.64, 0.26) * v_urban * night_fac * 0.55 * spark;
 	}
 
 	// Mist lies in the river valleys; the weather's fog over all.
