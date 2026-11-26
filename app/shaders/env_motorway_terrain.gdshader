@@ -118,7 +118,8 @@ void fragment() {
 	vec3 norm = normalize(vec3(-v_slope * 0.8, 1.0, 0.0));
 	float ndl = max(dot(norm, normalize(sun_dir)), 0.0);
 	vec3 amb = mix(sky_low, sky_top, 0.45) * mw_light(day_level) + vec3(0.24, 0.28, 0.40) * lightning * 0.9;
-	vec3 lit = col * (amb + sun_col * ndl * mw_light(day_level));
+	// 0.7: grass and crops under a full sun and sky came out paler than the trees that stand on them.
+	vec3 lit = col * (amb + sun_col * ndl * mw_light(day_level)) * 0.7;
 
 	// A town's lights after dark, where the route's data has one.
 	float night_fac = 1.0 - smoothstep(0.15, 0.65, day_level);

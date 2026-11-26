@@ -25,7 +25,14 @@ void vertex() {
 	float sx = length(inst[0].xyz);
 	float sy = length(inst[1].xyz);
 	vec3 centre = (VIEW_MATRIX * (room_xf * vec4(origin, 1.0))).xyz;
-	VERTEX = centre + vec3(VERTEX.x * sx, VERTEX.y * sy, 0.0);
+	// Brought towards the eye by its own size, so the lamp's housing and the vehicle it is on do not cut a corner
+	// out of it (the quad went through them); then fitted into the distance as they are (mw_fit), its size on the
+	// eye kept.
+	float far = length(centre);
+	vec3 nearer = centre * (max(far - max(sx, sy) * 0.75, far * 0.5) / max(far, 0.001));
+	vec3 fitted = mw_fit(nearer);
+	float k = length(fitted) / max(far, 0.001);
+	VERTEX = fitted + vec3(VERTEX.x * sx, VERTEX.y * sy, 0.0) * k;
 }
 
 void fragment() {

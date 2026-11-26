@@ -83,8 +83,8 @@ void fragment() {
 		// carriageway shows in them after dark.
 		float ahead = -v_road.y;
 		if (headlight_level > 0.01 && ahead > 1.5) {
-			float across = v_road.x / (3.5 + ahead * 0.16);
-			float beam = exp(-across * across) * exp(-ahead * 0.024) * smoothstep(1.5, 5.5, ahead);
+			float across = v_road.x / (1.6 + ahead * 0.14);
+			float beam = exp(-across * across) * exp(-ahead * 0.024) * smoothstep(4.0, 12.0, ahead);
 			col += v_col * vec3(0.92, 0.96, 1.0) * beam * headlight_level * 0.8;
 		}
 	}

@@ -972,6 +972,13 @@ func ground_y(s_m: float, x: float) -> float:
 	return LAND_Y + lerpf(ya, yb, (xc - xs[j]) / (xs[j + 1] - xs[j]))
 
 
+## Where a thing `width` wide stands with none of its foot in the air: the lowest ground under it across the slope
+## (a cut-out tree's foot is level, and on a cutting's side one end of it hung over the grass).
+func _foot(s_m: float, x: float, width: float) -> float:
+	var half := width * 0.4
+	return minf(ground_y(s_m, x), minf(ground_y(s_m, x - half), ground_y(s_m, x + half)))
+
+
 ## The road's profile now: its bend and rise at every slot, near and far, as the shaders read them.
 func _rebuild_profile() -> void:
 	var step_z := Z_SPAN / float(CURVE_SLOTS - 1)
@@ -1755,7 +1762,7 @@ func _place_trees() -> void:
 			if h1 < clampf(0.76 + belt * 0.22, 0.0, 0.98):
 				var hx := (-14.8 - h2 * 3.8) if side == 0 else (25.4 + h2 * 4.2)
 				if side == 1 or -hx > keep_clear:
-					_tree(hx, ground_y(s_t, hx) - 0.12, z + (h1 - 0.5) * 5.5, 5.8 + h2 * 3.0, 3.6 + h3 * 2.2,
+					_tree(hx, _foot(s_t, hx, 5.8 + h2 * 3.0) - 0.12, z + (h1 - 0.5) * 5.5, 5.8 + h2 * 3.0, 3.6 + h3 * 2.2,
 							8 + (absi(cell * 7 + side * 3) % 8), h1 * TAU, 0.78 + h2 * 0.26)
 			# The belt on the bank (oak, ash, beech, birch, sycamore, pine).
 			for fi in (2 if belt > 0.68 else 1):
@@ -1769,7 +1776,7 @@ func _place_trees() -> void:
 					continue
 				var slot := absi(cell * 11 + fi * 5 + side * 3) % 8
 				var th := 8.8 + hf2 * 7.8
-				_tree(tx, ground_y(s_t, tx) - 0.2, z + (hf - 0.5) * 6.8, th * (0.58 if slot == 7 else 0.88), th, slot,
+				_tree(tx, _foot(s_t, tx, th * 0.5) - 0.2, z + (hf - 0.5) * 6.8, th * (0.58 if slot == 7 else 0.88), th, slot,
 						hf2 * TAU, 0.76 + hf * 0.28)
 			# The woods behind.
 			for bi in (2 if (belt > 0.58 or wood >= 4) else 1) + (1 if wood >= 8 else 0):
@@ -1783,7 +1790,7 @@ func _place_trees() -> void:
 					continue
 				var slot := absi(cell * 13 + bi * 7 + side * 5) % 8
 				var bh := 10.5 + hb2 * 9.0
-				_tree(bx, ground_y(s_t, bx) - 0.25, z + (hb - 0.5) * 7.5, bh * (0.58 if slot == 7 else 0.90), bh, slot,
+				_tree(bx, _foot(s_t, bx, bh * 0.5) - 0.25, z + (hb - 0.5) * 7.5, bh * (0.58 if slot == 7 else 0.90), bh, slot,
 						hb2 * TAU, 0.72 + hb * 0.28)
 	_trees_mm.visible_instance_count = _tree_i
 	_trees_mat.set_shader_parameter("scroll", 0.0)
