@@ -160,6 +160,10 @@ func set_enabled(on: bool) -> void:
 	main.settings.set_value("companion", "enabled", true if on else null)
 	if on:
 		status = "idle"
+		# Switching it on is choosing it for the voice, as opening an agent is (local_agents.gd): a dev link or an
+		# assistant that is only listening took every press otherwise (the user, in the headset, 2026-11-27).
+		# "Voice goes to" changes it back.
+		main.settings.set_value("assistant", "voice_to", "companion")
 		_catch_up()
 		# The file open now gets its companion.
 		if str(main.current_path) != "":
