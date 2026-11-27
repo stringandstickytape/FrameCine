@@ -1,0 +1,15 @@
+[Script Info]
+Title: The Allotment
+ScriptType: v4.00+
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour
+Style: Default,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000
+Style: Margery,Arial,20,&H0000FFFF,&H000000FF,&H00000000,&H00000000
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:02.00,Margery,,0,0,0,,Yellow by its style
+Dialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,{\c&HFFFF00&}- Cyan by an override\N{\1c&H00FF00&}- green by another
+Dialogue: 0,0:00:05.00,0:00:06.00,Margery,,0,0,0,,{\i1}Yellow{\i0}, then {\c&HFFFFFF&}white,{\r} yellow again
+Dialogue: 0,0:00:07.00,0:00:08.00,Default,,0,0,0,,Plain white

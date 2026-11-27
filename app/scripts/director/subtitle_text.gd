@@ -3,7 +3,10 @@ extends RefCounted
 ## Subtitle files as plain lines for director mode (docs/director.md): SubRip (.srt), WebVTT (.vtt) and ASS / SSA
 ## (.ass, .ssa). parse(text, ext) -> [{start, end, text}], sorted by start; markup removed (ASS override tags, \N,
 ## HTML-style tags), lines joined with "\n". No engine needed: the fallback when the engine has no whole-track dump.
+## A line whose text is coloured (speakers, subtitle_colours.gd) also has "markup": its colours as canonical
+## <font color="#rrggbb"> tags, for the companion; "text" never holds them.
 
+const Colours := preload("res://scripts/director/subtitle_colours.gd")
 const EXTENSIONS: Array[String] = ["srt", "vtt", "ass", "ssa"]
 
 
@@ -48,8 +51,16 @@ static func _parse_cues(t: String) -> Array[Dictionary]:
 		var body := "\n".join(lines.slice(i + 1))
 		var plain := strip_markup(body)
 		if plain != "":
-			out.append({"start": start, "end": end, "text": plain})
+			out.append(_with_markup({"start": start, "end": end, "text": plain}, Colours.segments(body)))
 	return out
+
+
+## Adds "markup" (the cue's colours as canonical font tags, subtitle_colours.gd) when the cue has any.
+static func _with_markup(line: Dictionary, segs: Array) -> Dictionary:
+	var m := Colours.to_markup(segs)
+	if m != "":
+		line["markup"] = m
+	return line
 
 
 ## ASS / SSA: the [Events] section's Dialogue lines, in the order its Format line gives.
@@ -58,6 +69,7 @@ static func _parse_ass(t: String) -> Array[Dictionary]:
 	var fields: PackedStringArray = ["layer", "start", "end", "style", "name", "marginl", "marginr", "marginv",
 			"effect", "text"]
 	var in_events := false
+	var styles := Colours.style_colours(t)
 	for raw in t.split("\n"):
 		var line := raw.strip_edges()
 		if line.begins_with("["):
@@ -79,7 +91,9 @@ static func _parse_ass(t: String) -> Array[Dictionary]:
 		var end := _time(parts[fields.find("end")])
 		var plain := strip_markup(parts[fields.find("text")])
 		if start >= 0.0 and plain != "":
-			out.append({"start": start, "end": end, "text": plain})
+			var style := parts[fields.find("style")].strip_edges().to_lower() if fields.has("style") else ""
+			out.append(_with_markup({"start": start, "end": end, "text": plain},
+					Colours.segments(parts[fields.find("text")], str(styles.get(style, "")))))
 	return out
 
 

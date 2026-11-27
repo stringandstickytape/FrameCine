@@ -31,7 +31,8 @@ a clock the test drives.
 
 - **`companion_subtitles.gd`** reads SRT, WebVTT and ASS/SSA into cues `{start, end, text}`. It strips tags, decodes
   entities and merges a repeated line into one cue. `chunk(from, to)` gives the lines as the prompt shows them,
-  `[HH:MM:SS.s] text`. `gaps(min)` gives the silences, which the scheduler uses.
+  `[HH:MM:SS.s] text`, with a speaker label from the subtitles' colours when there are any ("Speakers by colour",
+  below). `gaps(min)` gives the silences, which the scheduler uses.
 - **`companion_lines.gd`** parses and checks one output line: `remark`, `reply`, `lookup`, `memory` or `none`. A bad
   line comes back as `malformed`. The session drops it and counts it. Nothing in it throws.
 - **`companion_provider.gd`** is the interface (below). **`companion_provider_claude.gd`** is the Claude Messages API.
@@ -143,7 +144,7 @@ offer. There is no retry inside a provider. To add a vendor, extend `companion_p
 ## In the player
 
 `companion.gd` is the feature node (`main.features.companion`, made by `scripts/play/features.gd`). Its settings are
-the `[companion]` section: `enabled` (false), `chattiness` ("talkative"), `display` ("panel": the chat panel, below; or "toasts"), `companion_provider`, `_model`, `_effort`,
+the `[companion]` section: `enabled` (false), `chattiness` ("talkative"), `whole_programme` (false), `display` ("panel": the chat panel, below; or "toasts"), `companion_provider`, `_model`, `_effort`,
 the same for `notes_` and `lookup_` ("anthropic", "anthropic" and "openai"; model "" is the provider's default;
 effort "low"), `credit_anthropic`, `credit_openai` (dollars a month for the usage display; 0 shows none) and
 `refused_key` (a hash that marks a key the provider refused; never the key). Off, the node only registers its
@@ -164,6 +165,34 @@ commands: no objects, no files, no network.
   inside the file (the engine reads the whole file for it: 8 s for 800 MB, more over a share) or a subtitle file the
   engine loaded, else subtitle files next to a local video. The track is the one shown, else the first text track.
   The engine already gives what the companion needs: nothing more is asked of it. Bitmap tracks have no text.
+- **Speakers by colour.** Many subtitle files (British broadcast ones above all) colour each speaker's lines. The
+  colours are carried to the model as a hint (`scripts/director/subtitle_colours.gd`): SubRip `<font color>` (hex,
+  short hex or a name), WebVTT `<c.yellow>` classes, ASS `\c` / `\1c` overrides and `\r`, and an ASS line's style
+  colour. The director's lines keep a `markup` field (canonical `<font color="#rrggbb">` tags) beside `text` and
+  `norm`, which never hold it, so search is unchanged; `lines_to_srt` writes the markup when it holds the same words
+  as the text. The engine's dump gives SubRip colours, from an external file and from a track in the film alike, as
+  ASS overrides in each line's `ass` field (`text` is plain; checked with the WSL engine, 2026-11-27), so both are
+  covered; ASS style colours of an engine track only for the track shown and only when `get_subtitle_header()` has
+  them (an external ASS file: yes; an ASS track inside the film read before playing: the header came back empty).
+  `chunk()` labels each part of a cue `(yellow) ...`, `(white) one / (cyan) two`: white, yellow, cyan, green,
+  magenta, red and blue by name, any other colour `colour-1`, `colour-2` in order of first appearance, uncoloured
+  text white. A file with no colours, or one colour throughout, gets no labels: its output is as before. The labels
+  are in `chunk()` only; cue text, merging, `gaps()` and every time are as without them. The prompt tells the model
+  what the labels mean and never to mention them.
+- **The whole programme** (`[companion] whole_programme`, false; System, Companion, "Give it the whole script
+  first"). The system prompt's last section, `--- THE WHOLE PROGRAMME ---` / `{{whole_programme}}`, comes after
+  EARLIER VIEWINGS so that everything before it is byte-identical in both modes. Off, it holds one line
+  (`WHOLE_PROGRAMME_OFF`); on, `app/companion/whole_programme.txt` (what the viewer chose, what may and may not be
+  done with it) and then every cue in `chunk()` format with the speaker labels (`whole_programme_text()`). The two
+  sentences near the top about subtitles a little ahead and the spoiler rule point to that section; nothing else in
+  the prompt changes. Turns are unchanged: the planner sends chunks as before, and a remark's `at` must still be
+  within the cues sent. The setting applies from the next programme (a new system text mid-thread would throw the
+  cached thread away): `whole_programme_pending()`, `companion_status` `whole_programme_pending` and the section's
+  status line say so. The session log records `whole_programme: true|false`. Cost: the system text is one block, the
+  provider caches it (Claude an hour, OpenAI twelve); for a 550-cue episode the script is about 36,000
+  characters (some 65 a cue with its time and label), so at 3.5 characters a token the first call writes roughly
+  14,000 tokens to the cache instead of about 3,500 (the prompt and notes alone), and each later call reads those
+  14,000 back from it, besides the thread.
 - **Programme details** (`companion_programme.gd`): the library's identification (`LibraryIndex.details_for`, the
   same as the overlay's title), else the file name cleaned up, saying that it is all that is known. Never a cast, a
   year or a writer that no file gives. The NFO's plot is left out: it can spoil.

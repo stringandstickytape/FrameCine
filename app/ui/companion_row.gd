@@ -1,8 +1,9 @@
 extends VBoxContainer
 
 ## The System tab's "Companion" section (docs/companion.md; scripts/companion/companion.gd): on or off (marked
-## experimental); the chattiness; for each job (remarks and replies, notes after a programme, looking things up) its
-## provider, model and thinking level, from the provider's own lists; where it shows (a panel beside the screen or
+## experimental); the chattiness; Give it the whole script first ([companion] whole_programme: from the next
+## programme, which the status line says when it is changed during one); for each job (remarks and replies, notes
+## after a programme, looking things up) its provider, model and thinking level, from the provider's own lists; where it shows (a panel beside the screen or
 ## toasts) with Show the panel after the panel's Hide (a provider whose code is not in this build
 ## shows as unavailable); the key status per provider with Clear (keys are set from the PC companion app); this
 ## month's use per provider against its monthly credit; Notes: every notes file with its notes, a Delete on each note
@@ -28,6 +29,7 @@ var _toggle: Button
 var _body: VBoxContainer
 var _status: Label
 var _chattiness: HFlowContainer
+var _whole: Button
 var _display: HFlowContainer
 var _show_panel: Button
 var _jobs_box: VBoxContainer
@@ -66,6 +68,11 @@ func bind(p_app: Node) -> void:
 		if companion != null:
 			companion.set_chattiness(companion.CHATTINESS[i]))
 	_body.add_child(W.hbox([W.label("Chattiness"), _chattiness]))
+	_whole = W.toggle("Give it the whole script first", func(on: bool) -> void:
+		if companion != null:
+			companion.set_setting("whole_programme", on))
+	_body.add_child(W.hbox([_whole]))
+	_body.add_child(W.help("It knows what is coming, as you do. Uses more of your credit."))
 	_display = W.choices(DISPLAY_WORDS, func(i: int) -> void:
 		if companion != null:
 			companion.set_setting("display", companion.DISPLAYS[i]))
@@ -127,6 +134,7 @@ func refresh() -> void:
 	if not on:
 		return
 	W.set_choice(_chattiness, companion.CHATTINESS.find(companion.chattiness))
+	W.set_on(_whole, bool(companion.setting("whole_programme")))
 	W.set_choice(_display, companion.DISPLAYS.find(companion.display()))
 	_show_panel.visible = companion.display() == "panel" and bool(companion.panel_hidden)
 	_draw_status()
@@ -145,6 +153,10 @@ func _draw_status() -> void:
 		"no_key": tr("No API key for the chosen provider."), "refused": tr("The API key was refused."),
 		"unavailable": tr("The chosen provider isn't in this version."), "stopped": tr("Stopped for this programme.")}
 	_status.text = str(words.get(companion.status, ""))
+	if companion.whole_programme_pending():
+		_status.text += " " + (tr("It gets the whole script from the next programme.")
+				if bool(companion.setting("whole_programme")) else tr("It stops getting the whole script from the next "
+				+ "programme."))
 
 
 func _clear(box: Node) -> void:

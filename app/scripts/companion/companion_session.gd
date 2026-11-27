@@ -14,7 +14,8 @@ extends RefCounted
 ##   cache away, so a change applies from the next programme. Chattiness can change at any time.
 ##       optional: ledger, log_dir, session_id, unix_clock: Callable -> Unix seconds,
 ##                 programme_info: {show_key, show_title, title, episode_key, series, episode, programme (the
-##                 programme details text as given to the model), duration}, copied into the log as it is})
+##                 programme details text as given to the model), duration, whole_programme (the model was given
+##                 the whole script first)}, copied into the log as it is})
 ##   s.tick(position_s, playing)      every frame or so (also polls the provider; a jump of more than SEEK_DETECT
 ##                                    from where the clock says the film should be counts as a seek)
 ##   s.seek(position_s)
@@ -26,8 +27,8 @@ extends RefCounted
 ## The log (one JSON file per session, user://companion/sessions/<id>.json, rewritten after every response, every
 ## viewer event and at stop; the memory code reads it and sets wrapped_up):
 ##   {id, started, ended (0 until a clean stop), wrapped_up: false, show_key, show_title, title, episode_key, series,
-##    episode, programme, duration (from programme_info), position (furthest film seconds), provider, model, effort,
-##    stats, events: [{type, at (film seconds), ...}]}
+##    episode, programme, duration, whole_programme (from programme_info; false when not given), position (furthest
+##    film seconds), provider, model, effort, stats, events: [{type, at (film seconds), ...}]}
 ##   events: remark {id, text, shown (false when dropped: why says spoiler, quiet, late, duplicate, overlap,
 ##   crowded, seek, dismissed or withdrawn), shown_at}; viewer {text}; reply {text}; lookup {question};
 ##   lookup_answer {question, answer}; feedback {kind, id, text}; memory_saved {file, id, text}; and, for the
@@ -162,7 +163,7 @@ func _init(opts: Dictionary) -> void:
 	var info: Dictionary = opts.get("programme_info", {})
 	_log = {"id": session_id, "started": float(unix_clock.call()), "ended": 0.0, "wrapped_up": false,
 		"show_key": "", "show_title": "", "title": "", "episode_key": "", "series": -1, "episode": -1,
-		"programme": "", "position": 0.0, "duration": 0.0}
+		"programme": "", "position": 0.0, "duration": 0.0, "whole_programme": false}
 	for k: String in info:
 		_log[k] = info[k]
 	_log["position"] = 0.0

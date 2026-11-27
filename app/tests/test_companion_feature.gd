@@ -7,7 +7,8 @@ extends SceneTree
 ## notice; a session starts from the subtitle file and a remark is shown at its time, placed clear of the screen's
 ## picture; seek; the voice route (only under its rule, the existing routes unchanged), pause and resume, the
 ## transcript; stop runs the wrap-up through the notes job and marks the log; an auth refusal; the factory's
-## lookups; the programme details; the Notes view lists and deletes; every companion command.
+## lookups; the programme details; the Notes view lists and deletes; every companion command; the whole programme
+## mode (its system text both ways, its setting, command and mid-programme note).
 ## godot --headless --xr-mode off --path app --script res://tests/test_companion_feature.gd
 
 const DevCommands := preload("res://scripts/dev/dev_commands.gd")
@@ -137,6 +138,7 @@ func _run() -> void:
 	await _test_commands()
 	await _test_switched_off()
 	await _test_auth()
+	await _test_whole_programme()
 
 	Jobs.test_factory = Callable()
 	Transcriber.backend = null
@@ -530,6 +532,77 @@ func _test_auth() -> void:
 	_check("factory: a lookup with its key", l != null and l.has_method("ask"))
 	Keys.clear("openai")
 	Keys.clear("anthropic")
+
+
+## "Knows the whole programme": off, the last section says the script is not given; switched on mid-programme, the
+## status says it applies from the next; the next programme's system text holds every cue, and everything before
+## the last section is byte-identical to the off text; the log says which; the command and its undo.
+func _test_whole_programme() -> void:
+	Keys.set_key("anthropic", "sk-test-0123456789abcdef-WHOL")
+	companion_fake.responder = func(_req: Dictionary) -> Dictionary:
+		return {"lines": ["{\"type\":\"none\"}"], "first_ms": 0, "tail_ms": 0}
+	Jobs.test_factory = func(job: String) -> Object:
+		return companion_fake if job == "companion" else notes_fake if job == "notes" else null
+	var mark := "\n--- THE WHOLE PROGRAMME ---\n"
+	var sys_off := await _whole_run()
+	_check("whole off: the default, and the last section says it is not given", not bool(comp.setting(
+			"whole_programme")) and sys_off.ends_with(mark + Companion.WHOLE_PROGRAMME_OFF + "\n")
+			and sys_off.count(mark) == 1)
+	_check("whole off: the log says so", comp.session != null and comp.session._log.get("whole_programme") == false)
+	var r := await DevCommands.execute("companion_settings", {"whole_programme": true}, true)
+	_check("companion_settings whole_programme: applied, pending in this programme", r["ok"]
+			and bool(comp.setting("whole_programme")) and r["result"]["whole_programme"] == true
+			and r["result"]["whole_programme_pending"] == true)
+	var row: Node = main.ui.ui.system.companion_row if main.ui != null else null
+	if row != null:
+		row.refresh()
+		_check("the status line says it applies from the next programme (%s)" % row._status.text,
+				row._status.text.contains("from the next programme") and row._whole.button_pressed)
+	main.close_media()
+	await _frames(2)
+	var sys_on := await _whole_run()
+	# The notes differ between the two runs (the first one's wrap-up wrote some): the instructions are the same.
+	var digest := "--- NOTES ABOUT THE VIEWER ---"
+	_check("whole on: the instructions as in the run with it off", sys_on.find(digest) > 0
+			and sys_on.substr(0, sys_on.find(digest)) == sys_off.substr(0, sys_off.find(digest)))
+	var template := FileAccess.get_file_as_string(Companion.SYSTEM_PROMPT)
+	var parts := {"viewer_memory": "v", "show_memory": "s", "episode_digest": "e"}
+	var off_text := Companion.fill_prompt(template, parts, {"programme": "p"})
+	var on_text := Companion.fill_prompt(template, parts, {"programme": "p"},
+			Companion.whole_programme_text("intro", comp.session.subtitles))
+	_check("whole on: with the same notes, everything before the last section byte-identical to off",
+			on_text.find(mark) > 0 and on_text.substr(0, on_text.find(mark)) == off_text.substr(0, off_text.find(mark))
+			and on_text.length() > off_text.length() + 1000)
+	var subs: Object = comp.session.subtitles if comp.session != null else null
+	_check("whole on: the paragraph, then every cue in chunk() format", subs != null
+			and sys_on.contains("you know what is coming") and sys_on.contains(subs.chunk(-INF, INF))
+			and sys_on.contains("[00:00:0") and not sys_on.contains(Companion.WHOLE_PROGRAMME_OFF))
+	_check("whole on: the log says so, not pending", comp.session != null
+			and comp.session._log.get("whole_programme") == true and not comp.whole_programme_pending())
+	(r["call"] as DevCommands.Call).undo.call()
+	_check("companion_settings whole_programme: undo (off again, pending)", not bool(comp.setting("whole_programme"))
+			and comp.whole_programme_pending() and main.settings.get_value("companion", "whole_programme", null)
+			== null)
+	var st := await DevCommands.execute("companion_status", {}, true)
+	_check("companion_status reports it", st["ok"] and st["result"]["whole_programme"] == false)
+	main.close_media()
+	await _frames(5)
+	Jobs.test_factory = Callable()
+	Keys.clear("anthropic")
+
+
+## Opens the video, waits for the session's first call, and gives that call's system text.
+func _whole_run() -> String:
+	var before := companion_fake.requests.size()
+	pos = 5.0
+	main.open_path(video)
+	for i in 120:
+		await process_frame
+		if comp.status == "running" and companion_fake.requests.size() > before:
+			break
+	if companion_fake.requests.size() <= before:
+		return ""
+	return "\n".join(companion_fake.requests[before]["system"])
 
 
 # --- Helpers ------------------------------------------------------------------------------------------------------
