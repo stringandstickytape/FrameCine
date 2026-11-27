@@ -337,6 +337,72 @@ msgstr "声音和房间在一分钟内渐弱，影片暂停并记住位置，然
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr "声音和房间在一分钟内渐弱，然后影片暂停并记住位置；房间保持昏暗，直到你再次播放。"
 
+msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
+msgstr "观影伙伴需要 %s 的 API 密钥。请在电脑端伴侣应用的“API 密钥”一栏中设置。"
+
+msgid "The companion can't use %s in this version of the app."
+msgstr "此版本的应用中，观影伙伴无法使用 %s。"
+
+msgid "The companion is off: the %s API key was refused. Set a new one in the PC companion app, in its \"API keys\" group."
+msgstr "观影伙伴已停用：%s 的 API 密钥被拒绝。请在电脑端伴侣应用的“API 密钥”一栏中重新设置。"
+
+msgid "The companion needs subtitles it can read: none found for this file"
+msgstr "观影伙伴需要可读取的字幕：此文件没有找到"
+
+msgid "Sources: %s"
+msgstr "来源：%s"
+
+msgid "The companion didn't hear anything: hold B and speak."
+msgstr "观影伙伴没有听到声音：请按住 B 键说话。"
+
+msgid "Speech to text isn't working on the headset, so the companion heard nothing"
+msgstr "头显上的语音转文字无法工作，观影伙伴没有听到内容"
+
+msgid "The companion couldn't make out what you said."
+msgstr "观影伙伴没有听清你说的话。"
+
+msgid "not set"
+msgstr "未设置"
+
+msgid "set"
+msgstr "已设置"
+
+msgid "unknown provider"
+msgstr "未知的服务商"
+
+msgid "the key is empty"
+msgstr "密钥为空"
+
+msgid "the key is longer than 512 characters"
+msgstr "密钥超过 512 个字符"
+
+msgid "the key has characters outside printable ASCII"
+msgstr "密钥含有可打印 ASCII 以外的字符"
+
+msgid "the key could not be written on the headset"
+msgstr "无法在头显上写入密钥"
+
+msgid "About you"
+msgstr "关于你"
+
+msgid "Couldn't find that out."
+msgstr "没能查到。"
+
+msgid "Looking that up…"
+msgstr "正在查找…"
+
+msgid "The companion couldn't answer just now."
+msgstr "观影伙伴刚才无法回答。"
+
+msgid "The companion is off: the service stopped accepting its requests."
+msgstr "观影伙伴已停用：服务不再接受它的请求。"
+
+msgid "The companion is off: the API key was refused."
+msgstr "观影伙伴已停用：API 密钥被拒绝。"
+
+msgid "The companion is off: this month's credit is used up."
+msgstr "观影伙伴已停用：本月额度已用完。"
+
 msgid "Dim during the film"
 msgstr "放映时调暗"
 
@@ -1001,6 +1067,9 @@ msgstr "开发连接"
 msgid "%s on this headset"
 msgstr "此头显上的 %s"
 
+msgid "Companion"
+msgstr "观影伙伴"
+
 msgid "%s, paired %s"
 msgstr "%s，配对于 %s"
 
@@ -1027,6 +1096,123 @@ msgstr "复制和下载到片库、位置和已保存的主机。它永远看不
 
 msgid "Starts, stops, shows and hides Android apps and the agents on this headset."
 msgstr "启动、停止、显示和隐藏此头显上的安卓应用和代理。"
+
+msgid "Companion (experimental)"
+msgstr "观影伙伴（实验性）"
+
+msgid "Watches with you and remarks in small notes beside the screen, from the subtitles. Hold B to talk to it."
+msgstr "陪你一起看，根据字幕在屏幕旁用小字条发表看法。按住 B 键可以和它说话。"
+
+msgid "Chattiness"
+msgstr "话多少"
+
+msgid "API keys are set from the PC companion app, in its \"API keys\" group."
+msgstr "API 密钥在电脑端伴侣应用的“API 密钥”一栏中设置。"
+
+msgid "Monthly credit, %s"
+msgstr "每月额度，%s"
+
+msgid "not shown"
+msgstr "不显示"
+
+msgid "Notes"
+msgstr "笔记"
+
+msgid "Notes can hold personal things you asked the companion to remember."
+msgstr "笔记中可能有你让观影伙伴记住的个人信息。"
+
+msgid "They are kept in plain files on this headset, with logs of what you said to it."
+msgstr "它们以普通文件保存在这台头显上，同时保存你对它说过的话的记录。"
+
+msgid "Your notes, the subtitles and your questions go to the model provider you chose."
+msgstr "你的笔记、字幕和你的问题会发送给你选择的模型服务商。"
+
+msgid "Deleting here does not recall what was already sent."
+msgstr "在这里删除不会收回已经发送的内容。"
+
+msgid "Waiting for a programme with subtitles."
+msgstr "正在等待有字幕的节目。"
+
+msgid "Reading the subtitles..."
+msgstr "正在读取字幕..."
+
+msgid "Watching with you."
+msgstr "正在陪你观看。"
+
+msgid "No subtitles it can read for this file."
+msgstr "此文件没有它能读取的字幕。"
+
+msgid "No API key for the chosen provider."
+msgstr "所选服务商没有 API 密钥。"
+
+msgid "The API key was refused."
+msgstr "API 密钥被拒绝。"
+
+msgid "The chosen provider isn't in this version."
+msgstr "此版本不包含所选的服务商。"
+
+msgid "Stopped for this programme."
+msgstr "本节目已停止。"
+
+msgid "Provider"
+msgstr "服务商"
+
+msgid "Unavailable: this version has no code for this provider here."
+msgstr "不可用：此版本在这里不支持该服务商。"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Model"
+msgstr "模型"
+
+msgid "Thinking"
+msgstr "思考程度"
+
+msgid "Clear"
+msgstr "晴朗"
+
+msgid "%s this month: %d calls, %d lookups, %d tokens, about $%.2f"
+msgstr "%s 本月：%d 次调用，%d 次查找，%d 个令牌，约 $%.2f"
+
+msgid "%d %% of $%d"
+msgstr "%d %% of $%d"
+
+msgid "estimate incomplete (a model without prices)"
+msgstr "估算不完整（有模型没有价格）"
+
+msgid "No notes yet."
+msgstr "还没有笔记。"
+
+msgid "Delete file"
+msgstr "删除文件"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete every note and session log?"
+msgstr "删除所有笔记和会话记录？"
+
+msgid "Delete everything"
+msgstr "全部删除"
+
+msgid "Quiet"
+msgstr "静音"
+
+msgid "Talkative"
+msgstr "健谈"
+
+msgid "Chatty"
+msgstr "话多"
+
+msgid "Remarks and replies"
+msgstr "看法和回答"
+
+msgid "Notes after a programme"
+msgstr "节目后的笔记"
+
+msgid "Looking things up"
+msgstr "查找资料"
 
 # --- Fab in the app (ui/fab_panel.gd) ---
 msgid "Fab"
@@ -1770,9 +1956,6 @@ msgstr "开"
 
 msgid "Edit"
 msgstr "编辑"
-
-msgid "Delete"
-msgstr "删除"
 
 msgid "%s  ·  %d x %d x %d cm"
 msgstr "%s  ·  %d x %d x %d 厘米"
@@ -4433,9 +4616,6 @@ msgstr "晴朗夜晚"
 msgid "Soft tick"
 msgstr "轻柔滴答"
 
-msgid "Quiet"
-msgstr "静音"
-
 msgid "Moonlight shaft"
 msgstr "月光光柱"
 
@@ -4654,9 +4834,6 @@ msgstr "随行驶进程变化"
 
 msgid "Mixed (British drive)"
 msgstr "多变（英伦行程）"
-
-msgid "Clear"
-msgstr "晴朗"
 
 msgid "Overcast"
 msgstr "阴天"
