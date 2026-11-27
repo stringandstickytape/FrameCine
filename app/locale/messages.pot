@@ -436,39 +436,39 @@ msgstr ""
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr ""
 
-#: scripts/companion/companion.gd:252
+#: scripts/companion/companion.gd:274
 #, c-format
 msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:258
+#: scripts/companion/companion.gd:280
 #, c-format
 msgid "The companion can't use %s in this version of the app."
 msgstr ""
 
-#: scripts/companion/companion.gd:263
+#: scripts/companion/companion.gd:285
 #, c-format
 msgid "The companion is off: the %s API key was refused. Set a new one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:279
+#: scripts/companion/companion.gd:301
 msgid "The companion needs subtitles it can read: none found for this file"
 msgstr ""
 
-#: scripts/companion/companion.gd:504
+#: scripts/companion/companion.gd:549 ui/companion_panel.gd:310
 #, c-format
 msgid "Sources: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:652
+#: scripts/companion/companion.gd:760
 msgid "The companion didn't hear anything: hold B and speak."
 msgstr ""
 
-#: scripts/companion/companion.gd:686
+#: scripts/companion/companion.gd:794
 msgid "Speech to text isn't working on the headset, so the companion heard nothing"
 msgstr ""
 
-#: scripts/companion/companion.gd:699
+#: scripts/companion/companion.gd:807
 msgid "The companion couldn't make out what you said."
 msgstr ""
 
@@ -1373,7 +1373,7 @@ msgstr ""
 msgid "An AI assistant on a computer on this network sees what plays, answers you on a card, and hears you while you hold the bumper. No program to install."
 msgstr ""
 
-#: ui/assistant_row.gd:80 ui/companion_row.gd:236 ui/fab_panel.gd:104 ui/files_tab.gd:872
+#: ui/assistant_row.gd:80 ui/companion_row.gd:251 ui/fab_panel.gd:104 ui/files_tab.gd:872
 #: ui/host_form.gd:60 ui/pc_windows_row.gd:55 ui/search_form.gd:42 ui/url_form.gd:59
 msgid "Cancel"
 msgstr ""
@@ -1407,7 +1407,7 @@ msgstr ""
 msgid "%s on this headset"
 msgstr ""
 
-#: ui/assistant_row.gd:163 ui/system_tab.gd:364
+#: ui/assistant_row.gd:163 ui/companion_panel.gd:157 ui/system_tab.gd:364
 msgid "Companion"
 msgstr ""
 
@@ -1450,163 +1450,191 @@ msgstr ""
 msgid "Starts, stops, shows and hides Android apps and the agents on this headset."
 msgstr ""
 
-#: ui/companion_row.gd:47
-msgid "Companion (experimental)"
+#: ui/companion_panel.gd:170
+msgid "Remarks and replies show here."
+msgstr ""
+
+#: ui/companion_panel.gd:172
+msgid "Listening..."
+msgstr ""
+
+#: ui/companion_panel.gd:287 ui/companion_panel.gd:688
+msgid "You"
 msgstr ""
 
 #: ui/companion_row.gd:52
+msgid "Companion (experimental)"
+msgstr ""
+
+#: ui/companion_row.gd:57
 msgid "Watches with you and remarks in small notes beside the screen, from the subtitles. Hold B to talk to it."
 msgstr ""
 
-#: ui/companion_row.gd:63
+#: ui/companion_row.gd:68
 msgid "Chattiness"
 msgstr ""
 
-#: ui/companion_row.gd:68
+#: ui/companion_row.gd:72
+msgid "Shows in"
+msgstr ""
+
+#: ui/companion_row.gd:73
+msgid "Show the panel"
+msgstr ""
+
+#: ui/companion_row.gd:81
 msgid "API keys are set from the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: ui/companion_row.gd:75
+#: ui/companion_row.gd:88
 #, c-format
 msgid "Monthly credit, %s"
 msgstr ""
 
-#: ui/companion_row.gd:76
+#: ui/companion_row.gd:89
 msgid "not shown"
 msgstr ""
 
-#: ui/companion_row.gd:82
+#: ui/companion_row.gd:95
 msgid "Notes"
 msgstr ""
 
-#: ui/companion_row.gd:91
+#: ui/companion_row.gd:104
 msgid "Notes can hold personal things you asked the companion to remember."
 msgstr ""
 
-#: ui/companion_row.gd:92
+#: ui/companion_row.gd:105
 msgid "They are kept in plain files on this headset, with logs of what you said to it."
 msgstr ""
 
-#: ui/companion_row.gd:93
+#: ui/companion_row.gd:106
 msgid "Your notes, the subtitles and your questions go to the model provider you chose."
 msgstr ""
 
-#: ui/companion_row.gd:94
+#: ui/companion_row.gd:107
 msgid "Deleting here does not recall what was already sent."
 msgstr ""
 
-#: ui/companion_row.gd:128
+#: ui/companion_row.gd:143
 msgid "Waiting for a programme with subtitles."
 msgstr ""
 
-#: ui/companion_row.gd:128
+#: ui/companion_row.gd:143
 msgid "Reading the subtitles..."
 msgstr ""
 
-#: ui/companion_row.gd:129
+#: ui/companion_row.gd:144
 msgid "Watching with you."
 msgstr ""
 
-#: ui/companion_row.gd:129
+#: ui/companion_row.gd:144
 msgid "No subtitles it can read for this file."
 msgstr ""
 
-#: ui/companion_row.gd:130
+#: ui/companion_row.gd:145
 msgid "No API key for the chosen provider."
 msgstr ""
 
-#: ui/companion_row.gd:130
+#: ui/companion_row.gd:145
 msgid "The API key was refused."
 msgstr ""
 
-#: ui/companion_row.gd:131
+#: ui/companion_row.gd:146
 msgid "The chosen provider isn't in this version."
 msgstr ""
 
-#: ui/companion_row.gd:131
+#: ui/companion_row.gd:146
 msgid "Stopped for this programme."
 msgstr ""
 
-#: ui/companion_row.gd:161
+#: ui/companion_row.gd:176
 msgid "Provider"
 msgstr ""
 
-#: ui/companion_row.gd:163
+#: ui/companion_row.gd:178
 msgid "Unavailable: this version has no code for this provider here."
 msgstr ""
 
-#: ui/companion_row.gd:167
+#: ui/companion_row.gd:182
 msgid "Default"
 msgstr ""
 
-#: ui/companion_row.gd:171
+#: ui/companion_row.gd:186
 msgid "Model"
 msgstr ""
 
-#: ui/companion_row.gd:176
+#: ui/companion_row.gd:191
 msgid "Thinking"
 msgstr ""
 
-#: ui/companion_row.gd:186 environments/m1_grand_tour.env.json environments/reclaimed.env.json
+#: ui/companion_row.gd:201 environments/m1_grand_tour.env.json environments/reclaimed.env.json
 msgid "Clear"
 msgstr ""
 
-#: ui/companion_row.gd:200
+#: ui/companion_row.gd:215
 #, c-format
 msgid "%s this month: %d calls, %d lookups, %d tokens, about $%.2f"
 msgstr ""
 
-#: ui/companion_row.gd:203
+#: ui/companion_row.gd:218
 #, c-format
 msgid "%d %% of $%d"
 msgstr ""
 
-#: ui/companion_row.gd:205
+#: ui/companion_row.gd:220
 msgid "estimate incomplete (a model without prices)"
 msgstr ""
 
-#: ui/companion_row.gd:215
+#: ui/companion_row.gd:230
 msgid "No notes yet."
 msgstr ""
 
-#: ui/companion_row.gd:221
+#: ui/companion_row.gd:236
 msgid "Delete file"
 msgstr ""
 
-#: ui/companion_row.gd:230 ui/mixed_reality_tab.gd:104 ui/object_section.gd:133 ui/object_section.gd:396
+#: ui/companion_row.gd:245 ui/mixed_reality_tab.gd:104 ui/object_section.gd:133 ui/object_section.gd:396
 #: ui/picture_panel.gd:70 ui/picture_panel.gd:199 ui/surface_panel.gd:119 ui/surface_panel.gd:468
 msgid "Delete"
 msgstr ""
 
-#: ui/companion_row.gd:233
+#: ui/companion_row.gd:248
 msgid "Delete every note and session log?"
 msgstr ""
 
-#: ui/companion_row.gd:233 ui/companion_row.gd:239
+#: ui/companion_row.gd:248 ui/companion_row.gd:254
 msgid "Delete everything"
 msgstr ""
 
-#: ui/companion_row.gd:16 environments/bookshop_loft.env.json environments/giants_study.env.json environments/kyoto_pavilion.env.json
+#: ui/companion_row.gd:17 environments/bookshop_loft.env.json environments/giants_study.env.json environments/kyoto_pavilion.env.json
 msgid "Quiet"
 msgstr ""
 
-#: ui/companion_row.gd:16
+#: ui/companion_row.gd:17
 msgid "Talkative"
 msgstr ""
 
-#: ui/companion_row.gd:16
+#: ui/companion_row.gd:17
 msgid "Chatty"
 msgstr ""
 
-#: ui/companion_row.gd:17
-msgid "Remarks and replies"
-msgstr ""
-
-#: ui/companion_row.gd:18
-msgid "Notes after a programme"
+#: ui/companion_row.gd:19
+msgid "A panel beside the screen"
 msgstr ""
 
 #: ui/companion_row.gd:19
+msgid "Toasts"
+msgstr ""
+
+#: ui/companion_row.gd:20
+msgid "Remarks and replies"
+msgstr ""
+
+#: ui/companion_row.gd:21
+msgid "Notes after a programme"
+msgstr ""
+
+#: ui/companion_row.gd:22
 msgid "Looking things up"
 msgstr ""
 
@@ -2645,11 +2673,11 @@ msgid "%s deleted"
 msgstr ""
 
 #: ui/mixed_reality_tab.gd:119 ui/object_section.gd:757 ui/system_tab.gd:695 ui/ui_layer.gd:267
-#: ui/ui_layer.gd:519 ui/ui_layer.gd:1267 ui/ui_layer.gd:1271 ui/ui_layer.gd:1305
+#: ui/ui_layer.gd:519 ui/ui_layer.gd:1270 ui/ui_layer.gd:1274 ui/ui_layer.gd:1308
 msgid "Undo"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1235
+#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1238
 msgid "The headset's cameras can't show here."
 msgstr ""
 
@@ -4539,7 +4567,7 @@ msgstr ""
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:390 ui/ui_layer.gd:1065
+#: ui/system_tab.gd:390 ui/ui_layer.gd:1068
 msgid "Revoke"
 msgstr ""
 
@@ -4683,81 +4711,81 @@ msgstr ""
 msgid "Controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:1065
+#: ui/ui_layer.gd:1068
 msgid "Remote changes allowed for an hour"
 msgstr ""
 
-#: ui/ui_layer.gd:1078
+#: ui/ui_layer.gd:1081
 msgid "Connecting..."
 msgstr ""
 
-#: ui/ui_layer.gd:1088
+#: ui/ui_layer.gd:1091
 msgid "Starting the browser..."
 msgstr ""
 
-#: ui/ui_layer.gd:1102
+#: ui/ui_layer.gd:1105
 msgid "Point at a seat and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1112
+#: ui/ui_layer.gd:1115
 msgid "Seat unchanged"
 msgstr ""
 
-#: ui/ui_layer.gd:1181
+#: ui/ui_layer.gd:1184
 msgid "That can't be applied here"
 msgstr ""
 
-#: ui/ui_layer.gd:1185
+#: ui/ui_layer.gd:1188
 msgid "Point at a part and pull the trigger. Stick: size and turn the pattern. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1186
+#: ui/ui_layer.gd:1189
 msgid "Point at a part and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1198
+#: ui/ui_layer.gd:1201
 msgid "That object can't be placed here"
 msgstr ""
 
-#: ui/ui_layer.gd:1202
+#: ui/ui_layer.gd:1205
 msgid "Point at a wall or the floor and pull the trigger. Stick: turn and size. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1236
+#: ui/ui_layer.gd:1239
 msgid "That's as many areas as there can be: delete one first."
 msgstr ""
 
-#: ui/ui_layer.gd:1253 ui/ui_layer.gd:1264
+#: ui/ui_layer.gd:1256 ui/ui_layer.gd:1267
 msgid "Nothing marked"
 msgstr ""
 
-#: ui/ui_layer.gd:1267
+#: ui/ui_layer.gd:1270
 #, c-format
 msgid "%s added: the cameras show there"
 msgstr ""
 
-#: ui/ui_layer.gd:1271
+#: ui/ui_layer.gd:1274
 #, c-format
 msgid "%s changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1289
+#: ui/ui_layer.gd:1292
 msgid "Nothing changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1289
+#: ui/ui_layer.gd:1292
 msgid "Nothing placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1308
+#: ui/ui_layer.gd:1311
 msgid "Not placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1322
+#: ui/ui_layer.gd:1325
 msgid "No seat there"
 msgstr ""
 
-#: ui/ui_layer.gd:1324
+#: ui/ui_layer.gd:1327
 msgid "Seat"
 msgstr ""
 

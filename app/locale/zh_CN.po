@@ -1100,6 +1100,15 @@ msgstr "复制和下载到片库、位置和已保存的主机。它永远看不
 msgid "Starts, stops, shows and hides Android apps and the agents on this headset."
 msgstr "启动、停止、显示和隐藏此头显上的安卓应用和代理。"
 
+msgid "Remarks and replies show here."
+msgstr "看法和回答会显示在这里。"
+
+msgid "Listening..."
+msgstr "正在听..."
+
+msgid "You"
+msgstr "你"
+
 msgid "Companion (experimental)"
 msgstr "观影伙伴（实验性）"
 
@@ -1108,6 +1117,12 @@ msgstr "陪你一起看，根据字幕在屏幕旁用小字条发表看法。按
 
 msgid "Chattiness"
 msgstr "话多少"
+
+msgid "Shows in"
+msgstr "显示方式"
+
+msgid "Show the panel"
+msgstr "显示面板"
 
 msgid "API keys are set from the PC companion app, in its \"API keys\" group."
 msgstr "API 密钥在电脑端伴侣应用的“API 密钥”一栏中设置。"
@@ -1207,6 +1222,12 @@ msgstr "健谈"
 
 msgid "Chatty"
 msgstr "话多"
+
+msgid "A panel beside the screen"
+msgstr "屏幕旁的面板"
+
+msgid "Toasts"
+msgstr "浮动提示"
 
 msgid "Remarks and replies"
 msgstr "看法和回答"
