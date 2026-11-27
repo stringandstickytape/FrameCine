@@ -1,0 +1,35 @@
+﻿1
+00:00:01,000 --> 00:00:03,500
+<i>Previously, on the allotment...</i>
+
+2
+00:00:04,000 --> 00:00:06,000
+{\an8}<font color="#ffff00">MARGERY:</font> Who moved
+my marrow?
+3
+00:00:06,500 --> 00:00:08,000
+Not me.
+
+4
+00:00:07,900 --> 00:00:09,000
+Not me.
+
+
+
+5
+0:00:10.250 --> 0:00:12.000
+Fish &amp; chips &lt;again&gt;.
+
+6
+00:00:13,000 --> 00:00:12,000
+Backwards timing.
+
+7
+00:00:14,000 --> 00:00:15,000
+
+8
+this line has no timing
+
+9
+00:00:20,000 --> 00:00:22,000 X1:40 X2:600
+Coordinates after the end time.
