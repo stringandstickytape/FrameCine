@@ -1118,6 +1118,12 @@ msgstr "陪你一起看，根据字幕在屏幕旁用小字条发表看法。按
 msgid "Chattiness"
 msgstr "话多少"
 
+msgid "Give it the whole script first"
+msgstr "先把完整剧本给它"
+
+msgid "It knows what is coming, as you do. Uses more of your credit."
+msgstr "它和你一样知道接下来的内容。会多用一些额度。"
+
 msgid "Shows in"
 msgstr "显示方式"
 
@@ -1171,6 +1177,12 @@ msgstr "此版本不包含所选的服务商。"
 
 msgid "Stopped for this programme."
 msgstr "本节目已停止。"
+
+msgid "It gets the whole script from the next programme."
+msgstr "从下一个节目开始，它会拿到完整剧本。"
+
+msgid "It stops getting the whole script from the next programme."
+msgstr "从下一个节目开始，它不再拿到完整剧本。"
 
 msgid "Provider"
 msgstr "服务商"

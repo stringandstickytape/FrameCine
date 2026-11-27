@@ -398,6 +398,13 @@ func is_showing() -> bool:
 
 
 func _process(delta: float) -> void:
+	# The flash runs down whether or not the panel shows: none is left over for when it next does.
+	if flash_left > 0.0:
+		flash_left = maxf(flash_left - delta, 0.0)
+		var k := flash_left / FLASH_SECONDS
+		_flash.color = Color(PaneStyle.color(&"accent"), FLASH_ALPHA * k * k)
+		_flash.visible = flash_left > 0.0
+		_dirty = maxi(_dirty, 1)
 	var want := active and can_show()
 	if want:
 		visible = true
@@ -413,12 +420,6 @@ func _process(delta: float) -> void:
 		return
 	_mark_new()
 	_keep_bottom()
-	if flash_left > 0.0:
-		flash_left = maxf(flash_left - delta, 0.0)
-		var k := flash_left / FLASH_SECONDS
-		_flash.color = Color(PaneStyle.color(&"accent"), FLASH_ALPHA * k * k)
-		_flash.visible = flash_left > 0.0
-		_dirty = maxi(_dirty, 1)
 	if _dirty > 0:
 		_dirty -= 1
 		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE

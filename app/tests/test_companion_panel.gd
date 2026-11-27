@@ -120,6 +120,7 @@ func _run() -> void:
 		await _test_angle()
 		await _test_commands()
 		await _test_new_programme()
+		await _test_flash()
 
 	Jobs.test_factory = Callable()
 	Transcriber.backend = null
@@ -128,14 +129,6 @@ func _run() -> void:
 	_remove(ROOT)
 	main.queue_free()
 	await _frames(2)
-	# A new item flashes the panel gently, and the flash dies away; the viewer's own words do not.
-	panel.flash_left = 0.0
-	panel.add_item({"id": "f1", "kind": "remark", "text": "A flash.", "seconds": 4.0}, 1.0)
-	_check("a new remark starts the flash", panel.flash_left > 0.0)
-	await create_timer(ChatPanel.FLASH_SECONDS + 0.4).timeout
-	_check("the flash is over within its time", is_zero_approx(panel.flash_left))
-	panel.add_item({"id": "", "kind": "transcript", "text": "My own words.", "seconds": 4.0}, 2.0)
-	_check("what the viewer said does not flash", is_zero_approx(panel.flash_left))
 	print("test_companion_panel: %d checks, %s" % [_checks, "all passed" if _failures == 0 else "%d FAILED" % _failures])
 	quit(_failures)
 
@@ -171,6 +164,17 @@ func _placed_right(what: String) -> void:
 	var vp: Vector2 = Vector2(panel.viewport.size)
 	_check("%s: the texture has the panel's shape (%s, %s)" % [what, vp, panel.size_m],
 			absf(vp.x / vp.y - panel.size_m.x / panel.size_m.y) < 0.02)
+
+
+func _test_flash() -> void:
+	# A new item flashes the panel gently, and the flash dies away; the viewer's own words do not.
+	panel.flash_left = 0.0
+	panel.add_item({"id": "f1", "kind": "remark", "text": "A flash.", "seconds": 4.0}, 1.0)
+	_check("a new remark starts the flash", panel.flash_left > 0.0)
+	await create_timer(ChatPanel.FLASH_SECONDS + 0.4).timeout
+	_check("the flash is over within its time", is_zero_approx(panel.flash_left))
+	panel.add_item({"id": "", "kind": "transcript", "text": "My own words.", "seconds": 4.0}, 2.0)
+	_check("what the viewer said does not flash", is_zero_approx(panel.flash_left))
 
 
 func _test_place() -> void:
