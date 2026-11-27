@@ -568,6 +568,9 @@ msgstr "单画面"
 msgid "right eye first"
 msgstr "右眼在前"
 
+msgid "The video decoder stopped. Picking up where it was."
+msgstr "视频解码器停止了。正在从原来的位置继续。"
+
 msgid "360 camera video"
 msgstr "360 相机视频"
 

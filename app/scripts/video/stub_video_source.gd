@@ -288,9 +288,13 @@ func get_video_info() -> Dictionary:
 			"bit_depth": 8}
 
 
+## Tests: the decoder has stopped (scripts/play/decoder_recovery.gd).
+var test_fault := false
+
+
 func get_stats() -> Dictionary:
 	return {"state_name": "stub", "frames_shown": _redraws, "frames_dropped": 0, "position": _position,
-			"frame_time": _position}
+			"frame_time": _position, "decoder_fault": test_fault}
 
 
 ## Moves on the redraw's frame and on the next (the planes are encoded on both).

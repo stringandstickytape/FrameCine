@@ -436,39 +436,39 @@ msgstr ""
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr ""
 
-#: scripts/companion/companion.gd:248
+#: scripts/companion/companion.gd:252
 #, c-format
 msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:254
+#: scripts/companion/companion.gd:258
 #, c-format
 msgid "The companion can't use %s in this version of the app."
 msgstr ""
 
-#: scripts/companion/companion.gd:259
+#: scripts/companion/companion.gd:263
 #, c-format
 msgid "The companion is off: the %s API key was refused. Set a new one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:275
+#: scripts/companion/companion.gd:279
 msgid "The companion needs subtitles it can read: none found for this file"
 msgstr ""
 
-#: scripts/companion/companion.gd:500
+#: scripts/companion/companion.gd:504
 #, c-format
 msgid "Sources: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:648
+#: scripts/companion/companion.gd:652
 msgid "The companion didn't hear anything: hold B and speak."
 msgstr ""
 
-#: scripts/companion/companion.gd:682
+#: scripts/companion/companion.gd:686
 msgid "Speech to text isn't working on the headset, so the companion heard nothing"
 msgstr ""
 
-#: scripts/companion/companion.gd:695
+#: scripts/companion/companion.gd:699
 msgid "The companion couldn't make out what you said."
 msgstr ""
 
@@ -757,6 +757,10 @@ msgstr ""
 
 #: scripts/play/container_mode.gd:95
 msgid "right eye first"
+msgstr ""
+
+#: scripts/play/decoder_recovery.gd:78
+msgid "The video decoder stopped. Picking up where it was."
 msgstr ""
 
 #: scripts/play/dual_fisheye.gd:41
