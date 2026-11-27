@@ -14,6 +14,7 @@
 #include <thread>
 #include <vector>
 
+#include "../core/api_keys.h"
 #include "../core/json.h"
 #include "../core/media.h"
 #include "audio_stream.h"
@@ -44,6 +45,11 @@ struct Status {
     std::vector<std::wstring> sending;  // titles of what is being sent (shown on this PC only)
     std::wstring encoder;
     bool sound = false;
+    // The companion's API keys (docs/pc-windows.md, "API keys"): which the headset has (its `api_keys`, never a key)
+    // and its answer to the last one sent or cleared. keys_known: the headset said (an older one never does).
+    bool keys_known = false;
+    std::vector<api_keys::Status> keys;
+    std::string keys_message;
 };
 
 class Session {
@@ -67,6 +73,11 @@ public:
     // refused until it is allowed again.
     void set_sending(bool on);
     bool sending() const { return sending_.load(); }
+    // Sends the companion's API key for `provider` to the headset on the control connection and wipes `key`, whatever
+    // happens; nothing of it is kept or logged. "" when sent (the headset's answer comes in the status), else why not.
+    std::string send_api_key(const std::string& provider, std::string& key);
+    // Asks the headset to forget its key for `provider`. "" when asked, else why not.
+    std::string clear_api_key(const std::string& provider);
 
 private:
     std::atomic<bool> sending_{true};

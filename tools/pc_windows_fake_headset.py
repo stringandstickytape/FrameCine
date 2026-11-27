@@ -8,6 +8,7 @@ pc-windows.exe runs with --only-titles, so the PC's own windows are not even lis
     python tools/pc_windows_fake_headset.py                 the end-to-end test (HEVC, then a short H.264 run)
     python tools/pc_windows_fake_headset.py --bench         latency, bitrate and CPU: 1 and 3 windows of 1920x1080
     python tools/pc_windows_fake_headset.py --soak [--minutes N]   leaks, recoveries, a still window's cost
+    python tools/pc_windows_fake_headset.py --keys          the companion's API keys through the app's window
     options: --build DIR (pc/build)  --out DIR (a temporary folder)  --tls 1.2|1.3  --keep (keep the recordings)
 
 Needs ffmpeg/ffprobe on the PATH (Windows) or in WSL to check the recorded streams; without them the decode checks
@@ -767,6 +768,151 @@ def no_encoder_run(a, out):
         hs.close()
 
 
+# The window's controls (pc/src/app/ui.cpp, the Id enum).
+ID_KEY_PROVIDER, ID_KEY, ID_KEY_SEND, ID_KEY_CLEAR, ID_KEY_STATUS = 112, 114, 115, 116, 117
+WM_SETTEXT, WM_GETTEXT, WM_GETTEXTLENGTH, WM_COMMAND, CB_SETCURSEL = 0x000C, 0x000D, 0x000E, 0x0111, 0x014E
+# Invented keys: they cross the test's own TLS and must never be in the app's log or folder.
+TEST_KEY = "test-companion-key-0123456789-wxyz"
+# user32 with its types declared (handles are pointers), apart from `u32` so the rest of the file is unchanged.
+_u = ctypes.WinDLL("user32")
+_u.SendMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
+_u.SendMessageW.restype = wt.LPARAM
+_u.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
+_u.GetDlgItem.argtypes = [wt.HWND, ctypes.c_int]
+_u.GetDlgItem.restype = wt.HWND
+_u.IsWindowEnabled.argtypes = [wt.HWND]
+_u.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
+_u.GetClassNameW.argtypes = [wt.HWND, wt.LPWSTR, ctypes.c_int]
+_ENUM = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+_u.EnumWindows.argtypes = [_ENUM, wt.LPARAM]
+
+
+def app_windows(pid, cls=None):
+    """Top-level windows of the process `pid` (the real pc-windows may run beside the test: never its windows)."""
+    found = []
+
+    def each(h, _):
+        owner = wt.DWORD()
+        _u.GetWindowThreadProcessId(h, ctypes.byref(owner))
+        if owner.value == pid:
+            name = ctypes.create_unicode_buffer(64)
+            _u.GetClassNameW(h, name, 64)
+            if cls is None or name.value == cls:
+                found.append(h)
+        return True
+
+    _u.EnumWindows(_ENUM(each), 0)
+    return found
+
+
+def control_text(h):
+    n = _u.SendMessageW(h, WM_GETTEXTLENGTH, 0, 0)
+    buf = ctypes.create_unicode_buffer(n + 1)
+    _u.SendMessageW(h, WM_GETTEXT, n + 1, ctypes.addressof(buf))
+    return buf.value
+
+
+def set_text(h, text):
+    buf = ctypes.create_unicode_buffer(text)
+    _u.SendMessageW(h, WM_SETTEXT, 0, ctypes.addressof(buf))
+
+
+def run_keys(a, out):
+    """The companion's API keys (docs/pc-windows.md, "API keys") through the app's own window, by window messages to
+    its controls (the window stays hidden; no real mouse or keys): enabled only once the headset said it takes keys,
+    a key sent as `api_key` and the field emptied, the headset's status shown, a bad key not sent (and the field
+    emptied too), Clear with its confirmation, disabled when the connection goes, and the key nowhere in the log or
+    the app's folder."""
+    exe = os.path.join(a.build, "pc-windows.exe")
+    cfg = os.path.join(out, "cfgkeys")
+    os.makedirs(cfg, exist_ok=True)
+    log = os.path.join(out, "pckeys.log")
+    hs = FakeHeadset(out, tls=a.tls)
+    app = start_app(exe, out, cfg, log, code=CODE)
+    try:
+        if not check(hs.wait("_connected", 20) is not None, "keys: paired and connected"):
+            return
+        wins = []
+        end = time.monotonic() + 5
+        while not wins and time.monotonic() < end:
+            wins = app_windows(app.pid, "pc-windows")
+            time.sleep(0.1)
+        if not check(len(wins) == 1, "keys: the app's window found"):
+            return
+        w = wins[0]
+        ctl = {i: _u.GetDlgItem(w, i) for i in (ID_KEY_PROVIDER, ID_KEY, ID_KEY_SEND, ID_KEY_CLEAR, ID_KEY_STATUS)}
+
+        def click(i, post=False):
+            # WM_COMMAND as the button sends it (BN_CLICKED is 0); posted when a modal box will open.
+            (_u.PostMessageW if post else _u.SendMessageW)(w, WM_COMMAND, i, ctl[i])
+
+        def enabled(i):
+            return bool(_u.IsWindowEnabled(ctl[i]))
+
+        def until(cond, seconds=3.0):
+            end = time.monotonic() + seconds
+            while time.monotonic() < end:
+                if cond():
+                    return True
+                time.sleep(0.05)
+            return cond()
+
+        time.sleep(0.5)
+        check(not enabled(ID_KEY_SEND) and "has not said" in control_text(ctl[ID_KEY_STATUS]),
+              "keys: off until the headset says it takes keys (an older headset)")
+        hs.send({"t": "api_keys", "list": [{"provider": "anthropic", "set": False, "about": "not set"},
+                                           {"provider": "openai", "set": False, "about": "not set"}]})
+        check(until(lambda: enabled(ID_KEY_SEND) and enabled(ID_KEY) and enabled(ID_KEY_CLEAR)),
+              "keys: on once the headset said")
+        check("Anthropic: not set" in control_text(ctl[ID_KEY_STATUS]), "keys: the headset's status shown")
+
+        _u.SendMessageW(ctl[ID_KEY_PROVIDER], CB_SETCURSEL, 1, 0)
+        set_text(ctl[ID_KEY], "  " + TEST_KEY + "\r\n")
+        click(ID_KEY_SEND)
+        m = hs.wait("api_key", 5)
+        check(m is not None and m.get("provider") == "openai" and m.get("key") == TEST_KEY,
+              "keys: api_key sent for OpenAI, trimmed")
+        check(control_text(ctl[ID_KEY]) == "", "keys: the field emptied after sending")
+        hs.send({"t": "api_key_ack", "provider": "openai", "ok": True, "why": ""})
+        hs.send({"t": "api_keys", "list": [{"provider": "anthropic", "set": False, "about": "not set"},
+                                           {"provider": "openai", "set": True, "about": "set, ends in ...wxyz"}]})
+        check(until(lambda: "OpenAI: set, ends in ...wxyz" in control_text(ctl[ID_KEY_STATUS])
+                    and "done" in control_text(ctl[ID_KEY_STATUS])), "keys: the answer and the new status shown")
+
+        set_text(ctl[ID_KEY], "has a space")
+        click(ID_KEY_SEND)
+        check(hs.wait("api_key", 1) is None, "keys: a key with a space is not sent")
+        check(control_text(ctl[ID_KEY]) == "", "keys: the field emptied after a refusal too")
+        check("not sent" in control_text(ctl[ID_KEY_STATUS]), "keys: the reason shown")
+
+        hs.send({"t": "api_key_ack", "provider": "openai", "ok": False, "why": "the key could not be written"})
+        check(until(lambda: "refused by the headset: the key could not be written" in control_text(ctl[ID_KEY_STATUS])),
+              "keys: the headset's refusal shown")
+
+        # Clear asks first: the message box is the app's own, answered OK here.
+        click(ID_KEY_CLEAR, post=True)
+        until(lambda: bool(app_windows(app.pid, "#32770")))
+        box = app_windows(app.pid, "#32770")
+        if check(len(box) >= 1, "keys: Clear asks first"):
+            _u.SendMessageW(box[0], WM_COMMAND, 1, 0)  # IDOK
+        m = hs.wait("api_key_clear", 5)
+        check(m is not None and m.get("provider") == "openai" and "key" not in m, "keys: api_key_clear for OpenAI")
+
+        hs.drop_control()
+        check(until(lambda: not enabled(ID_KEY_SEND), 5), "keys: off when the connection goes")
+    finally:
+        stop_app(app)
+        hs.close()
+    text = open(log, "rb").read() if os.path.exists(log) else b""
+    check(b"API key for openai sent" in text, "keys: the log says a key was sent (and for which provider)")
+    leaked = TEST_KEY.encode() in text or TEST_KEY.encode("utf-16-le") in text
+    for root, _, files in os.walk(cfg):
+        for f in files:
+            data = open(os.path.join(root, f), "rb").read()
+            leaked = leaked or TEST_KEY.encode() in data or TEST_KEY.encode("utf-16-le") in data
+    check(not leaked, "keys: the key is not in the log or the app's folder")
+
+
 def input_test(hs, win, sw, sh):
     cur = win.latest(("size", "ready"))
     sx, sy = sw / cur["frame"][0], sh / cur["frame"][1]
@@ -1290,6 +1436,8 @@ def main():
     ap.add_argument("--shots", default=None, help="where to save a decoded frame as PNG")
     ap.add_argument("--tls", choices=("1.2", "1.3"), default="1.3")
     ap.add_argument("--bench", action="store_true")
+    ap.add_argument("--keys", action="store_true", help="only the companion's API keys, through the app's window "
+                    "(hidden; no mouse, no test windows)")
     ap.add_argument("--soak", action="store_true", help="minutes of resizes, minimising, reopening and link drops: "
                     "leaks, recoveries and a still window's cost")
     ap.add_argument("--minutes", type=float, default=10, help="soak: how long")
@@ -1306,7 +1454,9 @@ def main():
     SHOT_DIR = a.shots or out
     print("recordings in %s" % out)
     try:
-        if a.bench:
+        if a.keys:
+            run_keys(a, out)
+        elif a.bench:
             run_bench(a, out)
         elif a.soak:
             run_soak(a, out)

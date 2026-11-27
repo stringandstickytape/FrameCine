@@ -5,10 +5,15 @@ extends RefCounted
 ## (pc_stream.gd, each on a thread of its own). The service (pc_service.gd) makes it once the PC's hello is accepted;
 ## the panes (pc_windows.gd) ask it for streams and send it the input.
 ## Window titles and thumbnails stay in here and in the panel: never logged.
+## The companion's API keys (docs/pc-windows.md, "API keys"): `api_key` and `api_key_clear` from the PC go to the
+## key store (companion_keys.gd), answered with `api_key_ack` (never the key); `api_keys` (each provider set or not,
+## describe()'s text) goes to the PC at the start and whenever the store changes. Only a session has these: it exists
+## only for a control connection whose hello the service accepted (a token, or the right code).
 
 const PcProtocol := preload("res://scripts/pc/pc_protocol.gd")
 const PcClock := preload("res://scripts/pc/pc_clock.gd")
 const PcStream := preload("res://scripts/pc/pc_stream.gd")
+const CompanionKeys := preload("res://scripts/companion/companion_keys.gd")
 
 const PING_SECONDS := 5.0
 const PONG_TIMEOUT := 15.0
@@ -45,6 +50,8 @@ var _next_stream := 1
 var _ping_n := 0
 var _ping_at := 0.0
 var _pong_at := 0.0
+## The key store's revision last told to the PC (-1: not yet).
+var _keys_told := -1
 ## Messages sent, by type (the tests read them).
 var sent := {}
 
@@ -106,6 +113,8 @@ func poll() -> bool:
 	if now - _pong_at > PONG_TIMEOUT:
 		close("no answer from the PC in %d s" % int(PONG_TIMEOUT))
 		return false
+	if _keys_told != CompanionKeys.revision:
+		send_api_keys()
 	_flush()
 	for n: int in streams.keys():
 		var reader: PcStream = streams[n].get("reader")
@@ -186,6 +195,40 @@ func _handle(m: Dictionary) -> void:
 		"error":
 			last_error = str(m.get("what", ""))
 			problem.emit(last_error, str(m.get("id", "")))
+		"api_key", "api_key_clear":
+			_api_key(m)
+
+
+## `api_key` {provider, key} or `api_key_clear` {provider}: into the key store, answered with `api_key_ack` {provider,
+## ok, why}. The key is never sent back, printed or kept anywhere else; the provider is echoed only when it is one of
+## ours.
+func _api_key(m: Dictionary) -> void:
+	var provider := str(m.get("provider", ""))
+	var known := provider in CompanionKeys.PROVIDERS
+	var why := ""
+	if str(m.get("t", "")) == "api_key_clear":
+		if known:
+			CompanionKeys.clear(provider)
+		else:
+			why = CompanionKeys.WHY_PROVIDER
+	else:
+		var key: Variant = m.get("key", "")
+		why = CompanionKeys.set_key(provider, key if key is String else "")
+	m.erase("key")
+	print("PC windows: %s %s from the PC (%s)" % ["an API key for" if str(m.get("t", "")) == "api_key"
+			else "cleared the API key for", provider if known else "an unknown provider", "done" if why == ""
+			else why])
+	send({"t": "api_key_ack", "provider": provider if known else "", "ok": why == "", "why": why})
+	send_api_keys()
+
+
+## `api_keys` {list: [{provider, set, about}]}: which providers have a key, in describe()'s English, never the key.
+func send_api_keys() -> void:
+	_keys_told = CompanionKeys.revision
+	var list: Array = []
+	for p: String in CompanionKeys.providers():
+		list.append({"provider": p, "set": CompanionKeys.has_key(p), "about": CompanionKeys.describe(p, false)})
+	send({"t": "api_keys", "list": list})
 
 
 ## The PC's list, checked: ids as the protocol has them, sizes as numbers, thumbnails decoded (JPEG, at most 256 px).

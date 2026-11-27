@@ -3,8 +3,10 @@
 #include <commctrl.h>
 #include <shellapi.h>
 
+#include <iterator>
 #include <string>
 
+#include "../core/api_keys.h"
 #include "input.h"
 #include "log.h"
 #include "util.h"
@@ -21,7 +23,8 @@ enum : int { HotHandsOff = 1, HotStopAll = 2 };
 constexpr UINT_PTR kWatchTimer = 1;
 
 enum : int { IdStatus = 100, IdMessage, IdCodeLabel, IdCode, IdPair, IdSendingLabel, IdSending, IdEncoder, IdForget,
-             IdQuit, IdMenuShow = 200, IdMenuQuit };
+             IdQuit, IdKeysGroup, IdKeyProviderLabel, IdKeyProvider, IdKeyLabel, IdKey, IdKeySend, IdKeyClear,
+             IdKeyStatus, IdMenuShow = 200, IdMenuQuit };
 
 struct State {
     Session* session = nullptr;
@@ -111,6 +114,22 @@ void layout() {
     y += scale(116);
     place(IdEncoder, 0, w, line * 2);
     y += line * 2 + scale(6);
+    // The companion's API keys: a group of its own.
+    const int gy = y, in = scale(10);
+    y += line;
+    place(IdKeyProviderLabel, in, scale(70), line);
+    place(IdKeyProvider, in + scale(75), scale(130), scale(200));  // a drop-down list's height includes its list
+    y += line + scale(8);
+    place(IdKeyLabel, in, scale(70), line);
+    place(IdKey, in + scale(75), w - 2 * in - scale(75), line + scale(2));
+    y += line + scale(8);
+    place(IdKeySend, in + scale(75), scale(130), line + scale(6));
+    place(IdKeyClear, in + scale(215), scale(130), line + scale(6));
+    y += line + scale(12);
+    place(IdKeyStatus, in, w - 2 * in, line * 3);
+    y += line * 3 + scale(4);
+    MoveWindow(GetDlgItem(g.wnd, IdKeysGroup), pad, gy, w, y - gy, TRUE);
+    y += scale(10);
     place(IdForget, 0, scale(130), line + scale(6));
     place(IdQuit, w - scale(90), scale(90), line + scale(6));
     y += line + scale(6) + pad;
@@ -160,10 +179,65 @@ void refresh() {
     else if (input::hands_off()) enc += L"   |   HANDS OFF: the headset's mouse and keys are ignored (Ctrl+Alt+F12)";
     SetDlgItemTextW(g.wnd, IdEncoder, enc.c_str());
     EnableWindow(GetDlgItem(g.wnd, IdForget), s.paired);
+    // The API keys: only while paired and connected to a headset that takes them.
+    const bool keys_on = s.paired && s.connected && s.keys_known;
+    for (int id : {IdKeyProvider, IdKey, IdKeySend, IdKeyClear}) EnableWindow(GetDlgItem(g.wnd, id), keys_on);
+    std::wstring ks;
+    if (!s.paired || !s.connected) {
+        ks = L"Pair and connect to the headset to send a key.";
+    } else if (!s.keys_known) {
+        ks = L"The headset has not said it takes keys: update the app on it.";
+    } else {
+        for (const auto& p : api_keys::kProviders) {
+            std::wstring about = L"not set";
+            for (const auto& k : s.keys) {
+                if (k.provider == p.id) about = to_wide(k.about);
+            }
+            ks += std::wstring(p.label) + L": " + about + L"\r\n";
+        }
+        ks += to_wide(s.keys_message);
+    }
+    SetDlgItemTextW(g.wnd, IdKeyStatus, ks.c_str());
     const std::wstring tip = std::wstring(L"PC windows: ") +
                              (s.connected ? L"connected" : s.paired ? L"waiting for the headset" : L"not paired");
     wcsncpy_s(g.nid.szTip, tip.c_str(), _TRUNCATE);
     if (g.tray_added) tray(NIM_MODIFY);
+}
+
+const char* chosen_provider() {
+    const LRESULT i = SendDlgItemMessageW(g.wnd, IdKeyProvider, CB_GETCURSEL, 0, 0);
+    constexpr LRESULT n = static_cast<LRESULT>(std::size(api_keys::kProviders));
+    return api_keys::kProviders[i >= 0 && i < n ? i : 0].id;
+}
+
+const wchar_t* chosen_label() {
+    const LRESULT i = SendDlgItemMessageW(g.wnd, IdKeyProvider, CB_GETCURSEL, 0, 0);
+    constexpr LRESULT n = static_cast<LRESULT>(std::size(api_keys::kProviders));
+    return api_keys::kProviders[i >= 0 && i < n ? i : 0].label;
+}
+
+// The key field to the headset: read once, the field emptied (overwritten first), the copies wiped, whatever the
+// outcome. The session says what happened in the status.
+void send_key() {
+    HWND edit = GetDlgItem(g.wnd, IdKey);
+    const int n = GetWindowTextLengthW(edit);
+    std::wstring w(static_cast<size_t>(n) + 1, L'\0');
+    GetWindowTextW(edit, w.data(), n + 1);
+    w.resize(wcslen(w.c_str()));
+    std::string key = to_utf8(w);
+    api_keys::wipe(w);
+    SetWindowTextW(edit, std::wstring(static_cast<size_t>(n), L' ').c_str());
+    SetWindowTextW(edit, L"");
+    g.session->send_api_key(chosen_provider(), key);  // wipes key
+}
+
+void clear_key() {
+    const std::wstring q = std::wstring(L"Clear the ") + chosen_label() +
+                           L" key on the headset? The companion cannot use " + chosen_label() +
+                           L" until a key is sent again.";
+    if (MessageBoxW(g.wnd, q.c_str(), L"PC windows", MB_OKCANCEL | MB_ICONQUESTION) == IDOK) {
+        g.session->clear_api_key(chosen_provider());
+    }
 }
 
 void show(bool on) {
@@ -202,6 +276,20 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             mk(L"STATIC", L"Being sent to the headset:", SS_LEFT, IdSendingLabel);
             mk(L"LISTBOX", L"", LBS_NOINTEGRALHEIGHT | LBS_NOSEL | WS_VSCROLL | WS_BORDER, IdSending);
             mk(L"STATIC", L"", SS_LEFT, IdEncoder);
+            mk(L"BUTTON", L"API keys for the companion (sent to the headset, not kept here)", BS_GROUPBOX,
+               IdKeysGroup);
+            mk(L"STATIC", L"Provider:", SS_LEFT | SS_CENTERIMAGE, IdKeyProviderLabel);
+            mk(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, IdKeyProvider);
+            for (const auto& p : api_keys::kProviders) {
+                SendDlgItemMessageW(h, IdKeyProvider, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(p.label));
+            }
+            SendDlgItemMessageW(h, IdKeyProvider, CB_SETCURSEL, 0, 0);
+            mk(L"STATIC", L"Key:", SS_LEFT | SS_CENTERIMAGE, IdKeyLabel);
+            mk(L"EDIT", L"", ES_PASSWORD | ES_AUTOHSCROLL | WS_TABSTOP | WS_BORDER, IdKey);
+            SendDlgItemMessageW(h, IdKey, EM_LIMITTEXT, 600, 0);
+            mk(L"BUTTON", L"Send to headset", WS_TABSTOP, IdKeySend);
+            mk(L"BUTTON", L"Clear on headset", WS_TABSTOP, IdKeyClear);
+            mk(L"STATIC", L"", SS_LEFT, IdKeyStatus);
             mk(L"BUTTON", L"Forget headset", WS_TABSTOP, IdForget);
             mk(L"BUTTON", L"Quit", WS_TABSTOP, IdQuit);
             set_font();
@@ -244,13 +332,21 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         }
         case WM_COMMAND:
             switch (LOWORD(wp)) {
+                case IDOK:  // Enter: in the key field it sends the key (the Pair button is the window's default)
                 case IdPair: {
+                    if (GetFocus() == GetDlgItem(h, IdKey)) {
+                        send_key();
+                        return 0;
+                    }
+                    if (LOWORD(wp) == IDOK && GetFocus() != GetDlgItem(h, IdCode)) return 0;
                     wchar_t code[16] = {};
                     GetDlgItemTextW(h, IdCode, code, 16);
                     g.session->pair(to_utf8(code));
                     SetDlgItemTextW(h, IdCode, L"");
                     return 0;
                 }
+                case IdKeySend: send_key(); return 0;
+                case IdKeyClear: clear_key(); return 0;
                 case IdForget:
                     if (MessageBoxW(h, L"Forget the headset? It will need a new code to pair again.", L"PC windows",
                                     MB_OKCANCEL | MB_ICONQUESTION) == IDOK) {

@@ -33,8 +33,13 @@ The code builds at `/W4 /WX` (warnings are errors).
 4. In the headset, Files, **PC windows**: pick a window or a monitor.
 
 The window shows the headset (found, connected, paired), the code field, what is being sent, the video encoder in
-use, **Forget headset** and **Quit**. Closing the window keeps the app in the tray; **Quit** (or the tray menu's
-Quit) ends it. Run it at sign-in by putting a shortcut to it in `shell:startup`.
+use, **API keys for the companion**, **Forget headset** and **Quit**. Closing the window keeps the app in the tray;
+**Quit** (or the tray menu's Quit) ends it. Run it at sign-in by putting a shortcut to it in `shell:startup`.
+
+**API keys for the companion**: the headset's companion uses your own Anthropic or OpenAI API key, and a key can't be
+typed in VR. Pick the provider, paste the key into **Key** (a password field) and press **Send to headset**; **Clear on headset** removes that provider's key there. Below, each provider as the headset reports it ("set,
+ends in ...abcd" or "not set") and its answer to the last one sent. The group works only while paired and connected
+to a headset that takes keys. The field is emptied after every send, whether the key went or not.
 
 Windows may ask once whether `pc-windows.exe` may use the network: allow private networks.
 
@@ -53,6 +58,11 @@ stop). See the top of `src/app/main.cpp`.
   while it asks for it (AAC, 160 kbit/s), and the cursor's shape over the window it points at.
 - It types and clicks only what the headset sends, into the window the headset has open, and lets go of every key
   and button when the headset goes.
+- When you press **Send to headset**: that one API key, with its provider's name, on the same TLS connection (so only
+  to the headset whose certificate was pinned at pairing). The headset keeps it in a file of its own
+  (`companion_keys.json`, readable only by the headset's user, not encrypted) and answers with whether it took it;
+  it never sends a key back, only "set, ends in ...abcd". **Clear on headset** sends only the provider's name.
+  `docs/pc-windows.md`, "API keys", has the details.
 - A window that is minimised sends its last picture every 2 s; a window that closes ends its stream. A PC with no
   hardware video encoder tells the headset so; there is no software encoder.
 
@@ -61,15 +71,19 @@ stop). See the top of `src/app/main.cpp`.
 - The pairing (headset name, address, pin and token) is kept in `%APPDATA%\pc-windows\pairing.dat`, encrypted for the
   Windows user with DPAPI. **Forget headset** deletes it.
 - The log (`%APPDATA%\pc-windows\pc-windows.log`, started again each run) has window ids (handles), sizes, rates and
-  errors. Never titles, thumbnails, pictures, sound, typed text, keys, the pairing code or the token.
-- Nothing is recorded or kept on the PC; pictures and sound go straight to the headset.
+  errors. Never titles, thumbnails, pictures, sound, typed text, keys, API keys, the pairing code or the token (for
+  an API key only "an API key for openai sent" and whether the headset took it).
+- Nothing is recorded or kept on the PC; pictures and sound go straight to the headset. API keys are not kept on the
+  PC in any form (not in `pairing.dat`, not with DPAPI): the field is emptied and the app's copies overwritten once
+  the key is sent.
 
 ## Tests
 
 - `ctest --test-dir pc\build` (in `pc\build.cmd`): the unit tests (`tests/unit_tests.cpp`): the PCW1 packet framing,
   JSON lines (parsing, escaping, bad input), discovery messages, private addresses, base64 and hex, every Godot key
   name (scan codes and extended flags), the mouse mapping (stream pixels to the screen and SendInput's absolute units,
-  exact for every pixel of several desktops), the stream size rules, Annex B and ADTS helpers.
+  exact for every pixel of several desktops), the stream size rules, Annex B and ADTS helpers, the API keys' rules
+  (the headset's), their lines and the headset's answers, and wiping.
 - `python tools\pc_windows_fake_headset.py`: the end-to-end test with a fake headset (Python standard library only)
   on this PC: discovery, a wrong and a right pairing code, the list, a stream with sound, `quality`, focus, mouse,
   wheel, keys, Ctrl+C and Unicode text into a test window (`tests/testwin.cpp`, which records what it got), a resize,
@@ -78,6 +92,10 @@ stop). See the top of `src/app/main.cpp`.
   with ffmpeg (on the PATH, or in WSL) and checked: sizes, every packet a frame, no B-frames, the test pattern's
   colours, the sound's 1 kHz test tone. It drives only its own test windows (`--only-titles`), but it moves the
   real mouse and brings the test window to the front for a few seconds.
+- `python tools\pc_windows_fake_headset.py --keys`: the API keys through the app's own window, hidden, by window
+  messages to its controls (no mouse, no test windows): off until the headset says it takes keys, a key sent trimmed
+  and the field emptied, the headset's answers shown, a bad key not sent, Clear with its question, off when the
+  connection goes, and the (invented) key nowhere in the log or the app's folder.
 - `python tools\pc_windows_fake_headset.py --bench [--busy] [--rounds 3]`: one and three 1920x1080 windows at 60 fps
   and 20 Mbit/s: frame rate, bitrate, latency, the app's CPU and the whole PC's CPU and GPU load, median and range
   over the rounds.

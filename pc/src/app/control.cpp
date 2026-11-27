@@ -153,6 +153,61 @@ void Session::notice(const std::string& what) {
     send(m);
 }
 
+std::string Session::send_api_key(const std::string& provider, std::string& key) {
+    std::string why = api_keys::check(provider, key);
+    std::shared_ptr<TlsClient> c;
+    {
+        std::lock_guard g(conn_lock_);
+        c = conn_;
+    }
+    bool known;
+    {
+        std::lock_guard g(lock_);
+        known = status_.keys_known;
+    }
+    if (why.empty() && (!c || c->closed())) why = "not connected to the headset";
+    if (why.empty() && !known) why = "this headset does not take keys yet (update the app on it)";
+    if (why.empty()) {
+        // send_all, not send_line: send_line copies the line to add the \n; this buffer was reserved with room for it.
+        std::string line = api_keys::make_set_line(provider, key);
+        line.push_back('\n');
+        if (!c->send_all(line.data(), line.size())) {
+            c->close();
+            why = "the connection to the headset failed";
+        }
+        api_keys::wipe(line);
+    }
+    api_keys::wipe(key);
+    if (why.empty()) logf("control: an API key for %s sent", provider.c_str());
+    {
+        std::lock_guard g(lock_);
+        status_.keys_message = why.empty() ? "sent; waiting for the headset" : "not sent: " + why;
+    }
+    changed();
+    return why;
+}
+
+std::string Session::clear_api_key(const std::string& provider) {
+    std::string why;
+    std::shared_ptr<TlsClient> c;
+    {
+        std::lock_guard g(conn_lock_);
+        c = conn_;
+    }
+    if (!api_keys::is_provider(provider)) why = "unknown provider";
+    else if (!c || c->closed()) why = "not connected to the headset";
+    if (why.empty()) {
+        send(api_keys::make_clear(provider));
+        logf("control: asked the headset to clear its API key for %s", provider.c_str());
+    }
+    {
+        std::lock_guard g(lock_);
+        status_.keys_message = why.empty() ? "clearing; waiting for the headset" : "not cleared: " + why;
+    }
+    changed();
+    return why;
+}
+
 void Session::set_sending(bool on) {
     sending_ = on;
     logf("control: sending %s at the PC", on ? "allowed again" : "stopped");
@@ -235,6 +290,8 @@ void Session::control_loop() {
             status_.connected = false;
             status_.sending.clear();
             status_.sound = false;
+            status_.keys_known = false;
+            status_.keys.clear();
         }
         changed();
         failures = ok ? 0 : std::min(failures + 1, 5);
@@ -513,6 +570,23 @@ void Session::handle(const json::Value& m) {
         input::mouse(*target, ev, m.num("x"), m.num("y"), sw, sh, m.str("button"), m.num("dx"), m.num("dy"));
         std::lock_guard g(mouse_lock_);
         mouse_id_ = id;
+    } else if (auto keys = api_keys::parse_status(m)) {
+        {
+            std::lock_guard g(lock_);
+            status_.keys_known = true;
+            status_.keys = std::move(*keys);
+        }
+        changed();
+    } else if (auto ack = api_keys::parse_ack(m)) {
+        // Logged by provider and outcome only: the reason is shown in the window.
+        const bool known = api_keys::is_provider(ack->provider);
+        logf("control: the headset answered %s for the API key for %s", ack->ok ? "ok" : "refused",
+             known ? ack->provider.c_str() : "an unknown provider");
+        {
+            std::lock_guard g(lock_);
+            status_.keys_message = ack->ok ? "done" : "refused by the headset: " + ack->why;
+        }
+        changed();
     }
     // Anything else is from a newer headset: ignored.
 }

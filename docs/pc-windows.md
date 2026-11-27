@@ -70,7 +70,9 @@ encrypted for the user with DPAPI, under `%APPDATA%\pc-windows\`. Five wrong cod
 ## Control connection
 
 TLS on TCP 47803. Both ways: UTF-8 JSON objects, one per line (`\n`), each with `"t"` its type. Unknown types and
-fields are ignored (so either side can be newer). The first line from the PC is
+fields are ignored (so either side can be newer): that is how the protocol grows. `v` stays 1 while additions are new
+types or fields an older side can ignore; it goes up only for a change an older side would misread. The first line
+from the PC is
 `{"t":"hello","v":1,"pc":"<name>","token":"<hex>"}` (paired) or `{"t":"hello","v":1,"pc":"<name>","code":"123456"}`
 (pairing). The headset replies `{"t":"welcome","v":1,"headset":"<name>","token":"<hex, only when just paired>"}` or
 `{"t":"refused","why":"..."}` and closes.
@@ -88,6 +90,8 @@ Window ids are strings from the PC: `"w:<window handle, hex>"` for a window, `"m
 | `cursor` | `id`, `shape` (`arrow`, `ibeam`, `hand`, `wait`, `cross`, `size_we`, `size_ns`, `size_nwse`, `size_nesw`, `move`, `no`, `other`) | the cursor's shape over that window changed |
 | `pong` | `n` | answer to `ping` |
 | `error` | `what`, `id?` | something the PC could not do (no encoder, a window that refuses capture) |
+| `api_key` | `provider` (`"anthropic"` or `"openai"`), `key` | the viewer pressed **Send to headset**: the companion's API key for that provider ("API keys", below) |
+| `api_key_clear` | `provider` | the viewer pressed **Clear on headset** |
 
 ### Headset to PC
 
@@ -103,6 +107,8 @@ Window ids are strings from the PC: `"w:<window handle, hex>"` for a window, `"m
 | `text` | `id`, `text` | text typed as it is (voice, the on-pane keyboard): Unicode, sent as typed characters |
 | `focus` | `id` | bring that window to the front (sent before its first click or key after it gained focus in the headset) |
 | `ping` | `n` | every 5 s; no `pong` in 15 s and the headset closes |
+| `api_key_ack` | `provider` (only when it is one of ours, else `""`), `ok` (bool), `why` (`""`, or why it was refused) | the answer to each `api_key` and `api_key_clear`; never the key |
+| `api_keys` | `list`: `[{provider, set (bool), about}]`, `about` as the headset's settings say it: `"set, ends in ...abcd"` (`"set"` for a key under 16 characters) or `"not set"` | right after the welcome, after each `api_key` or `api_key_clear`, and whenever the keys change on the headset; never a key |
 
 Mouse coordinates are in the stream's pixels (its `w` x `h` from `stream` or `resized`); the PC scales them per axis to
 the captured picture (the whole window as captured, title bar included). The PC
@@ -119,6 +125,46 @@ there with `SendInput` (absolute, virtual desktop). The PC brings a window to th
 - `bits` is 8 for desktop pictures (SDR); 10 only if HDR capture is added.
 - The AAC encoder's priming (about 21 ms) is left in the sound's times: well inside the fixed delay.
 - To get a key frame the headset closes and reopens the stream for now; a `keyframe` request is a likely v2 addition.
+
+### API keys (added 2026-11-27)
+
+The companion (`app/scripts/companion/`) calls model providers with the viewer's own API keys. A key can't be typed
+in VR, so it is typed or pasted once into the PC app's window (**API keys**: a provider, a password field, **Send to
+headset**, **Clear on headset**) and sent over this connection.
+
+- **The messages.** `api_key` {provider, key} and `api_key_clear` {provider}, PC to headset; `api_key_ack` {provider,
+  ok, why} and `api_keys` {list} back (the tables above). The headset never sends a key back: only whether one is set
+  and its last four characters. A PC learns that the headset takes keys from its first `api_keys`; an older headset
+  sends none, and the PC app keeps the group off ("update the app on it"). An older PC simply never sends `api_key`.
+- **Only on the paired control connection.** The messages are read only by a session (`pc_session.gd`), which exists
+  only for a control connection whose hello the service accepted (a known token, or the right code while pairing).
+  As the first line of a connection (no hello) it is refused like any other line that is not a hello or a stream; on
+  a stream connection, after its first line, the bytes are PCW1 packets and are never read as JSON.
+- **The rules** (the same on both sides; the PC checks before sending, the headset again): the provider is
+  `anthropic` or `openai`; spaces and new lines at the ends (a paste) are taken off; then the key must not be empty,
+  must be at most 512 characters, and only printable ASCII (no spaces inside). The reasons, as `why` says them:
+  "unknown provider", "the key is empty", "the key is longer than 512 characters", "the key has characters outside
+  printable ASCII", "the key could not be written on the headset".
+
+What is sent, and where it is kept:
+
+- **Typed on the PC, not kept there.** The key goes from the field straight into one line on the control connection.
+  The field is emptied after every **Send to headset**, sent or not (overwritten first); the app's copies of the key
+  are overwritten with zeros once sent (Schannel encrypts the line in place, so no plain copy stays there either). It is not stored on the PC at all: not in `pairing.dat`, not with DPAPI, not
+  in the log (which says only "an API key for openai sent" and the headset's answer, ok or refused). What Windows
+  itself keeps of a password field's text is beyond the app (the field is a standard password edit control: its text
+  can't be copied out of it).
+- **Across the home network inside TLS**, on the connection whose certificate the PC checked against the pin it
+  learned at pairing (TLS 1.2 or later; private addresses only). Nobody on the network sees it; a device pretending
+  to be the headset fails the pin and gets nothing, because nothing is sent before the welcome.
+- **On the headset, in a plain file**: `user://companion_keys.json` (its own file, not `settings.cfg`, which the dev
+  link's `get`, the assistant and diagnostics read and print), owner read and write only, written to a new file that
+  is made owner-only and then renamed over the old one (`app/scripts/companion/companion_keys.gd`). Not encrypted:
+  anything running as the headset's user can read it (the in-headset Claude Code / Codex terminal and the dev link's
+  shell included), and so can anyone with the headset's ssh password. The headset never prints a key, never puts one
+  in an error, a status, a command's result or a diagnostic; its settings show only "set, ends in ...abcd".
+- **Clearing**: **Clear on headset** (after a question), or the headset's own settings once they have the control,
+  remove the key from the file. To stop a key working everywhere, revoke it in the provider's own console.
 
 ## Stream connections
 
@@ -156,15 +202,15 @@ run, what it sends and the privacy notes: `pc/README.md`.
 
 | File | What |
 |---|---|
-| `pc/src/core/` | the pure parts, unit-tested: JSON lines, the PCW1 header, discovery messages, Godot key names to scan codes, the mouse mapping and stream sizes, Annex B and ADTS |
+| `pc/src/core/` | the pure parts, unit-tested: JSON lines, the PCW1 header, discovery messages, Godot key names to scan codes, the mouse mapping and stream sizes, Annex B and ADTS, the API keys' rules and messages (`api_keys.*`) |
 | `pc/src/app/control.cpp` | the session: dialling, pairing, the control connection, the window list, the cursor's shape, the numbers in the log |
 | `pc/src/app/discovery.cpp`, `net.cpp`, `tls.cpp`, `store.cpp` | `pcw_find` and the replies; TCP; Schannel with the pin; the pairing under DPAPI |
 | `pc/src/app/window_list.cpp` | the windows (Alt+Tab's rules: visible, titled, not tool windows, not cloaked) and monitors, their sizes and JPEG thumbnails (WIC) |
 | `pc/src/app/video_stream.cpp`, `capture.cpp`, `video_encoder.cpp` | one stream: capture, convert, encode, send |
 | `pc/src/app/audio_stream.cpp` | stream 0: loopback, AAC, ADTS |
 | `pc/src/app/input.cpp` | `SendInput`, focus, the cursor's shape |
-| `pc/src/app/ui.cpp`, `main.cpp` | the tray icon and window; the options |
-| `pc/tests/`, `tools/pc_windows_fake_headset.py` | the unit tests, the test window and the fake headset |
+| `pc/src/app/ui.cpp`, `main.cpp` | the tray icon and window (with the API keys group); the options |
+| `pc/tests/`, `tools/pc_windows_fake_headset.py` | the unit tests, the test window and the fake headset (`--keys`: the API keys through the window) |
 
 ### Pictures
 
@@ -292,7 +338,7 @@ Built 2026-11-08 (phase 1). Tested on the desktop against a fake PC; not yet on 
 |---|---|
 | `app/scripts/pc/pc_windows.gd` | the feature (`main.features.pc_windows`): the service on or off, panes, focus, quality, the cursor, keys, text, voice, the big screen, the sound, the commands |
 | `app/scripts/pc/pc_service.gd` | discovery, the TLS listener, pairing, the first line of every connection |
-| `app/scripts/pc/pc_session.gd` | one connected PC: its control connection, window list, clock and streams |
+| `app/scripts/pc/pc_session.gd` | one connected PC: its control connection, window list, clock and streams; the API keys it sends (into `app/scripts/companion/companion_keys.gd`) |
 | `app/scripts/pc/pc_stream.gd` | one stream connection, read and split on a thread of its own |
 | `app/scripts/pc/pc_protocol.gd` | the numbers, the PCW1 header, JSON lines, key names |
 | `app/scripts/pc/pc_clock.gd` | the PC's clock as the headset sees it, and the delay |
@@ -304,6 +350,7 @@ Built 2026-11-08 (phase 1). Tested on the desktop against a fake PC; not yet on 
 | `app/ui/pc_windows_row.gd` | System, **PC windows**: on / off, Add a PC with the code and the minutes left, the paired PCs and Forget |
 | `app/ui/pc_place.gd` | Files, **PC windows**: each PC's windows and monitors as thumbnails; a line and the on-pane keyboard to type into the pane in focus |
 | `tools/pc_windows_fake_pc.py`, `app/tests/test_pc_windows.gd` | the fake PC and the test |
+| `app/tests/test_pc_keys.gd`, `app/tests/test_companion_keys.gd` | the API keys against the fake PC (`--api-key-op`); the key store on its own |
 
 ### The service
 
