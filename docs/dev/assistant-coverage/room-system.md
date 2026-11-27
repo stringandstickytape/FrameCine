@@ -100,6 +100,7 @@ The whole tab in one read: `room_settings` (read).
 | Assistant: Voice goes to | excluded: where the viewer's voice goes is the viewer's choice |
 | PC windows: on or off, Add a PC (the code, Cancel), the paired PCs and Forget | excluded: it opens a service with its own pairing, and a paired PC receives what is typed into its panes; `pc_status` (read) says whether it is on, pairing, and how many are paired and connected |
 | Companion: on or off, Chattiness | `companion_settings` {enabled, chattiness} (settings); read: `companion_status` (read) |
+| Companion: Give it the whole script first | `companion_settings` {whole_programme} (settings; from the next programme); read: `companion_status` whole_programme, whole_programme_pending (read) |
 | Companion: each job's Provider, Model, Thinking | `companion_settings` {companion_provider, companion_model, companion_effort, notes_..., lookup_...} (settings); the lists: `companion_status` choices (read) |
 | Companion: the key status per provider | `companion_status` keys_set (read): whether one is set, never the key or its last characters |
 | Companion: a key's Clear | `companion_key_clear` {provider} (settings, destructive). Setting a key: none, on purpose (only from the PC app, over the paired connection) |

@@ -134,8 +134,8 @@ func _colours() -> void:
 	var g := ProjectSettings.globalize_path(DIR)
 	var idx := Director.build(g + "speakers.mkv", g + "speakers.srt", null, [], -1)
 	_check("director text and norm carry no labels or tags", str(idx["lines"][1]["text"])
-			== "- Under the water butt.\n- Not again." and str(idx["lines"][1]["norm"]) == "under the water butt not again"
-			and str(idx["lines"][1].get("markup", "")).contains("<font color=\"#00ffff\">"))
+			== "- Under the water butt.\n- Not again."
+			and str(idx["lines"][1]["norm"]) == "under the water butt not again" and str(idx["lines"][1].get("markup", "")).contains("<font color=\"#00ffff\">"))
 	_check("director search ignores colours", Director.search(idx, "cyan", 5).size() == 2
 			and Director.search(idx, "yellow", 5).is_empty())
 	s.parse(Companion.lines_to_srt(idx["lines"]))
@@ -170,8 +170,8 @@ func _colours() -> void:
 	_check("engine SRT dump to chunk()\n%s" % s.chunk(0.0, 60.0), s.chunk(0.0, 60.0) == "\n".join([
 			"[00:00:01.0] (yellow) - Where are the leeks? / (cyan) - Under the shed.",
 			"[00:00:03.0] (green) Plain green line.", "[00:00:05.0] (white) No colour at all."]))
-	var header := "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour\n" \
-			+ "Style: Default,Arial,20,&H00FFFFFF\nStyle: Yel,Arial,20,&H0000FFFF\n"
+	var header := "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\n" \
+			+ "Format: Name, Fontname, Fontsize, PrimaryColour\nStyle: Default,Arial,20,&H00FFFFFF\nStyle: Yel,Arial,20,&H0000FFFF\n"
 	idx = Director.build("/nowhere/film.mkv", "t1", media, media.get_subtitle_tracks(), 1, header)
 	s.parse(Companion.lines_to_srt(idx["lines"]))
 	_check("engine ASS dump, the track shown, its styles from the header, to chunk()\n%s" % s.chunk(0.0, 60.0),

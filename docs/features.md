@@ -2824,7 +2824,13 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
   so and nothing else happens.
 - **Subtitles.** It works from the programme's text subtitles: a track inside the file, or a subtitle file next to
   it (on the headset or a share). With none it says "The companion needs subtitles it can read: none found for this
-  file". Picture subtitles (PGS, VobSub) are not read.
+  file". Picture subtitles (PGS, VobSub) are not read. Where the subtitles colour each speaker (broadcast files
+  often do), it is told the colours, so it can follow who says what; it never mentions them.
+- **Knowing the whole programme.** System, Companion, **Give it the whole script first** (off by default): it gets
+  every line of the programme before it starts, so it knows what is coming, as you do when you know a programme by
+  heart, and can set a moment up or enjoy a callback; it still never says a line before it is said. It uses more of
+  your credit (the script is sent once and then read from the provider's cache on each call). A change applies from
+  the next programme; the status line says so when you change it during one.
 - **Remarks: the panel.** A panel to the left of the screen, as tall as the picture and two fifths of its width, where
   the conversation stacks up: its remarks, what you said, its replies (with a lookup's sources), notices; newest at
   the bottom, each with its film time. Point the laser at it and use the stick to scroll back; **New** takes you to

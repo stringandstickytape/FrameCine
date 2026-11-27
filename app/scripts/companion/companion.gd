@@ -9,7 +9,9 @@ extends Node
 ## engine's whole-track dump, MediaSource.get_subtitle_lines, else subtitle files next to the video; local files and
 ## shares), the programme details (companion_programme.gd: the library's identification, else the file name), the
 ## episode key and the notes (companion_memory.gd prompt_parts), all off the main thread; then the system prompt's
-## four placeholders filled, the companion job's provider (companion_jobs.gd) and a session (companion_session.gd).
+## five placeholders filled, the companion job's provider (companion_jobs.gd) and a session (companion_session.gd).
+## The last, THE WHOLE PROGRAMME, holds every cue when [companion] whole_programme is on ("Give it the whole script
+## first"; from the next programme: whole_programme_pending()), else one line saying it is not given.
 ## The session is ticked from the playback position every frame and told of seeks. On stop, end or another file:
 ## stop(), then the wrap-up (companion_wrapup.gd) through the notes job's provider, then tidying (companion_tidy.gd)
 ## of a notes file over its cap. Once a run, at the first moment the feature is on, the catch-up wraps up sessions
@@ -22,6 +24,8 @@ extends Node
 ## (viewer_said(), which shows it as a toast), and the film plays again if it was playing.
 ##
 ##   enabled, set_enabled(on), chattiness, set_chattiness(c), setting(key) / set_setting(key, value) ([companion])
+##   whole_programme_pending() -> bool, fill_prompt(template, parts, info, whole) and
+##       whole_programme_text(intro, subs) (static)
 ##   session (the running one or null), status: "off" | "idle" | "starting" | "running" | "no_subtitles" |
 ##       "no_key" | "unavailable" | "refused" | "stopped"
 ##   wants_talk() -> bool, on_talk(held) -> bool, toast (ui/companion_toast.gd, made with the first toast)
@@ -57,10 +61,14 @@ const CompanionPanel := preload("res://ui/companion_panel.gd")
 signal changed
 
 const SYSTEM_PROMPT := "res://companion/system_prompt.txt"
+## "Knows the whole programme" ([companion] whole_programme): the paragraph before the script, in the prompt's last
+## section; with the mode off the section holds WHOLE_PROGRAMME_OFF.
+const WHOLE_PROGRAMME_PROMPT := "res://companion/whole_programme.txt"
+const WHOLE_PROGRAMME_OFF := "Not given: you see the script only as its subtitles are sent to you."
 const CHATTINESS: Array[String] = ["quiet", "talkative", "chatty"]
 ## Where the companion's words show: the chat panel beside the screen, or the toasts (as before 2026-11-27).
 const DISPLAYS: Array[String] = ["panel", "toasts"]
-const DEFAULTS := {"enabled": false, "chattiness": "talkative", "display": "panel",
+const DEFAULTS := {"enabled": false, "chattiness": "talkative", "display": "panel", "whole_programme": false,
 	"companion_provider": "anthropic", "companion_model": "", "companion_effort": "low",
 	"notes_provider": "anthropic", "notes_model": "", "notes_effort": "low",
 	"lookup_provider": "openai", "lookup_model": "", "lookup_effort": "low",
@@ -105,6 +113,8 @@ var _open_id := 0
 var _info := {}
 ## The file the running session is for.
 var _path := ""
+## Whether the running session was given the whole programme (the setting applies from the next programme).
+var _session_whole := false
 var _caught_up := false
 var _notes: Object = null
 var _notes_key := ""
@@ -144,7 +154,8 @@ func setting(key: String) -> Variant:
 	return main.settings.get_value("companion", key, d) if main != null else d
 
 
-## A [companion] value; the default is not stored. Model and effort changes apply from the next programme.
+## A [companion] value; the default is not stored. Model, effort and whole_programme changes apply from the next
+## programme (a new system text mid-thread would throw the cached thread away).
 func set_setting(key: String, value: Variant) -> void:
 	if not DEFAULTS.has(key) or main == null:
 		return
@@ -160,6 +171,8 @@ func set_setting(key: String, value: Variant) -> void:
 				return
 			# Choosing the panel shows it again after a Hide.
 			panel_hidden = false
+	if key == "whole_programme":
+		value = bool(value)
 	main.settings.set_value("companion", key, null if value == DEFAULTS[key] else value)
 	if key.begins_with("notes_"):
 		_notes = null
@@ -200,6 +213,11 @@ func set_chattiness(c: String) -> void:
 	if session != null:
 		session.set_chattiness(c)
 	changed.emit()
+
+
+## The whole-programme setting differs from what the running session was given: it applies from the next programme.
+func whole_programme_pending() -> bool:
+	return session != null and bool(setting("whole_programme")) != _session_whole
 
 
 func credit(provider: String) -> float:
@@ -328,14 +346,16 @@ func _start(path: String, id: int) -> void:
 	_info = info
 	_path = path
 	mem.set_show(str(info["show_key"]), str(info["show_title"]))
+	_session_whole = bool(setting("whole_programme"))
+	var whole := whole_programme_text(_whole_intro(), subs) if _session_whole else WHOLE_PROGRAMME_OFF
 	session = Session.new({
-		"provider": provider, "subtitles": subs, "system_text": fill_prompt(_template(), parts, info),
+		"provider": provider, "subtitles": subs, "system_text": fill_prompt(_template(), parts, info, whole),
 		"settings": {"model": job["model"], "effort": job["effort"], "chattiness": chattiness,
 			"english": "British", "credit": credit(str(job["provider"])), "month_spent": r["result"]["spent"]},
 		"ledger": led, "log_dir": sessions_dir,
 		"programme_info": {"show_key": info["show_key"], "show_title": info["show_title"], "title": info["title"],
 			"episode_key": info["episode_key"], "series": info["series"], "episode": info["episode"],
-			"programme": info["programme"], "duration": info["duration"]}})
+			"programme": info["programme"], "duration": info["duration"], "whole_programme": _session_whole}})
 	session.toast_show.connect(_on_toast_show)
 	# The panel keeps everything: a hide reaches only a toast (the toasts display, or one standing in).
 	session.toast_hide.connect(func(tid: String) -> void:
@@ -398,12 +418,26 @@ func _template() -> String:
 	return FileAccess.get_file_as_string(SYSTEM_PROMPT)
 
 
-## The system prompt with its four placeholders filled.
-static func fill_prompt(template: String, parts: Dictionary, info: Dictionary) -> String:
+func _whole_intro() -> String:
+	return FileAccess.get_file_as_string(WHOLE_PROGRAMME_PROMPT).strip_edges()
+
+
+## The system prompt with its placeholders filled. `whole`: the last section, THE WHOLE PROGRAMME
+## (whole_programme_text(), or WHOLE_PROGRAMME_OFF). It is last so that everything before it is the same in both
+## modes; the memory parts come first, and the provider caches the whole system text.
+static func fill_prompt(template: String, parts: Dictionary, info: Dictionary,
+		whole := WHOLE_PROGRAMME_OFF) -> String:
 	return template.replace("{{viewer_memory}}", str(parts.get("viewer_memory", ""))) \
 			.replace("{{show_memory}}", str(parts.get("show_memory", ""))) \
 			.replace("{{programme_details}}", str(info.get("programme", ""))) \
-			.replace("{{episode_digest}}", str(parts.get("episode_digest", "")))
+			.replace("{{episode_digest}}", str(parts.get("episode_digest", ""))) \
+			.replace("{{whole_programme}}", whole)
+
+
+## The whole programme for the system prompt: the paragraph, then every cue in chunk() format (with the speaker
+## labels), "<" and ">" escaped as in the session's subtitle blocks.
+static func whole_programme_text(intro: String, subs: Subtitles) -> String:
+	return intro + "\n\n" + subs.chunk(-INF, INF).replace("<", "&lt;").replace(">", "&gt;")
 
 
 func _process(_delta: float) -> void:
@@ -875,6 +909,7 @@ func status_info() -> Dictionary:
 		keys[p] = Keys.has_key(p)
 	# The panel's count only, never its items' text (what the viewer said, lookups: as the notes).
 	return {"enabled": enabled, "chattiness": chattiness, "status": status, "running": session != null,
+		"whole_programme": bool(setting("whole_programme")), "whole_programme_pending": whole_programme_pending(),
 		"display": display(), "display_in_use": display_in_use(), "panel_items": panel.items.size() if panel != null
 		else 0, "jobs": js, "keys_set": keys, "credit": {"anthropic": credit("anthropic"), "openai": credit("openai")},
 		"usage": usage() if enabled else {}}
@@ -914,17 +949,23 @@ func _register_commands() -> void:
 		"description": "The watch-along companion: on or off, its chattiness, where it shows (display: panel or "
 				+ "toasts; display_in_use: panel, toasts, hidden or off) and how many items the panel holds (never "
 				+ "their text), each job's provider, model and thinking level, whether a key is set per provider "
-				+ "(never the key), and this month's use per provider.",
-		"returns": "{enabled, chattiness, status, running, display, display_in_use, panel_items, jobs, keys_set, "
-				+ "credit, usage, choices}",
+				+ "(never the key), and this month's use per provider. whole_programme: it is given the whole script "
+				+ "first; whole_programme_pending: that setting was changed during this programme and applies from "
+				+ "the next.",
+		"returns": "{enabled, chattiness, status, running, whole_programme, whole_programme_pending, display, "
+				+ "display_in_use, panel_items, jobs, keys_set, credit, usage, choices}",
 		"assistant": "read"})
 	R.register("companion_settings", _cmd_settings, {
 		"description": "Changes the companion's settings: on or off, chattiness, where it shows (the panel or toasts; "
 				+ "the panel shown again after a Hide), each job's provider, model and thinking level, and the monthly "
-				+ "credit per provider. Model changes apply from the next programme.",
+				+ "credit per provider. Model and whole_programme changes apply from the next programme.",
 		"params": [{"name": "enabled", "type": "bool", "description": "The companion on (true) or off (false)."},
 				{"name": "chattiness", "type": "string", "enum": CHATTINESS,
 				"description": "quiet (only when spoken to), talkative or chatty."},
+				{"name": "whole_programme", "type": "bool",
+				"description": "true gives the model the whole script first (it knows what is coming, as a viewer "
+						+ "who knows the programme does; uses more credit); false: only the subtitles a little "
+						+ "ahead. Applies from the next programme."},
 				{"name": "display", "type": "string", "enum": DISPLAYS,
 				"description": "panel (a chat panel beside the screen, the default) or toasts (one note at a time)."},
 				{"name": "panel_shown", "type": "bool",
