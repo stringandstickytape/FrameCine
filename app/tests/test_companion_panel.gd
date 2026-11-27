@@ -424,8 +424,9 @@ func _test_angle() -> void:
 		await _frames(2)
 		var m: Dictionary = panel.metrics()
 		print("  panel at %.0f m: %s" % [d, m])
-		_check("at %.0f m: a line about the toast's angle (%.3f degree, the toast's %.3f)" % [d,
-				float(m["line_degrees"]), toast_line], absf(float(m["line_degrees"]) - toast_line) < toast_line * 0.05)
+		var want := toast_line * ChatPanel.TEXT_BOOST
+		_check("at %.0f m: a line TEXT_BOOST of the toast's angle (%.3f degree, the toast's %.3f)" % [d,
+				float(m["line_degrees"]), toast_line], absf(float(m["line_degrees"]) - want) < want * 0.05)
 		_check("at %.0f m: at least %d characters a line (%d), at its own share" % [d, ChatPanel.MIN_CHARS, m["chars"]],
 				int(m["chars"]) >= ChatPanel.MIN_CHARS and is_equal_approx(float(m["width_share"]), ChatPanel.WIDTH_SHARE))
 		_placed_right("at %.0f m" % d)

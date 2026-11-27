@@ -57,7 +57,10 @@ const WIDTH_SHARE := 0.4
 const GAP_SHARE := 0.03
 ## Texture pixels a degree of view, from the head: the toast's, so the theme's 15 px body text is about 0.75 degree
 ## tall, which read well in the headset on the toast.
-const PX_PER_DEGREE := CompanionToast.PX_PER_DEGREE
+## The panel's text is this much larger in angle than the toast's (the viewer: "always just a little too small",
+## 2026-11-27): 15 px text is about 0.94 degree tall.
+const TEXT_BOOST := 1.25
+const PX_PER_DEGREE := CompanionToast.PX_PER_DEGREE / TEXT_BOOST
 ## The fewest average characters a line must hold to read as a conversation rather than a column of words.
 const MIN_CHARS := 18
 ## Fewer fit: the panel widens, up to this share of the picture's width (it still leaves the picture its room)...
