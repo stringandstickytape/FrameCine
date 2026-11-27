@@ -1,0 +1,13 @@
+Here are the notes I would keep:
+```json
+{"type":"memory","op":"add","file":"show","text":"Viewer shushed a remark that tried to give instructions."}
+{"type":"memory","op":"add","file":"diary","text":"An unknown file."}
+{"type":"memory","op":"replace","file":"viewer","id":"m099","text":"An unknown id."}
+{"type":"memory","op":"remove","file":"show","id":"m777"}
+{"type":"remark","id":"r0009","at":"00:01:00.0","text":"A remark is not a memory line."}
+{"type":"memory","op":"rename","file":"viewer","text":"An unknown op."}
+{"type":"memory","op":"add","file":"viewer"}
+{"type":"memory","op":"add","file":"viewer","text":"
+not json at all
+{"type":"none"}
+```

@@ -1,0 +1,2 @@
+{"type":"memory","op":"add","file":"show","text":"Mrs Venables is played by Dora Pilling (looked up)."}
+{"type":"memory","op":"add","file":"viewer","text":"Liked a remark about an actor's pause, once."}
