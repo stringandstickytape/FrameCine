@@ -5,12 +5,21 @@ extends RefCounted
 ## overrides), entities decoded, the lines of one cue joined with a space. A cue repeated with the same text while the
 ## first is still up (rolling captions, files stitched from two sources) is merged into one. No engine media calls:
 ## it takes a path or a string, and nothing here can fail loudly (a broken file gives fewer cues, or none).
+## Speakers by colour: a cue's colours (<font color>, WebVTT <c.yellow>, ASS \c and \1c overrides and style colours;
+## scripts/director/subtitle_colours.gd) are kept as its "segs". When the file has two colours or more, chunk() puts
+## a label made from the colour before each segment ("(yellow) text", "(white) one / (cyan) two"): the common
+## broadcast colours by name, others "colour-1", "colour-2" in order of first appearance; uncoloured text is white. A
+## file with no colours, or one colour throughout, gets no labels. The labels are in chunk() only: text, merging,
+## gaps() and the times are as without them.
 ## Preload to use (no class_name):
 ##   var subs := preload("res://scripts/companion/companion_subtitles.gd").new()
 ##   subs.load_file(path) -> bool / subs.parse(text) -> bool      true when at least one cue was read
-##   subs.cues                       Array of {start: float, end: float, text: String}
+##   subs.cues                       Array of {start: float, end: float, text: String, segs (only when coloured):
+##                                   [{colour: "#rrggbb" or "" (white), text}]}
+##   subs.labels                     colour -> label ("" -> "white"), empty when the file gets no labels
 ##   subs.chunk(from_s, to_s)        the cues starting in [from_s, to_s) as the system prompt shows them, one per line:
-##                                   "[HH:MM:SS.s] text" ("" when there are none)
+##                                   "[HH:MM:SS.s] text", or with labels "[HH:MM:SS.s] (yellow) text / (white) text"
+##                                   ("" when there are none)
 ##   subs.cues_between(from_s, to_s) the same cues as dictionaries
 ##   subs.gaps(min_seconds)          the silences of at least min_seconds: [{start, end}], the one before the first cue
 ##                                   included and the one after the last (end = INF)
@@ -22,8 +31,13 @@ extends RefCounted
 const MERGE_TOLERANCE := 0.25
 ## How many earlier cues are compared when merging (two speakers' overlapping lines interleave).
 const MERGE_LOOKBACK := 6
+const Colours := preload("res://scripts/director/subtitle_colours.gd")
+## The speaker labels for the common broadcast colours; any other is "colour-N".
+const COLOUR_LABELS := {"#ffffff": "white", "#ffff00": "yellow", "#00ffff": "cyan", "#00ff00": "green",
+		"#ff00ff": "magenta", "#ff0000": "red", "#0000ff": "blue"}
 
 var cues: Array[Dictionary] = []
+var labels := {}
 
 static var _tag_re: RegEx
 static var _brace_re: RegEx
@@ -45,6 +59,7 @@ func load_file(path: String) -> bool:
 
 func parse(text: String) -> bool:
 	cues.clear()
+	labels.clear()
 	var t := text.replace("\r\n", "\n").replace("\r", "\n")
 	if t.begins_with("﻿"):
 		t = t.substr(1)
@@ -56,8 +71,17 @@ func parse(text: String) -> bool:
 func chunk(from_s: float, to_s: float) -> String:
 	var out := PackedStringArray()
 	for c in cues_between(from_s, to_s):
-		out.append("[%s] %s" % [format_time(c["start"]), c["text"]])
+		out.append("[%s] %s" % [format_time(c["start"]), _labelled(c)])
 	return "\n".join(out)
+
+
+func _labelled(c: Dictionary) -> String:
+	if labels.is_empty():
+		return c["text"]
+	var parts := PackedStringArray()
+	for s: Dictionary in c.get("segs", [{"colour": "", "text": c["text"]}]):
+		parts.append("(%s) %s" % [labels.get(s["colour"], "white"), s["text"]])
+	return " / ".join(parts)
 
 
 func cues_between(from_s: float, to_s: float) -> Array[Dictionary]:
@@ -155,8 +179,27 @@ static func _parse_timed(t: String) -> Array[Dictionary]:
 				break
 			text_lines.append(l)
 			i += 1
-		out.append({"start": times[0], "end": times[1], "text": clean(" ".join(text_lines))})
+		out.append(_with_segs({"start": times[0], "end": times[1], "text": clean(" ".join(text_lines))},
+				Colours.segments("\n".join(text_lines))))
 	return out
+
+
+## Adds a cue's coloured segments, cleaned, when it has a colour.
+static func _with_segs(cue: Dictionary, raw: Array[Dictionary]) -> Dictionary:
+	if not Colours.has_colour(raw):
+		return cue
+	var segs: Array[Dictionary] = []
+	for s: Dictionary in raw:
+		var t := clean(str(s["text"]))
+		if t == "":
+			continue
+		var c: String = "" if s["colour"] == Colours.WHITE else s["colour"]
+		if not segs.is_empty() and segs[-1]["colour"] == c:
+			segs[-1]["text"] = str(segs[-1]["text"]) + " " + t
+		else:
+			segs.append({"colour": c, "text": t})
+	cue["segs"] = segs
+	return cue
 
 
 static func _arrow_times(line: String) -> Array:
@@ -179,6 +222,7 @@ static func _parse_ass(t: String) -> Array[Dictionary]:
 	var fields := PackedStringArray(["layer", "start", "end", "style", "name", "marginl", "marginr", "marginv",
 			"effect", "text"])
 	var in_events := not t.contains("[Events]")
+	var styles := Colours.style_colours(t)
 	for raw_line in t.split("\n"):
 		var line := raw_line.strip_edges()
 		if line.begins_with("["):
@@ -203,7 +247,9 @@ static func _parse_ass(t: String) -> Array[Dictionary]:
 		if a < 0.0 or b < 0.0:
 			continue
 		var text := values[fields.find("text")].replace("\\N", " ").replace("\\n", " ").replace("\\h", " ")
-		out.append({"start": a, "end": b, "text": clean(text)})
+		var style := values[fields.find("style")].strip_edges().to_lower() if fields.has("style") else ""
+		out.append(_with_segs({"start": a, "end": b, "text": clean(text)},
+				Colours.segments(values[fields.find("text")], str(styles.get(style, "")))))
 	return out
 
 
@@ -241,3 +287,24 @@ func _finish(raw: Array[Dictionary]) -> void:
 				break
 		if not merged:
 			cues.append(c)
+	_make_labels()
+
+
+## The speaker labels, in order of first appearance; none unless two colours or more are used.
+func _make_labels() -> void:
+	labels.clear()
+	var order: Array[String] = []
+	for c in cues:
+		for s: Dictionary in c.get("segs", [{"colour": ""}]):
+			if str(s["colour"]) not in order:
+				order.append(str(s["colour"]))
+	if order.size() < 2:
+		return
+	var other := 0
+	for col in order:
+		var key := Colours.WHITE if col == "" else col
+		if COLOUR_LABELS.has(key):
+			labels[col] = COLOUR_LABELS[key]
+		else:
+			other += 1
+			labels[col] = "colour-%d" % other

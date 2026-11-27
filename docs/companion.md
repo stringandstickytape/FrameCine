@@ -31,7 +31,8 @@ a clock the test drives.
 
 - **`companion_subtitles.gd`** reads SRT, WebVTT and ASS/SSA into cues `{start, end, text}`. It strips tags, decodes
   entities and merges a repeated line into one cue. `chunk(from, to)` gives the lines as the prompt shows them,
-  `[HH:MM:SS.s] text`. `gaps(min)` gives the silences, which the scheduler uses.
+  `[HH:MM:SS.s] text`, with a speaker label from the subtitles' colours when there are any ("Speakers by colour",
+  below). `gaps(min)` gives the silences, which the scheduler uses.
 - **`companion_lines.gd`** parses and checks one output line: `remark`, `reply`, `lookup`, `memory` or `none`. A bad
   line comes back as `malformed`. The session drops it and counts it. Nothing in it throws.
 - **`companion_provider.gd`** is the interface (below). **`companion_provider_claude.gd`** is the Claude Messages API.
@@ -164,6 +165,20 @@ commands: no objects, no files, no network.
   inside the file (the engine reads the whole file for it: 8 s for 800 MB, more over a share) or a subtitle file the
   engine loaded, else subtitle files next to a local video. The track is the one shown, else the first text track.
   The engine already gives what the companion needs: nothing more is asked of it. Bitmap tracks have no text.
+- **Speakers by colour.** Many subtitle files (British broadcast ones above all) colour each speaker's lines. The
+  colours are carried to the model as a hint (`scripts/director/subtitle_colours.gd`): SubRip `<font color>` (hex,
+  short hex or a name), WebVTT `<c.yellow>` classes, ASS `\c` / `\1c` overrides and `\r`, and an ASS line's style
+  colour. The director's lines keep a `markup` field (canonical `<font color="#rrggbb">` tags) beside `text` and
+  `norm`, which never hold it, so search is unchanged; `lines_to_srt` writes the markup when it holds the same words
+  as the text. The engine's dump gives SubRip colours, from an external file and from a track in the film alike, as
+  ASS overrides in each line's `ass` field (`text` is plain; checked with the WSL engine, 2026-11-27), so both are
+  covered; ASS style colours of an engine track only for the track shown and only when `get_subtitle_header()` has
+  them (an external ASS file: yes; an ASS track inside the film read before playing: the header came back empty).
+  `chunk()` labels each part of a cue `(yellow) ...`, `(white) one / (cyan) two`: white, yellow, cyan, green,
+  magenta, red and blue by name, any other colour `colour-1`, `colour-2` in order of first appearance, uncoloured
+  text white. A file with no colours, or one colour throughout, gets no labels: its output is as before. The labels
+  are in `chunk()` only; cue text, merging, `gaps()` and every time are as without them. The prompt tells the model
+  what the labels mean and never to mention them.
 - **Programme details** (`companion_programme.gd`): the library's identification (`LibraryIndex.details_for`, the
   same as the overlay's title), else the file name cleaned up, saying that it is all that is known. Never a cast, a
   year or a writer that no file gives. The NFO's plot is left out: it can spoil.

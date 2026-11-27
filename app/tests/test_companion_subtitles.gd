@@ -9,6 +9,8 @@ extends SceneTree
 
 const Subtitles := preload("res://scripts/companion/companion_subtitles.gd")
 const Lines := preload("res://scripts/companion/companion_lines.gd")
+const Director := preload("res://scripts/director/director.gd")
+const Companion := preload("res://scripts/companion/companion.gd")
 const DIR := "res://tests/fixtures/companion/"
 
 var _failures := 0
@@ -77,10 +79,129 @@ func _run() -> void:
 	_check("parse_time forms", _near(Subtitles.parse_time("00:12:34.5"), 754.5)
 			and _near(Subtitles.parse_time("12:34,5"), 754.5) and Subtitles.parse_time("a:b") < 0.0
 			and Subtitles.parse_time("1:2:3:4") < 0.0 and Subtitles.parse_time("-1:00") < 0.0)
+	_colours()
 	_lines()
 	print("test_companion_subtitles: %d checks, %s" % [_checks, "all passed" if _failures == 0
 			else "%d FAILED" % _failures])
 	quit(_failures)
+
+
+## Speakers by colour: each markup form, a two-speaker cue, a one-colour file and a colourless one (no labels), the
+## director's lines (a file and the engine's dump as the WSL engine gives it) through lines_to_srt to chunk().
+func _colours() -> void:
+	var s := Subtitles.new()
+	s.load_file(DIR + "speakers.srt")
+	var want := "\n".join(["[00:00:01.0] (yellow) Has anyone seen my good trowel?",
+			"[00:00:03.5] (cyan) - Under the water butt. / (yellow) - Not again.",
+			"[00:00:05.5] (white) DES: Morning, all.",
+			"[00:00:07.5] (green) The marrows are in a state.",
+			"[00:00:09.5] (yellow) Short colour form.",
+			"[00:00:11.5] (colour-1) A rare orange voice.",
+			"[00:00:13.5] (white) Nobody coloured this.",
+			"[00:00:15.5] (cyan) Cyan once more in two tags."])
+	_check("SRT font colours labelled, two speakers split, #FF0, an unnamed colour, white for none, the repeat "
+			+ "merged:\n%s" % s.chunk(0.0, 60.0), s.chunk(0.0, 60.0) == want)
+	_check("the cue text has no labels", s.cues[1]["text"] == "- Under the water butt. - Not again.")
+	_check("gaps unchanged by colour", s.gaps(0.4).size() == 9 and _near(s.cues[7]["end"], 17.0))
+	s.load_file(DIR + "speakers.vtt")
+	want = "\n".join(["[00:00:01.0] (yellow) Margery's line.",
+			"[00:00:03.0] (cyan) - Des answers. / (green) - Ken butts in.",
+			"[00:00:05.0] (white) Nobody coloured this."])
+	_check("WebVTT classes labelled:\n%s" % s.chunk(0.0, 60.0), s.chunk(0.0, 60.0) == want)
+	s.load_file(DIR + "speakers.ass")
+	want = "\n".join(["[00:00:01.0] (yellow) Yellow by its style",
+			"[00:00:03.0] (cyan) - Cyan by an override / (green) - green by another",
+			"[00:00:05.0] (yellow) Yellow, then / (white) white, / (yellow) yellow again",
+			"[00:00:07.0] (white) Plain white"])
+	_check("ASS style colour, \\c and \\1c overrides, \\r back to the style:\n%s" % s.chunk(0.0, 60.0),
+			s.chunk(0.0, 60.0) == want)
+	s.load_file(DIR + "one_colour.srt")
+	_check("one colour throughout: no labels", s.labels.is_empty() and s.chunk(0.0, 60.0)
+			== "[00:00:01.0] Every line is yellow.\n[00:00:03.0] - So nobody is told apart. - Quite right.")
+	# A colourless file: exactly the output before colours, cue by cue.
+	s.load_file(DIR + "allotment_s01e01.srt")
+	var plain := PackedStringArray()
+	var no_segs := true
+	for c in s.cues:
+		plain.append("[%s] %s" % [Subtitles.format_time(c["start"]), c["text"]])
+		no_segs = no_segs and not c.has("segs")
+	_check("a colourless file: no labels, chunk byte-identical", s.labels.is_empty() and no_segs
+			and s.chunk(0.0, INF) == "\n".join(plain) and s.chunk(0.0, INF).begins_with("[00:00:"))
+	s.load_file(DIR + "nasty.srt")
+	_check("one coloured name in a file: that cue split, the rest white", s.chunk(4.0, 7.0)
+			== "[00:00:04.0] (yellow) MARGERY: / (white) Who moved my marrow?\n[00:00:06.5] (white) Not me.")
+	# The director's lines (a subtitle file beside a video) -> lines_to_srt -> the reader: as the companion gets them.
+	var g := ProjectSettings.globalize_path(DIR)
+	var idx := Director.build(g + "speakers.mkv", g + "speakers.srt", null, [], -1)
+	_check("director text and norm carry no labels or tags", str(idx["lines"][1]["text"])
+			== "- Under the water butt.\n- Not again." and str(idx["lines"][1]["norm"]) == "under the water butt not again"
+			and str(idx["lines"][1].get("markup", "")).contains("<font color=\"#00ffff\">"))
+	_check("director search ignores colours", Director.search(idx, "cyan", 5).size() == 2
+			and Director.search(idx, "yellow", 5).is_empty())
+	s.parse(Companion.lines_to_srt(idx["lines"]))
+	_check("director file lines to chunk(): the same labels\n%s" % s.chunk(0.0, 60.0), s.chunk(0.0, 60.0)
+			== "\n".join(["[00:00:01.0] (yellow) Has anyone seen my good trowel?",
+			"[00:00:03.5] (cyan) - Under the water butt. / (yellow) - Not again.",
+			"[00:00:05.5] (white) DES: Morning, all.",
+			"[00:00:07.5] (green) The marrows are in a state.",
+			"[00:00:09.5] (yellow) Short colour form.",
+			"[00:00:11.5] (colour-1) A rare orange voice.",
+			"[00:00:13.5] (white) Nobody coloured this.",
+			"[00:00:15.5] (cyan) Cyan once more in two tags."]))
+	idx = Director.build(g + "speakers.mkv", g + "speakers.ass", null, [], -1)
+	s.parse(Companion.lines_to_srt(idx["lines"]))
+	_check("director ASS lines to chunk()\n%s" % s.chunk(0.0, 60.0), s.chunk(0.0, 60.0).begins_with(
+			"[00:00:01.0] (yellow) Yellow by its style\n[00:00:03.0] (cyan) - Cyan by an override / (green) - green"))
+	idx = Director.build(g + "allotment_s01e01.mkv", g + "allotment_s01e01.srt", null, [], -1)
+	var direct := Subtitles.new()
+	direct.load_file(DIR + "allotment_s01e01.srt")
+	s.parse(Companion.lines_to_srt(idx["lines"]))
+	_check("director colourless lines: no markup, chunk as read directly", idx["lines"].all(
+			func(l: Dictionary) -> bool: return not l.has("markup")) and s.chunk(0.0, INF) == direct.chunk(0.0, INF))
+	# The engine's whole-track dump, as the WSL x86_64 engine gave it (2026-11-27) for an SRT with font tags (as an
+	# external track and muxed into the film alike: SubRip colours arrive as ASS \c overrides in "ass", "text" plain)
+	# and for an ASS track (its styles from get_subtitle_header).
+	var media := FakeMedia.new()
+	idx = Director.build("/nowhere/film.mkv", "", media, media.get_subtitle_tracks(), 0)
+	_check("engine dump: text plain, markup kept", idx["source"] == "engine"
+			and str(idx["lines"][0]["text"]) == "- Where are the leeks? - Under the shed."
+			and idx["lines"][0].has("markup") and not idx["lines"][2].has("markup"))
+	s.parse(Companion.lines_to_srt(idx["lines"]))
+	_check("engine SRT dump to chunk()\n%s" % s.chunk(0.0, 60.0), s.chunk(0.0, 60.0) == "\n".join([
+			"[00:00:01.0] (yellow) - Where are the leeks? / (cyan) - Under the shed.",
+			"[00:00:03.0] (green) Plain green line.", "[00:00:05.0] (white) No colour at all."]))
+	var header := "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour\n" \
+			+ "Style: Default,Arial,20,&H00FFFFFF\nStyle: Yel,Arial,20,&H0000FFFF\n"
+	idx = Director.build("/nowhere/film.mkv", "t1", media, media.get_subtitle_tracks(), 1, header)
+	s.parse(Companion.lines_to_srt(idx["lines"]))
+	_check("engine ASS dump, the track shown, its styles from the header, to chunk()\n%s" % s.chunk(0.0, 60.0),
+			s.chunk(0.0, 60.0) == "\n".join(["[00:00:01.0] (cyan) Cyan override / (green) green override",
+			"[00:00:03.0] (yellow) Yellow by style"]))
+	idx = Director.build("/nowhere/film.mkv", "t1", media, media.get_subtitle_tracks(), 0, header)
+	s.parse(Companion.lines_to_srt(idx["lines"]))
+	_check("engine ASS dump of a track not shown: overrides only, no style colours\n%s" % s.chunk(0.0, 60.0),
+			s.chunk(0.0, 60.0) == "\n".join(["[00:00:01.0] (cyan) Cyan override / (green) green override",
+			"[00:00:03.0] (white) Yellow by style"]))
+
+
+class FakeMedia:
+	extends RefCounted
+
+	func get_subtitle_tracks() -> Array:
+		return [{"index": 0, "codec": "subrip", "text": true, "bitmap": false, "title": "", "language": ""},
+				{"index": 1, "codec": "ass", "text": true, "bitmap": false, "title": "", "language": ""}]
+
+	func get_subtitle_lines(track: int) -> Array:
+		if track == 0:
+			return [{"ass": "0,0,Default,,0,0,0,,{\\c&HFFFF&}- Where are the leeks?{\\c}\\N{\\c&HFFFF00&}- Under the "
+					+ "shed.{\\c}", "end": 2.5, "start": 1.0, "text": "- Where are the leeks? - Under the shed."},
+					{"ass": "1,0,Default,,0,0,0,,{\\c&HFF00&}Plain green line.{\\c}", "end": 4.5, "start": 3.0,
+					"text": "Plain green line."},
+					{"ass": "2,0,Default,,0,0,0,,No colour at all.", "end": 6.0, "start": 5.0,
+					"text": "No colour at all."}]
+		return [{"ass": "0,0,Default,,0,0,0,,{\\c&HFFFF00&}Cyan override\\N{\\1c&H00FF00&}green override",
+				"end": 2.5, "start": 1.0, "text": "Cyan override green override"},
+				{"ass": "1,0,Yel,,0,0,0,,Yellow by style", "end": 4.5, "start": 3.0, "text": "Yellow by style"}]
 
 
 func _lines() -> void:

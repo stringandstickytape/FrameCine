@@ -369,7 +369,9 @@ func _wait_for_subtitle_files(path: String, id: int) -> void:
 		sub_files.loaded_changed.disconnect(on_loaded)
 
 
-## The director's lines [{start, end, text}] as an SRT document, which the companion's reader takes.
+## The director's lines [{start, end, text, markup?}] as an SRT document, which the companion's reader takes. A line's
+## "markup" (its speakers' colours as font tags) is written in place of its text when it holds the same words, so the
+## reader sees the colours and every cue's text is what it was without them.
 static func lines_to_srt(lines: Array) -> String:
 	var out: PackedStringArray = []
 	var n := 0
@@ -377,6 +379,9 @@ static func lines_to_srt(lines: Array) -> String:
 		var text := str(l.get("text", "")).strip_edges()
 		if text == "":
 			continue
+		var markup := str(l.get("markup", "")).strip_edges()
+		if markup != "" and Subtitles.clean(markup) == Subtitles.clean(text):
+			text = markup
 		n += 1
 		var s := float(l.get("start", 0.0))
 		var e := maxf(float(l.get("end", s)), s + 0.5)

@@ -8,6 +8,9 @@ extends RefCounted
 ## (about 8 s for 800 MB, 12 to 23 s for 2 GB, PLAYER_REQUESTS), so building() tells a view how long it has read.
 ## Callers asking for the same index while it is built share that one read. An engine read that gives no lines (the
 ## file was closed, a share error: the engine says why) is not kept, so the next call tries again.
+## A line whose speakers are told apart by colour also carries "markup" (canonical <font color> tags; from the dump's
+## "ass" field and the track's styles, or from the file; subtitle_colours.gd) for the companion: "text", "norm" and
+## search never see it.
 ##
 ## For the pane (a Files-tab-style list):
 ##   const Director := preload("res://scripts/director/director.gd")
@@ -20,6 +23,7 @@ extends RefCounted
 ## Commands (shared registry): find_line, jump_to_line, script_lines.
 
 const SubtitleText := preload("res://scripts/director/subtitle_text.gd")
+const Colours := preload("res://scripts/director/subtitle_colours.gd")
 const DevCommands := preload("res://scripts/dev/dev_commands.gd")
 const NetworkHosts := preload("res://scripts/net/network_hosts.gd")
 const WorkerTask := preload("res://scripts/dev/worker_task.gd")
@@ -68,10 +72,12 @@ static func index(main: Node, track := "") -> Dictionary:
 			if bool(t.get("text", not bool(t.get("bitmap", false)))):
 				engine_tracks.append(t)
 		current = int(media.call("get_subtitle_track")) if media.has_method("get_subtitle_track") else -1
+	var header := str(media.call("get_subtitle_header")) if current >= 0 and media != null \
+			and media.has_method("get_subtitle_header") else ""
 	var dump := media != null and media.has_method("get_subtitle_lines") and not engine_tracks.is_empty()
 	_building[key] = {"started": Time.get_ticks_msec(), "source": "engine" if dump else "file"}
 	var r: Dictionary = await WorkerTask.run(tree, func() -> Variant:
-		return build(path, track, media, engine_tracks, current))
+		return build(path, track, media, engine_tracks, current, header))
 	_building.erase(key)
 	var idx: Dictionary = r["result"] if r.get("result") is Dictionary else _empty(path, "no result")
 	if not (idx["source"] == "engine" and idx["count"] == 0 and str(idx["error"]) != ""):
@@ -103,8 +109,10 @@ static func _empty(path: String, error: String) -> Dictionary:
 	return {"path": path, "source": "none", "track": "", "tracks": [], "lines": [], "count": 0, "error": error}
 
 
-## Blocking (a worker thread). `media`: the playing MediaSource or null; `engine_tracks`: its text tracks.
-static func build(path: String, track: String, media: Object, engine_tracks: Array, current: int) -> Dictionary:
+## Blocking (a worker thread). `media`: the playing MediaSource or null; `engine_tracks`: its text tracks; `header`:
+## the shown track's ASS header (its styles' colours: speakers, for the companion), "" when none.
+static func build(path: String, track: String, media: Object, engine_tracks: Array, current: int,
+		header := "") -> Dictionary:
 	var tracks: Array = []
 	var can_dump := media != null and media.has_method("get_subtitle_lines")
 	if can_dump:
@@ -133,10 +141,15 @@ static func build(path: String, track: String, media: Object, engine_tracks: Arr
 		chosen = tracks[0]
 	var raw: Array = []
 	var error := ""
+	var styles := {}
 	if chosen["source"] == "engine":
-		raw = media.call("get_subtitle_lines", int(str(chosen["id"]).substr(1)))
+		var n := int(str(chosen["id"]).substr(1))
+		raw = media.call("get_subtitle_lines", n)
 		if raw.is_empty() and media.has_method("get_last_error"):
 			error = str(media.call("get_last_error"))
+		# The engine gives the styles of the track shown only (get_subtitle_header(), read in index()).
+		if n == current:
+			styles = Colours.style_colours(header)
 	else:
 		raw = SubtitleText.parse_file(chosen["id"])
 	var lines: Array = []
@@ -144,8 +157,17 @@ static func build(path: String, track: String, media: Object, engine_tracks: Arr
 		var text := SubtitleText.strip_markup(str(l.get("plain", l.get("text", ""))))
 		if text == "":
 			continue
-		lines.append({"start": float(l["start"]), "end": float(l.get("end", l["start"])), "text": text,
-				"norm": normalise(text)})
+		var line := {"start": float(l["start"]), "end": float(l.get("end", l["start"])), "text": text,
+				"norm": normalise(text)}
+		# The speakers' colours, for the companion only (text and norm never hold them).
+		var markup := str(l.get("markup", ""))
+		if markup == "" and str(l.get("ass", "")) != "":
+			markup = Colours.ass_event_markup(str(l["ass"]), styles)
+		elif markup == "" and l.has("plain") and str(l.get("text", "")) != str(l["plain"]):
+			markup = Colours.to_markup(Colours.segments(str(l["text"])))
+		if markup != "":
+			line["markup"] = markup
+		lines.append(line)
 	lines.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["start"] < b["start"])
 	return {"path": path, "source": chosen["source"], "track": chosen["id"], "track_label": chosen["label"],
 			"tracks": tracks, "lines": lines, "count": lines.size(), "error": error}
