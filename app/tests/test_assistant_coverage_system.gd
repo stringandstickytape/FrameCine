@@ -28,6 +28,9 @@ const AREA := {
 	"find_line": "read", "jump_to_line": "control", "script_lines": "read",
 	"pc_status": "read", "pc_list": "read", "pc_open": "control", "pc_close": "control", "pc_screen": "control",
 	"pc_pane_size": "control",
+	"companion_status": "read", "companion_settings": "settings", "companion_key_clear": "settings",
+	"companion_notes": "read", "companion_note_delete": "settings", "companion_notes_file_delete": "settings",
+	"companion_notes_delete_everything": "settings", "companion_feedback": "control",
 }
 ## Words that would mark a command reaching the assistant's own permissions or its pairing.
 const FORBIDDEN_WORDS := ["allow", "pair", "forget", "permission", "token"]
@@ -60,6 +63,7 @@ func _run() -> void:
 	await _test_time_travel()
 	await _test_system()
 	await _test_rest()
+	await _test_companion()
 
 	_check("the assistant's switches unchanged by every command (%s)" % [_assistant_switches()],
 			_assistant_switches() == allow_before)
@@ -406,6 +410,27 @@ func _test_rest() -> void:
 			r["ok"] and not JSON.stringify(r["result"]).contains("password")
 			and not JSON.stringify(DevCommands.get_spec("hwvideo_status")).to_lower().contains("sudo"))
 	_check("hwsetup_status is gone", not DevCommands.has_command("hwsetup_status"))
+
+
+## The companion's commands through the assistant's gate (the whole set: test_companion_feature.gd): the status
+## names no key, the settings round-trip with undo, and no command takes or gives a key.
+func _test_companion() -> void:
+	var comp: Node = main.features.companion
+	var gate := AssistantCommands.new()
+	var r: Dictionary = await DevCommands.execute("companion_status", {}, true, gate)
+	_check("companion_status: an assistant reads it (%s)" % r.get("error", ""), r["ok"]
+			and r["result"].has("keys_set") and not r["result"].has("keys"))
+	var was: String = comp.chattiness
+	r = await _run_cmd("companion_settings", {"chattiness": "chatty"})
+	_check("companion_settings: chatty", r["ok"] and comp.chattiness == "chatty")
+	(r["call"] as DevCommands.Call).undo.call()
+	_check("companion_settings: undo", comp.chattiness == was)
+	for c: String in AREA:
+		if c.begins_with("companion"):
+			var spec := DevCommands.get_spec(c)
+			var names: Array = spec["params"].map(func(p: Dictionary) -> String: return str(p["name"]))
+			_check("%s takes no key" % c, not names.has("key") and not names.has("api_key"))
+			_check("%s says nothing of a key's text" % c, not str(spec.get("returns", "")).contains("key:"))
 
 
 # --- Helpers ------------------------------------------------------------------------------------------------------

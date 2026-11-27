@@ -157,6 +157,10 @@ func voice_targets() -> Dictionary:
 	if agents != null:
 		for id: String in agents.running():
 			out[id] = tr("%s on this headset") % AgentTerminal.AGENTS[id]["name"]
+	# The watch-along companion, while it is on (scripts/companion/companion.gd; ui_layer.gd voice_route()).
+	var companion: Node = app.features.get("companion") if app.get("features") != null else null
+	if companion != null and bool(companion.enabled) and not out.is_empty():
+		out["companion"] = tr("Companion")
 	return out
 
 

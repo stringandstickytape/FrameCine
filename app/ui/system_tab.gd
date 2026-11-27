@@ -5,7 +5,7 @@ extends ScrollContainer
 ## the first start's introduction again (ui/intro.gd); test patterns, calibration cards and the bandwidth meter (#48); the benchmark (#82); hardware 10-bit video (which way
 ## it plays, read-only, ui/hw_video_row.gd); the film layer (#70, a prototype); the controllers' look
 ## and haptics; the phone remote with its address and QR code (#13); the assistant (ui/assistant_row.gd); PC windows
-## (ui/pc_windows_row.gd); updates (ui/update_row.gd); the dev tools when dev mode is on (theme, remote changes and
+## (ui/pc_windows_row.gd); the companion (ui/companion_row.gd); updates (ui/update_row.gd); the dev tools when dev mode is on (theme, remote changes and
 ## their undo); about.
 ##
 ## Hooks used: scripts/dev/stats.gd (made here while the stats view is on, freed when it goes off or the tab hides),
@@ -25,6 +25,7 @@ const HwVideoRow := preload("res://ui/hw_video_row.gd")
 const AssistantRow := preload("res://ui/assistant_row.gd")
 const PcWindowsRow := preload("res://ui/pc_windows_row.gd")
 const UpdateRow := preload("res://ui/update_row.gd")
+const CompanionRow := preload("res://ui/companion_row.gd")
 const ControllerLook := preload("res://scripts/xr/controller_look.gd")
 const ObjectSection := preload("res://ui/object_section.gd")
 const I18n := preload("res://scripts/i18n.gd")
@@ -95,6 +96,8 @@ var assistant_row: AssistantRow
 var pc_windows_row: PcWindowsRow
 ## Updates (ui/update_row.gd; scripts/update/updater.gd).
 var update_row: UpdateRow
+## The watch-along companion (ui/companion_row.gd; scripts/companion/companion.gd).
+var companion_row: CompanionRow
 var _dev_box: VBoxContainer
 var _dev_status: Label
 var _remote_mode: HFlowContainer
@@ -358,6 +361,11 @@ func bind(p_app: Node) -> void:
 			app.ui.keyboard.set_shown(not app.ui.keyboard.visible)))
 	box.add_child(W.help("Type with either laser or controller tip. Hold the grip to move it, and the stick to resize it."))
 
+	box.add_child(W.section("Companion"))
+	companion_row = CompanionRow.new()
+	box.add_child(companion_row)
+	companion_row.bind(app)
+
 	box.add_child(W.section("Updates"))
 	update_row = UpdateRow.new()
 	box.add_child(update_row)
@@ -511,6 +519,7 @@ func tick() -> void:
 	_film_layer_help.text = app.features.film_layer.status()
 	assistant_row.tick()
 	pc_windows_row.tick()
+	companion_row.tick()
 	if I18n.languages().size() != _language_codes.size():
 		_sync_language()
 

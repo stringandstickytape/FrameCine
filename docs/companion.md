@@ -139,3 +139,83 @@ offer. There is no retry inside a provider. To add a vendor, extend `companion_p
   non-blocking, so the signals arrive on the main thread with no locking. The connection stays open between calls.
 - The SSE parser (`SseStream`) and the body builder work without a socket. `test_companion_provider.gd` feeds them a
   stream recorded by hand, split at awkward byte boundaries.
+
+## In the player
+
+`companion.gd` is the feature node (`main.features.companion`, made by `scripts/play/features.gd`). Its settings are
+the `[companion]` section: `enabled` (false), `chattiness` ("talkative"), `companion_provider`, `_model`, `_effort`,
+the same for `notes_` and `lookup_` ("anthropic", "anthropic" and "openai"; model "" is the provider's default;
+effort "low"), `credit_anthropic`, `credit_openai` (dollars a month for the usage display; 0 shows none) and
+`refused_key` (a hash that marks a key the provider refused; never the key). Off, the node only registers its
+commands: no objects, no files, no network.
+
+```
+ file_opened ─► keys and refusal checked ─► subtitle files on a share loaded (external_subtitles.gd, up to 15 s)
+            ─► Director.index(main): the whole track's text ─► companion_subtitles.gd (as SRT)
+            ─► worker thread: companion_programme.gd describe(), episode_key(), prompt_parts(), this month's spend
+            ─► the prompt filled ─► companion_jobs.gd provider_for("companion") ─► companion_session.gd
+ every frame: session.tick(position, playing)      player.seeked ─► session.seek()
+ stop, end, another file ─► session.stop() ─► wrap-up (notes job) ─► tidy when over_cap
+ the first time the feature is on in a run ─► catch_up
+```
+
+- **Subtitles.** The text of the whole programme comes from the director's index
+  (`scripts/director/director.gd`): the engine's `MediaSource.get_subtitle_lines(track)`, which reads a text track
+  inside the file (the engine reads the whole file for it: 8 s for 800 MB, more over a share) or a subtitle file the
+  engine loaded, else subtitle files next to a local video. The track is the one shown, else the first text track.
+  The engine already gives what the companion needs: nothing more is asked of it. Bitmap tracks have no text.
+- **Programme details** (`companion_programme.gd`): the library's identification (`LibraryIndex.details_for`, the
+  same as the overlay's title), else the file name cleaned up, saying that it is all that is known. Never a cast, a
+  year or a writer that no file gives. The NFO's plot is left out: it can spoil.
+- **Jobs** (`companion_jobs.gd`): `provider_for(job)`, `lookup_for()`, `job(job)`, `why_not(job)` ("no_key",
+  "no_implementation"). The scripts are found by path for each provider; a provider with no script for a job (the
+  Anthropic lookup) shows as unavailable. `test_factory` stands in for all of it in tests.
+- **The notes job** runs the wrap-up's and tidying's `complete`: one call, its lines collected, recorded in the
+  ledger as `wrapup` or `tidy`. A call never holds up closing a file or quitting: an unfinished one is the
+  catch-up's at the next start.
+- **Memory lines** from the session go to `memory.apply()`; a saved one goes back as `memory_saved()`.
+- **Lookups.** `lookup_wanted` → the lookup job's `ask(question, {programme, english}, model, effort)` → `answered`
+  → `session.lookup_answer()`, and the ledger's `record_lookup_result()`. With no lookup service the model is told
+  "Lookups are unavailable", so its reply says so. The sources' titles (up to three) go under the reply that follows
+  the answer (within 90 s), as the search provider's terms require; the simpler of the two places, since the answer
+  itself is shown only through the reply.
+- **Off.** `off(reason)`: the session's own notice shows, the session stops and is wrapped up; `enabled` stays, and
+  the next programme tries again, except after `auth`: until another key is set (the key store's `describe()`
+  changes), each programme shows the refusal and does not start.
+- **Usage.** `usage()` is this month's ledger per provider (`claude` counts as `anthropic`): calls, lookups, tokens,
+  estimated cost, and the share of the credit. When `unpriced_calls` > 0 (a model the ledger has no prices for) the
+  display says the estimate is incomplete.
+
+### The toast
+
+`ui/companion_toast.gd`: a themed panel in the world, placed once when a toast appears: 1.4 m away, 24 degrees to the
+right of the gaze and 16 below, moved further out while any corner of it, seen from the head, lies over the screen's
+flat picture (not checked in 180 / 360). About 38 characters a line at 20 texture pixels a degree (the watch-along
+card's density), 12 lines a page, **More** for the next page. The constants are at the top of the script, each with
+its reason: they are best estimates, not seen in the headset. It fades with the theme's `fade_ms`. A reply stays until
+it is dismissed, the next toast, or 120 s; other toasts follow the scheduler's hide. It is a laser target through
+`ui_layer.gd` `point_hit()`, the watch-along card's way (marked `companion`): the trigger presses **Good one** or
+**Shush** (remarks only, to `session.feedback()`), **More** or **Dismiss** (to `session.dismiss()`).
+
+### Voice
+
+`ui_layer.gd` `voice_route()` gives the press to `"companion"` when the companion has a session running, nothing
+selected takes text (page, PC window, agent window), and `voice_target()` is null or the viewer chose the companion
+in "Voice goes to" (`[assistant] voice_to = "companion"`, offered in the assistant section's choice while the
+companion is on). Every other route is as it was. `on_talk(true)` starts its own recorder (`push_to_talk.gd`, its
+link the companion); the film pauses once the press is longer than a tap (300 ms: a tap of B is the keyboard). On
+release the clip goes to the speech to text on the headset; the transcript goes to `viewer_said()` with the position
+of the press, and the film plays again (also after 20 s with no answer, and at once for a tap or a failure, with a
+short notice for a failure).
+
+### Settings and commands
+
+System, **Companion** (`ui/companion_row.gd`). The commands are registered by `companion.gd`; the coverage rows are in
+`docs/dev/assistant-coverage/room-system.md`. No command takes or returns a key (`companion_status` says only whether
+one is set), and `companion_notes` lists files and note ids without their text: the stricter reading of the rules for
+private data (a PC window's title, a terminal's contents), since a note can be personal. Talking to the companion
+has no command: a command's text would pass the `<viewer_said>` gate, which exists so that only the viewer's own
+voice can write a note or start a lookup.
+
+Tests: `app/tests/test_companion_feature.gd` (the main scene, the fake provider through `test_factory`, a stand-in
+recorder and speech to text, a junk "video" with the invented sitcom's subtitles next to it).

@@ -2812,3 +2812,43 @@ The PC's windows and whole monitors as panes in the headset, used with a mouse a
 
 Untested: on the headset (several hardware decoders beside a film, the captured mouse under the compositor, the
 latency end to end), and against the real PC app.
+
+## The companion (experimental)
+
+An AI companion that watches a programme with you, the way a friend on the sofa would: it reads the subtitles a
+little ahead of you and makes the odd remark in a small note beside the screen. You can talk to it. Off by default.
+The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
+
+- **Switching it on.** System, **Companion (experimental)**. It needs an API key for the provider you choose, sent
+  from the PC companion app (its **API keys** group: a key can't be typed in the headset). Without one, a note says
+  so and nothing else happens.
+- **Subtitles.** It works from the programme's text subtitles: a track inside the file, or a subtitle file next to
+  it (on the headset or a share). With none it says "The companion needs subtitles it can read: none found for this
+  file". Picture subtitles (PGS, VobSub) are not read.
+- **Remarks.** A small panel below and to one side of where you are looking, never over the picture, placed once
+  and left where it is until it goes. Long text pages with **More**. Point the laser and pull the trigger:
+  **Good one** and **Shush** on a remark (Shush makes it back off for a while), **Dismiss** on everything. No button
+  is remapped and nothing happens by looking.
+- **Talking to it.** Hold B, speak, let go. The film pauses while you hold it and plays again when what you said has
+  been written down; the words show as a note, and the answer follows. B goes to the companion only when nothing
+  selected takes text and no assistant or agent has the voice, or when you chose the companion in "Voice goes to".
+- **Settings.** Chattiness (quiet: only when spoken to; talkative; chatty). For each job (remarks and replies, the
+  notes after a programme, looking things up): provider, model and thinking level. A model change applies from the
+  next programme. The key status per provider, with **Clear**. This month's calls, tokens and estimated cost per
+  provider, against a monthly credit if you set one.
+- **Notes.** It keeps notes between programmes: about you (only what you asked it to remember), about each show, and
+  what was said on earlier viewings. System, Companion, **Notes** lists them all, with a delete on each note and each
+  file, and **Delete everything** (asked first).
+- **Privacy.** The notes are plain files on the headset, with logs of what you said to it. Your notes, the subtitles
+  and your questions go to the provider you chose; deleting on the headset does not recall what was already sent.
+  Speech is written down on the headset; no sound or picture leaves it.
+- **Commands:** `companion_status`, `companion_notes` (read; the notes' text never leaves the headset this way),
+  `companion_settings`, `companion_key_clear`, `companion_note_delete`, `companion_notes_file_delete`,
+  `companion_notes_delete_everything` (settings), `companion_feedback` (control). None takes or gives a key. Talking
+  to it has no command, on purpose: only your own voice can ask it to remember something or look something up.
+- **Files:** `scripts/companion/`, `ui/companion_toast.gd`, `ui/companion_row.gd`.
+- **Tested:** `tests/test_companion_feature.gd` against the main scene with a scripted provider, and the core's own
+  `tests/test_companion_*.gd`.
+
+Untested: on the headset (how the note reads and where it sits, speech to text, the pause), and with real model
+calls.

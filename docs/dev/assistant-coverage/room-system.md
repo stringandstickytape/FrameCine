@@ -99,6 +99,17 @@ The whole tab in one read: `room_settings` (read).
 | Assistant: Let the assistant ... (every permission switch) | excluded: an assistant must never raise its own permissions |
 | Assistant: Voice goes to | excluded: where the viewer's voice goes is the viewer's choice |
 | PC windows: on or off, Add a PC (the code, Cancel), the paired PCs and Forget | excluded: it opens a service with its own pairing, and a paired PC receives what is typed into its panes; `pc_status` (read) says whether it is on, pairing, and how many are paired and connected |
+| Companion: on or off, Chattiness | `companion_settings` {enabled, chattiness} (settings); read: `companion_status` (read) |
+| Companion: each job's Provider, Model, Thinking | `companion_settings` {companion_provider, companion_model, companion_effort, notes_..., lookup_...} (settings); the lists: `companion_status` choices (read) |
+| Companion: the key status per provider | `companion_status` keys_set (read): whether one is set, never the key or its last characters |
+| Companion: a key's Clear | `companion_key_clear` {provider} (settings, destructive). Setting a key: none, on purpose (only from the PC app, over the paired connection) |
+| Companion: this month's use, Monthly credit | `companion_status` usage (read); `companion_settings` {credit_anthropic, credit_openai} (settings) |
+| Companion: Notes, the list | `companion_notes` (read): files, note ids and lengths, never the notes' text (personal; it stays on the headset) |
+| Companion: Notes, a note's Delete | `companion_note_delete` {kind, show, id} (settings, destructive; undo puts it back) |
+| Companion: Notes, a file's Delete file | `companion_notes_file_delete` {kind, file} (settings, destructive) |
+| Companion: Notes, Delete everything (asked first) | `companion_notes_delete_everything` {confirm: true} (settings, destructive) |
+| Companion toast: Good one, Shush, Dismiss, More | `companion_feedback` {kind: good, shush, dismiss} (control); More: excluded (paging what is on show) |
+| Companion: B held, talking to it | excluded: only the viewer's own voice may pass the `<viewer_said>` gate (notes, lookups) |
 | Dev tools: Reload theme, Remote changes, Allow for an hour, Revoke, Undo | excluded: dev only |
 | About: the version | `system_settings` version (read) |
 
