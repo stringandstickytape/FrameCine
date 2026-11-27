@@ -93,6 +93,11 @@ const STICK_PAGES_PER_SECOND := 1.5
 const BOTTOM_SLACK_PX := 4
 ## The newest item is marked new for the seconds its toast would have lasted: at least this...
 const MIN_NEW_SECONDS := CompanionToast.MIN_SECONDS
+## A new item washes the whole panel with the accent for a moment, to catch the corner of the eye while the viewer
+## watches the film (the viewer's word, 2026-11-27: "gentle ... nothing too much"): this strong at its start,
+## fading to nothing (ease-out) over this long. Not for what the viewer said themselves.
+const FLASH_ALPHA := 0.22
+const FLASH_SECONDS := 1.1
 ## ...and a reply as long as its toast stayed.
 const REPLY_NEW_SECONDS := CompanionToast.REPLY_SECONDS
 
@@ -105,6 +110,9 @@ var spherical: Callable
 ## The companion wants it shown (see the header).
 var active := false
 var items: Array[Dictionary] = []
+var _flash: ColorRect
+## Seconds of the flash left (0: none).
+var flash_left := 0.0
 ## Newer items arrived while the viewer was scrolled up.
 var unseen := false
 var viewport: SubViewport
@@ -152,6 +160,13 @@ func _ready() -> void:
 			sb.set_content_margin(side, PAD_PX)
 		_root.add_theme_stylebox_override(&"panel", sb)
 	viewport.add_child(_root)
+	_flash = ColorRect.new()
+	_flash.name = "Flash"
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_flash.color = Color(PaneStyle.color(&"accent"), 0.0)
+	_flash.visible = false
+	viewport.add_child(_flash)
 	var box := W.vbox()
 	_root.add_child(box)
 	_new_button = _small_button("New", "bottom")
@@ -243,6 +258,8 @@ func add_item(item: Dictionary, film_s: float) -> void:
 		unseen = true
 		_new_button.visible = true
 	_mark_new()
+	if kind != "transcript":
+		flash_left = FLASH_SECONDS
 	_dirty = 2
 
 
@@ -396,6 +413,12 @@ func _process(delta: float) -> void:
 		return
 	_mark_new()
 	_keep_bottom()
+	if flash_left > 0.0:
+		flash_left = maxf(flash_left - delta, 0.0)
+		var k := flash_left / FLASH_SECONDS
+		_flash.color = Color(PaneStyle.color(&"accent"), FLASH_ALPHA * k * k)
+		_flash.visible = flash_left > 0.0
+		_dirty = maxi(_dirty, 1)
 	if _dirty > 0:
 		_dirty -= 1
 		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
