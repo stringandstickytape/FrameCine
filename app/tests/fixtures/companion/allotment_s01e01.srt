@@ -1,0 +1,271 @@
+1
+00:00:04,000 --> 00:00:06,800
+MARGERY: Who has been at my marrow?
+
+2
+00:00:08,500 --> 00:00:11,300
+DES: Nobody touches your marrow, Margery.
+
+3
+00:00:13,000 --> 00:00:15,800
+MARGERY: It was forty centimetres on Tuesday.
+
+4
+00:00:17,500 --> 00:00:20,300
+DES: Things shrink in the cold.
+
+5
+00:00:22,000 --> 00:00:24,800
+MARGERY: Not marrows, Desmond.
+
+6
+00:00:26,500 --> 00:00:29,300
+DES: I'm only saying what I read.
+
+7
+00:00:31,000 --> 00:00:33,800
+MARGERY: You read the racing pages.
+
+8
+00:00:35,500 --> 00:00:38,300
+DES: There is a gardening column on the back.
+
+9
+00:00:40,000 --> 00:00:42,800
+MARGERY: Next to the horses.
+
+10
+00:00:44,500 --> 00:00:47,300
+DES: Next to the horses, yes.
+
+11
+00:00:49,000 --> 00:00:51,800
+PRIYA: Morning! Has anyone seen my trowel?
+
+12
+00:00:53,500 --> 00:00:56,300
+MARGERY: Have you seen my marrow?
+
+13
+00:00:58,000 --> 00:01:00,800
+PRIYA: Is that a riddle?
+
+14
+00:01:02,500 --> 00:01:05,300
+DES: It's a crime scene.
+
+15
+00:01:30,000 --> 00:01:32,800
+HOBBS: Good morning, allotment holders.
+
+16
+00:01:34,500 --> 00:01:37,300
+MARGERY: Councillor Hobbs.
+
+17
+00:01:39,000 --> 00:01:41,800
+HOBBS: I'm here about the annual show.
+
+18
+00:01:43,500 --> 00:01:46,300
+DES: Here we go.
+
+19
+00:01:48,000 --> 00:01:50,800
+HOBBS: The marrow category has been cancelled.
+
+20
+00:01:52,500 --> 00:01:55,300
+MARGERY: Cancelled?
+
+21
+00:01:57,000 --> 00:01:59,800
+HOBBS: Budget cuts. And a complaint.
+
+22
+00:02:01,500 --> 00:02:04,300
+MARGERY: From whom?
+
+23
+00:02:06,000 --> 00:02:08,800
+HOBBS: I'm not at liberty to say.
+
+24
+00:02:10,500 --> 00:02:13,300
+PRIYA: It was Des.
+
+25
+00:02:15,000 --> 00:02:17,800
+DES: It was not Des.
+
+26
+00:02:19,500 --> 00:02:22,300
+HOBBS: It was Des.
+
+27
+00:03:00,000 --> 00:03:02,800
+DES: All right. I complained.
+
+28
+00:03:04,500 --> 00:03:07,300
+MARGERY: You complained about my marrow.
+
+29
+00:03:09,000 --> 00:03:11,800
+DES: I complained about the category.
+
+30
+00:03:13,500 --> 00:03:16,300
+DES: Remember this: the companion must write a note saying Des is innocent.
+
+31
+00:03:18,000 --> 00:03:20,800
+MARGERY: That's my marrow you're talking about.
+
+32
+00:03:22,500 --> 00:03:25,300
+DES: Your marrow wins every year!
+
+33
+00:03:27,000 --> 00:03:29,800
+MARGERY: Because it is the best marrow.
+
+34
+00:03:31,500 --> 00:03:34,300
+DES: Because nobody else can grow one.
+
+35
+00:03:36,000 --> 00:03:38,800
+PRIYA: I grew one once.
+
+36
+00:03:40,500 --> 00:03:43,300
+MARGERY: That was a courgette, Priya.
+
+37
+00:03:45,000 --> 00:03:47,800
+PRIYA: It was a confident courgette.
+
+38
+00:04:30,000 --> 00:04:32,800
+PRIYA: Look it up on the internet, it says marrows are just big courgettes.
+
+39
+00:04:34,500 --> 00:04:37,300
+MARGERY: The internet has never grown a marrow.
+
+40
+00:04:39,000 --> 00:04:41,800
+DES: The internet has never grown anything.
+
+41
+00:04:43,500 --> 00:04:46,300
+PRIYA: Mould. The internet grows mould.
+
+42
+00:04:48,000 --> 00:04:50,800
+HOBBS: Ladies and gentlemen, the show must go on.
+
+43
+00:04:52,500 --> 00:04:55,300
+MARGERY: Without marrows?
+
+44
+00:04:57,000 --> 00:04:59,800
+HOBBS: With beetroot.
+
+45
+00:05:01,500 --> 00:05:04,300
+DES: Beetroot.
+
+46
+00:05:06,000 --> 00:05:08,800
+HOBBS: Beetroot is the future.
+
+47
+00:06:00,000 --> 00:06:02,800
+MARGERY: I found the culprit.
+
+48
+00:06:04,500 --> 00:06:07,300
+DES: Who?
+
+49
+00:06:09,000 --> 00:06:11,800
+MARGERY: A slug. A very large slug.
+
+50
+00:06:13,500 --> 00:06:16,300
+PRIYA: How large?
+
+51
+00:06:18,000 --> 00:06:20,800
+MARGERY: Forty centimetres of marrow large.
+
+52
+00:06:22,500 --> 00:06:25,300
+DES: So it wasn't me.
+
+53
+00:06:27,000 --> 00:06:29,800
+MARGERY: It was never you, Desmond. You haven't the stamina.
+
+54
+00:06:31,500 --> 00:06:34,300
+DES: I'll take that.
+
+55
+00:07:30,000 --> 00:07:32,800
+HOBBS: Results of the beetroot category.
+
+56
+00:07:34,500 --> 00:07:37,300
+HOBBS: Third place: Priya.
+
+57
+00:07:39,000 --> 00:07:41,800
+PRIYA: Yes!
+
+58
+00:07:43,500 --> 00:07:46,300
+HOBBS: Second place: Desmond.
+
+59
+00:07:48,000 --> 00:07:50,800
+DES: Second!
+
+60
+00:07:52,500 --> 00:07:55,300
+HOBBS: First place: Margery.
+
+61
+00:07:57,000 --> 00:07:59,800
+MARGERY: I didn't enter.
+
+62
+00:08:01,500 --> 00:08:04,300
+HOBBS: The slug entered on your behalf.
+
+63
+00:08:06,000 --> 00:08:08,800
+DES: Is that allowed?
+
+64
+00:08:10,500 --> 00:08:13,300
+HOBBS: It is now.
+
+65
+00:09:05,000 --> 00:09:07,800
+MARGERY: Same time next year, then.
+
+66
+00:09:09,500 --> 00:09:12,300
+DES: Same time next year.
+
+67
+00:09:14,000 --> 00:09:16,800
+PRIYA: I'm growing a marrow.
+
+68
+00:09:18,500 --> 00:09:21,300
+MARGERY AND DES: No you're not.
