@@ -1,0 +1,74 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_t1","object":"response","created_at":1795000000,"status":"in_progress","model":"gpt-6.2-sol","output":[],"store":false,"usage":null},"sequence_number":1}
+
+: keep-alive comment
+
+event: response.in_progress
+data: {"type":"response.in_progress","response":{"id":"resp_t1","object":"response","created_at":1795000000,"status":"in_progress","model":"gpt-6.2-sol","output":[],"store":false,"usage":null},"sequence_number":2}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":0,"item":{"id":"rs_t1","type":"reasoning","summary":[],"status":"in_progress","encrypted_content":"partial"},"sequence_number":3}
+
+event: response.reasoning_summary_text.delta
+data: {"type":"response.reasoning_summary_text.delta","item_id":"rs_t1","output_index":0,"summary_index":0,"delta":"Thinking about the tie.","sequence_number":4}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"id":"rs_t1","type":"reasoning","summary":[],"status":"completed","encrypted_content":"ZW5jcnlwdGVkLXJlYXNvbmluZy1mb3ItdGVzdHM="},"sequence_number":5}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":1,"item":{"id":"msg_t1","type":"message","status":"in_progress","role":"assistant","phase":"final_answer","content":[]},"sequence_number":6}
+
+event: response.content_part.added
+data: {"type":"response.content_part.added","item_id":"msg_t1","output_index":1,"content_index":0,"part":{"type":"output_text","text":"","annotations":[],"logprobs":[]},"sequence_number":7}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"{\"type\":\"","logprobs":[],"obfuscation":"a","sequence_number":8}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"remark\",\"id\":\"r0001\",","logprobs":[],"obfuscation":"ab","sequence_number":9}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"\"at\":\"00:12:34.5\",\"text\":\"He ha","logprobs":[],"obfuscation":"abc","sequence_number":10}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"s rehearsed that in the mirror — twice.\",\"priority\"","logprobs":[],"obfuscation":"a","sequence_number":11}
+
+event: response.some_future_event
+data: {"type":"response.some_future_event","note":"ignored","sequence_number":12}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":":2}\n","logprobs":[],"obfuscation":"ab","sequence_number":13}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"{\"type\":\"remark\",\"id\":\"r0002\",\"at\":\"00:","logprobs":[],"obfuscation":"abc","sequence_number":14}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"12:51.0\",\"text\":\"Note the tie. It gets worse.\",\"priority\":1}","logprobs":[],"obfuscation":"a","sequence_number":15}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"\n\n","logprobs":[],"obfuscation":"ab","sequence_number":16}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"{\"type\":\"no","logprobs":[],"obfuscation":"abc","sequence_number":17}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_t1","output_index":1,"content_index":0,"delta":"ne\"}","logprobs":[],"obfuscation":"a","sequence_number":18}
+
+event: response.output_text.done
+data: {"type":"response.output_text.done","item_id":"msg_t1","output_index":1,"content_index":0,"text":"{\"type\":\"remark\",\"id\":\"r0001\",\"at\":\"00:12:34.5\",\"text\":\"He has rehearsed that in the mirror — twice.\",\"priority\":2}\n{\"type\":\"remark\",\"id\":\"r0002\",\"at\":\"00:12:51.0\",\"text\":\"Note the tie. It gets worse.\",\"priority\":1}\n\n{\"type\":\"none\"}","logprobs":[],"sequence_number":19}
+
+event: response.content_part.done
+data: {"type":"response.content_part.done","item_id":"msg_t1","output_index":1,"content_index":0,"part":{"type":"output_text","text":"{\"type\":\"remark\",\"id\":\"r0001\",\"at\":\"00:12:34.5\",\"text\":\"He has rehearsed that in the mirror — twice.\",\"priority\":2}\n{\"type\":\"remark\",\"id\":\"r0002\",\"at\":\"00:12:51.0\",\"text\":\"Note the tie. It gets worse.\",\"priority\":1}\n\n{\"type\":\"none\"}","annotations":[],"logprobs":[]},"sequence_number":20}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":1,"item":{"id":"msg_t1","type":"message","status":"completed","role":"assistant","phase":"final_answer","content":[{"type":"output_text","text":"{\"type\":\"remark\",\"id\":\"r0001\",\"at\":\"00:12:34.5\",\"text\":\"He has rehearsed that in the mirror — twice.\",\"priority\":2}\n{\"type\":\"remark\",\"id\":\"r0002\",\"at\":\"00:12:51.0\",\"text\":\"Note the tie. It gets worse.\",\"priority\":1}\n\n{\"type\":\"none\"}","annotations":[],"logprobs":[]}]},"sequence_number":21}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":2,"item":{"id":"mx_t1","type":"mystery_item","payload":"kept as is","count":3},"sequence_number":22}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":2,"item":{"id":"mx_t1","type":"mystery_item","payload":"kept as is","count":3},"sequence_number":23}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_t1","object":"response","created_at":1795000000,"status":"completed","model":"gpt-6.2-sol","output":[{"id":"rs_t1","type":"reasoning","summary":[],"status":"completed","encrypted_content":"ZW5jcnlwdGVkLXJlYXNvbmluZy1mb3ItdGVzdHM="},{"id":"msg_t1","type":"message","status":"completed","role":"assistant","phase":"final_answer","content":[{"type":"output_text","text":"{\"type\":\"remark\",\"id\":\"r0001\",\"at\":\"00:12:34.5\",\"text\":\"He has rehearsed that in the mirror — twice.\",\"priority\":2}\n{\"type\":\"remark\",\"id\":\"r0002\",\"at\":\"00:12:51.0\",\"text\":\"Note the tie. It gets worse.\",\"priority\":1}\n\n{\"type\":\"none\"}","annotations":[],"logprobs":[]}]},{"id":"mx_t1","type":"mystery_item","payload":"kept as is","count":3}],"store":false,"usage":{"input_tokens":21312,"input_tokens_details":{"cached_tokens":18000,"cache_write_tokens":3100,"cache_write_tokens_details":{"ttl_30m_tokens":600,"ttl_12h_tokens":2500}},"output_tokens":296,"output_tokens_details":{"reasoning_tokens":200},"total_tokens":21608}},"sequence_number":24}
+
