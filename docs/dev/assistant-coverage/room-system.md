@@ -108,6 +108,10 @@ The whole tab in one read: `room_settings` (read).
 | Companion: Notes, a note's Delete | `companion_note_delete` {kind, show, id} (settings, destructive; undo puts it back) |
 | Companion: Notes, a file's Delete file | `companion_notes_file_delete` {kind, file} (settings, destructive) |
 | Companion: Notes, Delete everything (asked first) | `companion_notes_delete_everything` {confirm: true} (settings, destructive) |
+| Companion: Shows in (panel or toasts) | `companion_settings` {display} (settings); read: `companion_status` display, display_in_use, panel_items (a count, never the text) |
+| Companion panel: Hide; the settings' Show the panel | `companion_settings` {panel_shown} (settings) |
+| Companion panel: Good one, Shush on a remark | `companion_feedback` {kind: good, shush} (control): the newest remark in the panel |
+| Companion panel: scrolling, New | excluded: moving what is on show (as the toast's More) |
 | Companion toast: Good one, Shush, Dismiss, More | `companion_feedback` {kind: good, shush, dismiss} (control); More: excluded (paging what is on show) |
 | Companion: B held, talking to it | excluded: only the viewer's own voice may pass the `<viewer_said>` gate (notes, lookups) |
 | Dev tools: Reload theme, Remote changes, Allow for an hour, Revoke, Undo | excluded: dev only |

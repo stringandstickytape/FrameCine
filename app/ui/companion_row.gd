@@ -2,7 +2,8 @@ extends VBoxContainer
 
 ## The System tab's "Companion" section (docs/companion.md; scripts/companion/companion.gd): on or off (marked
 ## experimental); the chattiness; for each job (remarks and replies, notes after a programme, looking things up) its
-## provider, model and thinking level, from the provider's own lists (a provider whose code is not in this build
+## provider, model and thinking level, from the provider's own lists; where it shows (a panel beside the screen or
+## toasts) with Show the panel after the panel's Hide (a provider whose code is not in this build
 ## shows as unavailable); the key status per provider with Clear (keys are set from the PC companion app); this
 ## month's use per provider against its monthly credit; Notes: every notes file with its notes, a Delete on each note
 ## and file, and Delete everything (asked first); and what is kept and sent where (design 14).
@@ -14,6 +15,8 @@ const Jobs := preload("res://scripts/companion/companion_jobs.gd")
 const Keys := preload("res://scripts/companion/companion_keys.gd")
 
 const CHATTINESS_WORDS := ["Quiet", "Talkative", "Chatty"] # i18n
+## [companion] display, in companion.gd DISPLAYS' order.
+const DISPLAY_WORDS := ["A panel beside the screen", "Toasts"] # i18n
 const JOB_COMPANION := "Remarks and replies" # i18n
 const JOB_NOTES := "Notes after a programme" # i18n
 const JOB_LOOKUP := "Looking things up" # i18n
@@ -25,6 +28,8 @@ var _toggle: Button
 var _body: VBoxContainer
 var _status: Label
 var _chattiness: HFlowContainer
+var _display: HFlowContainer
+var _show_panel: Button
 var _jobs_box: VBoxContainer
 var _keys_box: VBoxContainer
 var _usage: Label
@@ -61,6 +66,14 @@ func bind(p_app: Node) -> void:
 		if companion != null:
 			companion.set_chattiness(companion.CHATTINESS[i]))
 	_body.add_child(W.hbox([W.label("Chattiness"), _chattiness]))
+	_display = W.choices(DISPLAY_WORDS, func(i: int) -> void:
+		if companion != null:
+			companion.set_setting("display", companion.DISPLAYS[i]))
+	_body.add_child(W.hbox([W.label("Shows in"), _display]))
+	_show_panel = W.button("Show the panel", func() -> void:
+		if companion != null:
+			companion.show_panel())
+	_body.add_child(W.hbox([_show_panel]))
 	_jobs_box = W.vbox()
 	_body.add_child(_jobs_box)
 	_keys_box = W.vbox()
@@ -114,6 +127,8 @@ func refresh() -> void:
 	if not on:
 		return
 	W.set_choice(_chattiness, companion.CHATTINESS.find(companion.chattiness))
+	W.set_choice(_display, companion.DISPLAYS.find(companion.display()))
+	_show_panel.visible = companion.display() == "panel" and bool(companion.panel_hidden)
 	_draw_status()
 	_draw_jobs()
 	_draw_keys()

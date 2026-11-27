@@ -143,7 +143,7 @@ offer. There is no retry inside a provider. To add a vendor, extend `companion_p
 ## In the player
 
 `companion.gd` is the feature node (`main.features.companion`, made by `scripts/play/features.gd`). Its settings are
-the `[companion]` section: `enabled` (false), `chattiness` ("talkative"), `companion_provider`, `_model`, `_effort`,
+the `[companion]` section: `enabled` (false), `chattiness` ("talkative"), `display` ("panel": the chat panel, below; or "toasts"), `companion_provider`, `_model`, `_effort`,
 the same for `notes_` and `lookup_` ("anthropic", "anthropic" and "openai"; model "" is the provider's default;
 effort "low"), `credit_anthropic`, `credit_openai` (dollars a month for the usage display; 0 shows none) and
 `refused_key` (a hash that marks a key the provider refused; never the key). Off, the node only registers its
@@ -196,6 +196,46 @@ its reason: they are best estimates, not seen in the headset. It fades with the 
 it is dismissed, the next toast, or 120 s; other toasts follow the scheduler's hide. It is a laser target through
 `ui_layer.gd` `point_hit()`, the watch-along card's way (marked `companion`): the trigger presses **Good one** or
 **Shush** (remarks only, to `session.feedback()`), **More** or **Dismiss** (to `session.dismiss()`).
+
+### The panel
+
+`ui/companion_panel.gd`, the display by default (`[companion] display = "panel"`; `"toasts"` is the toast above,
+unchanged). A themed panel in the world, fixed to the film's screen: its right edge 3 % of the picture's width
+(`GAP_SHARE`) left of the picture, as tall as the picture, 20 % of its width (`WIDTH_SHARE`), in the screen's plane
+(on a curved screen, along the tangent at the left edge). It is placed again every frame it shows, so it follows a
+move, a resize, a recentre, the auto crop and a new room. With a picture all around (180 / 360), or no screen shown,
+the toast stands in, and the panel still keeps the item.
+
+- **What it holds.** Every toast the session shows becomes an item, and stays: `toast_hide` removes nothing.
+  Remarks are plain text; the viewer's lines are indented from the left, right-aligned, on the toast fill, with "You"
+  by the time; replies are on a card, indented from the right, with a lookup's source titles under them; lookup notes
+  and notices are muted. Each has its film time, small. The newest item's time is in the accent for as long as its
+  toast would have lasted. Up to 300 items (`MAX_ITEMS`); a new programme starts a new list.
+- **Scrolling.** The view stays at the bottom as items arrive. Scrolled up, it stays put and **New** shows in the
+  header; scrolling to the bottom, or New, follows again. The stick scrolls it while the laser is on it
+  (`ui_layer.gd` `on_stick` → `companion.panel_scroll()`).
+- **Buttons.** **Good one** and **Shush** show only on the remark under the laser (their space is kept on every
+  remark, so nothing moves under the laser), to `session.feedback()`. **Hide** in the header hides it until the next
+  programme or the settings' **Show the panel**; while hidden, replies, the viewer's lines and notices show as toasts,
+  remarks only go to the list. There is no Dismiss. While the viewer holds B (past a tap) a muted "Listening..." line
+  sits at the bottom until what was heard replaces it; speaking also lets go of a reply that holds the session's slot.
+- **Text size by angle.** The texture has 20 pixels a degree from the head (`PX_PER_DEGREE`, the toast's), so its
+  15 px text is about 0.75 degree tall at any distance. It flows again when the head's distance changes by more than
+  a fifth or the picture's size by more than 2 %. Fewer than 18 characters a line (`MIN_CHARS`): it widens to at most
+  35 % of the picture (`MAX_WIDTH_SHARE`), then the text gets smaller, down to 0.8 of the toast's
+  (`MIN_TEXT_SCALE`). Measured in the test: a 2.4 m screen at 2 m gives 31 characters; 13 m at 15 m, 24; the car's
+  0.48 m display at 0.61 m, 22 at 20 %; a 0.48 m telly at 1.35 m with a 16:9 film widens to 34 % for 18.
+- **Seen.** No depth test, render priority 11 (the toast's; under the pane's 12), whatever the room: the viewer's
+  choice, so that a telly's cabinet or a car's dashboard never hides it.
+- **The film layer.** The film's quad layer sits behind the scene with a hole punched only where the picture is, so
+  the panel, beside it, is drawn in the eye buffers over the room as anything else is. The layers over the film
+  (sort order 1) cover only the picture's rectangle seen from each eye, and draw only the front bit (the panel is not
+  on it), so they neither cover nor redraw the panel. Checked by reading `film_layer.gd`; not seen in the headset.
+- **Commands.** `companion_status` gives `display`, `display_in_use` (`panel`, `toasts`, `hidden` or `off`) and
+  `panel_items` (a count, never the text). `companion_settings` takes `display` and `panel_shown`.
+  `companion_feedback` good or shush goes to the newest remark in the panel; dismiss is refused there.
+
+Tests: `app/tests/test_companion_panel.gd`.
 
 ### Voice
 

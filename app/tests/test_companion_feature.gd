@@ -115,6 +115,8 @@ func _run() -> void:
 	comp.sessions_dir = ROOT + "/sessions"
 	comp.ledger_dir = ROOT + "/ledger/"
 	comp.position_source = func() -> Array: return [pos, playing]
+	# The toasts display throughout (the panel, the default, has its own test: test_companion_panel.gd).
+	comp.set_setting("display", "toasts")
 	video = ProjectSettings.globalize_path(ROOT + "/video/The Pargeters - S01E03 - The Marrow.mkv")
 	var f := FileAccess.open(video, FileAccess.WRITE)
 	f.store_string("not a video")
