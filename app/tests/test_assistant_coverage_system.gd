@@ -185,6 +185,11 @@ func _test_seat() -> void:
 			and is_equal_approx(float(r["result"]["forward_cm"]), 10.0))
 	_check("seat_nudge: room_settings says so",
 			is_equal_approx(float((await _read("room_settings"))["seat"]["nudge"]["up_cm"]), -4.0))
+	main.set_screen(main.screen_width, 0.3, main.screen_height_offset, true)
+	_check("a room may put its screen 0.3 m away", is_equal_approx(main.screen_distance, 0.3))
+	main.set_screen(main.screen_width, 0.2, main.screen_height_offset)
+	_check("the viewer may not pull it nearer, and it is not pushed out", is_equal_approx(main.screen_distance, 0.3))
+	seat.home_screen()
 	r = await _run_cmd("seat_nudge", {"right_cm": 500})
 	_check("seat_nudge: held within a metre of the seat", r["ok"] and is_equal_approx(seat.nudge.x, 1.0))
 	r = await _run_cmd("seat_nudge", {"reset": true})

@@ -282,6 +282,8 @@ var _library_title := ["", ""]
 var auto_advance := false
 var eye_height := FLAT_EYE_HEIGHT
 var screen_width := 3.0
+## The nearest a room may put its own screen (metres from the viewer).
+const SCREEN_NEAREST_BY_ROOM := 0.15
 var screen_distance := 3.0
 var screen_height_offset := 0.0
 ## Screen direction around the viewer, radians, > 0 = to the right.
@@ -1004,7 +1006,10 @@ func set_screen(width: float, distance: float, height_offset: float, by_room := 
 	if not by_room and screen_fixed():
 		return
 	screen_width = clampf(width, 0.2, 40.0)
-	screen_distance = clampf(distance, 0.5, 40.0)
+	# A room may put its own screen nearer than a viewer may pull one (a car's dashboard screen is 0.6 m away, and
+	# nearer still with the seat fine-tuned forward); a screen already nearer is not pushed back out by the viewer.
+	var nearest := SCREEN_NEAREST_BY_ROOM if by_room else minf(0.5, screen_distance)
+	screen_distance = clampf(distance, nearest, 40.0)
 	screen_height_offset = clampf(height_offset, -5.0, 10.0)
 	_place_screen()
 	_save_screen_settings()
