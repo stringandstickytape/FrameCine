@@ -5,7 +5,8 @@ Speaks the protocol as the PC app does: discovery over UDP, TLS checked against 
 the code (or the token kept from an earlier run), the window list with a thumbnail, and on `open` a stream connection
 sending a test clip's access units in PCW1 packets, paced at the clip's rate on one clock; on `sound` stream 0 with
 AAC frames of a tone. Everything the headset sends is written to --log as JSON lines (mouse, key, text, focus,
-quality, open, close, ...), so the test can check what reached the PC.
+quality, open, close, ...), so the test can check what reached the PC. With --api-key-op it sends the companion's
+API keys after the welcome (app/tests/test_pc_keys.gd); --first-line-api-key replaces the hello (a refusal test).
 
 The windows it lists (each says how it streams):
   w:1a2b   HEVC 640x360, a moving test pattern with a frame counter
@@ -379,6 +380,12 @@ def main():
     ap.add_argument("--log", default="")
     ap.add_argument("--discover-only", action="store_true")
     ap.add_argument("--seconds", type=float, default=600.0, help="how long to stay connected at most")
+    ap.add_argument("--api-key-op", action="append", default=[],
+                    help="after the welcome, in order: set:PROVIDER:KEY sends api_key, clear:PROVIDER api_key_clear, "
+                         "number:PROVIDER an api_key whose key is a number (invented keys only: they cross TLS, and "
+                         "are never logged here)")
+    ap.add_argument("--first-line-api-key", default="", metavar="PROVIDER:KEY",
+                    help="send an api_key as the first line instead of the hello (a refusal test)")
     args = ap.parse_args()
     if args.make_clips:
         return make_clips(args.clips)
@@ -402,6 +409,9 @@ def main():
         hello["token"] = token
     else:
         hello["code"] = args.code
+    if args.first_line_api_key:
+        provider, _, key = args.first_line_api_key.partition(":")
+        hello = {"t": "api_key", "provider": provider, "key": key}
     ctl.sendall((json.dumps(hello) + "\n").encode())
     buf = b""
     ctl.settimeout(10)
@@ -426,9 +436,21 @@ def main():
     for ln in rest.split(b"\n"):
         if ln.strip():
             fake.handle(json.loads(ln.decode()))
+    for op in args.api_key_op:
+        # The companion's API keys (docs/pc-windows.md, "API keys"). What is sent is not logged: only what came back.
+        # Sent before the reader starts: an ssl socket must not be written on one thread while read on another.
+        kind, _, rest = op.partition(":")
+        if kind == "set":
+            provider, _, key = rest.partition(":")
+            fake.send({"t": "api_key", "provider": provider, "key": key})
+        elif kind == "clear":
+            fake.send({"t": "api_key_clear", "provider": rest})
+        elif kind == "number":
+            fake.send({"t": "api_key", "provider": rest, "key": 12345})
+        fake.log.write({"t": "api_key_op_sent", "kind": kind})
     th = threading.Thread(target=fake.run, daemon=True)
     th.start()
-    end = time.monotonic() + args.seconds
+    end =time.monotonic() + args.seconds
     while th.is_alive() and time.monotonic() < end:
         time.sleep(0.1)
     fake.stop = True
