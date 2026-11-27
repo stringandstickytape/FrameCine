@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "../src/core/api_keys.h"
 #include "../src/core/json.h"
 #include "../src/core/keys.h"
 #include "../src/core/mapping.h"
@@ -341,7 +342,73 @@ static void test_samples() {
     CHECK(s.percentile(0.5) == 0);
 }
 
+static void test_api_keys() {
+    using namespace pcw::api_keys;
+    CHECK(is_provider("anthropic") && is_provider("openai") && !is_provider("Anthropic") && !is_provider(""));
+    CHECK(std::size(kProviders) == 2 && std::string(kProviders[0].id) == "anthropic");
+    // The headset's rules and words (app/scripts/companion/companion_keys.gd).
+    CHECK(check("anthropic", "test-key-0123") == "");
+    CHECK(check("openai", "  test-key-0123\r\n") == "");
+    CHECK(check("nobody", "test-key-0123") == "unknown provider");
+    CHECK(check("openai", "") == "the key is empty");
+    CHECK(check("openai", " \t\n") == "the key is empty");
+    CHECK(check("openai", std::string(512, 'k')) == "");
+    CHECK(check("openai", std::string(513, 'k')) == "the key is longer than 512 characters");
+    CHECK(check("openai", "abc def") == "the key has characters outside printable ASCII");
+    CHECK(check("openai", "abc\x01" "def") == "the key has characters outside printable ASCII");
+    CHECK(check("openai", "abc\x7F") == "the key has characters outside printable ASCII");
+    CHECK(check("openai", "caf\xC3\xA9") == "the key has characters outside printable ASCII");
+    // Counted in characters as the headset counts: 300 two-byte characters are not "too long".
+    std::string wide;
+    for (int i = 0; i < 300; ++i) wide += "\xC3\xA9";
+    CHECK(check("openai", wide) == "the key has characters outside printable ASCII");
+    CHECK(trimmed("  a b \n") == "a b");
+    CHECK(trimmed("") == "" && trimmed(" \r\n") == "");
+
+    // The set line: valid JSON, trimmed, quotes and backslashes escaped.
+    const std::string line = make_set_line("anthropic", " sk-\"quoted\\key\" \n");
+    auto v = json::parse(line);
+    CHECK(v && v->str("t") == "api_key" && v->str("provider") == "anthropic" && v->str("key") == "sk-\"quoted\\key\"");
+    CHECK(line.find('\n') == std::string::npos);
+    auto c = json::parse(make_clear("openai").dump());
+    CHECK(c && c->str("t") == "api_key_clear" && c->str("provider") == "openai" && !c->has("key"));
+
+    // The headset's answers.
+    auto st = json::parse(R"({"t":"api_keys","list":[{"provider":"anthropic","set":true,"about":"set, ends in ...wxyz"},)"
+                          R"({"provider":"mystery","set":true},{"provider":"openai","set":false,"about":"not set"},3]})");
+    auto s = st ? parse_status(*st) : std::nullopt;
+    CHECK(s && s->size() == 2 && (*s)[0].provider == "anthropic" && (*s)[0].set &&
+          (*s)[0].about == "set, ends in ...wxyz" && (*s)[1].provider == "openai" && !(*s)[1].set);
+    auto other = json::parse(R"({"t":"api_key_ack","provider":"openai","ok":true})");
+    CHECK(other && !parse_status(*other));
+    auto empty = json::parse(R"({"t":"api_keys"})");
+    CHECK(empty && parse_status(*empty) && parse_status(*empty)->empty());
+    auto long_about = json::parse(R"({"t":"api_keys","list":[{"provider":"openai","about":")" + std::string(300, 'a') +
+                                  "\"}]}");
+    CHECK(long_about && parse_status(*long_about)->at(0).about.size() == 80);
+    auto a = other ? parse_ack(*other) : std::nullopt;
+    CHECK(a && a->ok && a->provider == "openai" && a->why.empty());
+    auto r = json::parse(R"({"t":"api_key_ack","provider":"","ok":false,"why":"unknown provider"})");
+    auto ra = r ? parse_ack(*r) : std::nullopt;
+    CHECK(ra && !ra->ok && ra->why == "unknown provider");
+    CHECK(st && !parse_ack(*st));
+
+    // Wiping: the bytes are zeros (in the capacity too) and the string empty.
+    std::string k = "test-secret-key-0123456789";
+    const char* p = k.data();
+    const size_t cap = k.capacity();
+    wipe(k);
+    CHECK(k.empty() && k.data() == p);
+    bool zeros = true;
+    for (size_t i = 0; i < cap; ++i) zeros = zeros && p[i] == 0;
+    CHECK(zeros);
+    std::wstring wk = L"test-secret-key";
+    wipe(wk);
+    CHECK(wk.empty());
+}
+
 int main() {
+    test_api_keys();
     test_packet_framing();
     test_json();
     test_lines();

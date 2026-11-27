@@ -18,6 +18,7 @@ add_compile_options(/W4 /WX /permissive- /utf-8 /EHsc /Zc:__cplusplus /MP /exter
 add_compile_definitions(UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 
 add_library(pcw_core STATIC
+  src/core/api_keys.cpp
   src/core/json.cpp
   src/core/keys.cpp
   src/core/mapping.cpp
