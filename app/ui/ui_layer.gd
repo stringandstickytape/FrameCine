@@ -772,6 +772,9 @@ func _update_pointer() -> void:
 	var card_hit: Dictionary = mine if what == "card" else {}
 	_card_pointed = not card_hit.is_empty()
 	_card_hit = card_hit
+	# The companion's panel shows Good one and Shush on the remark under the laser (ui/companion_panel.gd).
+	if _companion() != null:
+		_companion().toast_hover(card_hit["point"] if card_hit.get("companion", false) else null)
 	_tablet_hit = mine if what == "tablet" else {}
 	_frame_hit = mine if what == "frame" else {}
 	menu_frame.hover = str(_frame_hit.get("part", "")) if _menu_hold.is_empty() else "bar"
@@ -1480,6 +1483,10 @@ func on_stick(hand: XRHand, stick: Vector2, delta: float) -> bool:
 			_placer.on_stick(stick, delta)
 			return true
 		return false
+	# The companion's panel under the laser scrolls with the stick, as a list on the pane does.
+	if _card_pointed and _card_hit.get("companion", false) and _companion() != null \
+			and _companion().panel_scroll(_card_hit["point"], stick.y, delta):
+		return true
 	if _pointed:
 		var axis := stick.y
 		var on_slider := panel.hovered_control() is Slider
@@ -1575,6 +1582,9 @@ func on_key(event: InputEventKey) -> bool:
 func on_mouse(event: InputEventMouse, ray: Array) -> bool:
 	var hit := panel.ray_hit(ray[0], ray[1])
 	if event is InputEventMouseMotion:
+		if _companion() != null and not app.use_xr:
+			var ch: Dictionary = _companion().toast_hit(ray[0], ray[1]) if hit.is_empty() else {}
+			_companion().toast_hover(ch.get("point"))
 		if not hit.is_empty():
 			panel.pointer_move(hit["pixel"])
 			return true
@@ -1592,6 +1602,13 @@ func on_mouse(event: InputEventMouse, ray: Array) -> bool:
 	if button.button_index == MOUSE_BUTTON_LEFT and button.pressed and hit.is_empty() and _companion() != null \
 			and not _companion().toast_hit(ray[0], ray[1]).is_empty():
 		_companion().toast_click(_companion().toast_hit(ray[0], ray[1])["point"])
+		return true
+	if button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and hit.is_empty() \
+			and _companion() != null and not _companion().toast_hit(ray[0], ray[1]).is_empty():
+		if button.pressed:
+			# One notch: a tenth of a second of a full push.
+			_companion().panel_scroll(_companion().toast_hit(ray[0], ray[1])["point"],
+					1.0 if button.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0, 0.1)
 		return true
 	if button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed and not hit.is_empty():

@@ -25,7 +25,11 @@ extends Node
 ##   session (the running one or null), status: "off" | "idle" | "starting" | "running" | "no_subtitles" |
 ##       "no_key" | "unavailable" | "refused" | "stopped"
 ##   wants_talk() -> bool, on_talk(held) -> bool, toast (ui/companion_toast.gd, made with the first toast)
-##   toast_hit(origin, dir) / toast_click(point)   for ui_layer.gd's laser
+##   panel (ui/companion_panel.gd, made with the first item in panel mode), panel_hidden (the viewer's Hide, until the
+##       next programme or show_panel()), display() -> "panel" | "toasts" ([companion] display),
+##       display_in_use() -> "panel" | "toasts" | "hidden", show_panel()
+##   toast_hit(origin, dir) / toast_click(point) / toast_hover(point or null) / panel_scroll(point, axis, delta)
+##       for ui_layer.gd's laser and stick: the panel first, then the toast
 ##   usage() -> {provider: {calls, tokens, cost, credit, credit_share}} this month (the ledger)
 ##   memory_store() -> companion_memory.gd (made on first use)
 ##   signal changed        settings or state changed (the System tab's section redraws)
@@ -48,12 +52,15 @@ const Tidy := preload("res://scripts/companion/companion_tidy.gd")
 const Transcriber := preload("res://scripts/voice/transcriber.gd")
 const PushToTalk := preload("res://scripts/dev/push_to_talk.gd")
 const CompanionToast := preload("res://ui/companion_toast.gd")
+const CompanionPanel := preload("res://ui/companion_panel.gd")
 
 signal changed
 
 const SYSTEM_PROMPT := "res://companion/system_prompt.txt"
 const CHATTINESS: Array[String] = ["quiet", "talkative", "chatty"]
-const DEFAULTS := {"enabled": false, "chattiness": "talkative",
+## Where the companion's words show: the chat panel beside the screen, or the toasts (as before 2026-11-27).
+const DISPLAYS: Array[String] = ["panel", "toasts"]
+const DEFAULTS := {"enabled": false, "chattiness": "talkative", "display": "panel",
 	"companion_provider": "anthropic", "companion_model": "", "companion_effort": "low",
 	"notes_provider": "anthropic", "notes_model": "", "notes_effort": "low",
 	"lookup_provider": "openai", "lookup_model": "", "lookup_effort": "low",
@@ -79,6 +86,9 @@ var chattiness := "talkative"
 var session: RefCounted = null
 var status := "off"
 var toast: CompanionToast
+var panel: CompanionPanel
+## The viewer pressed Hide on the panel: hidden until the next programme or show_panel().
+var panel_hidden := false
 var jobs: Jobs
 ## Tests.
 var position_source: Callable
@@ -145,6 +155,11 @@ func set_setting(key: String, value: Variant) -> void:
 		"chattiness":
 			set_chattiness(str(value))
 			return
+		"display":
+			if not str(value) in DISPLAYS:
+				return
+			# Choosing the panel shows it again after a Hide.
+			panel_hidden = false
 	main.settings.set_value("companion", key, null if value == DEFAULTS[key] else value)
 	if key.begins_with("notes_"):
 		_notes = null
@@ -171,6 +186,9 @@ func set_enabled(on: bool) -> void:
 	else:
 		_finish()
 		status = "off"
+		if panel != null:
+			panel.clear()
+			panel.active = false
 	changed.emit()
 
 
@@ -233,6 +251,10 @@ func usage() -> Dictionary:
 
 func _on_file_opened(path: String) -> void:
 	_finish()
+	# A new programme: a new list, and the panel back after a Hide.
+	if panel != null:
+		panel.clear()
+	panel_hidden = false
 	if not enabled or path == "" or path.begins_with("stub://") or path.begins_with("lab://") \
 			or path.begins_with("pcwindow://"):
 		return
@@ -315,9 +337,12 @@ func _start(path: String, id: int) -> void:
 			"episode_key": info["episode_key"], "series": info["series"], "episode": info["episode"],
 			"programme": info["programme"], "duration": info["duration"]}})
 	session.toast_show.connect(_on_toast_show)
+	# The panel keeps everything: a hide reaches only a toast (the toasts display, or one standing in).
 	session.toast_hide.connect(func(tid: String) -> void:
 		if toast != null:
 			toast.hide_toast(tid))
+	if display() == "panel":
+		_ensure_panel()
 	session.lookup_wanted.connect(_on_lookup_wanted)
 	session.memory_op.connect(_on_memory_op)
 	session.off.connect(_on_off)
@@ -377,6 +402,9 @@ static func fill_prompt(template: String, parts: Dictionary, info: Dictionary) -
 
 
 func _process(_delta: float) -> void:
+	if panel != null:
+		panel.active = enabled and display() == "panel" and not panel_hidden \
+				and (session != null or not panel.items.is_empty())
 	if session != null and str(main.current_path) != _path:
 		# Another file is opening (file_opened follows and starts the next session), or a gapless change took over
 		# (gapless.gd adopt_next, no file_opened: that file plays without the companion).
@@ -501,9 +529,31 @@ func _on_toast_show(t: Dictionary) -> void:
 	var shown := t.duplicate()
 	if str(t.get("kind", "")) == "reply" and not _sources.is_empty():
 		if Time.get_ticks_msec() - int(_sources["at"]) <= SOURCES_MSEC:
-			shown["text"] = str(t["text"]) + "\n\n" + tr("Sources: %s") % "; ".join(_sources["titles"])
+			shown["sources"] = (_sources["titles"] as Array).duplicate()
 		_sources = {}
+	_display(shown)
+
+
+## One item to the display: the panel keeps every item (in panel mode), shown there when it can be; a toast shows it
+## in the toasts display, when the panel cannot be placed (a picture all around, no screen shown), and, while the
+## viewer has hidden the panel, for everything but remarks (what they asked, and what they need to know).
+func _display(t: Dictionary) -> void:
+	var kind := str(t.get("kind", ""))
+	if display() == "panel":
+		var at := float(t["at"]) if kind == "remark" and t.has("at") else _film_position()
+		_ensure_panel().add_item(t, at)
+		if (not panel_hidden and panel.can_show()) or (panel_hidden and kind == "remark"):
+			return
+	var shown := t.duplicate()
+	if shown.has("sources"):
+		shown["text"] = str(t["text"]) + "\n\n" + tr("Sources: %s") % "; ".join(PackedStringArray(t["sources"]))
 	_ensure_toast().show_toast(shown)
+
+
+func _film_position() -> float:
+	if position_source.is_valid():
+		return float(position_source.call()[0])
+	return float(main.player.get_position()) if main != null and main.player.has_source() else 0.0
 
 
 func _on_memory_op(op: Dictionary) -> void:
@@ -592,11 +642,52 @@ func _key_refused(provider: String) -> bool:
 
 # --- Notices and the toast ------------------------------------------------------------------------------------------
 
-## A plain notice on the companion's toast (the caller translates it).
+## A plain notice on the companion's display (the caller translates it).
 func notice(text: String) -> void:
 	print("Companion: " + text)
-	_ensure_toast().show_toast({"id": "notice%d" % Time.get_ticks_msec(), "kind": "notice", "text": text,
-		"seconds": NOTICE_SECONDS})
+	_display({"id": "notice%d" % Time.get_ticks_msec(), "kind": "notice", "text": text, "seconds": NOTICE_SECONDS})
+
+
+## [companion] display: "panel" or "toasts".
+func display() -> String:
+	var d := str(setting("display"))
+	return d if d in DISPLAYS else "panel"
+
+
+## What shows the companion now: "panel", "toasts" (chosen, or standing in for a panel that cannot be placed),
+## "hidden" (the viewer's Hide) or "off".
+func display_in_use() -> String:
+	if not enabled:
+		return "off"
+	if display() == "toasts":
+		return "toasts"
+	if panel_hidden:
+		return "hidden"
+	return "panel" if _ensure_panel().can_show() else "toasts"
+
+
+## The panel again after the viewer's Hide (the settings' Show the panel).
+func show_panel() -> void:
+	if panel_hidden:
+		panel_hidden = false
+		changed.emit()
+
+
+func _ensure_panel() -> CompanionPanel:
+	if panel == null:
+		panel = CompanionPanel.new()
+		panel.name = "CompanionPanel"
+		panel.head = main.camera if main != null else null
+		panel.screen = main.screen if main != null else null
+		panel.spherical = func() -> bool: return main != null and main.mode.is_spherical()
+		add_child(panel)
+		panel.feedback.connect(func(id: String, kind: String) -> void:
+			if session != null:
+				session.feedback(id, kind))
+		panel.hide_requested.connect(func() -> void:
+			panel_hidden = true
+			changed.emit())
+	return panel
 
 
 func _ensure_toast() -> CompanionToast:
@@ -616,12 +707,29 @@ func _ensure_toast() -> CompanionToast:
 	return toast
 
 
+## The laser on the panel, else on the toast: {distance, point} or {}.
 func toast_hit(origin: Vector3, direction: Vector3) -> Dictionary:
-	return toast.ray_hit(origin, direction) if toast != null else {}
+	var h: Dictionary = panel.ray_hit(origin, direction) if panel != null else {}
+	if h.is_empty() and toast != null:
+		h = toast.ray_hit(origin, direction)
+	return h
 
 
 func toast_click(point: Vector3) -> String:
+	if panel != null and panel.contains(point):
+		return panel.click(point)
 	return toast.click(point) if toast != null else ""
+
+
+## Where the laser is on the companion's things each frame (a toast_hit point), or null: the panel's hover.
+func toast_hover(point: Variant) -> void:
+	if panel != null:
+		panel.hover(point if point is Vector3 and panel.contains(point) else null)
+
+
+## The stick while the laser is at `point` (ui_layer.gd on_stick): scrolls the panel. False: not on the panel.
+func panel_scroll(point: Vector3, axis: float, delta: float) -> bool:
+	return panel != null and panel.contains(point) and panel.scroll_stick(axis, delta)
 
 
 # --- Voice ----------------------------------------------------------------------------------------------------------
@@ -638,7 +746,7 @@ func on_talk(held: bool) -> bool:
 		var rec := _recorder()
 		_talk = {"start": Time.get_ticks_msec(), "was_playing": main.player.is_playing(), "paused": false,
 			"position": float(position_source.call()[0]) if position_source.is_valid() else main.player.get_position(),
-			"recording": rec != null and bool(rec.call("begin")), "released": false}
+			"recording": rec != null and bool(rec.call("begin")), "released": false, "listening": false}
 		return true
 	if _talk.is_empty() or bool(_talk["released"]):
 		return not _talk.is_empty()
@@ -711,12 +819,29 @@ func _talk_step() -> void:
 			and now - int(_talk["start"]) >= TALK_TAP_MSEC:
 		_talk["paused"] = true
 		main.player.pause()
+	if not bool(_talk["released"]) and not bool(_talk["listening"]) and now - int(_talk["start"]) >= TALK_TAP_MSEC:
+		_talk["listening"] = true
+		_listening_on()
 	if _talk.has("asked") and now - int(_talk["asked"]) > TALK_ANSWER_MSEC:
 		_talk_job = -1
 		_talk_end_now()
 
 
+## Talking (past a tap), in the panel: the listening line; and a reply on show lets go of the session's one slot.
+## A reply holds it until it is dismissed or its time is up, so what the viewer says would wait behind it; in the
+## panel nothing is dismissed, so speaking again moves on.
+func _listening_on() -> void:
+	if display_in_use() != "panel" or session == null:
+		return
+	panel.set_listening(true)
+	var cur: Dictionary = session.scheduler.current()
+	if str(cur.get("kind", "")) == "reply":
+		session.dismiss(str(cur["id"]))
+
+
 func _talk_end_now() -> void:
+	if panel != null:
+		panel.set_listening(false)
 	if not _talk.is_empty() and bool(_talk["paused"]) and bool(_talk["was_playing"]) and main.player.has_source():
 		main.player.play()
 	if not _talk.is_empty() and not bool(_talk["released"]) and bool(_talk["recording"]) and _recorder() != null:
@@ -743,8 +868,10 @@ func status_info() -> Dictionary:
 	var keys := {}
 	for p: String in Jobs.PROVIDERS:
 		keys[p] = Keys.has_key(p)
+	# The panel's count only, never its items' text (what the viewer said, lookups: as the notes).
 	return {"enabled": enabled, "chattiness": chattiness, "status": status, "running": session != null,
-		"jobs": js, "keys_set": keys, "credit": {"anthropic": credit("anthropic"), "openai": credit("openai")},
+		"display": display(), "display_in_use": display_in_use(), "panel_items": panel.items.size() if panel != null
+		else 0, "jobs": js, "keys_set": keys, "credit": {"anthropic": credit("anthropic"), "openai": credit("openai")},
 		"usage": usage() if enabled else {}}
 
 
@@ -779,16 +906,25 @@ func _register_commands() -> void:
 				"lookup_models": Jobs.models(p, "lookup"), "lookup_efforts": Jobs.efforts(p, "lookup")}
 		s["choices"] = lists
 		return s, {
-		"description": "The watch-along companion: on or off, its chattiness, each job's provider, model and thinking "
-				+ "level, whether a key is set per provider (never the key), and this month's use per provider.",
-		"returns": "{enabled, chattiness, status, running, jobs, keys_set, credit, usage, choices}",
+		"description": "The watch-along companion: on or off, its chattiness, where it shows (display: panel or "
+				+ "toasts; display_in_use: panel, toasts, hidden or off) and how many items the panel holds (never "
+				+ "their text), each job's provider, model and thinking level, whether a key is set per provider "
+				+ "(never the key), and this month's use per provider.",
+		"returns": "{enabled, chattiness, status, running, display, display_in_use, panel_items, jobs, keys_set, "
+				+ "credit, usage, choices}",
 		"assistant": "read"})
 	R.register("companion_settings", _cmd_settings, {
-		"description": "Changes the companion's settings: on or off, chattiness, each job's provider, model and "
-				+ "thinking level, and the monthly credit per provider. Model changes apply from the next programme.",
+		"description": "Changes the companion's settings: on or off, chattiness, where it shows (the panel or toasts; "
+				+ "the panel shown again after a Hide), each job's provider, model and thinking level, and the monthly "
+				+ "credit per provider. Model changes apply from the next programme.",
 		"params": [{"name": "enabled", "type": "bool", "description": "The companion on (true) or off (false)."},
 				{"name": "chattiness", "type": "string", "enum": CHATTINESS,
-				"description": "quiet (only when spoken to), talkative or chatty."}] + job_params + [
+				"description": "quiet (only when spoken to), talkative or chatty."},
+				{"name": "display", "type": "string", "enum": DISPLAYS,
+				"description": "panel (a chat panel beside the screen, the default) or toasts (one note at a time)."},
+				{"name": "panel_shown", "type": "bool",
+				"description": "true shows the panel again after the viewer's Hide; false hides it until the next "
+						+ "programme (as its Hide)."}] + job_params + [
 				{"name": "credit_anthropic", "type": "float",
 				"description": "Monthly credit in dollars for Anthropic, for the usage totals; 0 shows none."},
 				{"name": "credit_openai", "type": "float",
@@ -857,17 +993,28 @@ func _register_commands() -> void:
 		"params": [{"name": "confirm", "type": "bool", "required": true, "description": "Must be true."}],
 		"level": "change", "returns": "{deleted}", "assistant": "settings", "destructive": true})
 	R.register("companion_feedback", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
+		var kind := str(a["kind"])
+		if display_in_use() == "panel" and not (toast != null and toast.is_showing()):
+			# The panel: the newest remark (it keeps everything, so there is nothing to dismiss).
+			if kind == "dismiss":
+				return ctx.fail("the companion's panel keeps everything: nothing to dismiss")
+			var rec: Dictionary = panel.newest("remark")
+			if rec.is_empty():
+				return ctx.fail("no remark in the companion's panel")
+			panel.press(str(rec["id"]), kind)
+			ctx.summary = "companion: %s" % kind
+			return {"kind": kind}
 		if toast == null or not toast.is_showing():
 			return ctx.fail("no companion toast is showing")
-		var kind := str(a["kind"])
 		if kind != "dismiss" and str(toast.current.get("kind", "")) != "remark":
 			return ctx.fail("good and shush are for a remark; the toast showing is a %s" % toast.current.get("kind"))
 		toast.press(kind)
 		ctx.summary = "companion: %s" % kind
 		return {"kind": kind}, {
-		"description": "The companion toast's buttons: Good one or Shush on the remark showing, or Dismiss.",
+		"description": "The companion's Good one or Shush: on the remark on the toast, or the newest remark in the "
+				+ "panel; or the toast's Dismiss (the panel has none).",
 		"params": [{"name": "kind", "type": "string", "required": true, "enum": ["good", "shush", "dismiss"],
-				"description": "good (Good one), shush (it backs off for a while) or dismiss."}],
+				"description": "good (Good one), shush (it backs off for a while) or dismiss (a toast only)."}],
 		"level": "control", "returns": "{kind}", "assistant": "control"})
 
 
@@ -876,8 +1023,11 @@ func _cmd_settings(a: Dictionary, ctx: DevCommands.Call) -> Variant:
 	for k: String in DEFAULTS:
 		if a.has(k) and a[k] != null:
 			given[k] = a[k]
-	if given.is_empty():
+	var shown: Variant = a.get("panel_shown")
+	if given.is_empty() and shown == null:
 		return ctx.fail("nothing to change")
+	if given.has("display") and not str(given["display"]) in DISPLAYS:
+		return ctx.fail("display must be one of %s" % [DISPLAYS])
 	for k: String in given:
 		if k.ends_with("_provider") and not str(given[k]) in Jobs.PROVIDERS:
 			return ctx.fail("%s must be one of %s" % [k, Jobs.PROVIDERS])
@@ -895,10 +1045,17 @@ func _cmd_settings(a: Dictionary, ctx: DevCommands.Call) -> Variant:
 	var old := {}
 	for k: String in given:
 		old[k] = setting(k)
+	var was_hidden := panel_hidden
 	for k: String in given:
 		set_setting(k, given[k])
-	ctx.summary = "companion: %s" % ", ".join(given.keys())
+	if shown != null:
+		panel_hidden = not bool(shown)
+		changed.emit()
+	var names: Array = given.keys() + (["panel_shown"] if shown != null else [])
+	ctx.summary = "companion: %s" % ", ".join(names)
 	ctx.undo = func() -> void:
 		for k: String in old:
 			set_setting(k, old[k])
+		panel_hidden = was_hidden
+		changed.emit()
 	return status_info()

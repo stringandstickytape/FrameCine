@@ -2825,10 +2825,15 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
 - **Subtitles.** It works from the programme's text subtitles: a track inside the file, or a subtitle file next to
   it (on the headset or a share). With none it says "The companion needs subtitles it can read: none found for this
   file". Picture subtitles (PGS, VobSub) are not read.
-- **Remarks.** A small panel below and to one side of where you are looking, never over the picture, placed once
-  and left where it is until it goes. Long text pages with **More**. Point the laser and pull the trigger:
-  **Good one** and **Shush** on a remark (Shush makes it back off for a while), **Dismiss** on everything. No button
-  is remapped and nothing happens by looking.
+- **Remarks: the panel.** A panel to the left of the screen, as tall as the picture and a fifth of its width, where
+  the conversation stacks up: its remarks, what you said, its replies (with a lookup's sources), notices; newest at
+  the bottom, each with its film time. Point the laser at it and use the stick to scroll back; **New** takes you to
+  the bottom. On the remark under the laser: **Good one** and **Shush** (Shush makes it back off for a while).
+  **Hide** puts it away until the next programme (System, Companion, **Show the panel** brings it back). With a 180 or
+  360 picture it uses the toast instead.
+- **Remarks: toasts.** System, Companion, "Shows in": **Toasts** instead: a small note below and to one side of where
+  you are looking, never over the picture, placed once and left there until it goes. Long text pages with **More**;
+  **Good one**, **Shush** and **Dismiss**. No button is remapped and nothing happens by looking.
 - **Talking to it.** Hold B, speak, let go. The film pauses while you hold it and plays again when what you said has
   been written down; the words show as a note, and the answer follows. B goes to the companion only when nothing
   selected takes text and no assistant or agent has the voice, or when you chose the companion in "Voice goes to".
@@ -2846,8 +2851,8 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
   `companion_settings`, `companion_key_clear`, `companion_note_delete`, `companion_notes_file_delete`,
   `companion_notes_delete_everything` (settings), `companion_feedback` (control). None takes or gives a key. Talking
   to it has no command, on purpose: only your own voice can ask it to remember something or look something up.
-- **Files:** `scripts/companion/`, `ui/companion_toast.gd`, `ui/companion_row.gd`.
-- **Tested:** `tests/test_companion_feature.gd` against the main scene with a scripted provider, and the core's own
+- **Files:** `scripts/companion/`, `ui/companion_panel.gd`, `ui/companion_toast.gd`, `ui/companion_row.gd`.
+- **Tested:** `tests/test_companion_panel.gd`, `tests/test_companion_feature.gd` against the main scene with a scripted provider, and the core's own
   `tests/test_companion_*.gd`.
 
 Untested: on the headset (how the note reads and where it sits, speech to text, the pause), and with real model
