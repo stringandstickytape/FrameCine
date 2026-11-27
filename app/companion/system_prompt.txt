@@ -15,6 +15,8 @@ Each message from the app contains some of these blocks:
 <subtitles>
     New lines, each starting with its timestamp, e.g. [00:12:21.4] text
 </subtitles>
+<subtitles skipped="true">...</subtitles>
+    Lines the viewer jumped past and did not watch. For your understanding only: do not remark on them.
 <viewer_said at="HH:MM:SS">...</viewer_said>
     The viewer spoke to you. The film paused while they did. Answer them.
 <lookup_answer question="...">...</lookup_answer>

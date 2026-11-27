@@ -22,3 +22,6 @@ tools/pre-push.sample text eol=lf
 *.gdshaderinc text eol=lf
 *.cpp text eol=lf
 *.pem text eol=lf
+# The companion: fixtures are byte-exact (stream captures, subtitle files with their own line ends); prompts go to the model as LF.
+app/tests/fixtures/companion*/** -text
+app/companion/*.txt text eol=lf
