@@ -34,7 +34,7 @@ const MEASURE_CHARS := 38
 const MAX_LINES := 12
 ## Metres from the head. Near enough to read without the room's walls getting in front (the watch-along card keeps to
 ## 2 m for that), far enough not to feel in the face. A best estimate: check in the headset.
-const DISTANCE := 1.4
+const DISTANCE := 1.0
 ## Texture pixels a degree of view: the watch-along card's (480 px over 24 degrees, its 15 px text about 0.75 degree
 ## tall, readable in the headset).
 const PX_PER_DEGREE := 20.0
@@ -110,12 +110,14 @@ func _ready() -> void:
 	viewport.size = Vector2i(_width_px, 120)
 	_mat = ShaderMaterial.new()
 	var shader := Shader.new()
-	shader.code = Pane.PANE_SHADER
+	# No depth test: in a small room (a car) the walls are nearer than the toast and hid it (the user, in the
+	# headset, 2026-11-27).
+	shader.code = Pane.PANE_SHADER.replace("depth_draw_opaque", "depth_draw_never, depth_test_disabled")
 	_mat.shader = shader
 	_mat.set_shader_parameter("tex", viewport.get_texture())
 	_mat.set_shader_parameter("opacity", 0.0)
-	# As the watch-along card: above the windows to the real room.
-	_mat.render_priority = 4
+	# Above the things drawn at the screen without a depth test (priorities up to 11), under the pane.
+	_mat.render_priority = 11
 	_mesh = MeshInstance3D.new()
 	_mesh.name = "ToastQuad"
 	_mesh.mesh = QuadMesh.new()
