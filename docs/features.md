@@ -2825,7 +2825,7 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
 - **Subtitles.** It works from the programme's text subtitles: a track inside the file, or a subtitle file next to
   it (on the headset or a share). With none it says "The companion needs subtitles it can read: none found for this
   file". Picture subtitles (PGS, VobSub) are not read.
-- **Remarks: the panel.** A panel to the left of the screen, as tall as the picture and a fifth of its width, where
+- **Remarks: the panel.** A panel to the left of the screen, as tall as the picture and two fifths of its width, where
   the conversation stacks up: its remarks, what you said, its replies (with a lookup's sources), notices; newest at
   the bottom, each with its film time. Point the laser at it and use the stick to scroll back; **New** takes you to
   the bottom. On the remark under the laser: **Good one** and **Shush** (Shush makes it back off for a while).

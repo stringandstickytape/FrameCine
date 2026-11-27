@@ -222,10 +222,11 @@ the toast stands in, and the panel still keeps the item.
 - **Text size by angle.** The texture has 20 pixels a degree from the head (`PX_PER_DEGREE`, the toast's), so its
   15 px text is about 0.75 degree tall at any distance. It flows again when the head's distance changes by more than
   a fifth or the picture's size by more than 2 %. Fewer than 18 characters a line (`MIN_CHARS`): it widens to at most
-  35 % of the picture (`MAX_WIDTH_SHARE`), then the text gets smaller, down to 0.8 of the toast's
-  (`MIN_TEXT_SCALE`). Measured in the test: a 2.4 m screen at 2 m gives 31 characters; 13 m at 15 m, 24; the car's
-  0.48 m display at 0.61 m, 22 at 20 %; a 0.48 m telly at 1.35 m with a 16:9 film widens to 34 % for 18.
-- **Seen.** No depth test, render priority 11 (the toast's; under the pane's 12), whatever the room: the viewer's
+  60 % of the picture (`MAX_WIDTH_SHARE`), then the text gets smaller, down to 0.8 of the toast's
+  (`MIN_TEXT_SCALE`). The panel is 40 % of the picture's width (`WIDTH_SHARE`; 20 % at first, doubled at the viewer's
+  word, 2026-11-27).
+- **Seen.** The laser and its dot are drawn over it while the laser is on it (`xr_hand.gd` `set_laser_on_top`).
+  No depth test, render priority 11 (the toast's; under the pane's 12), whatever the room: the viewer's
   choice, so that a telly's cabinet or a car's dashboard never hides it.
 - **The film layer.** The film's quad layer sits behind the scene with a hole punched only where the picture is, so
   the panel, beside it, is drawn in the eye buffers over the room as anything else is. The layers over the film

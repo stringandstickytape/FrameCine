@@ -168,7 +168,7 @@ func _placed_right(what: String) -> void:
 func _test_place() -> void:
 	_check("the screen shows a flat picture", panel.can_show())
 	_check("the panel shows while a session runs", panel.is_showing())
-	_check("its default share is 0.2 at the room's own screen (%s)" % [panel.metrics()],
+	_check("its default share at the room's own screen (%s)" % [panel.metrics()],
 			is_equal_approx(float(panel.metrics()["width_share"]), ChatPanel.WIDTH_SHARE))
 	_placed_right("placed")
 	var before: Vector3 = panel.global_position

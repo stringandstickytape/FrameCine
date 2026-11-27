@@ -51,7 +51,7 @@ signal feedback(id: String, kind: String)
 signal hide_requested
 
 ## The panel's width as a share of the picture's width (the viewer's "maybe 20 %").
-const WIDTH_SHARE := 0.2
+const WIDTH_SHARE := 0.4
 ## The gap between the panel's right edge and the picture's left edge, as a share of the picture's width: clear of
 ## the picture, near enough to read as belonging to it.
 const GAP_SHARE := 0.03
@@ -61,7 +61,7 @@ const PX_PER_DEGREE := CompanionToast.PX_PER_DEGREE
 ## The fewest average characters a line must hold to read as a conversation rather than a column of words.
 const MIN_CHARS := 18
 ## Fewer fit: the panel widens, up to this share of the picture's width (it still leaves the picture its room)...
-const MAX_WIDTH_SHARE := 0.35
+const MAX_WIDTH_SHARE := 0.6
 ## ...and if that is not enough, the text gets smaller in angle, down to this much of the toast's (0.6 degree).
 const MIN_TEXT_SCALE := 0.8
 ## Flowed again when the distance from the head changed by more than this share since the last flow...

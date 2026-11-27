@@ -58,6 +58,7 @@ var _laser: MeshInstance3D
 var _dot: MeshInstance3D
 var _laser_mat: StandardMaterial3D
 var _dot_mat: StandardMaterial3D
+var _laser_on_top := false
 var _laser_on := false
 var _laser_hit := false
 var _laser_length := STUB_LENGTH
@@ -206,6 +207,19 @@ func get_ray_origin() -> Vector3:
 
 func get_ray_direction() -> Vector3:
 	return -global_basis.z
+
+
+## The beam and its dot drawn over everything, for a target that is itself drawn with no depth test (the companion's
+## panel and toast, priority 11; the pane's 12 is the highest else): the viewer asked to see the dot on the panel
+## (2026-11-27). Off: the plain opaque laser.
+func set_laser_on_top(on: bool) -> void:
+	if on == _laser_on_top:
+		return
+	_laser_on_top = on
+	for m: StandardMaterial3D in [_laser_mat, _dot_mat]:
+		m.no_depth_test = on
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if on else BaseMaterial3D.TRANSPARENCY_DISABLED
+		m.render_priority = 13 if on else 0
 
 
 ## The laser, `length` metres long; `hit` adds the dot at its end. on = false hides it (docs/ui-design.md: the laser

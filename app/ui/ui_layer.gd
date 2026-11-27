@@ -775,6 +775,8 @@ func _update_pointer() -> void:
 	# The companion's panel shows Good one and Shush on the remark under the laser (ui/companion_panel.gd).
 	if _companion() != null:
 		_companion().toast_hover(card_hit["point"] if card_hit.get("companion", false) else null)
+	# The companion's panel and toast are drawn over everything: so is the laser while it is on one of them.
+	pointer_hand.set_laser_on_top(bool(card_hit.get("companion", false)))
 	_tablet_hit = mine if what == "tablet" else {}
 	_frame_hit = mine if what == "frame" else {}
 	menu_frame.hover = str(_frame_hit.get("part", "")) if _menu_hold.is_empty() else "bar"
