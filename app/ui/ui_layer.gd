@@ -359,7 +359,11 @@ func talk_hand() -> XRHand:
 		return pointer_hand
 	# A PC window's pane in focus takes the voice as text (scripts/pc/pc_windows.gd).
 	var pc: Node = app.features.get("pc_windows") if app != null and app.get("features") != null else null
-	return pointer_hand if pc != null and pc.wants_talk() else null
+	if pc != null and pc.wants_talk():
+		return pointer_hand
+	# The companion, while a session runs (scripts/companion/companion.gd).
+	var companion := _companion()
+	return pointer_hand if companion != null and companion.wants_talk() else null
 
 
 ## Where the talk button (B held, main.gd) sends the voice (docs/dev/surfaces-design.md "Voice"): into the selected
@@ -368,6 +372,9 @@ func talk_hand() -> XRHand:
 ##             text field, and with none the press goes on as before
 ##   "pc"      a PC window is selected (pc_windows.gd)
 ##   "agent"   an agent's window is selected, or the agent is on the big screen and that is selected
+##   "companion" the companion is on with a session running (scripts/companion/companion.gd), nothing above took
+##             the press, and no voice target claims it (voice_target() is null), or the viewer chose the companion
+##             in "Voice goes to" ([assistant] voice_to = "companion")
 ##   "before"  anything else: the film, the menu, nothing
 func voice_route() -> String:
 	var dictation: Node = app.get("browser_dictation") if app != null else null
@@ -381,7 +388,16 @@ func voice_route() -> String:
 	if agents != null and agents.push_to_talk() != null and p != null and p.selected != null \
 			and (agents.is_selected() or (p.selected == app.get("screen") and agents.on_big_screen())):
 		return "agent"
+	var companion := _companion()
+	if companion != null and companion.wants_talk() and (voice_target() == null
+			or str(app.settings.get_value("assistant", "voice_to", "")) == "companion"):
+		return "companion"
 	return "before"
+
+
+## The companion feature (scripts/companion/companion.gd), or null.
+func _companion() -> Node:
+	return app.features.get("companion") if app != null and app.get("features") != null else null
 
 
 ## The talk button on the pointer hand: held, then let go. True when used.
@@ -404,6 +420,10 @@ func on_bumper(hand: XRHand, held: bool) -> bool:
 				return true
 		"agent":
 			return _talk_to_agent(held)
+		"companion":
+			var companion := _companion()
+			if companion != null and companion.on_talk(held):
+				return true
 	return _talk_as_before(held, hand)
 
 
@@ -834,6 +854,11 @@ func point_hit(hand: Object, origin: Vector3, direction: Vector3) -> Dictionary:
 		h = screen_buttons.ray_hit(origin, direction)
 		if not h.is_empty():
 			h["buttons"] = true
+	if h.is_empty() and _companion() != null:
+		# The companion's toast (ui/companion_toast.gd): the card's way, marked {"companion": true}.
+		h = _companion().toast_hit(origin, direction)
+		if not h.is_empty():
+			h["companion"] = true
 	if h.is_empty():
 		h = tablet.ray_hit(origin, direction)
 		what = "tablet"
@@ -1408,6 +1433,8 @@ func on_trigger(hand: XRHand, pressed: bool) -> bool:
 		if pressed:
 			if _card_hit.get("buttons", false):
 				screen_buttons.click(_card_hit["point"])
+			elif _card_hit.get("companion", false):
+				_companion().toast_click(_card_hit["point"])
 			elif _card_hit.has("point"):
 				card.click(_card_hit["point"])
 			else:
@@ -1561,6 +1588,10 @@ func on_mouse(event: InputEventMouse, ray: Array) -> bool:
 		return true
 	if button.button_index == MOUSE_BUTTON_LEFT and button.pressed and hit.is_empty() 			and not screen_buttons.ray_hit(ray[0], ray[1]).is_empty():
 		screen_buttons.click(screen_buttons.ray_hit(ray[0], ray[1])["point"])
+		return true
+	if button.button_index == MOUSE_BUTTON_LEFT and button.pressed and hit.is_empty() and _companion() != null \
+			and not _companion().toast_hit(ray[0], ray[1]).is_empty():
+		_companion().toast_click(_companion().toast_hit(ray[0], ray[1])["point"])
 		return true
 	if button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed and not hit.is_empty():

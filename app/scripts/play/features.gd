@@ -82,6 +82,8 @@ const StillVideo := preload("res://scripts/video/hw_video_source.gd")
 ##              headset (docs/pc-windows.md); off until System, PC windows is on
 ##   update     scripts/update/updater.gd: the player's own updates from GitHub Releases, checked in the background,
 ##              staged beside the install, swapped in by run.sh at the next start (docs/framedrop.md); System, Updates
+##   companion  scripts/companion/companion.gd: an AI companion that watches with you and remarks in toasts, from the
+##              subtitles (docs/companion.md); off until System, Companion is on (experimental)
 
 const EndTime := preload("res://scripts/play/end_time.gd")
 const RoomLightmaps := preload("res://scripts/env/room_lightmaps.gd")
@@ -161,6 +163,7 @@ const PcWindows := preload("res://scripts/pc/pc_windows.gd")
 const Updater := preload("res://scripts/update/updater.gd")
 const ScreenVisualiser := preload("res://scripts/play/screen_visualiser.gd")
 const WindowAudio := preload("res://scripts/play/window_audio.gd")
+const Companion := preload("res://scripts/companion/companion.gd")
 
 ## The app core (scripts/main.gd). Untyped: main.gd preloads this script, so a typed reference would be circular.
 var main: Node3D
@@ -246,6 +249,8 @@ var time_travel: TimeTravel
 var pc_windows: PcWindows
 ## The player's own updates (scripts/update/updater.gd, docs/framedrop.md).
 var update: Updater
+## The watch-along companion (scripts/companion/companion.gd, docs/companion.md).
+var companion: Companion
 
 
 func _ready() -> void:
@@ -328,6 +333,7 @@ func _ready() -> void:
 	time_travel = _add(TimeTravel.new(), "TimeTravel")
 	pc_windows = _add(PcWindows.new(), "PcWindows")
 	update = _add(Updater.new(), "Update")
+	companion = _add(Companion.new(), "Companion")
 
 
 func _add(node: Node, node_name: String) -> Node:
