@@ -421,3 +421,6 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   vehicle interior sculpted for FrameCine in Blender with baked vertex-colour contact ambient occlusion (**CC0 1.0**).
 - **Modern saloon interior** (`m1_grand_tour/saloon_2020s_interior.glb`): original unbranded model, built in code
   in Blender for this app (`tools/gt_blender`), on the grand tourer's body. CC0 1.0.
+- **Rain loops** (`sounds/rain_panel.wav`, `sounds/rain_hard.wav`, `sounds/rain_soft.wav`): cut from two field
+  recordings by Joseph Sardin, BigSoundBank.com (sounds 1293, rain on a car roof, and 1019, summer rain on a terrace),
+  **CC0 1.0** (https://bigsoundbank.com/licenses.html). `tools/rain_samples/make.py` makes the loops from them.

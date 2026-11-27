@@ -65,7 +65,7 @@ static func spec() -> Dictionary:
 					"of": {"type": "object", "fields": {"min": {"type": "vec3", "min": -200.0, "max": 200.0},
 							"max": {"type": "vec3", "min": -200.0, "max": 200.0}}},
 					"description": "boxes ({min, max}, the room's frame) the rain or snow falls through, top to floor"},
-			"particles": {"type": "int", "min": 0, "max": 3000, "default": 1200,
+			"particles": {"type": "int", "min": 0, "max": 3800, "default": 1200,
 					"description": "drops or flakes over all the areas (the room's budget is 4000)"},
 			"wind": {"type": "vec2", "min": -5.0, "max": 5.0, "default": [0.2, 0.0],
 					"description": "the wind in metres a second, along x and z"},

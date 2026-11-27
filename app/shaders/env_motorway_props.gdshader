@@ -107,10 +107,10 @@ void fragment() {
 		vec3 lamp_rgb = mix(mix(vec3(1.0, 0.48, 0.08), vec3(1.0, 0.74, 0.34), step(1.5, v_lane.z)),
 				vec3(0.86, 0.92, 1.0), verge_led);
 		float night_fac = 1.0 - smoothstep(0.18, 0.68, day_level);
-		col += base * lamp_rgb * exp(-(lamp_z * lamp_z) / 145.0) * across * v_lane.y * night_fac * (4.5 + wet * 2.0);
+		col += base * lamp_rgb * exp(-(lamp_z * lamp_z) / 145.0) * across * v_lane.y * night_fac * (3.2 + wet * 1.4);
 		float fresnel = clamp(pow(1.0 - clamp(abs(VIEW.y), 0.0, 1.0), 3.2), 0.0, 1.0);
 		vec3 refl_col = mix(sky_low, sky_top, 0.25) * mw_light(day_level)
-				+ lamp_rgb * exp(-(lamp_z * lamp_z) / 90.0) * across * v_lane.y * night_fac * 1.45;
+				+ lamp_rgb * exp(-(lamp_z * lamp_z) / 90.0) * across * v_lane.y * night_fac * 1.05;
 		col = mix(col, refl_col, wet * (1.0 - is_paint) * (0.18 + 0.52 * fresnel) * 0.75);
 		if (headlight_level > 0.01 && ahead > 1.5) {
 			float spread = 1.15 + ahead * 0.145;

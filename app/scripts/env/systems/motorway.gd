@@ -1054,6 +1054,7 @@ func _send_frame() -> void:
 	_terrain_mat.set_shader_parameter("s_travel", _s_now)
 	_road_mat.set_shader_parameter("s_wrap", fposmod(_s_now, S_WRAP))
 	_props_mat.set_shader_parameter("s_wrap", fposmod(_s_now, S_WRAP))
+	_trees_mat.set_shader_parameter("s_wrap", fposmod(_s_now, S_WRAP))
 	_road_mat.set_shader_parameter("time_sec", _drive_time)
 	_props_mat.set_shader_parameter("time_sec", _drive_time)
 
@@ -1262,6 +1263,7 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		mat.set_shader_parameter("fog_col", Vector3(fog_col.r, fog_col.g, fog_col.b))
 	for mat: ShaderMaterial in [_road_mat, _terrain_mat, _props_mat]:
 		mat.set_shader_parameter("sun_dir", sun_dir)
+	_trees_mat.set_shader_parameter("dir_sign", _dir)
 	for mat: ShaderMaterial in [_road_mat, _props_mat]:
 		mat.set_shader_parameter("dir_sign", _dir)
 		mat.set_shader_parameter("wet", _wet_level)
@@ -1304,7 +1306,7 @@ func _step_bridges(dt: float) -> void:
 	var want := 0.18 if sheltered else 1.0
 	_bridge_shelter = move_toward(_bridge_shelter, want, dt * 6.5) if dt > 0.0 else want
 	if host != null:
-		for bed_id: String in ["rain_roof", "rain_windscreen"]:
+		for bed_id: String in ["rain_roof", "rain_windscreen", "rain_glass", "rain_drops"]:
 			var sb: Node = host.system(bed_id)
 			if sb != null:
 				sb.set("external_gain", _bridge_shelter)
@@ -1501,7 +1503,7 @@ func _place_lamps() -> void:
 			elif plan.x != 1:
 				lamp = Color(1.0, 0.76, 0.34)
 			var head := lamp if _lamps_lit else Color(0.75, 0.76, 0.78)
-			var glow := 3.6 if _lamps_lit else 0.0
+			var glow := 3.0 if _lamps_lit else 0.0
 			if plan.x == 3:
 				# A column on each verge, its arm over the hard shoulder (none where a slip road is in its place).
 				for side: Array in [[-12.6, 1.0], [25.4, -1.0]]:
@@ -1513,14 +1515,14 @@ func _place_lamps() -> void:
 					_box(cx, foot + 6.0, z, 0.2, 12.0, 0.2, pole)
 					_box(cx + inward * 1.4, foot + 11.9, z, 2.8, 0.14, 0.16, pole)
 					_box(cx + inward * 2.6, foot + 11.8, z, 0.9, 0.16, 0.4, head, 0.0, glow)
-					_halo(cx + inward * 2.6, foot + 11.7, z, 5.4, lamp * 1.1)
+					_halo(cx + inward * 2.6, foot + 11.7, z, 5.4, lamp * 0.85)
 				continue
 			_box(7.3, 5.4, z, 0.22, 11.4, 0.22, pole)
 			_box(7.3, 10.95, z, 5.2, 0.16, 0.18, pole)
 			_box(4.8, 10.82, z, 1.25, 0.28, 0.44, head, 0.0, glow)
 			_box(9.8, 10.82, z, 1.25, 0.28, 0.44, head, 0.0, glow)
-			_halo(4.8, 10.72, z, 6.2, lamp * 1.15)
-			_halo(9.8, 10.72, z, 6.2, lamp * 1.15)
+			_halo(4.8, 10.72, z, 6.2, lamp * 0.9)
+			_halo(9.8, 10.72, z, 6.2, lamp * 0.9)
 
 
 ## The signs in view, their posts and gantries.

@@ -31,7 +31,8 @@ const SOUNDS: Array[String] = ["silence", "projector", "wall_rumble", "cicadas",
 		"coach_diesel", "car_motorway", "climber_hum", "rover_drive", "telegraph_bell",
 		"cavern_hum", "cloud_wind", "temple_bell", "aerostat_hum", "giant_clock",
 		"foghorn", "ocean_surf", "bamboo_clack", "rain_tin", "grand_clock",
-		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "bridge_whoosh", "thunder_roll"]
+		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "bridge_whoosh", "thunder_roll",
+		"rain_panel", "rain_hard", "rain_soft"]
 ## Each sound's designed level: dBFS RMS on Environment at the slider's default (-18 dB), full level, no film; a
 ## one-shot's loudest second. The level check's target is -38 dBFS; every bed is 12 dB or more under it.
 const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "moped": -52.0, "train": -52.0,
@@ -52,7 +53,8 @@ const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "mo
 		"giant_clock": -56.0,
 		"foghorn": -54.0, "ocean_surf": -55.0, "bamboo_clack": -55.0, "rain_tin": -53.0, "grand_clock": -56.0,
 		"gt_w12": -54.0, "rain_roof": -53.0, "rain_windscreen": -54.0, "wiper_swish": -58.0,
-		"bridge_whoosh": -53.0, "thunder_roll": -52.0}
+		"bridge_whoosh": -53.0, "thunder_roll": -52.0,
+		"rain_panel": -52.0, "rain_hard": -53.0, "rain_soft": -56.0}
 ## The states in which the film plays: the bed sits film_db lower.
 const FILM_STATES: Array[String] = ["starting", "playing", "credits"]
 ## Under this linear gain a bed stops its players.
@@ -86,8 +88,11 @@ static func spec() -> Dictionary:
 					+ "pre-show, paused, the intermission and after the end"},
 			"fade": {"type": "float", "min": 0.1, "max": 20.0, "default": 3.0,
 					"description": "seconds a change of state takes"},
-			"place": {"type": "enum", "values": ["everywhere", "at", "around"], "default": "everywhere",
-					"description": "everywhere (no direction), at a place, or around the viewer (voices round at)"},
+			"place": {"type": "enum", "values": ["everywhere", "at", "around", "points"], "default": "everywhere",
+					"description": "everywhere (no direction), at a place, around the viewer (voices round at), or at "
+					+ "each of points (a loop: each starts elsewhere in it, so no two are alike: rain all over a roof)"},
+			"points": {"type": "list", "of": {"type": "vec3", "min": -500.0, "max": 500.0}, "max": 12, "default": [],
+					"description": "points: where the voices are, in the room's frame (together they are the bed's level)"},
 			"at": {"type": "vec3", "min": -500.0, "max": 500.0, "default": [0.0, 1.2, 0.0],
 					"description": "where it is, in the room's frame (the seat at the origin, the screen to -Z)"},
 			"to": {"type": "vec3", "min": -500.0, "max": 500.0, "default": null, "nullable": true,
@@ -109,7 +114,7 @@ static func spec() -> Dictionary:
 		},
 		"actions": {"play": "plays the one-shot now (args: gain_db)", "stop": "fades the bed out (args: seconds)",
 				"start": "fades it back in (args: seconds)"},
-		"cost": {"draws": 0, "triangles": 0, "lights": 0, "particles": 0, "texture_mb": 0, "voices": 4},
+		"cost": {"draws": 0, "triangles": 0, "lights": 0, "particles": 0, "texture_mb": 0, "voices": 12},
 	}
 
 
@@ -206,6 +211,8 @@ func _gain() -> float:
 
 
 func _voices() -> int:
+	if str(params["place"]) == "points":
+		return maxi((params["points"] as Array).size(), 1) if is_loop() else 1
 	return int(params["voices"]) if str(params["place"]) == "around" and is_loop() else 1
 
 
@@ -234,6 +241,11 @@ func _places() -> Array:
 	match str(params["place"]):
 		"at":
 			return [at]
+		"points":
+			var pts: Array = (params["points"] as Array).map(func(v: Variant) -> Vector3: return RoomSchemaRef.vec3(v))
+			if pts.is_empty():
+				return [at]
+			return pts if is_loop() else [pts[0]]
 		"around":
 			var out: Array = []
 			var n := _voices()

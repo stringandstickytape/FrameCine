@@ -124,12 +124,13 @@ void fragment() {
 	vec3 lamp_rgb = mix(mix(vec3(1.0, 0.48, 0.08), vec3(1.0, 0.74, 0.34), step(1.5, v_lamp_style)),
 			vec3(0.86, 0.92, 1.0), verge_led);
 	float night_fac = 1.0 - smoothstep(0.18, 0.68, day_level);
-	lit_road += base * lamp_rgb * pool * v_lit * night_fac * (4.5 + wet * 2.0);
+	// (A third brighter until 2026-11-27: the pools were too bright against the rest of the night.)
+	lit_road += base * lamp_rgb * pool * v_lit * night_fac * (3.2 + wet * 1.4);
 
 	// Wet tarmac: the sky and the lamps at a grazing angle.
 	float fresnel = clamp(pow(1.0 - clamp(abs(VIEW.y), 0.0, 1.0), 3.2), 0.0, 1.0);
 	vec3 refl_col = mix(sky_low, sky_top, 0.25) * mw_light(day_level);
-	refl_col += lamp_rgb * exp(-(lamp_z * lamp_z) / 90.0) * v_lit * night_fac * 1.45;
+	refl_col += lamp_rgb * exp(-(lamp_z * lamp_z) / 90.0) * v_lit * night_fac * 1.05;
 	// (18 waves in S_WRAP: no step where s wraps.)
 	float oncoming_shimmer = smoothstep(9.0, 12.5, v_x) * smoothstep(21.0, 17.5, v_x)
 			* (0.5 + 0.5 * sin(s * (TAU * 18.0 / S_WRAP) + time_sec * 3.8)) * night_fac;

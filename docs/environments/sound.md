@@ -59,12 +59,12 @@ Cue sounds (`env_audio.play`, the chime) and the thud still go straight to Envir
 
 | Param | Default | What |
 |---|---|---|
-| `sound` | `silence` | loops: `projector`, `wall_rumble`, `cicadas`, `radiator`, `rain_glass`, `rain_leaves`, `gas_hiss`, `noise`, `crickets`, `fire`, `drips`, `wind`, `hum`, `deep_hum`, `fountain`, `clock`, `tube_whine`, `bubbles`, `city`, `boat_engine`, `water_lap`, `paddle_wheel`, `ferry_diesel`, `rail_joints`, `airship_engines`, `jet_cabin`, `coach_diesel`, `car_motorway`, `climber_hum`, `rover_drive`, `cavern_hum`, `cloud_wind`, `aerostat_hum`, `giant_clock`, `ocean_surf`, `rain_tin`, `grand_clock`, `gt_w12`, `rain_roof`, `rain_windscreen`, `wiper_swish`; one-shots: `moped`, `train`, `huskies`, `hull_creak`, `rumble`, `tick`, `creak`, `whale`, `chime`, `gong`, `bird`, `purr`, `three_bells`, `candle`, `ice_creak`, `vcr`, `tape_load`, `sonar`, `church_bell`, `tawny_owl`, `hooves`, `ship_horn`, `ferry_chime`, `train_whistle`, `diesel_horn`, `cabin_chime`, `telegraph_bell`, `temple_bell`, `foghorn`, `bamboo_clack`, `bridge_whoosh`, `thunder_roll`; `silence` plays nothing (the sounds: below) |
+| `sound` | `silence` | loops: `projector`, `wall_rumble`, `cicadas`, `radiator`, `rain_glass`, `rain_leaves`, `gas_hiss`, `noise`, `crickets`, `fire`, `drips`, `wind`, `hum`, `deep_hum`, `fountain`, `clock`, `tube_whine`, `bubbles`, `city`, `boat_engine`, `water_lap`, `paddle_wheel`, `ferry_diesel`, `rail_joints`, `airship_engines`, `jet_cabin`, `coach_diesel`, `car_motorway`, `climber_hum`, `rover_drive`, `cavern_hum`, `cloud_wind`, `aerostat_hum`, `giant_clock`, `ocean_surf`, `rain_tin`, `grand_clock`, `gt_w12`, `rain_roof`, `rain_windscreen`, `wiper_swish`, `rain_panel`, `rain_hard`, `rain_soft` (the last three are recordings); one-shots: `moped`, `train`, `huskies`, `hull_creak`, `rumble`, `tick`, `creak`, `whale`, `chime`, `gong`, `bird`, `purr`, `three_bells`, `candle`, `ice_creak`, `vcr`, `tape_load`, `sonar`, `church_bell`, `tawny_owl`, `hooves`, `ship_horn`, `ferry_chime`, `train_whistle`, `diesel_horn`, `cabin_chime`, `telegraph_bell`, `temple_bell`, `foghorn`, `bamboo_clack`, `bridge_whoosh`, `thunder_roll`; `silence` plays nothing (the sounds: below) |
 | `gain_db` | 0 | dB from the designed level (-30 to +6) |
 | `level` | 1 | 0 to 1, live. Bind it: `film.bass` for a rumble through the wall, `weather.rain` or `weather.wet` for rain, a setting |
 | `film_db` | -8 | dB lower in `starting`, `playing` and `credits`. Up again in the pre-show, paused, the intermission and the end |
 | `fade` | 3 | seconds a change of state takes |
-| `place` | `everywhere` | `everywhere` (no direction), `at` (one place), `around` (`voices` places on a circle of `radius` round `at`, each at another point in the loop) |
+| `place` | `everywhere` | `everywhere` (no direction), `at` (one place), `around` (`voices` places on a circle of `radius` round `at`, each at another point in the loop), `points` (a voice at each of `points`, up to 12, each at another point in the loop; together they are the bed's level: rain all over a car) |
 | `at`, `to`, `reach` | | where; a one-shot with `to` travels there over its length (a moped passing); metres at full level |
 | `every`, `jitter` | 0, 0.3 | a one-shot comes back every so many seconds (a far train); 0: only when a cue plays it |
 | `pitch`, `vary` | 1, 0.05 | playback pitch; a one-shot's pitch varies each time |
@@ -73,6 +73,10 @@ Actions: `play` (a one-shot now), `stop` and `start` (fade the bed out and in). 
 the `weather.rain` and `weather.wet` channels, by a binding.
 
 Streams are made on a worker thread the first time, then cached (0.03 to 0.5 s each on a desktop; the train 1.1 s).
+
+Three beds are recordings, not synthesised (`env_synth.gd RECORDED`): loops in `app/environments/sounds/`, 16-bit mono
+PCM, cut from CC0 field recordings by `tools/rain_samples/make.py` (the sources: `app/environments/CREDITS.md`).
+A recording has one character; many voices of it at different points in the loop are denser rain, not louder.
 A cue that plays a new one-shot with `env_audio.play` makes it on the main thread: use a `sound_bed` with `every`
 or its `play` action for the long one-shots.
 
@@ -143,6 +147,9 @@ tones and swells divide its length, so it has no seam.
 | `rain_roof` | loop 6 | muted steady rain pattering across a leather-lined steel saloon roof (`sound_bed.external_gain` dips it smoothly by ~82% under motorway overbridges), at 32000 Hz (designed level -53) | `m1_grand_tour`, overhead (`level` on `weather.rain`) |
 | `rain_windscreen` | loop 6 | soft laminated-glass rain hiss ahead of the dashboard (dipped via `external_gain` under overbridges), at 32000 Hz (designed level -54) | `m1_grand_tour`, forward windscreen (`level` on `weather.rain`) |
 | `wiper_swish` | loop 4 | gentle rhythmic rubber wiper blade sweeps synced to wet driving, at 22050 Hz (designed level -58) | `m1_grand_tour`, cowl (`level` on `weather.rain`) |
+| `rain_panel` | loop 44 | a recording: hard rain on a car's steel roof, heard from inside, at 24000 Hz (designed level -52) | `m1_grand_tour`, six points over the roof (`place` `points`; `level` on `weather.rain`) |
+| `rain_hard` | loop 44 | a recording: a heavy summer shower on a terrace, cut to the band glass lets through, at 24000 Hz (designed level -53) | `m1_grand_tour`, the windscreen and the other glass, from steady rain up |
+| `rain_soft` | loop 40 | a recording: the same shower as it eases, at 24000 Hz (designed level -56) | `m1_grand_tour`, the glass, in any rain |
 | `bridge_whoosh` | one-shot 1.4 | brief hollow acoustic pressure-and-echo whoosh passing underneath a concrete motorway overbridge at 70 mph, at 22050 Hz (designed level -53) | `m1_grand_tour`, triggered on each real OSM overbridge (`play`) |
 | `thunder_roll` | one-shot 6.5 | deep rolling British thunderstorm rumble arriving after distant cloud-sheet lightning, at 22050 Hz (designed level -52) | `m1_grand_tour`, storm weather (`play`) |
 | `ice_creak` | one-shot 2.6 | a crack that sings down, then a low groan | ice, `every` |
