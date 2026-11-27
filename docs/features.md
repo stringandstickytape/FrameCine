@@ -1065,6 +1065,11 @@ in the headset.
   - `main.features.seat` (`scripts/comfort/seat_choice.gd`): `seats()`, `seat`, `choose_seat(i)`,
     `choose_seat_at(point)`, `next_seat(step)`, signal `changed(seat)`.
   - Seat choice has no keyboard key, because none is free. The pane or the laser calls it.
+  - **Fine-tune position** (Room tab, under the seats; `seat_choice.gd nudge`): the viewer's own offset from the seat,
+    2 cm a press along the axis the Axis button shows (forward and back, left and right, up and down), within a
+    metre of the seat. The room moves the other way; its own screen goes with it if the viewer has not moved the
+    screen. Kept per room in `[seat_nudge]`; **Zero** and **Reset room** clear it. The assistant's command is
+    `seat_nudge`.
 - **Settings:** `[comfort] head_follow`, `[seats] <environment id>`. Lying down is not saved.
 - **Tested:** `tests/test_comfort.gd` with the desktop camera turned by the test:
   - Lying down: up to the head's 70°, facing the viewer, roll level. A 15° head move followed slowly and then

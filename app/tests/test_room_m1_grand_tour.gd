@@ -128,6 +128,18 @@ func _route_and_direction(room: Node3D) -> void:
 	check("J10's slip road: a lane at %.1f m before the nose, %.1f m out 150 m past it, none 3 km before (%s)" % [
 			before.x, -after.x, none], is_equal_approx(before.x, -8.8) and before.y == 0.0 and after.x < -20.0
 			and after.y > 0.0 and none.x == INF)
+	# Rivers: a name before each crossing, each way (the Trent is 178.5 km along).
+	var trent: Array = (mw.call("sign_schedule", "northbound") as Array).filter(
+			func(sg: Dictionary) -> bool: return str(sg["key"]) == "river_trent")
+	var trent_sb: Array = (mw.call("sign_schedule", "southbound") as Array).filter(
+			func(sg: Dictionary) -> bool: return str(sg["key"]) == "river_trent")
+	var rivers_nb := (mw.call("sign_schedule", "northbound") as Array).filter(
+			func(sg: Dictionary) -> bool: return str(sg["key"]).begins_with("river_")).size()
+	check("the River Trent's name 40 m before the crossing each way (%s, %s); %d rivers named northbound" % [
+			trent.map(func(sg: Dictionary) -> float: return float(sg["s"])),
+			trent_sb.map(func(sg: Dictionary) -> float: return float(sg["s"])), rivers_nb],
+			trent.size() == 1 and is_equal_approx(float(trent[0]["s"]), 178462.0) and trent_sb.size() == 1
+			and is_equal_approx(float(trent_sb[0]["s"]), 178542.0) and rivers_nb >= 12)
 	# Distances: a route confirmatory sign past nearly every junction, each its own face.
 	var conf: Array = (mw.call("sign_schedule", "northbound") as Array).filter(
 			func(sg: Dictionary) -> bool: return str(sg["key"]).begins_with("conf_nb_j"))

@@ -170,6 +170,29 @@ public static class SignAtlasBaker
             XHeightMm: 200,
             Style: PlateStyle.WhiteOnBlue), 300, 200);
 
+        // A river's or a canal's name where the road crosses it: a face for each name in the plan's "rivers" list
+        // (m1_sign_plan.json, beside the atlas; where each stands is the plan's and motorway.gd's business).
+        using (var signPlan = JsonDocument.Parse(File.ReadAllText(Path.Combine(outDir, "m1_sign_plan.json"))))
+        {
+            if (signPlan.RootElement.TryGetProperty("rivers", out var rivers)
+                && rivers.TryGetProperty("list", out var riverList))
+            {
+                var done = new HashSet<string>();
+                foreach (var r in riverList.EnumerateArray())
+                {
+                    string face = r.GetProperty("face").GetString()!;
+                    if (!done.Add(face))
+                        continue;
+                    string[] lines = r.GetProperty("lines").EnumerateArray().Select(x => x.GetString()!).ToArray();
+                    AddSpec(face, "river", new PlateSpec(
+                        Lines: lines,
+                        XHeightMm: 200,
+                        Style: PlateStyle.WhiteOnBlue), 260, 170);
+                }
+                Console.WriteLine($"[m1_signs] {done.Count} river and canal names.");
+            }
+        }
+
         // 5. Overhead 3-Lane Motorway Gantry Faces (Diagram 2908 — composed with FableRoadSignLibrary DirectionArrowSpec + Transport Medium!)
         var gantries = new (string Key, string Jct, string[] ExitLines, string[] MainLines)[]
         {

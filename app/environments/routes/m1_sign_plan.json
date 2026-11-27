@@ -40,6 +40,32 @@
 		"after_m": 1200,
 		"clear_m": 200
 	},
+	"rivers": {
+		"about": "A river's or a canal's name on the nearside verge before_m before the road crosses it, each way; none within clear_m of another sign (the list is in the order they are tried: a river before the canal beside it). s_m: where the waterway crosses the route, from OpenStreetMap (ODbL 1.0) on 2026-11-27: named rivers and canals within 20 m of an M1 bridge, each put on the route's own line (rebuilt from the route file's headings between the junctions' positions; good to about 100 m). lines: what the face says (tools/m1_signs bakes a face for each).",
+		"before_m": 40, "clear_m": 120,
+		"list": [
+			{"face": "river_brent", "lines": ["River Brent"], "s_m": 239},
+			{"face": "river_colne", "lines": ["River Colne"], "s_m": 17475},
+			{"face": "river_ouzel", "lines": ["River Ouzel"], "s_m": 70543},
+			{"face": "river_great_ouse", "lines": ["River", "Great Ouse"], "s_m": 75525},
+			{"face": "river_nene", "lines": ["River Nene"], "s_m": 98224},
+			{"face": "river_avon", "lines": ["River Avon"], "s_m": 121206},
+			{"face": "river_swift", "lines": ["River Swift"], "s_m": 127897},
+			{"face": "river_soar", "lines": ["River Soar"], "s_m": 141513},
+			{"face": "river_trent", "lines": ["River Trent"], "s_m": 178502},
+			{"face": "river_erewash", "lines": ["River Erewash"], "s_m": 186956},
+			{"face": "river_doe_lea", "lines": ["River", "Doe Lea"], "s_m": 224971},
+			{"face": "river_rother", "lines": ["River Rother"], "s_m": 245726},
+			{"face": "river_don", "lines": ["River Don"], "s_m": 250375},
+			{"face": "river_calder", "lines": ["River Calder"], "s_m": 280841},
+			{"face": "river_aire", "lines": ["River Aire"], "s_m": 296352},
+			{"face": "canal_grand_union", "lines": ["Grand Union", "Canal"], "s_m": 93128},
+			{"face": "canal_grand_union", "lines": ["Grand Union", "Canal"], "s_m": 111866},
+			{"face": "canal_erewash", "lines": ["Erewash", "Canal"], "s_m": 186664},
+			{"face": "canal_sheffield", "lines": ["Sheffield and", "South Yorkshire", "Navigation"], "s_m": 250339},
+			{"face": "canal_aire_calder", "lines": ["Aire and Calder", "Navigation"], "s_m": 296253}
+		]
+	},
 	"services": {
 		"about": "A service area's sign, and how many miles before it the face says it is.",
 		"Toddington Services": {"face": "svc_toddington", "miles": 1.0},

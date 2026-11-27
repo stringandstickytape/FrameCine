@@ -424,3 +424,5 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Rain loops** (`sounds/rain_panel.wav`, `sounds/rain_hard.wav`, `sounds/rain_soft.wav`): cut from two field
   recordings by Joseph Sardin, BigSoundBank.com (sounds 1293, rain on a car roof, and 1019, summer rain on a terrace),
   **CC0 1.0** (https://bigsoundbank.com/licenses.html). `tools/rain_samples/make.py` makes the loops from them.
+- **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
+  (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).

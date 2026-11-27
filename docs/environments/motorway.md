@@ -22,7 +22,7 @@ A room names a route (`route: "m1"`), never a file; the files of each route are 
 |---|---|---|
 | `m1_route.bin` | The M1, 310.03 km, a record every 100 m (3,101 of 76 bytes): heading, curvature, elevation, grade, the land's height and colour at 11 distances across (600 m either side), and flags (lit, lamp kind, barrier, viaduct, chalk, woodland each side), town, valley mist | ODbL 1.0 / CC-BY 4.0 |
 | `m1_route_meta.json` | 54 junctions, 10 service areas, 279 bridges over the road (chainage, width, skew, road/rail/foot), 649 things on the skyline (pylons, masts, turbines, chimneys), 5 landmarks | ODbL 1.0 |
-| `m1_signs_atlas.png` + `.json` | The 148 sign faces on one 2048 x 4096 sheet, with each face's place and its real size in millimetres | OGL 3.0 / CC0 |
+| `m1_signs_atlas.png` + `.json` | The 167 sign faces on one 2048 x 4096 sheet, with each face's place and its real size in millimetres | OGL 3.0 / CC0 |
 | `m1_sign_plan.json` | Which face stands where. Every face says something particular (a junction's number, a road, miles), so each stands only where it is true | CC0 |
 | `uk_trees_impostors.png` | 4 x 4 cut-out trees and hedge shrubs | CC0 |
 
@@ -58,7 +58,8 @@ second at 70 mph. Before, every frame wrote every instance: 0.9 ms.
 - **Signs** from the plan and the route's own junction and service-area chainages: the advance sign a mile before
   a junction, its gantry half a mile before, 300/200/100 yard countdown markers at every junction with a way off,
   the exit sign at the nose, a route confirmatory sign 1,200 m past every junction (a face for each, with the miles from there), a service area's sign, "Tiredness
-  can kill" before every service area; a lane-signal gantry every 800 m (amber 50 in fog and storms); a marker post
+  can kill" before every service area; a river's or a canal's name 40 m before the road crosses it (15 rivers and
+  4 canals, where OpenStreetMap has them under an M1 bridge); a lane-signal gantry every 800 m (amber 50 in fog and storms); a marker post
   every 100 m and an emergency telephone every mile. The plan puts a signal gantry in any length over 900 m with no sign, and the room's test holds the gap under 940 m (30 s).
   Signs are their real size; the verge is clear of hedge and tree for 80 m before each.
 - **Slip roads**: a way off and a way on at every junction that has one (`slip_at()`), a lane beside lane 1 that leaves over the

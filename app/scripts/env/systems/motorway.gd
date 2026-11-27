@@ -668,6 +668,17 @@ static func _plan_signs(out: Dictionary, path: String) -> void:
 				_verge_sign(list, atlas, s_sv - dir_s * float(named[sv_name].get("miles", 1.0)) * 1609.0,
 						str(named[sv_name].get("face", "")))
 			_verge_sign(list, atlas, s_sv - dir_s * float(before.get("metres", 2600.0)), str(before.get("face", "")))
+		# A river's or a canal's name just before the road crosses it (the plan has where, from OpenStreetMap), not
+		# where another sign already is.
+		var rivers: Dictionary = plan.get("rivers", {})
+		var river_clear := float(rivers.get("clear_m", 120.0))
+		for rv: Variant in rivers.get("list", []):
+			if not (rv is Dictionary):
+				continue
+			var s_r := float(rv.get("s_m", -1.0)) - dir_s * float(rivers.get("before_m", 40.0))
+			if s_r > 0.0 and s_r < float(out["length"]) \
+					and not list.any(func(sg: Dictionary) -> bool: return absf(float(sg["s"]) - s_r) < river_clear):
+				_verge_sign(list, atlas, s_r, str(rv.get("face", "")))
 		# The route confirmed past every junction: a face for each (conf_nb_j10), baked with the miles from where it
 		# stands (tools/m1_signs has the same distance). Not where another sign already is.
 		var confirm: Dictionary = plan.get("confirmatory", {})
