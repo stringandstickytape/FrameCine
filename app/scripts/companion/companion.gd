@@ -185,6 +185,9 @@ func set_enabled(on: bool) -> void:
 			_on_file_opened(str(main.current_path))
 	else:
 		_finish()
+		_cancel_notes_calls()
+		# Logs left unwrapped by switching off are wrapped up when it is next switched on.
+		_caught_up = false
 		status = "off"
 		if panel != null:
 			panel.clear()
@@ -319,7 +322,7 @@ func _start(path: String, id: int) -> void:
 		return
 	var info: Dictionary = r["result"]["info"]
 	var parts: Dictionary = r["result"]["parts"]
-	var provider: Object = jobs.provider_for("companion")
+	var provider: Object = jobs.provider_for("companion") if enabled else null
 	if provider == null:
 		status = "unavailable"
 		changed.emit()
@@ -477,6 +480,11 @@ func _catch_up() -> void:
 ## handed back as text; recorded in the ledger as call_type.
 func _complete_for(call_type: String, log: Dictionary) -> Callable:
 	return func(system_text: String, user_text: String, done_call: Callable) -> void:
+		# Off is off: no call of any kind goes out (a session stopped by the switch leaves its log for the catch-up
+		# the next time it is on; the viewing itself is recorded without a model).
+		if not enabled:
+			done_call.call({"ok": false, "text": "", "error": "off"})
+			return
 		var p := _notes_provider()
 		if p == null:
 			done_call.call({"ok": false, "text": "", "error": jobs.why_not("notes")})
@@ -486,6 +494,17 @@ func _complete_for(call_type: String, log: Dictionary) -> Callable:
 			"text": user_text}], "max_tokens": NOTES_MAX_TOKENS, "effort": job["effort"]})
 		_notes_calls[id] = {"lines": [], "done": done_call, "type": call_type, "job": job,
 			"session": str(log.get("id", "")), "programme": str(log.get("show_title", ""))}
+
+
+## Abandons the wrap-up, tidy and catch-up calls in flight (the switch went off): each is answered as failed, so its
+## log stays unmarked for the next catch-up.
+func _cancel_notes_calls() -> void:
+	var calls := _notes_calls
+	_notes_calls = {}
+	for id: int in calls:
+		if _notes != null:
+			_notes.cancel(id)
+		(calls[id]["done"] as Callable).call({"ok": false, "text": "", "error": "off"})
 
 
 func _notes_provider() -> Object:
@@ -563,6 +582,8 @@ func _on_memory_op(op: Dictionary) -> void:
 
 
 func _on_lookup_wanted(question: String) -> void:
+	if not enabled:
+		return
 	var l := _lookup_service()
 	if l == null or session == null:
 		if session != null:

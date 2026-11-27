@@ -135,6 +135,7 @@ func _run() -> void:
 	await _test_stop_and_wrapup()
 	await _test_notes_view()
 	await _test_commands()
+	await _test_switched_off()
 	await _test_auth()
 
 	Jobs.test_factory = Callable()
@@ -443,6 +444,50 @@ func _test_commands() -> void:
 	_check("companion_feedback: good refused on a notice", not r["ok"])
 	r = await DevCommands.execute("companion_feedback", {"kind": "dismiss"}, true)
 	_check("companion_feedback: dismiss", r["ok"] and not comp.toast.is_showing())
+
+
+## Off is off: switching it off mid-programme stops the session and nothing more goes to any provider, not even the
+## wrap-up; the log waits for the catch-up when it is next on.
+func _test_switched_off() -> void:
+	pos = 5.0
+	main.open_path(video)
+	for i in 200:
+		await process_frame
+		if comp.session != null and not companion_fake.requests.is_empty():
+			break
+	_check("off: a session was running first", comp.session != null)
+	var sid: String = comp.session.session_id if comp.session != null else ""
+	await _frames(10)
+	var calls := companion_fake.requests.size()
+	var notes := notes_fake.requests.size()
+	comp.set_enabled(false)
+	for i in 90:
+		pos += 0.5
+		await process_frame
+	_check("off: the session is gone and the status is off", comp.session == null and comp.status == "off")
+	_check("off: no call to the companion's provider after the switch (%d, %d)" % [calls, companion_fake.requests.size()],
+			companion_fake.requests.size() == calls)
+	_check("off: no wrap-up call either (%d, %d)" % [notes, notes_fake.requests.size()],
+			notes_fake.requests.size() == notes)
+	_check("off: the log is left unmarked", sid != "" and not bool(_read_log(sid).get("wrapped_up", false)))
+	_check("off: the voice is not the companion's", not comp.wants_talk())
+	main.close_media()
+	await _frames(3)
+	main.open_path(video)
+	for i in 60:
+		pos += 0.5
+		await process_frame
+	_check("off: another file starts nothing and calls nothing", comp.session == null
+			and companion_fake.requests.size() == calls and notes_fake.requests.size() == notes)
+	main.close_media()
+	await _frames(3)
+	comp.set_enabled(true)
+	for i in 120:
+		await process_frame
+		if bool(_read_log(sid).get("wrapped_up", false)):
+			break
+	_check("on again: the catch-up wraps the log up", bool(_read_log(sid).get("wrapped_up", false))
+			and notes_fake.requests.size() > notes)
 
 
 func _test_auth() -> void:
