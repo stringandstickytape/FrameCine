@@ -60,6 +60,15 @@ func register_all() -> void:
 				"description": "A seat's name from room_settings' seat.names, or next, previous or own (the room's own "
 				+ "spot)."}],
 		"level": "control", "returns": "{seat, index, count, moved, names}", "assistant": "control"})
+	R.register("seat_nudge", _cmd_seat_nudge, {
+		"description": "Fine-tunes where the viewer is in the room, from the seat they are in: centimetres right, up "
+				+ "and forward (each -100 to 100; one left out stays as it is), or reset. The room's own screen goes "
+				+ "with the room. Kept per room; Reset room clears it.",
+		"params": [{"name": "right_cm", "type": "number", "description": "Centimetres to the right of the seat."},
+				{"name": "up_cm", "type": "number", "description": "Centimetres above the seat."},
+				{"name": "forward_cm", "type": "number", "description": "Centimetres ahead of the seat."},
+				{"name": "reset", "type": "bool", "description": "true: back to the seat itself."}],
+		"level": "control", "returns": "{right_cm, up_cm, forward_cm}", "assistant": "control"})
 	R.register("floor_reflection", _cmd_reflection, {
 		"description": "The screen's reflection in the floor, in rooms with a floor for it.",
 		"params": [{"name": "on", "type": "bool", "description": "Shows the reflection (true) or hides it (false)."},
@@ -211,7 +220,13 @@ static func _seat_state(m: Node) -> Dictionary:
 	var names: Array = seat.names()
 	var at := int(seat.seat)
 	return {"seat": names[at] if at >= 0 and at < names.size() else null, "index": at, "count": names.size(),
-			"moved": bool(seat.moved), "names": names}
+			"moved": bool(seat.moved), "names": names, "nudge": _nudge_state(seat)}
+
+
+static func _nudge_state(seat: Node) -> Dictionary:
+	var v: Vector3 = seat.nudge
+	return {"right_cm": snappedf(v.x * 100.0, 0.1), "up_cm": snappedf(v.y * 100.0, 0.1),
+			"forward_cm": snappedf(-v.z * 100.0, 0.1)}
 
 
 static func _sleep_state(m: Node) -> Dictionary:
@@ -334,6 +349,26 @@ func _cmd_seat(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 	var out := _seat_state(m)
 	# In the headset the move happens behind the fade, a moment after the reply.
 	out["to"] = names[index] if index >= 0 else null
+	return out
+
+
+func _cmd_seat_nudge(args: Dictionary, ctx: DevCommands.Call) -> Variant:
+	var seat: Node = _main().features.seat
+	var old: Vector3 = seat.nudge
+	var v := Vector3.ZERO if bool(args.get("reset", false)) else old
+	if args.has("right_cm"):
+		v.x = float(args["right_cm"]) * 0.01
+	if args.has("up_cm"):
+		v.y = float(args["up_cm"]) * 0.01
+	if args.has("forward_cm"):
+		v.z = -float(args["forward_cm"]) * 0.01
+	seat.set_nudge(v)
+	_sync_tab()
+	var out := _nudge_state(seat)
+	ctx.summary = "position: right %s cm, up %s cm, forward %s cm" % [out["right_cm"], out["up_cm"], out["forward_cm"]]
+	ctx.undo = func() -> void:
+		_main().features.seat.set_nudge(old)
+		_sync_tab()
 	return out
 
 

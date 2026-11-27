@@ -32,6 +32,7 @@ Objects tab calls the same functions (`app/ui/object_section.gd`, `app/ui/object
 | Seat: the label | `room_settings` seat (read) |
 | Current: the seat plan (a seat clicked), Default seat | `seat` {to: an index, or own} (control); the seats: `room_settings` (read) |
 | Room list: the groups folding open and shut | excluded: panel navigation |
+| Fine-tune position: the axis button, Less, More, Zero | `seat_nudge` {right_cm, up_cm, forward_cm, reset} (control); read: `room_settings` seat.nudge |
 | Pick a seat (the laser) | `seat` {to: the seat's name} (control) |
 | Go to (a seat moved by an assistant's change) | `seat` {to: the seat's name} (control) |
 | Floor reflection, Reflection | `floor_reflection` {on, strength} (room) |

@@ -39,7 +39,7 @@ msgstr ""
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1513
+#: scripts/main.gd:1515
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -410,29 +410,29 @@ msgstr ""
 msgid "In bed"
 msgstr ""
 
-#: scripts/comfort/sleep_timer.gd:135
-msgid "sleep at end of file"
-msgstr ""
-
-#: scripts/comfort/sleep_timer.gd
+#: scripts/comfort/sleep_timer.gd:149
 #, c-format
 msgid "sleep after %d files"
 msgstr ""
 
-#: scripts/comfort/sleep_timer.gd:136
+#: scripts/comfort/sleep_timer.gd:151
+msgid "sleep at end of file"
+msgstr ""
+
+#: scripts/comfort/sleep_timer.gd:152
 #, c-format
 msgid "sleep in %d min"
 msgstr ""
 
-#: scripts/comfort/sleep_timer.gd:143
+#: scripts/comfort/sleep_timer.gd:159
 msgid "The sound and the room fade out over a minute, the film pauses with its place kept, then the app closes."
 msgstr ""
 
-#: scripts/comfort/sleep_timer.gd:146
+#: scripts/comfort/sleep_timer.gd:162
 msgid "The sound and the room fade out over a minute, the film pauses with its place kept, then the headset turns itself off."
 msgstr ""
 
-#: scripts/comfort/sleep_timer.gd:148
+#: scripts/comfort/sleep_timer.gd:164
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr ""
 
@@ -532,7 +532,7 @@ msgstr ""
 msgid "An open geodesic dome on a wide plain at dusk, the first stars coming out overhead."
 msgstr ""
 
-#: scripts/env/room_settings.gd:204 ui/room_tab.gd:301 ui/sound_tab.gd:76
+#: scripts/env/room_settings.gd:204 ui/room_tab.gd:323 ui/sound_tab.gd:76
 msgid "off"
 msgstr ""
 
@@ -546,7 +546,7 @@ msgstr ""
 msgid "%.1f s"
 msgstr ""
 
-#: scripts/env/room_settings.gd:213 ui/library_view.gd:228 ui/library_view.gd:425 ui/room_tab.gd:292
+#: scripts/env/room_settings.gd:213 ui/library_view.gd:228 ui/library_view.gd:425 ui/room_tab.gd:314
 #, c-format
 msgid "%d min"
 msgstr ""
@@ -1370,7 +1370,7 @@ msgstr ""
 msgid "Search Fab"
 msgstr ""
 
-#: ui/fab_panel.gd:98 ui/surface_panel.gd:90
+#: ui/fab_panel.gd:98 ui/room_tab.gd:225 ui/surface_panel.gd:90
 msgid "More"
 msgstr ""
 
@@ -3080,7 +3080,7 @@ msgstr ""
 msgid "Each picture"
 msgstr ""
 
-#: ui/picture_tab.gd:528 ui/room_tab.gd:289 ui/room_tab.gd:301
+#: ui/picture_tab.gd:528 ui/room_tab.gd:311 ui/room_tab.gd:323
 #, c-format
 msgid "%d s"
 msgstr ""
@@ -3280,249 +3280,270 @@ msgstr ""
 msgid "%s (the folder's rule)"
 msgstr ""
 
-#: ui/room_tab.gd:126
+#: ui/room_tab.gd:132
 msgid "Environment"
 msgstr ""
 
-#: ui/room_tab.gd:137
+#: ui/room_tab.gd:143
 msgid "A journey is as long as the film: it leaves when the film starts and arrives with the credits. Pause, and it waits."
 msgstr ""
 
-#: ui/room_tab.gd:140
+#: ui/room_tab.gd:146
 msgid "Real-world roads built from open geographic data: pick where to join and which way to head, and cruise through authentic terrain, landmarks, signage and weather."
 msgstr ""
 
-#: ui/room_tab.gd:143
+#: ui/room_tab.gd:149
 msgid "Impossible sanctuaries to watch a film: crystal caverns, orbital rings, cloud temples, floating aerostats, sunken ruins and miniature worlds."
 msgstr ""
 
-#: ui/room_tab.gd:146
+#: ui/room_tab.gd:152
 msgid "Warm, intimate hideaways sheltered from the weather: snowed-in cabins, stormy lighthouses, rainy treehouses, quiet gardens, glasshouses and late-night bookshops."
 msgstr ""
 
-#: ui/room_tab.gd:150
+#: ui/room_tab.gd:156
 msgid "Time travel"
 msgstr ""
 
-#: ui/room_tab.gd:152
+#: ui/room_tab.gd:158
 msgid "Over the film"
 msgstr ""
 
-#: ui/room_tab.gd:152
+#: ui/room_tab.gd:158
 msgid "Every 5 minutes"
 msgstr ""
 
-#: ui/room_tab.gd:152
+#: ui/room_tab.gd:158
 msgid "Every 10 minutes"
 msgstr ""
 
-#: ui/room_tab.gd:152
+#: ui/room_tab.gd:158
 msgid "Every 15 minutes"
 msgstr ""
 
-#: ui/room_tab.gd:155
+#: ui/room_tab.gd:161
 msgid "One film, and the room moves forward through the history of television, an era at a time while it plays."
 msgstr ""
 
-#: ui/room_tab.gd:163
+#: ui/room_tab.gd:169
 msgid "Use this picture as the room"
 msgstr ""
 
-#: ui/room_tab.gd:174
+#: ui/room_tab.gd:180
 msgid "Current"
 msgstr ""
 
-#: ui/room_tab.gd:182
+#: ui/room_tab.gd:188
 msgid "Back to defaults"
 msgstr ""
 
-#: ui/room_tab.gd:200
+#: ui/room_tab.gd:206
 msgid "Pick a seat"
 msgstr ""
 
-#: ui/room_tab.gd:204 ui/seat_plan.gd:183
+#: ui/room_tab.gd:210 ui/seat_plan.gd:183
 msgid "Default seat"
 msgstr ""
 
-#: ui/room_tab.gd:211
-msgid "Reset screen"
+#: ui/room_tab.gd:214
+msgid "Fine-tune position"
 msgstr ""
 
-#: ui/room_tab.gd:212
-msgid "Reset room"
+#: ui/room_tab.gd:224
+msgid "Less"
 msgstr ""
 
-#: ui/room_tab.gd:213
-msgid "Reset room: back to the room's own seat, facing the screen, view recentred."
-msgstr ""
-
-#: ui/room_tab.gd:219
-msgid "Floor reflection"
-msgstr ""
-
-#: ui/room_tab.gd:221
-msgid "Reflection"
+#: ui/room_tab.gd:226
+msgid "Zero"
 msgstr ""
 
 #: ui/room_tab.gd:227
-msgid "Effects"
-msgstr ""
-
-#: ui/room_tab.gd:229 ui/room_tab.gd:241
-msgid "Bias light"
+msgid "Moves you in the room 2 cm a press: forward and back, left and right, up and down. Kept per room."
 msgstr ""
 
 #: ui/room_tab.gd:233
+msgid "Reset screen"
+msgstr ""
+
+#: ui/room_tab.gd:234
+msgid "Reset room"
+msgstr ""
+
+#: ui/room_tab.gd:235
+msgid "Reset room: back to the room's own seat, facing the screen, view recentred."
+msgstr ""
+
+#: ui/room_tab.gd:241
+msgid "Floor reflection"
+msgstr ""
+
+#: ui/room_tab.gd:243
+msgid "Reflection"
+msgstr ""
+
+#: ui/room_tab.gd:249
+msgid "Effects"
+msgstr ""
+
+#: ui/room_tab.gd:251 ui/room_tab.gd:263
+msgid "Bias light"
+msgstr ""
+
+#: ui/room_tab.gd:255
 msgid "React to the film"
 msgstr ""
 
-#: ui/room_tab.gd:237
+#: ui/room_tab.gd:259
 msgid "Projector beam"
 msgstr ""
 
-#: ui/room_tab.gd:244
+#: ui/room_tab.gd:266
 msgid "Reaction"
 msgstr ""
 
-#: ui/room_tab.gd:258 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:280 environments/m1_grand_tour.env.json
 msgid "Time of day"
 msgstr ""
 
-#: ui/room_tab.gd:259 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:281 environments/m1_grand_tour.env.json
 msgid "Night"
 msgstr ""
 
-#: ui/room_tab.gd:259
+#: ui/room_tab.gd:281
 msgid "Now"
 msgstr ""
 
-#: ui/room_tab.gd:259 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:281 environments/m1_grand_tour.env.json
 msgid "Dusk"
 msgstr ""
 
-#: ui/room_tab.gd:259
+#: ui/room_tab.gd:281
 msgid "Day"
 msgstr ""
 
-#: ui/room_tab.gd:263
+#: ui/room_tab.gd:285
 msgid "Latitude"
 msgstr ""
 
-#: ui/room_tab.gd:266
+#: ui/room_tab.gd:288
 msgid "Room light"
 msgstr ""
 
-#: ui/room_tab.gd:270
+#: ui/room_tab.gd:292
 msgid "Dim while playing"
 msgstr ""
 
-#: ui/room_tab.gd:272
+#: ui/room_tab.gd:294
 msgid "Dimmed to"
 msgstr ""
 
-#: ui/room_tab.gd:276
+#: ui/room_tab.gd:298
 msgid "The showing"
 msgstr ""
 
-#: ui/room_tab.gd:278
+#: ui/room_tab.gd:300
 msgid "Curtains"
 msgstr ""
 
-#: ui/room_tab.gd:280
+#: ui/room_tab.gd:302
 msgid "Up next countdown"
 msgstr ""
 
-#: ui/room_tab.gd:282 ui/room_tab.gd:291
+#: ui/room_tab.gd:304 ui/room_tab.gd:313
 msgid "Intermission"
 msgstr ""
 
-#: ui/room_tab.gd:288
+#: ui/room_tab.gd:310
 msgid "Up next in"
 msgstr ""
 
-#: ui/room_tab.gd:302
+#: ui/room_tab.gd:324
 msgid "Crossfade music"
 msgstr ""
 
-#: ui/room_tab.gd:305
+#: ui/room_tab.gd:327
 msgid "Crossfade films"
 msgstr ""
 
-#: ui/room_tab.gd:309
+#: ui/room_tab.gd:331
 msgid "Sleep timer"
 msgstr ""
 
-#: ui/room_tab.gd:324
+#: ui/room_tab.gd:346
 msgid "Then"
 msgstr ""
 
-#: ui/room_tab.gd:428 ui/room_tab.gd:444
+#: ui/room_tab.gd:450 ui/room_tab.gd:466
 #, c-format
 msgid "%s (photo)"
 msgstr ""
 
-#: ui/room_tab.gd:549
+#: ui/room_tab.gd:571
 #, c-format
 msgid "Built by %s"
 msgstr ""
 
-#: ui/room_tab.gd:588
+#: ui/room_tab.gd:610
 msgid "This picture can't be a room (only local pictures)."
 msgstr ""
 
-#: ui/room_tab.gd:607
+#: ui/room_tab.gd:629
 #, c-format
 msgid "%s (moved) (%d of %d)"
 msgstr ""
 
-#: ui/room_tab.gd:607
+#: ui/room_tab.gd:629
 #, c-format
 msgid "%s (%d of %d)"
 msgstr ""
 
-#: ui/room_tab.gd:610
+#: ui/room_tab.gd:632
 #, c-format
 msgid "Where %s was (%d seat)"
 msgid_plural "Where %s was (%d seats)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/room_tab.gd:612
+#: ui/room_tab.gd:634
 #, c-format
 msgid "The room's own spot (%d seat)"
 msgid_plural "The room's own spot (%d seats)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/room_tab.gd:614
+#: ui/room_tab.gd:639
+#, c-format
+msgid "Forward %+d cm, right %+d cm, up %+d cm"
+msgstr ""
+
+#: ui/room_tab.gd:641
 #, c-format
 msgid "Go to %s"
 msgstr ""
 
-#: ui/room_tab.gd:627
+#: ui/room_tab.gd:654
 msgid "Flashes only in rooms that react, such as the drive-in; the room pulses with the bass."
 msgstr ""
 
-#: ui/room_tab.gd:641 ui/seat_plan.gd:186
+#: ui/room_tab.gd:673 ui/seat_plan.gd:186
 #, c-format
 msgid "Seat %d"
 msgstr ""
 
-#: ui/room_tab.gd:649
+#: ui/room_tab.gd:681
 msgid "Curtains: in the cinema and the home theatre, flat screen."
 msgstr ""
 
-#: ui/room_tab.gd:659
+#: ui/room_tab.gd:691
 #, c-format
 msgid "Intermission: %s left. Play ends it."
 msgstr ""
 
-#: ui/room_tab.gd:662
+#: ui/room_tab.gd:694
 #, c-format
 msgid "This film stops at %s."
 msgstr ""
 
-#: ui/room_tab.gd:663
+#: ui/room_tab.gd:695
 #, c-format
 msgid "Films over %d min with chapters stop once, near the middle."
 msgstr ""
@@ -3559,47 +3580,59 @@ msgstr ""
 msgid "Turn the headset off"
 msgstr ""
 
-#: ui/room_tab.gd:30 environments/void.env.json
-msgid "Void"
-msgstr ""
-
-#: ui/room_tab.gd:30
-msgid "Dim room"
-msgstr ""
-
-#: ui/room_tab.gd:30 environments/cinema.env.json
-msgid "Cinema"
-msgstr ""
-
-#: ui/room_tab.gd:30
-msgid "Passthrough"
-msgstr ""
-
-#: ui/room_tab.gd:30
-msgid "Home theatre"
-msgstr ""
-
-#: ui/room_tab.gd:30
-msgid "Drive-in"
-msgstr ""
-
-#: ui/room_tab.gd:30
-msgid "Planetarium"
+#: ui/room_tab.gd:31
+msgid "Axis: left / right"
 msgstr ""
 
 #: ui/room_tab.gd:31
+msgid "Axis: up / down"
+msgstr ""
+
+#: ui/room_tab.gd:31
+msgid "Axis: forward / back"
+msgstr ""
+
+#: ui/room_tab.gd:32 environments/void.env.json
+msgid "Void"
+msgstr ""
+
+#: ui/room_tab.gd:32
+msgid "Dim room"
+msgstr ""
+
+#: ui/room_tab.gd:32 environments/cinema.env.json
+msgid "Cinema"
+msgstr ""
+
+#: ui/room_tab.gd:32
+msgid "Passthrough"
+msgstr ""
+
+#: ui/room_tab.gd:32
+msgid "Home theatre"
+msgstr ""
+
+#: ui/room_tab.gd:32
+msgid "Drive-in"
+msgstr ""
+
+#: ui/room_tab.gd:32
+msgid "Planetarium"
+msgstr ""
+
+#: ui/room_tab.gd:33
 msgid "Dome"
 msgstr ""
 
-#: ui/room_tab.gd:60
+#: ui/room_tab.gd:62
 msgid "Built in"
 msgstr ""
 
-#: ui/room_tab.gd:60 ui/surface_panel.gd:27
+#: ui/room_tab.gd:62 ui/surface_panel.gd:27
 msgid "Yours"
 msgstr ""
 
-#: ui/room_tab.gd:60
+#: ui/room_tab.gd:62
 msgid "Showrooms"
 msgstr ""
 
@@ -5203,6 +5236,10 @@ msgid "Direction"
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
+msgid "Cabin"
+msgstr ""
+
+#: environments/m1_grand_tour.env.json
 msgid "Cabin trim"
 msgstr ""
 
@@ -5597,6 +5634,10 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Cruise northbound from London towards Yorkshire, or southbound back towards London."
+msgstr ""
+
+#: environments/m1_grand_tour.env.json
+msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
@@ -6217,6 +6258,14 @@ msgid "Southbound (towards London)"
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
+msgid "2004 grand tourer"
+msgstr ""
+
+#: environments/m1_grand_tour.env.json
+msgid "Modern saloon"
+msgstr ""
+
+#: environments/m1_grand_tour.env.json
 msgid "Saddle & Burr Walnut"
 msgstr ""
 
@@ -6226,6 +6275,10 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Oxblood & Dark Walnut"
+msgstr ""
+
+#: environments/m1_grand_tour.env.json
+msgid "Linen & Dark Walnut"
 msgstr ""
 
 #: environments/m1_grand_tour.env.json

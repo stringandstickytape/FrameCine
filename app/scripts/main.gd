@@ -1019,6 +1019,7 @@ func reset_room() -> void:
 	# room's home, the view recentred.
 	if env != null and env.has_method("has_home_screen") and env.has_home_screen() and features != null \
 			and features.seat != null:
+		features.seat.set_nudge(Vector3.ZERO)
 		features.seat.choose_seat(int(env.get_default_seat()))
 		features.seat.home_screen()
 		recenter()
@@ -1027,6 +1028,7 @@ func reset_room() -> void:
 	if env != null and str(env.get("base_id")) != "" and env.get("base_id") != null:
 		set_environment(str(env.get("base_id")))
 	if features != null and features.seat != null:
+		features.seat.set_nudge(Vector3.ZERO)
 		features.seat.choose_seat(-1)
 	reset_screen()
 	recenter()

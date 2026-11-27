@@ -15,6 +15,7 @@ const CONSUMER_LEVELS := ["read", "card", "control", "room", "settings", "files"
 ## The commands of this area and the consumer level each must have.
 const AREA := {
 	"room_settings": "read", "set_environment": "room", "use_picture_as_room": "room", "seat": "control",
+	"seat_nudge": "control",
 	"floor_reflection": "room", "bias_light": "room", "react_to_film": "room", "projector_beam": "room",
 	"time_of_day": "room", "room_light": "room", "dim_while_playing": "room", "curtains": "room", "up_next": "room",
 	"intermission": "room", "crossfade": "room", "sleep_timer": "control", "room_setting": "room",
@@ -174,6 +175,20 @@ func _test_seat() -> void:
 	_check("seat: next", r["ok"] and int(seat.seat) == 2 % names.size())
 	r = await _run_cmd("seat", {"to": "own"})
 	_check("seat: the room's own spot", r["ok"] and int(seat.seat) == -1)
+	# Fine-tune position: the room goes the other way from the seat, and comes back.
+	var env: Node3D = main.env
+	var at_seat := env.transform.origin
+	r = await _run_cmd("seat_nudge", {"forward_cm": 10, "up_cm": -4})
+	_check("seat_nudge: 10 cm forward and 4 cm down moves the room 10 cm back and 4 cm up (%s)"
+			% (env.transform.origin - at_seat), r["ok"]
+			and (env.transform.origin - at_seat).is_equal_approx(Vector3(0.0, 0.04, 0.10))
+			and is_equal_approx(float(r["result"]["forward_cm"]), 10.0))
+	_check("seat_nudge: room_settings says so",
+			is_equal_approx(float((await _read("room_settings"))["seat"]["nudge"]["up_cm"]), -4.0))
+	r = await _run_cmd("seat_nudge", {"right_cm": 500})
+	_check("seat_nudge: held within a metre of the seat", r["ok"] and is_equal_approx(seat.nudge.x, 1.0))
+	r = await _run_cmd("seat_nudge", {"reset": true})
+	_check("seat_nudge: reset is the seat itself", r["ok"] and env.transform.origin.is_equal_approx(at_seat))
 	r = await _run_cmd("seat", {"to": "the roof"})
 	_check("seat: an unknown seat refused with the names", not r["ok"] and names[0] in str(r["error"]))
 	undo.call()

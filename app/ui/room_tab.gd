@@ -27,6 +27,8 @@ const SLEEP_THENS := ["Pause the film", "Close the app", "Turn the headset off"]
 ## document alone has its name extracted from its .env.json by tools/i18n.py), as keys: their rows
 ## translate them. test_i18n.gd checks that each built-in room's name is here.
 # i18n: begin
+## Fine-tune position: the axis button's text, by axis (x, y, z).
+const NUDGE_AXES := ["Axis: left / right", "Axis: up / down", "Axis: forward / back"]
 const ROOM_NAMES := ["Void", "Dim room", "Cinema", "Passthrough", "Home theatre", "Drive-in", "Planetarium",
 		"Dome"]
 # i18n: end
@@ -80,6 +82,10 @@ var _seat_label: Label
 var _point_seat: Button
 ## An assistant moved the viewer's seat: goes there (faded).
 var _seat_moved: Button
+## Fine-tune position: which axis the steps move along (0 x, 1 y, 2 z), its button and the offsets' line.
+var _nudge_axis := 2
+var _nudge_axis_button: Button
+var _nudge_label: Label
 ## Hidden where the room hangs its own screen (main.screen_fixed()).
 var _reset_screen: Button
 var _reflection_box: VBoxContainer
@@ -203,6 +209,22 @@ func bind(p_app: Node) -> void:
 	W.content(_seat_moved)
 	_seat_box.add_child(W.flow([W.button("Default seat", func() -> void: seat.go_to_seat(-1)), _point_seat,
 			_seat_moved]))
+	# Fine-tune position, under the seats: the viewer's own offset from the seat, an axis at a time (the user,
+	# 2026-11-27: a seat that is nearly right).
+	box.add_child(W.section("Fine-tune position"))
+	_nudge_label = W.label("", &"MutedLabel")
+	W.content(_nudge_label)
+	_nudge_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_nudge_label)
+	_nudge_axis_button = W.button("", func() -> void:
+		_nudge_axis = (_nudge_axis + 1) % 3
+		_sync_room_parts())
+	W.content(_nudge_axis_button)
+	box.add_child(W.flow([_nudge_axis_button,
+			W.button("Less", func() -> void: seat.nudge_by(_nudge_axis, -_nudge_sign() * float(seat.NUDGE_STEP))),
+			W.button("More", func() -> void: seat.nudge_by(_nudge_axis, _nudge_sign() * float(seat.NUDGE_STEP))),
+			W.button("Zero", func() -> void: seat.set_nudge(Vector3.ZERO))]))
+	box.add_child(W.help("Moves you in the room 2 cm a press: forward and back, left and right, up and down. Kept per room."))
 	seat.changed.connect(func(_s: int) -> void: _sync_room_parts())
 
 	# Placement, under Current: "Reset room" replaces "Recentre", which recentred the view and turned the screen to the
@@ -611,6 +633,11 @@ func _sync_room_parts() -> void:
 	else:
 		_seat_label.text = tr_n("The room's own spot (%d seat)", "The room's own spot (%d seats)", n) % n
 	_seat_moved.visible = bool(seat.moved) and at >= 0
+	var nudge: Vector3 = seat.nudge
+	_nudge_axis_button.text = tr(NUDGE_AXES[_nudge_axis])
+	# Forward is -z: shown as a positive number.
+	_nudge_label.text = tr("Forward %+d cm, right %+d cm, up %+d cm") % [roundi(-nudge.z * 100.0),
+			roundi(nudge.x * 100.0), roundi(nudge.y * 100.0)]
 	_seat_moved.text = tr("Go to %s") % seat_name(names, at) if at >= 0 and at < names.size() else ""
 	var reflection: Node = app.features.reflection
 	_reflection_box.visible = bool(reflection.available())
@@ -632,6 +659,11 @@ func _sync_room_parts() -> void:
 	W.set_choice(_time_mode, (f.time_of_day.MODES as Array).find(str(f.time_of_day.mode)))
 	W.set_slider(_latitude, float(f.time_of_day.latitude))
 	_latitude.visible = str(f.time_of_day.mode) == "clock"
+
+
+## More is right, up and forward (forward is -z).
+func _nudge_sign() -> float:
+	return -1.0 if _nudge_axis == 2 else 1.0
 
 
 ## A seat's name for the row: one the room gave (content, an assistant's word), or "Seat 2" in the menus' language

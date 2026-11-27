@@ -23,23 +23,33 @@ extends Node
 ##   moved, moved_name               an assistant's change moved (or removed, or renamed) the seat the viewer is in:
 ##                                   the viewer stays exactly where they were (the room keeps its place round them);
 ##                                   seat is the seat by that name (-1: gone), and choosing it goes to its new place
+##   nudge                           the viewer's own offset from the seat (metres: x right, y up, z back), for a
+##                                   seat that is nearly right: a head too near the roof, a screen a little off
+##   nudge_by(axis, metres)          moves it along one axis (0 x, 1 y, 2 z), within NUDGE_MAX of the seat
+##   set_nudge(v)                    the room goes the other way; its own screen goes with the room
 ##   signal changed(seat)
-## Settings: [seats] <environment id> = index, [seat_names] <environment id> = name (named seats).
+## Settings: [seats] <environment id> = index, [seat_names] <environment id> = name (named seats),
+## [seat_nudge] <environment id> = Vector3.
 
 signal changed(seat: int)
 
 const NEAR := 1.5
 const FADE_OUT := 0.18
 const FADE_IN := 0.25
+const NUDGE_STEP := 0.02
+const NUDGE_MAX := 1.0
 
 var main: Node3D
 var seat := -1
 var moved := false
 var moved_name := ""
-## Where the room was last put round the viewer: {env_id, xf, name}.
+var nudge := Vector3.ZERO
+## Where the room was last put round the viewer, before the nudge: {env_id, xf, name}.
 var _placed := {}
 ## Where the screen was last put by the room (seat changes, home_screen): {env_id, yaw, distance, height, width}.
 var _screen_home := {}
+## The room's transform from the seat alone (the nudge is applied over it).
+var _base := Transform3D()
 var _fade: MeshInstance3D
 var _fading := false
 
@@ -82,6 +92,8 @@ func _restore() -> void:
 	var at_home := screen_at_home()
 	main.screen_turn = NAN
 	var prev: Dictionary = _placed if _placed.get("env_id") == main.env_id else {}
+	var kept: Variant = main.settings.get_value("seat_nudge", main.env_id, Vector3.ZERO)
+	nudge = (kept as Vector3) if kept is Vector3 else Vector3.ZERO
 	var i := int(main.settings.get_value("seats", main.env_id, -1))
 	if _named():
 		i = names().find(str(main.settings.get_value("seat_names", main.env_id, "")))
@@ -95,7 +107,7 @@ func _restore() -> void:
 		var want := seat_transform(i).affine_inverse() if have else Transform3D()
 		var was: Transform3D = prev["xf"]
 		if not want.is_equal_approx(was):
-			(env as Node3D).transform = was
+			_put(env, was)
 			seat = i if have else -1
 			moved = true
 			moved_name = str(prev.get("name", ""))
@@ -110,7 +122,7 @@ func _restore() -> void:
 		if applied:
 			_keep_turn(at_home)
 	elif env != null:
-		(env as Node3D).transform = Transform3D()
+		_put(env, Transform3D())
 		_placed = {"env_id": main.env_id, "xf": Transform3D(), "name": ""}
 		_keep_turn(at_home)
 
@@ -143,19 +155,46 @@ func choose_seat(index: int, place_screen := true) -> void:
 		return
 	if index < 0 or index >= list.size():
 		seat = -1
-		env.transform = Transform3D()
+		_put(env, Transform3D())
 	else:
 		seat = index
-		env.transform = seat_transform(index).affine_inverse()
+		_put(env, seat_transform(index).affine_inverse())
 	moved = false
 	moved_name = ""
-	_placed = {"env_id": main.env_id, "xf": env.transform, "name": names()[seat] if seat >= 0 else ""}
+	_placed = {"env_id": main.env_id, "xf": _base, "name": names()[seat] if seat >= 0 else ""}
 	if place_screen:
 		_place_screen(main.screen_width)
 	main.settings.set_value("seats", main.env_id, seat if seat >= 0 else null)
 	if _named():
 		main.settings.set_value("seat_names", main.env_id, names()[seat] if seat >= 0 else "")
 	changed.emit(seat)
+
+
+## The room where the seat puts it (`xf`), moved against the viewer's nudge.
+func _put(env: Node, xf: Transform3D) -> void:
+	_base = xf
+	(env as Node3D).transform = Transform3D(Basis.IDENTITY, -nudge) * xf
+
+
+func set_nudge(v: Vector3) -> void:
+	var env: Node3D = main.env
+	v = v.clamp(Vector3.ONE * -NUDGE_MAX, Vector3.ONE * NUDGE_MAX).snappedf(0.001)
+	if env == null or v.is_equal_approx(nudge):
+		return
+	# The room's screen goes with the room if the viewer has left it where the room put it.
+	var at_home: bool = screen_at_home() and _screen_home.get("env_id") == main.env_id
+	nudge = v
+	main.settings.set_value("seat_nudge", main.env_id, null if v.is_zero_approx() else v)
+	_put(env, _base)
+	if at_home:
+		_place_screen(main.screen_width)
+	changed.emit(seat)
+
+
+func nudge_by(axis: int, metres: float) -> void:
+	var v := nudge
+	v[clampi(axis, 0, 2)] += metres
+	set_nudge(v)
 
 
 ## Seat `index` in the room frame: at its floor point, turned to its facing (none: the room's way round).
