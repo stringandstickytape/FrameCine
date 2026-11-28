@@ -69,7 +69,10 @@ func _run() -> void:
 				and (own.has("late") or not document))
 		_check("%s: spatial audio hands the renderer its walls, reverb and levels" % id, given.has("min")
 				and given.has("max") and given.has("late") and float(given["rt60"]) > 0.05 and given["enabled"])
-		if not previous.is_empty() and given != previous:
+		# A hidden room is a rebuild of the room before it (room.hidden) and may keep its cabin's acoustics.
+		if not previous.is_empty() and (given != previous or EnvLibrary.is_hidden(id)):
+			if given == previous:
+				print("  %s: a hidden rebuild with the acoustics of the room before it" % id)
 			changes += 1
 		previous = given
 		var screen: Vector3 = room.get_screen_anchor().origin if room.has_method("get_screen_anchor") else Vector3(0, 1.2, -3)

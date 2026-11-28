@@ -105,6 +105,9 @@ static var ROOM_OPTIONS := {
 	"description": {"type": "string", "max": 200},
 	# Who built the room (optional, e.g. the model name; content, never translated; env_library.gd author_of()).
 	"author": {"type": "string", "max": 64},
+	# Kept out of the viewer's list of rooms (a room being rebuilt beside the one it will replace): still opened by its
+	# id through the dev and assistant commands (env_library.gd is_hidden(), main.gd get_environment_list()).
+	"hidden": {"type": "bool", "default": false},
 }
 const ACOUSTICS_OPTIONS := {
 	"box": {"type": "object", "fields": {"min": {"type": "vec3"}, "max": {"type": "vec3"}}},

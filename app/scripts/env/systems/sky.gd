@@ -7,7 +7,9 @@ extends "res://scripts/env/systems/env_system.gd"
 ## turning slowly. Mode black draws nothing (the Void's black, as before).
 ##
 ## Every layer is drawn round the camera at 175 to 190 m (the camera's far plane is 200), so walls, the screen and
-## the vista always stand in front of it, and it never moves with the room's seat. Nothing here moves the viewer or the
+## the vista always stand in front of it, and it never moves with the room's seat. A room that draws land further out
+## and pushes the camera's far plane out with it (the roadway's) sets `far`, and every layer is drawn that many times
+## further. Nothing here moves the viewer or the
 ## horizon: the stars turn with the time of day (a track or a cue moves `hour`), clouds drift, the aurora waves and
 ## Earth spins on its axis, each slowly and each a `motion` parameter (the room's Motion setting scales it).
 ## Shaders: shaders/env_sky.gdshader (the dome: gradient, Milky Way, clouds, aurora, shooting stars), env_sky_stars,
@@ -98,6 +100,9 @@ static func spec() -> Dictionary:
 			"sun_altitude": {"type": "float", "min": -10.0, "max": 45.0, "default": 5.0, "live": true,
 					"description": "altitude of the Sun disc in degrees above the horizon"},
 			"ground": {"type": "color", "default": "#0a0a0c", "description": "below the horizon"},
+			"far": {"type": "float", "min": 1.0, "max": 20.0, "default": 1.0,
+					"description": "every layer drawn this many times further than its usual 175 to 190 m, for a room "
+					+ "that draws land out to kilometres and pushes the camera's far plane beyond it (the roadway)"},
 			"stars": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true, "brightness": true,
 					"description": "how bright the stars are (they also hide in the twilight and behind clouds)"},
 			"faint_stars": {"type": "int", "min": 0, "max": 4000, "default": 1600,
@@ -417,6 +422,11 @@ func moon_shine() -> Dictionary:
 
 # --- Building ------------------------------------------------------------------------------------------------------------
 
+## How many times further than usual every layer is drawn (`far`).
+func _far() -> float:
+	return clampf(float(params.get("far", 1.0)), 1.0, 20.0)
+
+
 func setup() -> void:
 	_rng.seed = hash(id + "sky")
 	_materials.clear()
@@ -425,13 +435,13 @@ func setup() -> void:
 		return
 	var noise := noise_texture()
 	var dome := SphereMesh.new()
-	dome.radius = DOME_RADIUS
-	dome.height = DOME_RADIUS * 2.0
+	dome.radius = DOME_RADIUS * _far()
+	dome.height = DOME_RADIUS * 2.0 * _far()
 	dome.radial_segments = 48
 	dome.rings = 24
 	_dome = _instance("SkyDome", dome, _material(DOME_SHADER, noise))
 	_stars = _instance("SkyStars", _star_mesh(), _material(STAR_SHADER, noise))
-	_stars.material_override.set_shader_parameter("model_radius", STAR_RADIUS)
+	_stars.material_override.set_shader_parameter("model_radius", STAR_RADIUS * _far())
 	_stars.material_override.render_priority = 1
 	if float(params["lines"]) > 0.0:
 		_build_lines()
@@ -447,8 +457,8 @@ func setup() -> void:
 			_earth.material_override.set_shader_parameter("earth_map", EarthMap.texture())
 		# Its mesh where it shows (the checks see it there), its size as drawn.
 		var dir := _earth_dir()
-		var half := tan(deg_to_rad(float(params["earth_size"])) * 0.5) * EARTH_RADIUS
-		_earth.transform = Transform3D(Basis().scaled(Vector3.ONE * half), dir * EARTH_RADIUS)
+		var half := tan(deg_to_rad(float(params["earth_size"])) * 0.5) * EARTH_RADIUS * _far()
+		_earth.transform = Transform3D(Basis().scaled(Vector3.ONE * half), dir * EARTH_RADIUS * _far())
 	if float(params["moon"]) > 0.0 and str(params["mode"]) != "black":
 		_moon = _instance("SkyMoon", _moon_mesh(), _material(MOON_SHADER, noise))
 		_moon.material_override.render_priority = 2
@@ -520,7 +530,7 @@ func _star_mesh() -> ArrayMesh:
 		for k in 4:
 			var sx := -1.0 if k == 0 or k == 3 else 1.0
 			var sy := -1.0 if k < 2 else 1.0
-			verts.append((e + u * sx + v * sy) * STAR_RADIUS)
+			verts.append((e + u * sx + v * sy) * STAR_RADIUS * _far())
 			uvs.append(Vector2(sx * 0.5 + 0.5, sy * 0.5 + 0.5))
 			uv2s.append(Vector2(phase, mag))
 			cols.append(c)
@@ -571,8 +581,8 @@ func _build_lines() -> void:
 				var t := gap + (ang - gap * 2.0) * float(i) / steps
 				var d := p.rotated(axis, t)
 				var w := axis * half
-				verts.append((d - w) * LINE_RADIUS)
-				verts.append((d + w) * LINE_RADIUS)
+				verts.append((d - w) * LINE_RADIUS * _far())
+				verts.append((d + w) * LINE_RADIUS * _far())
 				uvs.append(Vector2(float(i) / steps, 0.0))
 				uvs.append(Vector2(float(i) / steps, 1.0))
 			for i in steps:
@@ -581,7 +591,7 @@ func _build_lines() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = LINE_SHADER
 	m.set_shader_parameter("sky_noise", noise_texture())
-	m.set_shader_parameter("model_radius", LINE_RADIUS)
+	m.set_shader_parameter("model_radius", LINE_RADIUS * _far())
 	_materials.append(m)
 	_lines = _instance("SkyLines", _array_mesh(verts, uvs, PackedVector2Array(), PackedColorArray(), idx), m)
 	_apply_all()
@@ -596,7 +606,7 @@ func _moon_mesh() -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		verts.append((dir + (f[0] * k.x + f[1] * k.y) * half) * MOON_RADIUS)
+		verts.append((dir + (f[0] * k.x + f[1] * k.y) * half) * MOON_RADIUS * _far())
 		uvs.append(k * 0.5 + Vector2(0.5, 0.5))
 	return _array_mesh(verts, uvs, PackedVector2Array(), PackedColorArray(), PackedInt32Array([0, 1, 2, 0, 2, 3]))
 
@@ -668,7 +678,7 @@ func _apply_all() -> void:
 	_set_all("afterglow", float(params["afterglow"]))
 	_set_all("belt_colour", color_param("belt_colour"))
 	_set_all("blackout", clampf(float(params["blackout"]), 0.0, 1.0))
-	_set_all("radius", DOME_RADIUS)
+	_set_all("radius", DOME_RADIUS * _far())
 	for k: String in ["dusk", "clouds"]:
 		_set_all(k, float(params[k]))
 	_set_all("cloud_offset", _cloud_offset)
@@ -700,7 +710,7 @@ func _apply_all() -> void:
 		mm.set_shader_parameter("moon_half", tan(deg_to_rad(float(params["moon_size"])) * 0.5))
 		mm.set_shader_parameter("halo", MOON_HALO)
 		mm.set_shader_parameter("sun", _moon_light())
-		mm.set_shader_parameter("model_radius", MOON_RADIUS)
+		mm.set_shader_parameter("model_radius", MOON_RADIUS * _far())
 	var sm := _stars.material_override as ShaderMaterial
 	sm.set_shader_parameter("stars", float(params["stars"]))
 	sm.set_shader_parameter("twinkle", float(params["twinkle"]))
@@ -718,11 +728,12 @@ func _apply_all() -> void:
 		var theta := (1.0 - float(params["earth_phase"])) * PI
 		var ea := clampf(float(params["earth_alpha"]), 0.0, 1.0)
 		_earth.visible = ea > 0.001
-		_earth.transform = Transform3D(Basis().scaled(Vector3.ONE * (half * EARTH_RADIUS)), dir * EARTH_RADIUS)
+		_earth.transform = Transform3D(Basis().scaled(Vector3.ONE * (half * EARTH_RADIUS * _far())),
+				dir * EARTH_RADIUS * _far())
 		em.set_shader_parameter("earth_dir", dir)
 		em.set_shader_parameter("earth_half", half)
 		em.set_shader_parameter("earth_basis", eb)
-		em.set_shader_parameter("earth_radius", EARTH_RADIUS)
+		em.set_shader_parameter("earth_radius", EARTH_RADIUS * _far())
 		var la := deg_to_rad(float(params["earth_light_angle"]))
 		var side := eb.x * cos(la) + eb.y * sin(la)
 		em.set_shader_parameter("sun_dir", (-dir * cos(theta) + side * sin(theta)).normalized())

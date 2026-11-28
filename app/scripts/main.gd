@@ -918,10 +918,13 @@ func all_environments() -> Array:
 	return ENVIRONMENTS + EnvLibrary.environments() + Recipes.environments() + Showrooms.environments()
 
 
-func get_environment_list() -> Array:
+## The rooms the viewer is offered ([id, name]); include_hidden: also the hidden ones (a document's room.hidden,
+## env_library.gd is_hidden()), which the dev and assistant commands can still open by id.
+func get_environment_list(include_hidden := false) -> Array:
 	var out: Array = []
 	for e: Array in all_environments():
-		out.append([e[0], e[1]])
+		if include_hidden or not EnvLibrary.is_hidden(str(e[0])):
+			out.append([e[0], e[1]])
 	return out
 
 

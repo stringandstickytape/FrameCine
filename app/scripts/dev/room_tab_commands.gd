@@ -186,8 +186,12 @@ func _cmd_room_setting(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 static func room_settings(m: Node) -> Dictionary:
 	var f: Node = m.features
 	var envs: Array = []
-	for e: Array in m.get_environment_list():
-		envs.append({"id": str(e[0]), "name": str(e[1])})
+	# Hidden rooms too (not in the viewer's list; set_environment opens them by id), marked so.
+	for e: Array in m.get_environment_list(true):
+		var entry := {"id": str(e[0]), "name": str(e[1])}
+		if EnvLibrary.is_hidden(str(e[0])):
+			entry["hidden"] = true
+		envs.append(entry)
 	var showing := {"curtains": bool(f.preshow.enabled), "curtains_available": bool(f.preshow.available()),
 			"up_next": bool(f.up_next.enabled), "up_next_seconds": float(f.up_next.seconds),
 			"intermission": bool(f.intermission.enabled), "intermission_minutes": float(f.intermission.minutes),
@@ -279,7 +283,7 @@ func _cmd_set_environment(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 	var m := _main()
 	var id: String = args["id"]
 	var label := ""
-	for e: Array in m.get_environment_list():
+	for e: Array in m.get_environment_list(true):
 		if str(e[0]) == id:
 			label = str(e[1])
 	if label == "":

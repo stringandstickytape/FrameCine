@@ -68,6 +68,26 @@ screen_axis={
 "type": "vec3",
 "value": Vector3(0.333, 0, 0)
 }
+flora_wind={
+"type": "vec4",
+"value": Vector4(1, 0, 0, 0)
+}
+flora_season={
+"type": "float",
+"value": 0.5
+}
+flora_wet={
+"type": "float",
+"value": 0.0
+}
+env_wet={
+"type": "float",
+"value": 0.0
+}
+env_air_fog={
+"type": "vec4",
+"value": Vector4(0.6, 0.65, 0.7, 0)
+}
 
 [xr]
 

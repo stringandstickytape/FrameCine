@@ -103,6 +103,12 @@ const SCENE_DESCRIPTIONS := {
 
 
 ## A shipped room document's "room" section, read once ({} for a room that isn't a document).
+## Whether a shipped room is kept out of the viewer's list (its document's room.hidden): it is still in
+## environments() and opened by its id through the dev and assistant commands (main.gd set_environment()).
+static func is_hidden(id: String) -> bool:
+	return bool(_room_section(id).get("hidden", false))
+
+
 static func _room_section(id: String) -> Dictionary:
 	if _rooms.has(id):
 		return _rooms[id]

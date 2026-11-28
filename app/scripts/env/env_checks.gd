@@ -15,6 +15,20 @@ const RoomMesh := preload("res://scripts/env/room_mesh.gd")
 
 ## The headset budget per room (the Frame at 72 Hz with a film playing; docs/environments.md has the table).
 const BUDGET := {"draws": 40, "triangles": 400000, "lights": 2, "particles": 4000, "texture_mb": 96.0}
+## A system allowed more than the budget, with the figures it may reach and why (limits_for() raises a room's
+## limits to these when the room has the system; nothing else is loosened). Add to it only with a reason the owner
+## accepts, and the figures measured on the headset as soon as they can be.
+const SYSTEM_ALLOWANCE := {
+	"roadway": {
+		"draws": 350, "triangles": 900000, "lights": 3, "texture_mb": 128.0,
+		"reason": "a whole landscape to 2.5 km round a car at 70 mph (docs/environments/roadway.md): the road, its "
+				+ "land and furniture in chunks, about forty plants of the flora library at their levels of detail and "
+				+ "the traffic fleet, pooled so each plant and model costs a few draws; the flora's textures and the "
+				+ "sign atlas are most of the memory; three directional lights, unshadowed, reaching only the plants and "
+				+ "the traffic (their shaders are lit by the engine). The lead's target (2026-11-28); headset not yet "
+				+ "measured.",
+	},
+}
 ## Eyes over a seat's floor point.
 const EYE_HEIGHT := 1.2
 ## The screen's points the sight line goes to: its centre, corners and edges, this far in.
@@ -137,6 +151,19 @@ static func _texture_bytes(t: ImageTexture) -> int:
 	return img.get_data_size() if img != null else 0
 
 
+## The budget a room is held to: BUDGET, raised where one of its systems has an allowance (SYSTEM_ALLOWANCE).
+static func limits_for(doc: Dictionary) -> Dictionary:
+	var out := BUDGET.duplicate()
+	for sys: Variant in doc.get("systems", []):
+		if not sys is Dictionary:
+			continue
+		var allowance: Dictionary = SYSTEM_ALLOWANCE.get(str((sys as Dictionary).get("system", "")), {})
+		for k: String in allowance:
+			if out.has(k):
+				out[k] = maxf(float(out[k]), float(allowance[k]))
+	return out
+
+
 static func budget(stats: Dictionary, limits := BUDGET) -> Array:
 	var out: Array = []
 	for k: String in limits:
@@ -211,6 +238,10 @@ const BLEND_BUDGET := 1.0
 ## head, and it would hide everything behind it from the sight line, the blended layers and the flow check alike.
 ## What it costs is still counted (draws, triangles); where it can be is its system's to say (flow_volumes()).
 const PLACED_IN_SHADER := "env_placed_in_shader"
+## The group of a MultiMesh whose instances are scenery outside the room that goes by (a journey's plants and
+## traffic): not seats, not in the room, and nowhere fixed. No check that casts rays reads it (the sight line would
+## otherwise put it at every seat); what it costs is counted, and where it can be is its system's flow_volumes().
+const OUTSIDE := "env_outside"
 static var _blend_re: RegEx
 static var _blends := {}
 
@@ -362,6 +393,9 @@ static func sight_line(tree: SceneTree, room: Node3D, max_reports := 8) -> Array
 	var seats: Array[Transform3D] = room.call("room_seat_transforms") if room.has_method("room_seat_transforms") \
 			else []
 	for mm: Node in room.find_children("*", "MultiMeshInstance3D", true, false):
+		if mm.is_in_group(OUTSIDE) or (mm as MultiMeshInstance3D).multimesh == null \
+				or (mm as MultiMeshInstance3D).multimesh.mesh == null:
+			continue
 		var mesh_faces := (mm as MultiMeshInstance3D).multimesh.mesh.get_faces()
 		# Things placed by their own instances, not seats (the cars parked round a drive-in's: since 2026-11-08):
 		# each where it stands, its transform in the meta env_placed (a headless MultiMesh keeps none).

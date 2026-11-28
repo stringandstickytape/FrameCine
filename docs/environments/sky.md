@@ -71,7 +71,10 @@ Action: `shooting_star` (no args).
   the sky's noise: an Earth-like world, not a map. Only its surface turns; it stays where it hangs.
 - **Where it is drawn:** every layer round the camera, at 175 to 190 m (the camera's far plane is 200), so walls, the
   screen and the vista always stand in front of it. Its meshes have their vertices there too, so the sight-line check
-  never sees them near the seats. They are out of the lightmap bake.
+  never sees them near the seats. They are out of the lightmap bake. `far` (since 2026-11-28, default 1) draws every
+  layer that many times further, for a room that draws land out to kilometres and pushes the camera's far plane
+  beyond it: the M1 rebuild sets 16.3 (the dome at 3.1 km, the stars at 3.0, the Moon at 2.9, beyond its land's
+  2.6 km and inside its 3.3 km far plane).
 - **Comfort:** the horizon never moves. Clouds, the aurora's curtains and Earth's turning are `motion` parameters (the
   Motion setting scales them). A change of `hour` turns the stars slowly, never in a jump: an hour of sky a minute at
   most.
