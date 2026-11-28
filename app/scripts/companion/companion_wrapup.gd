@@ -24,6 +24,9 @@ extends RefCounted
 ##       remark {id, text, shown?: bool (false: dropped, not shown)}   viewer {text}   reply {text}
 ##       lookup {question}   lookup_answer {question, answer}   feedback {kind: "good"|"shush", id, text}
 ##       memory_saved {file, id, text}
+##       after the programme (docs/companion.md, "After the programme"): programme_ended {}, closing {text} (the
+##       closing piece), play_next {}, and viewer / reply with after: true for the talk afterwards
+##   Any other event type is skipped (passed on as nothing).
 ## Other fields are kept as they are when the log is marked.
 ##
 ## Public surface:
@@ -161,9 +164,15 @@ static func _event_line(e: Dictionary) -> String:
 				return ""
 			return at + "remark %s: %s" % [_data(str(e.get("id", ""))), text]
 		"viewer":
-			return at + "viewer said: " + text
+			return at + ("after the end, " if e.get("after", false) == true else "") + "viewer said: " + text
 		"reply":
-			return at + "companion replied: " + text
+			return at + ("after the end, " if e.get("after", false) == true else "") + "companion replied: " + text
+		"programme_ended":
+			return at + "the programme ended"
+		"closing":
+			return at + "companion's closing piece: " + text
+		"play_next":
+			return at + "the next item in the queue was put on, at the viewer's word"
 		"lookup":
 			return at + "lookup asked: " + _data(str(e.get("question", text)))
 		"lookup_answer":

@@ -25,6 +25,8 @@ extends RefCounted
 ##                                   included and the one after the last (end = INF)
 ##   subs.speech_fraction(from_s, to_s)  share of that stretch covered by cues, 0..1 (dense dialogue is near 1)
 ##   subs.last_end()                 end of the last cue (0 with none)
+##   subs.end_point()                {start, end, music} of the last spoken line, music the first music_start heard
+##                                   with or after it (prepared only; INF otherwise); {} with no cues
 ##   format_time(s) -> "HH:MM:SS.s", format_clock(s) -> "HH:MM:SS", parse_time(text) -> seconds or -1.0 (static)
 ## A prepared script (docs/companion-prepare.md; companion_prepare.gd assemble()):
 ##   subs.apply_script(script) -> bool    the script's speakers, corrected words and events onto these cues (its lines
@@ -159,7 +161,7 @@ func apply_script(script: Dictionary) -> bool:
 		if not _events.has(i):
 			_events[i] = []
 		var entry := {"at": float(cues[i]["start"]) if with_line else float(cues[i]["end"]),
-			"text": Check.event_text(e), "with": with_line}
+			"text": Check.event_text(e), "with": with_line, "type": str(e.get("type", ""))}
 		var list: Array = _events[i]
 		if with_line:
 			# Heard with the line: before the ones heard after it.
@@ -231,6 +233,27 @@ func speech_fraction(from_s: float, to_s: float) -> float:
 			break
 		covered += maxf(0.0, minf(c["end"], to_s) - maxf(c["start"], from_s))
 	return clampf(covered / (to_s - from_s), 0.0, 1.0)
+
+
+## Where the programme's words end (the session's end of programme): {start, end} of the last spoken line (prepared:
+## the last cue that is not a non-speech line; else the last cue), and music: with a prepared script, the time of the
+## first music_start event heard with or after that line (INF when none; plain subtitles: INF). {} with no cues.
+func end_point() -> Dictionary:
+	var last := -1
+	for i in cues.size():
+		if prepared and bool(cues[i].get("not_speech", false)):
+			continue
+		if last < 0 or float(cues[i]["end"]) >= float(cues[last]["end"]):
+			last = i
+	if last < 0:
+		return {}
+	var music := INF
+	if prepared:
+		for i: int in _events:
+			for e: Dictionary in _events[i]:
+				if str(e.get("type", "")) == "music_start" and float(e["at"]) >= float(cues[last]["start"]):
+					music = minf(music, float(e["at"]))
+	return {"start": float(cues[last]["start"]), "end": float(cues[last]["end"]), "music": music}
 
 
 func last_end() -> float:

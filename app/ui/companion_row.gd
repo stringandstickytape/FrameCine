@@ -7,7 +7,10 @@ extends VBoxContainer
 ## toasts) with Show the panel after the panel's Hide (a provider whose code is not in this build
 ## shows as unavailable); the key status per provider with Clear (keys are set from the PC companion app); this
 ## month's use per provider against its monthly credit; Notes: every notes file with its notes, a Delete on each note
-## and file, and Delete everything (asked first); and what is kept and sent where (design 14).
+## and file (a prepared script's row says when a copy sits beside its video: Delete file removes both), and Delete
+## everything (asked first); Save the script beside the video ([companion] script_sidecars, shown with the
+## preparation on); Talk it over when it ends ([companion] after_programme) with Tell it what is in my library, for
+## suggestions ([companion] share_library_titles); and what is kept and sent where (design 14).
 ## Commands for every control: companion.gd _register_commands() (docs/dev/assistant-coverage/room-system.md).
 ## Languages (docs/i18n.md): fixed words translate themselves; model names, notes and titles are content.
 
@@ -33,6 +36,10 @@ var _chattiness: HFlowContainer
 var _whole: Button
 var _prepare: Button
 var _ask_start: Button
+var _sidecars: Button
+var _sidecars_help: Label
+var _after: Button
+var _library_titles: Button
 var _display: HFlowContainer
 var _show_panel: Button
 var _jobs_box: VBoxContainer
@@ -86,6 +93,23 @@ func bind(p_app: Node) -> void:
 		if companion != null:
 			companion.set_setting("ask_before_start", on))
 	_body.add_child(W.hbox([_ask_start]))
+	_sidecars = W.toggle("Save the script beside the video", func(on: bool) -> void:
+		if companion != null:
+			companion.set_setting("script_sidecars", on))
+	_body.add_child(W.hbox([_sidecars]))
+	_sidecars_help = W.help("The script is saved next to the video file, so it is never worked out twice, even after a "
+			+ "reinstall. Not for files on a share.")
+	_body.add_child(_sidecars_help)
+	_after = W.toggle("Talk it over when it ends", func(on: bool) -> void:
+		if companion != null:
+			companion.set_setting("after_programme", on))
+	_body.add_child(W.hbox([_after]))
+	_body.add_child(W.help("When a programme ends it says a few words about it, and stays to talk about it and what to "
+			+ "watch next. Hold B to talk."))
+	_library_titles = W.toggle("Tell it what is in my library, for suggestions", func(on: bool) -> void:
+		if companion != null:
+			companion.set_setting("share_library_titles", on))
+	_body.add_child(W.hbox([_library_titles]))
 	_display = W.choices(DISPLAY_WORDS, func(i: int) -> void:
 		if companion != null:
 			companion.set_setting("display", companion.DISPLAYS[i]))
@@ -127,6 +151,8 @@ func bind(p_app: Node) -> void:
 			W.label("With Listen to the programme first on, the programme's sound and subtitles go to Google before "
 					+ "it plays. Google says uploaded files are deleted after 48 hours at most; the app deletes them "
 					+ "as soon as it has the script.", &"MutedLabel"),
+			W.label("With Tell it what is in my library on, the titles in your library go to the model provider at "
+					+ "the end of a programme.", &"MutedLabel"),
 			W.label("Deleting here does not recall what was already sent.", &"MutedLabel")]:
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_body.add_child(line)
@@ -154,6 +180,12 @@ func refresh() -> void:
 	W.set_on(_prepare, bool(companion.setting("prepare")))
 	W.set_on(_ask_start, bool(companion.setting("ask_before_start")))
 	_ask_start.visible = bool(companion.setting("prepare"))
+	W.set_on(_sidecars, bool(companion.setting("script_sidecars")))
+	_sidecars.visible = bool(companion.setting("prepare"))
+	_sidecars_help.visible = _sidecars.visible
+	W.set_on(_after, bool(companion.setting("after_programme")))
+	W.set_on(_library_titles, bool(companion.setting("share_library_titles")))
+	_library_titles.visible = bool(companion.setting("after_programme"))
 	W.set_choice(_display, companion.DISPLAYS.find(companion.display()))
 	_show_panel.visible = companion.display() == "panel" and bool(companion.panel_hidden)
 	_draw_status()
@@ -271,6 +303,8 @@ func _draw_notes() -> void:
 		_notes_box.add_child(W.hbox([title, W.button("Delete file", func() -> void:
 			mem.delete_file(kind, key)
 			_draw_notes())]))
+		if kind == "script" and bool(f.get("sidecar", false)):
+			_notes_box.add_child(W.help("A copy is saved beside the video. Delete file removes both."))
 		for n: Dictionary in f.get("notes", []):
 			var id := str(n["id"])
 			var text := W.label(str(n["text"]))
@@ -280,7 +314,8 @@ func _draw_notes() -> void:
 			_notes_box.add_child(W.hbox([text, W.button("Delete", func() -> void:
 				mem.delete_note(kind, key, id)
 				_draw_notes())]))
-	_confirm_box = W.hbox([W.label("Delete every note and session log?"), W.button("Delete everything",
+	_confirm_box = W.hbox([W.label("Delete every note, session log and prepared script, with the copies beside the "
+			+ "videos?"), W.button("Delete everything",
 			func() -> void:
 				mem.delete_everything()
 				_draw_notes()), W.button("Cancel", func() -> void:

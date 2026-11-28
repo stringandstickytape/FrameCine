@@ -24,15 +24,31 @@ extends RefCounted
 ##   s.memory_saved(file, id, text), s.set_chattiness(c), s.dismiss(toast_id)
 ##   s.stop() -> the raw session log (also written to user://companion/sessions/<id>.json)
 ##   s.stats() -> Dictionary, s.thread() (the committed turns), s.active, s.session_id
+## After the programme (docs/companion.md, "After the programme"; settings.after_programme, default true):
+##   The end is reached once the last spoken line has been heard (the film played through its start or end, not
+##   jumped past it) and then either the player ended (s.player_ended(position) -> true) or, while playing, the
+##   position passed the credits point: with a prepared script, the first music_start heard with or after the last
+##   spoken line (CREDITS_AFTER_MUSIC after it, and never before that line's end); else the end of the last cue plus
+##   CREDITS_AFTER_LAST. A seek past the last line, or a stop, never ends it. Once per session, signal
+##   programme_over(at) is emitted and no more subtitle turns are sent; the owner then hands over the <watch_next>
+##   text with s.programme_ended(at, watch_next_text), and one turn goes with <programme_ended at="HH:MM:SS"/> and
+##   <watch_next>: its replies are the closing piece (toast kind "reply" with closing and stays, log event
+##   "closing"). Quiet: that turn waits until the viewer speaks, and then goes just before their words with
+##   viewer_waiting="true" (the prompt says to answer it with none). Talk afterwards is as before (no film to
+##   pause); its log events carry after: true. s.is_over(), s.after_idle_ms() (since the end or the viewer's last
+##   words after it; the owner closes the session after its limit).
+##   play_next: a {"type":"play_next"} line is accepted only in the response to a turn holding <viewer_said>, and only
+##   after the end: signal play_next_wanted.
 ## The log (one JSON file per session, user://companion/sessions/<id>.json, rewritten after every response, every
 ## viewer event and at stop; the memory code reads it and sets wrapped_up):
 ##   {id, started, ended (0 until a clean stop), wrapped_up: false, show_key, show_title, title, episode_key, series,
 ##    episode, programme, duration, whole_programme (from programme_info; false when not given), position (furthest
 ##    film seconds), provider, model, effort, stats, events: [{type, at (film seconds), ...}]}
 ##   events: remark {id, text, shown (false when dropped: why says spoiler, quiet, late, duplicate, overlap,
-##   crowded, seek, dismissed or withdrawn), shown_at}; viewer {text}; reply {text}; lookup {question};
-##   lookup_answer {question, answer}; feedback {kind, id, text}; memory_saved {file, id, text}; and, for the
-##   record, memory_op {op}, dropped {what, reason, line}, error {error, message}, off {reason}.
+##   crowded, seek, dismissed, withdrawn or over), shown_at}; viewer {text}; reply {text}; lookup {question};
+##   lookup_answer {question, answer}; feedback {kind, id, text}; memory_saved {file, id, text}; programme_ended {};
+##   closing {text} (the closing piece); viewer and reply after the end carry after: true; play_next {}; and, for
+##   the record, memory_op {op}, dropped {what, reason, line}, error {error, message}, off {reason}.
 ## Signals:
 ##   toast_show(toast) / toast_hide(id)   toast as companion_scheduler.gd
 ##   lookup_wanted(question)              gated: only from the response to a turn holding <viewer_said>
@@ -41,6 +57,8 @@ extends RefCounted
 ##   off(reason)                          "auth" (key refused), "credits" (month's credit used, or the API says the
 ##                                        balance is too low), "bad_request" (MAX_BAD_REQUESTS in a row); a notice
 ##                                        toast says why and the session stops calling
+##   programme_over(at)                   the end was reached (above), once
+##   play_next_wanted                     gated (above)
 ##   stats_changed
 ##
 ## The thread is append-only (design 5.2). A user turn and the response to it are added together, only once the
@@ -68,6 +86,8 @@ signal toast_hide(id: String)
 signal lookup_wanted(question: String)
 signal memory_op(op: Dictionary)
 signal off(reason: String)
+signal programme_over(at: float)
+signal play_next_wanted
 signal stats_changed
 
 const LOG_DIR := "user://companion/sessions/"
@@ -83,6 +103,13 @@ const QUESTION_TRIES := 2
 const MAX_BAD_REQUESTS := 3
 const LOG_SAVE_MS := 10000
 const MAX_DROPPED_LOGGED := 200
+## Plain subtitles: the credits are taken to roll this long after the last cue ends (the player's own end comes first
+## when the film is shorter than that).
+const CREDITS_AFTER_LAST := 15.0
+## A prepared script: this long after the music that starts with or after the last spoken line.
+const CREDITS_AFTER_MUSIC := 3.0
+## A failed ended turn goes again once.
+const ENDED_TRIES := 2
 
 var active := true
 var provider: RefCounted
@@ -91,7 +118,7 @@ var planner: RefCounted
 var scheduler: RefCounted
 var ledger: RefCounted
 var settings := {"model": "", "effort": "low", "chattiness": "talkative", "english": "British", "credit": 0.0,
-	"month_spent": 0.0}
+	"month_spent": 0.0, "after_programme": true}
 var session_id := ""
 var log_dir := LOG_DIR
 var system_blocks: Array[String] = []
@@ -122,6 +149,18 @@ var _log_saved_ms := 0
 var _dropped_logged := 0
 var _stats := {"calls": 0, "failed": 0, "remarks": 0, "spoiler": 0, "quiet": 0, "late": 0, "duplicate": 0,
 	"overlap": 0, "malformed": 0, "gate_dropped": 0, "lookups": 0, "memory_ops": 0, "refusals": 0}
+## The end (see the header): the last spoken line {start, end} ({} with no cues), the credits point, whether the last
+## line has been heard, whether the programme is over and where, the ended turn waiting {at, watch_next}, and when
+## the viewer last spoke (or the end came).
+var _last_line := {}
+var _credits_at := INF
+var _heard_last := false
+var _over := false
+var _over_at := 0.0
+var _ended := {}
+var _ended_sent := false
+var _ended_tries := 0
+var _after_ms := 0
 
 
 func _init(opts: Dictionary) -> void:
@@ -173,14 +212,26 @@ func _init(opts: Dictionary) -> void:
 	_log["events"] = []
 	_log["stats"] = {}
 	_log_dirty = true
+	var ep: Dictionary = subtitles.end_point()
+	if not ep.is_empty():
+		_last_line = {"start": float(ep["start"]), "end": float(ep["end"])}
+		var music := float(ep.get("music", INF))
+		_credits_at = maxf(music + CREDITS_AFTER_MUSIC, _last_line["end"] + 1.0) if music < INF \
+				else _last_line["end"] + CREDITS_AFTER_LAST
 
 
 func tick(position_s: float, playing: bool) -> void:
 	var now := int(clock.call())
+	var jumped := false
 	if _last_tick_ms >= 0:
 		var expected := _position + ((now - _last_tick_ms) / 1000.0 if _playing else 0.0)
 		if absf(position_s - expected) > SEEK_DETECT:
 			seek(position_s)
+			jumped = true
+	# The last spoken line is heard when the film plays through it (not when a seek lands beyond it).
+	if not _heard_last and not _last_line.is_empty() and playing and not jumped and _last_tick_ms >= 0 \
+			and position_s >= float(_last_line["start"]) and _position <= float(_last_line["end"]):
+		_heard_last = true
 	_position = position_s
 	_playing = playing
 	_last_tick_ms = now
@@ -189,6 +240,8 @@ func tick(position_s: float, playing: bool) -> void:
 	scheduler.tick(position_s, playing, now / 1000.0)
 	if not active:
 		return
+	if not _over and _heard_last and playing and position_s >= _credits_at and bool(settings["after_programme"]):
+		_mark_over(position_s)
 	provider.poll()
 	_maybe_send(now)
 	if _log_dirty and now - _log_saved_ms >= LOG_SAVE_MS:
@@ -205,7 +258,11 @@ func viewer_said(text: String, position_s: float) -> void:
 	var t := text.strip_edges()
 	if t == "" or not active:
 		return
-	_event({"type": "viewer", "at": position_s, "text": t})
+	var e := {"type": "viewer", "at": position_s, "text": t}
+	if _over:
+		e["after"] = true
+		_after_ms = int(clock.call())
+	_event(e)
 	scheduler.add_toast("transcript", t)
 	_questions.append({"text": t, "at": position_s, "tries": 0})
 	_save_log(int(clock.call()))
@@ -255,6 +312,44 @@ func dismiss(toast_id: String) -> void:
 	scheduler.dismiss(toast_id)
 
 
+## The player reached the end of the file. true: the programme is over (its last line was heard) and the session
+## stays open for the talk afterwards; false: it was not (a seek past the last line, or after_programme off).
+func player_ended(position_s: float) -> bool:
+	if _over:
+		return true
+	if not active or not bool(settings["after_programme"]) or not _heard_last:
+		return false
+	_mark_over(maxf(position_s, _position))
+	return true
+
+
+## The <watch_next> text for the ended turn (the owner builds it once programme_over has come). Sent at once, or in
+## quiet only when the viewer speaks.
+func programme_ended(at_s: float, watch_next_text: String) -> void:
+	if not _over or _ended_sent or not active:
+		return
+	_ended = {"at": at_s, "watch_next": watch_next_text}
+	_maybe_send(int(clock.call()))
+
+
+func is_over() -> bool:
+	return _over
+
+
+## Milliseconds since the end, or since the viewer last spoke after it; -1 before the end.
+func after_idle_ms() -> int:
+	return int(clock.call()) - _after_ms if _over else -1
+
+
+func _mark_over(at_s: float) -> void:
+	_over = true
+	_over_at = at_s
+	_after_ms = int(clock.call())
+	_event({"type": "programme_ended", "at": at_s})
+	_save_log(_after_ms)
+	programme_over.emit(at_s)
+
+
 func stop() -> Dictionary:
 	if not _inflight.is_empty():
 		provider.cancel(_inflight["id"])
@@ -290,8 +385,19 @@ func _maybe_send(now: int) -> void:
 	if credit > 0.0 and float(settings.get("month_spent", 0.0)) + _session_cost() >= credit:
 		_switch_off("credits")
 		return
+	if _over and not _ended.is_empty() and not _ended_sent and now >= _question_hold_ms:
+		# The ended turn: at once, or in quiet only once the viewer has spoken (then just before their words).
+		var quiet := str(settings["chattiness"]) == "quiet"
+		if not quiet or not _questions.is_empty():
+			_send_ended(now, quiet)
+			return
 	if not _questions.is_empty() and now >= _question_hold_ms:
 		_send_question(now)
+		return
+	if _over:
+		# No more subtitles after the end: only a lookup answer still to pass on.
+		if _urgent and now >= _question_hold_ms:
+			_send_turn("question", [], [], now, {})
 		return
 	var trig: Dictionary = planner.tick(_position, _playing, false, now)
 	if not trig.is_empty():
@@ -325,6 +431,16 @@ func _send_question(now: int) -> void:
 	for q: Dictionary in qs:
 		blocks.append("<viewer_said at=\"%s\">%s</viewer_said>" % [Subtitles.format_clock(q["at"]), _esc(q["text"])])
 	_send_turn("question", blocks, qs, now, {})
+
+
+## The one turn after the end: <programme_ended/> and the <watch_next> text (the library's titles: material, escaped
+## like any; no viewer words share it, so the gate is shut for its response).
+func _send_ended(now: int, viewer_waiting: bool) -> void:
+	_ended_sent = true
+	var tag := "<programme_ended at=\"%s\"%s/>" % [Subtitles.format_clock(float(_ended["at"])),
+		" viewer_waiting=\"true\"" if viewer_waiting else ""]
+	var blocks: Array[String] = [tag, "<watch_next>\n%s\n</watch_next>" % _esc(str(_ended["watch_next"]).strip_edges())]
+	_send_turn("ended", blocks, [], now, {})
 
 
 ## Builds the user turn: <settings> when changed, <now>, app blocks (feedback, memory_saved), then either the
@@ -378,10 +494,30 @@ func _on_line(id: int, text: String) -> void:
 	var item: Dictionary = p["item"]
 	match str(item["type"]):
 		"remark":
-			_take_remark(item)
+			if _over:
+				# Nothing is timed to the film after its end.
+				_remark_event(str(item["id"]), float(item["at"]), item["text"], false, "over")
+			else:
+				_take_remark(item)
 		"reply":
-			scheduler.add_reply(item["text"])
-			_event({"type": "reply", "at": _position, "text": item["text"]})
+			if str(_inflight["kind"]) == "ended":
+				# The closing piece: a reply that stays (the panel keeps every item; a toast holds it until dismissed).
+				scheduler.add_reply(item["text"], {"closing": true, "stays": true})
+				_event({"type": "closing", "at": _position, "text": item["text"]})
+			else:
+				scheduler.add_reply(item["text"])
+				var e := {"type": "reply", "at": _position, "text": item["text"]}
+				if _over:
+					e["after"] = true
+				_event(e)
+		"play_next":
+			if not _inflight["gate"]:
+				_gate_drop(item, text)
+			elif not _over:
+				_dropped("play_next", "not after the end", text)
+			else:
+				_event({"type": "play_next", "at": _position})
+				play_next_wanted.emit()
 		"lookup":
 			if not _inflight["gate"]:
 				_gate_drop(item, text)
@@ -518,6 +654,9 @@ func _requeue(inf: Dictionary, result: Dictionary, now: int) -> void:
 	var trig: Dictionary = inf["trigger"]
 	if not trig.is_empty():
 		planner.failed(trig, retry, now)
+	if str(inf["kind"]) == "ended":
+		_ended_tries += 1
+		_ended_sent = _ended_tries >= ENDED_TRIES
 
 
 func _on_show(toast: Dictionary) -> void:

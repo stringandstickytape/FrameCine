@@ -8,6 +8,8 @@ extends RefCounted
 ##   lookup  {type, question}
 ##   memory  {type, op: "add" | "replace" | "remove", file: "viewer" | "show", id, text}  (shape only: whether the id
 ##           exists and the text fits is the memory code's check)
+##   play_next {type}  put the next item of the queue on (after the programme, at the viewer's word: the session's
+##           gate decides whether it counts)
 ##   none    {type}   the model's "nothing to say"; the caller ignores it
 ## parse(line) -> {kind: "item" | "blank" | "malformed", item: Dictionary, error: String}
 ##   "blank": an empty line or a code fence; ignored and not counted. "malformed": anything else that does not fit;
@@ -16,7 +18,7 @@ extends RefCounted
 
 const Subtitles := preload("res://scripts/companion/companion_subtitles.gd")
 
-const TYPES: Array[String] = ["remark", "reply", "lookup", "memory", "none"]
+const TYPES: Array[String] = ["remark", "reply", "lookup", "memory", "play_next", "none"]
 const MEMORY_OPS: Array[String] = ["add", "replace", "remove"]
 const MEMORY_FILES: Array[String] = ["viewer", "show"]
 const MAX_TEXT := 4000
@@ -50,6 +52,8 @@ static func parse(line: String) -> Dictionary:
 			return _ok({"type": "lookup", "question": q})
 		"memory":
 			return _memory(d)
+		"play_next":
+			return _ok({"type": "play_next"})
 		"none":
 			return _ok({"type": "none"})
 	return _bad("unknown type %s" % type.substr(0, 20))
