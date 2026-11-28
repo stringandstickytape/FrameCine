@@ -103,11 +103,12 @@ func _test_keys() -> void:
 	_check("api_keys: at the start and after each (%d)" % told.size(), told.size() >= 7)
 	if not told.is_empty():
 		var start: Array = told[0].get("list", [])
-		_check("api_keys at the start: both providers, none set (%s)" % [start], start.size() == 2
-				and not start.any(func(e: Dictionary) -> bool: return bool(e.get("set"))))
+		_check("api_keys at the start: the three providers, none set (%s)" % [start], start.size() == 3
+				and not start.any(func(e: Dictionary) -> bool: return bool(e.get("set")))
+				and str(start[2].get("provider")) == "google")
 		var last: Array = told[-1].get("list", [])
-		var a: Dictionary = last[0] if last.size() == 2 else {}
-		var o: Dictionary = last[1] if last.size() == 2 else {}
+		var a: Dictionary = last[0] if last.size() == 3 else {}
+		var o: Dictionary = last[1] if last.size() == 3 else {}
 		_check("api_keys at the end: Anthropic set, its last four (%s)" % [last], str(a.get("provider")) == "anthropic"
 				and bool(a.get("set")) and str(a.get("about")) == "set, ends in ...qrst")
 		_check("api_keys at the end: OpenAI not set", str(o.get("provider")) == "openai" and not bool(o.get("set"))
@@ -131,7 +132,7 @@ func _test_keys() -> void:
 	_check("with the token: ran (rc %d)" % rc, rc == 0)
 	var told2 := _got("api_keys")
 	var end: Array = told2[-1].get("list", []) if not told2.is_empty() else []
-	_check("a change on the headset reaches the PC (%s)" % [end], end.size() == 2 and not bool(end[0].get("set"))
+	_check("a change on the headset reaches the PC (%s)" % [end], end.size() == 3 and not bool(end[0].get("set"))
 			and bool(end[1].get("set")) and str(end[1].get("about")) == "set, ends in ...uvwx")
 	_check("no key came back with the token either", not FileAccess.get_file_as_string(_log).contains(KEY_O))
 

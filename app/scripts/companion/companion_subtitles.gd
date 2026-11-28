@@ -30,8 +30,8 @@ extends RefCounted
 ##   subs.apply_script(script) -> bool    the script's speakers, corrected words and events onto these cues (its lines
 ##                                   are these cues in order: the same count, else false and nothing changes); then
 ##                                   chunk() gives "[HH:MM:SS.s] NAME: text" (a split line "NAME: one / NAME2: two"),
-##                                   a line the pass left alone as its original text with no label, the colour labels
-##                                   never; each event on its own line after its line ("[HH:MM:SS.s] (big laugh)", at
+##                                   a line the pass left alone as its original text with no label, a line that is
+##                                   not speech as its event line only, the colour labels never; each event on its own line after its line ("[HH:MM:SS.s] (big laugh)", at
 ##                                   the line's end, or its start for one heard with it); and at the first cue of each
 ##                                   lump after the first, LUMP_NOTE. Times, cues_between(), speech_fraction() as
 ##                                   before; gaps() also keeps the first LAUGH_HOLD seconds after a line with a big
@@ -116,7 +116,9 @@ func _prepared_chunk(from_s: float, to_s: float) -> String:
 		var said := PackedStringArray()
 		for p: Dictionary in c.get("named", []):
 			said.append("%s: %s" % [p["name"], p["text"]])
-		out.append("[%s] %s" % [format_time(s), " / ".join(said) if not said.is_empty() else str(c["text"])])
+		# A line that is not speech ([LAUGHTER], on-screen text) shows as its event line only.
+		if not (said.is_empty() and bool(c.get("not_speech", false)) and _events.has(i)):
+			out.append("[%s] %s" % [format_time(s), " / ".join(said) if not said.is_empty() else str(c["text"])])
 		for e: Dictionary in _events.get(i, []):
 			out.append("[%s] %s" % [format_time(float(e["at"])), e["text"]])
 	return "\n".join(out)
@@ -142,6 +144,7 @@ func apply_script(script: Dictionary) -> bool:
 				named.append({"name": str(names.get(str(p.get("speaker", "")), "someone")),
 					"text": str(p["text"]).strip_edges()})
 		cues[i]["named"] = named
+		cues[i]["not_speech"] = named.is_empty() and bool(l.get("labelled", false))
 		var lump := int(l.get("lump", 0))
 		if lump != last_lump and i > 0:
 			_lump_starts[i] = true

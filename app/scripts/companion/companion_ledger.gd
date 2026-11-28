@@ -37,7 +37,8 @@ extends RefCounted
 ##   Haiku 5.5 above 100,000: 0.50 / 2.50 published; its long cache-read price is not, and is taken at the same five
 ##   times (0.05). OpenAI above 272,000: input and cache prices double, output 1.5 times.
 ## Cache writes cost the provider's CACHE_WRITE multiplier times the input price in force (long prices included).
-const PRICES_DATE := "2026-11-28"
+## (The Google rows were looked up a day later, 2026-11-28: see their comment.)
+const PRICES_DATE := "2026-11-27"
 const PRICES := {
 	"claude-opus-5-5": {"provider": "claude", "input": 4.00, "cache_read": 0.20, "output": 20.00},
 	"claude-sonnet-5-5": {"provider": "claude", "input": 2.00, "cache_read": 0.10, "output": 10.00},

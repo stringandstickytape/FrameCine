@@ -43,10 +43,12 @@ func _run() -> void:
 	_test_errors()
 	_test_pass()
 	_test_blocked_and_resume()
+	await _test_threaded()
 	_test_store()
 	_test_subtitles()
 	_test_ledger_and_keys()
 	_test_extract()
+	await process_frame
 	_remove(ProjectSettings.globalize_path(BASE))
 	if _failures == 0:
 		print("test_companion_prepare: %d checks, all passed" % _checks)
@@ -106,6 +108,22 @@ func _test_check() -> void:
 	_check("check: an answer that is not JSON fails every line", c["failing"] == [1, 2] and not bool(c["parsed"]))
 	c = Check.check(_answer([{"n": 1, "parts": [{"s": "s1", "t": "a\nb"}]}]), [1], ["s1"])
 	_check("check: new lines inside a line's words become spaces", c["lines"][1][0]["text"] == "a b")
+	c = Check.check(_answer([{"n": 1, "parts": [], "events": [{"at": "with", "type": "laughter", "size": "medium",
+			"text": ""}]}, {"n": 2, "parts": [], "events": [{"at": "with", "type": "caption", "size": "none",
+			"text": "THE LARKSPUR ARMS"}]}]), [1, 2], ["s1"])
+	_check("check: a line that is not speech has no parts and an event (laughter, a caption)",
+			(c["failing"] as Array).is_empty() and (c["lines"][1] as Array).is_empty() and c["events"][1]["type"]
+			== "caption")
+	c = Check.check(_answer([{"n": 1, "parts": [], "events": [{"at": "with", "type": "kazoo", "size": "none",
+			"text": ""}]}]), [1], ["s1"])
+	_check("check: no parts and no proper event fails", c["failing"] == [1])
+	c = Check.check(_answer([{"n": 1, "parts": [{"s": "s1", "t": "Goodnight.", "added": false},
+			{"s": "s2", "t": "Night, guv.", "added": true}]}], [{"id": "s2", "name": "", "description": "delivery man",
+			"note": ""}]), [1], ["s1"])
+	_check("check: speech the subtitles missed kept as an added part, in order", (c["lines"][1] as Array).size() == 2
+			and not c["lines"][1][0].has("added") and bool(c["lines"][1][1]["added"]))
+	c = Check.check(_answer([{"n": 1, "parts": [{"s": "s1", "t": "Eh?", "added": true}]}]), [1], ["s1"])
+	_check("check: a line of only added words (none of its own) fails", c["failing"] == [1])
 
 
 func _test_salvage() -> void:
@@ -512,6 +530,47 @@ func _test_blocked_and_resume() -> void:
 	_check("resume: the next lump knew the cached lump's speakers", str(fake2.asks[0]).contains("s1: Gerald"))
 
 
+## On its worker thread, as in the player: signals arrive through poll() on the main thread; a cancel stops it.
+func _test_threaded() -> void:
+	var fake := FakeGoogle.new()
+	var ex := FakeExtractor.new()
+	var g := _gemini(fake, ex)
+	g.threaded = true
+	var done := {}
+	var main_thread := OS.get_thread_caller_id()
+	var on_main := [true]
+	g.progress.connect(func(_id: int, _s: String, _f: float) -> void:
+		on_main[0] = on_main[0] and OS.get_thread_caller_id() == main_thread)
+	g.finished.connect(func(_id: int, r: Dictionary) -> void: done["r"] = r)
+	g.prepare({"lines": _lines(70 * 60), "media_path": "/films/larkspur.mkv", "duration": 4200.0})
+	for i in 600:
+		g.poll()
+		if done.has("r"):
+			break
+		await process_frame
+	_check("threaded: finished ok", done.has("r") and bool(done["r"]["ok"]) and not g.busy())
+	_check("threaded: signals on the main thread", on_main[0])
+	var fake2 := FakeGoogle.new()
+	var g2 := _gemini(fake2, FakeExtractor.new())
+	g2.threaded = true
+	var done2 := {}
+	g2.finished.connect(func(_id: int, r: Dictionary) -> void: done2["r"] = r)
+	var id: int = g2.prepare({"lines": _lines(70 * 60), "media_path": "/films/larkspur.mkv", "duration": 4200.0})
+	g2.cancel(id)
+	for i in 600:
+		g2.poll()
+		if done2.has("r"):
+			break
+		await process_frame
+	_check("threaded: a cancel ends it as cancelled, uploads deleted (%s)" % [done2.get("r", {}).get("error")],
+			done2.has("r") and done2["r"]["error"] == "cancelled" and fake2.deletes == fake2.uploads)
+	var g3 := _gemini(FakeGoogle.new(), FakeExtractor.new())
+	g3.threaded = true
+	g3.prepare({"lines": _lines(70 * 60), "media_path": "/films/larkspur.mkv", "duration": 4200.0})
+	g3.shutdown()
+	_check("threaded: shutdown joins the worker", not g3.busy())
+
+
 # --- The store -------------------------------------------------------------------------------------------------------------
 
 func _test_store() -> void:
@@ -519,7 +578,8 @@ func _test_store() -> void:
 	var lines := _lines(600)
 	var lumps := Prepare.plan_lumps(lines, 600.0)
 	var res := {0: {"index": 0, "status": "prepared", "speakers": [{"id": "s1", "name": "Gerald", "description": "x",
-		"note": ""}], "lines": {"1": [{"speaker": "s1", "text": "Hello"}]}, "events": []}}
+		"note": ""}], "lines": {"1": [{"speaker": "s1", "text": "Hello"}, {"speaker": "s1", "text": "you", "added": true}],
+		"2": []}, "events": [{"line": 2, "at": "with", "type": "caption", "size": "none", "text": "CLOSED"}]}}
 	var script := Prepare.assemble(lines, lumps, res, {"model": "gemini-4-neon", "provider": "google"})
 	var meta := {"show_key": "larkspur arms", "show_title": "The Larkspur Arms", "title": "", "series": 1,
 		"episode": 2}
@@ -528,6 +588,10 @@ func _test_store() -> void:
 	_check("store: read back with its lines, speakers and model", (back["lines"] as Array).size() == lines.size()
 			and back["speakers"][0]["name"] == "Gerald" and back["model"] == "gemini-4-neon"
 			and int(back["format"]) == Store.FORMAT)
+	_check("store: added words marked, a not-speech line labelled with no parts, an untouched line not labelled",
+			bool(back["lines"][0]["parts"][1]["added"]) and not back["lines"][0]["parts"][0].has("added")
+			and bool(back["lines"][1]["labelled"]) and (back["lines"][1]["parts"] as Array).is_empty()
+			and not bool(back["lines"][2]["labelled"]))
 	_check("store: no temporary file left", not FileAccess.file_exists(Store.path_for(store.dir, "e100-abc") + ".tmp"))
 	var cues: Array = lines.map(func(l: Dictionary) -> Dictionary: return {"text": l["text"]})
 	_check("store: found by its own key", store.find("e100-abc", meta, cues).get("reencode") == false)
@@ -561,7 +625,8 @@ const SRT := "1\n00:00:01,000 --> 00:00:03,000\nRight, who's been at the bitter?
 		+ "2\n00:00:04,000 --> 00:00:06,000\nNot me. - Nobody asked.\n\n" \
 		+ "3\n00:00:08,000 --> 00:00:09,000\nSign here.\n\n" \
 		+ "4\n00:00:20,000 --> 00:00:22,000\nLater that day.\n\n" \
-		+ "5\n00:00:30,000 --> 00:00:31,000\nGoodnight.\n"
+		+ "5\n00:00:30,000 --> 00:00:31,000\nGoodnight.\n\n" \
+		+ "6\n00:00:40,000 --> 00:00:41,000\n[LAUGHTER]\n"
 
 
 func _test_subtitles() -> void:
@@ -581,12 +646,14 @@ func _test_subtitles() -> void:
 		{"n": 3, "start": 8.0, "end": 9.0, "original": "Sign here.", "lump": 0, "parts": []},
 		{"n": 4, "start": 20.0, "end": 22.0, "original": "Later that day.", "lump": 1,
 			"parts": [{"speaker": "s1", "text": "Later that day, then."}]},
-		{"n": 5, "start": 30.0, "end": 31.0, "original": "Goodnight.", "lump": 1,
-			"parts": [{"speaker": "s1", "text": "Goodnight."}]}],
+		{"n": 5, "start": 30.0, "end": 31.0, "original": "Goodnight.", "lump": 1, "labelled": true,
+			"parts": [{"speaker": "s1", "text": "Goodnight."}, {"speaker": "s2", "text": "Night, guv.", "added": true}]},
+		{"n": 6, "start": 40.0, "end": 41.0, "original": "[LAUGHTER]", "lump": 1, "labelled": true, "parts": []}],
 		"events": [{"line": 2, "at": "after", "type": "laughter", "size": "big", "text": ""},
 		{"line": 2, "at": "with", "type": "overlapping_speech", "size": "none", "text": "both at once"},
 		{"line": 3, "at": "after", "type": "music_start", "size": "none", "text": "a brass sting"},
-		{"line": 4, "at": "after", "type": "applause", "size": "medium", "text": "the studio audience"}]}
+		{"line": 4, "at": "after", "type": "applause", "size": "medium", "text": "the studio audience"},
+		{"line": 6, "at": "with", "type": "laughter", "size": "medium", "text": ""}]}
 	_check("subtitles: a script of another length is refused", not subs.apply_script({"lines": [{"n": 1}]})
 			and not subs.prepared)
 	_check("subtitles: the script applies", subs.apply_script(script) and subs.prepared)
@@ -600,7 +667,8 @@ func _test_subtitles() -> void:
 		"[00:00:20.0] " + Subtitles.LUMP_NOTE,
 		"[00:00:20.0] Gerald: Later that day, then.",
 		"[00:00:22.0] (medium applause)",
-		"[00:00:30.0] Gerald: Goodnight."]))
+		"[00:00:30.0] Gerald: Goodnight. / delivery man: Night, guv.",
+		"[00:00:40.0] (medium laugh)"]))
 	var got := subs.chunk(0.0, 100.0)
 	_check("subtitles: names, splits, events and the lump note in chunk()\n" + got, got == want)
 	_check("subtitles: a chunk's events go with its lines only", subs.chunk(0.0, 5.0).split("\n").size() == 4)

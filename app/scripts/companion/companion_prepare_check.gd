@@ -11,7 +11,9 @@ extends RefCounted
 ##   const Check := preload("res://scripts/companion/companion_prepare_check.gd")
 ##   Check.schema() -> Dictionary        the JSON schema sent as the response format (JSON Schema subset)
 ##   Check.check(answer, asked, known_ids, cut := false) -> {
-##       lines: {n: [{speaker, text}]}, failing: [n] (missing, duplicated, unknown speaker, empty text),
+##       lines: {n: [{speaker, text, added?}]} (added: speech the subtitles missed, put on this line; a line that is
+##       not speech, such as "[LAUGHTER]" or on-screen text, has no parts and must have an event),
+##       failing: [n] (missing, duplicated, unknown speaker, empty text, no parts and no event, only added words),
 ##       new_speakers: [{id, name, description, note}], events: [{line, at: "after"|"with", type, size, text}]
 ##       (from each line's own "events", so a cut answer keeps the events of the lines it kept),
 ##       extra: int (line numbers not asked for, ignored), problems: [String], parsed: bool}
@@ -25,8 +27,9 @@ extends RefCounted
 ##   EVENT_TYPES, SIZES, MAX_TEXT
 
 ## What can be heard besides the dialogue, as the model must name it.
+## "caption": on-screen text that a subtitle line gives (a sign, a title card), not speech.
 const EVENT_TYPES: Array[String] = ["laughter", "applause", "gasp", "overlapping_speech", "music_start", "music_end",
-	"music_sting", "sound_effect"]
+	"music_sting", "sound_effect", "caption"]
 ## How big a laugh (or applause, or a gasp) is; "none" where it does not apply.
 const SIZES: Array[String] = ["small", "medium", "big", "none"]
 ## A corrected line longer than this is cut (a model that ran on would fill the prompt with it).
@@ -51,10 +54,12 @@ static func schema() -> Dictionary:
 					"required": ["id", "name", "description", "note"]}},
 			"lines": {"type": "array", "items": {"type": "object", "properties": {
 				"n": {"type": "integer", "description": "The line number as given"},
-				"parts": {"type": "array", "items": {"type": "object", "properties": {
+				"parts": {"type": "array", "description": "Empty when the line is not speech (then it has an event)",
+					"items": {"type": "object", "properties": {
 					"s": {"type": "string", "description": "Speaker id"},
-					"t": {"type": "string", "description": "What was actually said"}},
-					"required": ["s", "t"]}},
+					"t": {"type": "string", "description": "What was actually said"},
+					"added": {"type": "boolean", "description": "Speech the subtitles missed, added to this line"}},
+					"required": ["s", "t", "added"]}},
 				"events": {"type": "array", "description": "What is heard with or after this line; often none",
 					"items": {"type": "object", "properties": {
 						"at": {"type": "string", "enum": ["with", "after"]},
@@ -122,6 +127,10 @@ static func check(answer: Variant, asked: Array, known_ids: Array, cut := false)
 		seen[n] = true
 		var parts: Array = []
 		var why := ""
+		var heard := 0
+		for e: Variant in _array(l.get("events")):
+			if e is Dictionary and str(e.get("type", "")) in EVENT_TYPES:
+				heard += 1
 		for p: Variant in _array(l.get("parts")):
 			if not (p is Dictionary):
 				why = "line %d has a part that is not an object" % n
@@ -134,9 +143,15 @@ static func check(answer: Variant, asked: Array, known_ids: Array, cut := false)
 			if text == "":
 				why = "line %d came back with no words" % n
 				break
-			parts.append({"speaker": sid, "text": text.left(MAX_TEXT)})
-		if why == "" and parts.is_empty():
-			why = "line %d has no parts" % n
+			var part := {"speaker": sid, "text": text.left(MAX_TEXT)}
+			if bool(p.get("added", false)):
+				part["added"] = true
+			parts.append(part)
+		# A line that is not speech ([LAUGHTER], a caption) has no parts, and then must say what it is as an event.
+		if why == "" and parts.is_empty() and heard == 0:
+			why = "line %d has no parts and no event" % n
+		elif why == "" and heard == 0 and parts.all(func(q: Dictionary) -> bool: return q.has("added")):
+			why = "line %d has only added words, none of its own" % n
 		if why != "":
 			bad[n] = why
 			continue
@@ -322,6 +337,8 @@ static func event_text(e: Dictionary) -> String:
 			t = "music sting"
 		"sound_effect":
 			t = "sound"
+		"caption":
+			t = "on screen"
 		_:
 			t = "heard"
 	return "(%s%s)" % [t, ": " + text if text != "" and not str(e.get("type", "")) in ["laughter", "applause"]

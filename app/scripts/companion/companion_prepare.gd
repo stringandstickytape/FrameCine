@@ -25,6 +25,8 @@ extends RefCounted
 ##       lumps (optional: a plan_lumps() result to use as it is)}
 ##   p.poll()                     every frame on the main thread: signals come from here
 ##   p.cancel(id)                 stops at the next step; the upload is deleted, the temporary audio too
+##   p.busy() -> bool             a pass is in flight: keep the object alive and keep polling it until false
+##   p.shutdown()                 quitting: everything cancelled and joined, no signals
 ##   p.progress_info(id) -> {stage, fraction, lump (1-based), lumps}
 ##   signal progress(id, stage, fraction)  stage: "extracting" | "uploading" | "listening" | "checking"
 ##   signal lump_done(id, lump)            one lump finished (prepared, blocked or fallback): cache it
@@ -106,6 +108,22 @@ func prepare(request: Dictionary) -> int:
 		job.thread = Thread.new()
 		job.thread.start(_run.bind(job))
 	return id
+
+
+## Quitting: every pass cancelled and its worker joined (each stops at its next check: a network read, ffmpeg's
+## pipe), with no signals.
+func shutdown() -> void:
+	for id: int in _jobs.keys():
+		var job: Job = _jobs[id]
+		job.cancelled = true
+		if job.thread != null and job.thread.is_started():
+			job.thread.wait_to_finish()
+	_jobs.clear()
+
+
+## A pass is still in flight (its worker not yet joined by poll()): keep the object and keep polling it.
+func busy() -> bool:
+	return not _jobs.is_empty()
 
 
 func cancel(id: int) -> void:
@@ -495,8 +513,10 @@ static func ask_text(ask: Dictionary) -> String:
 
 
 ## The prepared script, for the store and companion_subtitles.gd: {version, made, provider, model, effort, speakers,
-## lumps: [{index, from, to, first, last, status, block}], lines: [{n, start, end, original, parts, lump}], events:
-## [{line, at, type, size, text}], complete}. A line with no parts is shown as its original text.
+## lumps: [{index, from, to, first, last, status, block}], lines: [{n, start, end, original, parts: [{speaker, text,
+## added (only when true: speech the subtitles missed)}], labelled (the pass answered for it), lump}], events: [{line,
+## at, type, size, text}], complete}. A line not labelled is shown as its original text; a labelled one with no
+## parts is not speech (its event says what it is).
 static func assemble(lines: Array, lumps: Array, results: Dictionary, meta: Dictionary) -> Dictionary:
 	var speakers: Array = []
 	var out_lines: Array = []
@@ -533,9 +553,12 @@ static func assemble(lines: Array, lumps: Array, results: Dictionary, meta: Dict
 				lump_i = int(row["index"])
 		var parts: Array = []
 		for p: Dictionary in of_n.get(n, []):
-			parts.append({"speaker": str(p["speaker"]), "text": str(p["text"])})
+			var part := {"speaker": str(p["speaker"]), "text": str(p["text"])}
+			if bool(p.get("added", false)):
+				part["added"] = true
+			parts.append(part)
 		out_lines.append({"n": n, "start": float(l["start"]), "end": float(l["end"]), "original": str(l["text"]),
-			"parts": parts, "lump": lump_i})
+			"parts": parts, "labelled": of_n.has(n), "lump": lump_i})
 	var rec := Check.reconcile(speakers, out_lines)
 	# Only speakers that say something.
 	var used := {}

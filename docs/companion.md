@@ -211,6 +211,12 @@ commands: no objects, no files, no network.
 - **Off.** `off(reason)`: the session's own notice shows, the session stops and is wrapped up; `enabled` stays, and
   the next programme tries again, except after `auth`: until another key is set (the key store's `describe()`
   changes), each programme shows the refusal and does not start.
+- **The preparation pass** (`[companion] prepare`, off by default; `docs/companion-prepare.md`): before the film
+  starts, a model that listens to the programme's audio turns the subtitles into a script (speakers, the real words,
+  what is heard). The film is held while it runs, with Start and Skip; the session then gets the prepared script.
+  **With it on, the programme's audio and subtitles are sent to the chosen provider (Google by default) before it
+  plays.** Google's Files API documentation says uploaded files are deleted automatically after 48 hours; the app
+  deletes each upload as soon as its calls are done. Off (or the companion off), none of it runs.
 - **Usage.** `usage()` is this month's ledger per provider (`claude` counts as `anthropic`): calls, lookups, tokens,
   estimated cost, and the share of the credit. When `unpriced_calls` > 0 (a model the ledger has no prices for) the
   display says the estimate is incomplete.

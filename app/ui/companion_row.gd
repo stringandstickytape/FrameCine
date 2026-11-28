@@ -21,7 +21,8 @@ const DISPLAY_WORDS := ["A panel beside the screen", "Toasts"] # i18n
 const JOB_COMPANION := "Remarks and replies" # i18n
 const JOB_NOTES := "Notes after a programme" # i18n
 const JOB_LOOKUP := "Looking things up" # i18n
-const JOB_WORDS := {"companion": JOB_COMPANION, "notes": JOB_NOTES, "lookup": JOB_LOOKUP}
+const JOB_PREPARE := "Getting ready: listening first" # i18n
+const JOB_WORDS := {"companion": JOB_COMPANION, "notes": JOB_NOTES, "lookup": JOB_LOOKUP, "prepare": JOB_PREPARE}
 
 var app: Node
 var companion: Node
@@ -30,6 +31,8 @@ var _body: VBoxContainer
 var _status: Label
 var _chattiness: HFlowContainer
 var _whole: Button
+var _prepare: Button
+var _ask_start: Button
 var _display: HFlowContainer
 var _show_panel: Button
 var _jobs_box: VBoxContainer
@@ -73,6 +76,16 @@ func bind(p_app: Node) -> void:
 			companion.set_setting("whole_programme", on))
 	_body.add_child(W.hbox([_whole]))
 	_body.add_child(W.help("It knows what is coming, as you do. Uses more of your credit."))
+	_prepare = W.toggle("Listen to the programme first", func(on: bool) -> void:
+		if companion != null:
+			companion.set_setting("prepare", on))
+	_body.add_child(W.hbox([_prepare]))
+	_body.add_child(W.help("Before the film starts, its sound and subtitles go to Google Gemini, which works out who "
+			+ "says what and what is heard. Once per programme; the film waits until it is ready."))
+	_ask_start = W.toggle("Wait for Start when ready", func(on: bool) -> void:
+		if companion != null:
+			companion.set_setting("ask_before_start", on))
+	_body.add_child(W.hbox([_ask_start]))
 	_display = W.choices(DISPLAY_WORDS, func(i: int) -> void:
 		if companion != null:
 			companion.set_setting("display", companion.DISPLAYS[i]))
@@ -111,6 +124,9 @@ func bind(p_app: Node) -> void:
 	for line: Label in [W.label("Notes can hold personal things you asked the companion to remember.", &"MutedLabel"),
 			W.label("They are kept in plain files on this headset, with logs of what you said to it.", &"MutedLabel"),
 			W.label("Your notes, the subtitles and your questions go to the model provider you chose.", &"MutedLabel"),
+			W.label("With Listen to the programme first on, the programme's sound and subtitles go to Google before "
+					+ "it plays. Google says uploaded files are deleted after 48 hours at most; the app deletes them "
+					+ "as soon as it has the script.", &"MutedLabel"),
 			W.label("Deleting here does not recall what was already sent.", &"MutedLabel")]:
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_body.add_child(line)
@@ -135,6 +151,9 @@ func refresh() -> void:
 		return
 	W.set_choice(_chattiness, companion.CHATTINESS.find(companion.chattiness))
 	W.set_on(_whole, bool(companion.setting("whole_programme")))
+	W.set_on(_prepare, bool(companion.setting("prepare")))
+	W.set_on(_ask_start, bool(companion.setting("ask_before_start")))
+	_ask_start.visible = bool(companion.setting("prepare"))
 	W.set_choice(_display, companion.DISPLAYS.find(companion.display()))
 	_show_panel.visible = companion.display() == "panel" and bool(companion.panel_hidden)
 	_draw_status()
@@ -151,8 +170,11 @@ func _draw_status() -> void:
 	var words := {"idle": tr("Waiting for a programme with subtitles."), "starting": tr("Reading the subtitles..."),
 		"running": tr("Watching with you."), "no_subtitles": tr("No subtitles it can read for this file."),
 		"no_key": tr("No API key for the chosen provider."), "refused": tr("The API key was refused."),
-		"unavailable": tr("The chosen provider isn't in this version."), "stopped": tr("Stopped for this programme.")}
+		"unavailable": tr("The chosen provider isn't in this version."), "stopped": tr("Stopped for this programme."),
+		"preparing": "", "ready_to_start": ""}
 	_status.text = str(words.get(companion.status, ""))
+	if companion.status in ["preparing", "ready_to_start"]:
+		_status.text = companion.gate_text()
 	if companion.whole_programme_pending():
 		_status.text += " " + (tr("It gets the whole script from the next programme.")
 				if bool(companion.setting("whole_programme")) else tr("It stops getting the whole script from the next "
@@ -178,13 +200,14 @@ func _draw_jobs() -> void:
 		var job: Dictionary = companion.jobs.job(j)
 		var provider := str(job["provider"])
 		_jobs_box.add_child(W.caps(JOB_WORDS[j]))
-		var labels: Array = Jobs.PROVIDERS.map(func(p: String) -> String: return Jobs.provider_label(p))
+		var offered: Array = Jobs.providers_for(j)
+		var labels: Array = offered.map(func(p: String) -> String: return Jobs.provider_label(p))
 		var prow := W.choices(labels, func(i: int) -> void:
-			companion.set_setting(job_name + "_provider", Jobs.PROVIDERS[i])
+			companion.set_setting(job_name + "_provider", offered[i])
 			companion.set_setting(job_name + "_model", "")
-			companion.set_setting(job_name + "_effort", "low"))
+			companion.set_setting(job_name + "_effort", Jobs.default_effort(job_name)))
 		W.content(prow)
-		W.set_choice(prow, Jobs.PROVIDERS.find(provider))
+		W.set_choice(prow, offered.find(provider))
 		_jobs_box.add_child(W.hbox([W.label("Provider"), prow]))
 		if not Jobs.implemented(provider, j):
 			_jobs_box.add_child(W.help("Unavailable: this version has no code for this provider here."))
