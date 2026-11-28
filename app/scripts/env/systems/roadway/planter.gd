@@ -81,6 +81,9 @@ func _make_light(n: String) -> DirectionalLight3D:
 	var l := DirectionalLight3D.new()
 	l.name = n
 	l.light_cull_mask = OUTDOOR_LAYER
+	# Never in the cabin's lightmap bake: a light left at its default lends the bake its bounced light, and the
+	# first bake with these three in it lost the graphics device on the headset (2026-11-28).
+	l.light_bake_mode = Light3D.BAKE_DISABLED
 	l.shadow_enabled = false
 	l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	l.light_specular = 0.4
