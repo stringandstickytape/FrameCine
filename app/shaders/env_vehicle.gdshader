@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
+render_mode cull_back, depth_draw_opaque, unshaded;
 
 // The traffic fleet's one material (scripts/env/vehicles/vehicle_library.gd; docs/environments/vehicles.md). Every
 // vehicle and level of detail draws with it, opaque, lit by the scene's own lights; a MultiMesh of one model is one
@@ -20,6 +20,7 @@ render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
 
 global uniform float env_wet;
 #include "res://shaders/env_air.gdshaderinc"
+#include "res://shaders/env_outdoor.gdshaderinc"
 
 // Every lamp's brightness, for the room to temper by day.
 uniform float lamp_gain : hint_range(0.0, 4.0) = 1.0;
@@ -173,10 +174,8 @@ void fragment() {
 	albedo *= 1.0 - wet * (0.28 * porous + 0.12 * low);
 	rough = mix(rough, rough * 0.35, wet);
 	spec = mix(spec, max(spec, 0.65), wet);
-	ALBEDO = albedo;
-	ROUGHNESS = rough;
-	METALLIC = metal;
-	SPECULAR = spec;
-	EMISSION = emit;
-	FOG = env_air(VERTEX);
+	// Lit here, not by engine lights (env_outdoor.gdshaderinc); its lamps on top, and the air mixed in by hand.
+	vec3 lit = env_outdoor_lit(albedo, normalize(NORMAL), normalize(VIEW), VIEW_MATRIX, vec3(0.0), rough, spec, metal);
+	vec4 air = env_air(VERTEX);
+	ALBEDO = mix(lit + emit, air.rgb, air.a);
 }

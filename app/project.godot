@@ -88,6 +88,26 @@ env_air_fog={
 "type": "vec4",
 "value": Vector4(0.6, 0.65, 0.7, 0)
 }
+env_out_sun_dir={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
+env_out_sun={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+env_out_high_dir={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0.7)
+}
+env_out_low_dir={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0.45)
+}
+env_out_fill={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 
 [xr]
 

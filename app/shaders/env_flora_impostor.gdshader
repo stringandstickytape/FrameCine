@@ -11,12 +11,13 @@
 //           +Z side always faces the eye
 // INSTANCE_CUSTOM as env_flora.gdshader: r seed, g brightness offset, b season offset (years), a fade (0 drawn).
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
+render_mode cull_disabled, unshaded;
 
 global uniform vec4 flora_wind;
 global uniform float flora_season;
 global uniform float flora_wet;
 #include "res://shaders/env_air.gdshaderinc"
+#include "res://shaders/env_outdoor.gdshaderinc"
 
 uniform sampler2D albedo_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D normal_atlas : hint_default_black, filter_linear_mipmap, repeat_disable;
@@ -154,15 +155,15 @@ void fragment() {
 		albedo = mix(albedo, a * (lum / max(dot(a, vec3(0.299, 0.587, 0.114)), 0.01)) * 1.15, turn * green);
 	}
 	albedo *= (1.0 + v_custom.g) * mix(1.0, 0.72, flora_wet);
-	ALBEDO = albedo;
 	ALPHA = alpha;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	// Cut out only, no ALPHA_ANTIALIASING_EDGE: that built-in puts a material in the renderer's blended pass
 	// (no depth written, pools drawn in no order of distance), so a near tree's quad hid or was hidden by the
 	// trees behind it on the headset, and every plant paid for blending (2026-11-28).
-	ROUGHNESS = mix(0.9, 0.45, flora_wet);
-	SPECULAR = mix(0.12, 0.45, flora_wet);
-	BACKLIGHT = albedo * translucency;
+	float rough = mix(0.9, 0.45, flora_wet);
+	float spec = mix(0.12, 0.45, flora_wet);
+	vec3 back = albedo * translucency;
+	vec3 nrm = v_back;
 	if (use_normal) {
 		vec4 pn = textureGrad(normal_atlas, auv, dx, dy);
 		vec3 nb = pn.xyz * 2.0 - 1.0;
@@ -170,17 +171,14 @@ void fragment() {
 		// than its mean normal says (the meshes' cards turn every way): darker by its length, so the impostor
 		// keeps the meshes' brightness.
 		float spread = mix(0.55, 1.0, clamp(length(nb), 0.0, 1.0));
-		ALBEDO = albedo * spread;
-		BACKLIGHT = albedo * spread * translucency;
+		albedo *= spread;
+		back = albedo * translucency;
 		if (dot(nb, nb) > 0.01) {
-			NORMAL = normalize(nb.x * v_right + nb.y * v_up + nb.z * v_back);
-		} else {
-			NORMAL = v_back;
+			nrm = normalize(nb.x * v_right + nb.y * v_up + nb.z * v_back);
 		}
-		AO = 1.0 - clamp((pn.a - 0.25) / 0.75, 0.0, 1.0) * ao_strength;
-		AO_LIGHT_AFFECT = 0.0;
-	} else {
-		NORMAL = v_back;
 	}
-	FOG = env_air(VERTEX);
+	// Lit here, not by engine lights (env_outdoor.gdshaderinc), and the air mixed in by hand.
+	vec3 lit = env_outdoor_lit(albedo, normalize(nrm), normalize(VIEW), VIEW_MATRIX, back, rough, spec, 0.0);
+	vec4 air = env_air(VERTEX);
+	ALBEDO = mix(lit, air.rgb, air.a);
 }

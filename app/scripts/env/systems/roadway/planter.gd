@@ -8,11 +8,12 @@ extends Node3D
 ## drawn in both, cross-faded by the library's dithered fade (INSTANCE_CUSTOM.a). Woods' trees ("<id>@wood") give way
 ## to their impostors sooner. The pools are put together on a worker thread (assemble()) and handed to the GPU whole.
 ##
-## Light: the library's shaders are lit by the engine's lights, and this app has none in its rooms. The planter keeps
-## three directional lights in the road world that only the plants and the traffic receive (their visual layer
-## OUTDOOR_LAYER): the sun, and the sky's light as two fills (from high up away from the sun, and low from the other
-## side of the sky, so a side in the shade is not black); roadway.gd sets them from its one light model, with the fog
-## (shaders/env_air.gdshaderinc), the wind, the season and the wet. The street lamps' light (baked into the road's
+## Light: the library's shaders light themselves (shaders/env_outdoor.gdshaderinc) from global uniforms the planter
+## sets in set_light(): the sun, and the sky's light as two fills (from high up away from the sun, and low from the
+## other side of the sky, so a side in the shade is not black). No engine lights: three directional ones cost about
+## 3.5 ms of GPU a frame on the headset (2026-11-28). roadway.gd gives the values from its one light model, with
+## the fog (shaders/env_air.gdshaderinc), the wind, the season and the wet. The street lamps' light (baked into the
+## road's
 ## and the land's vertices) reaches the plants through their brightness: each plant carries the lamps' light where it
 ## stands (chunk_builder.gd pack_plan(), in the custom colour's alpha until it is drawn) and, while the lamps are on,
 ## the fills are raised to a lit verge's level and each plant is made as bright as its own light says (lamp_scale).
@@ -36,7 +37,7 @@ const DETAIL := {
 	"high": {"density": 1.3, "reach": 1.3, "low_reach": 1.2},
 }
 ## A new assembly when the car has gone this far since the last one (metres), or a chunk came or went.
-const MOVE_M := 5.0
+const MOVE_M := 15.0
 ## A lit verge's street light, as a plant's own lamp light reads (chunk_builder.gd _lamp_light()).
 const LAMP_REF := 0.55
 ## The cross-fade across a level's far end: this share of the distance.
@@ -50,9 +51,6 @@ var _chunks := {}
 ## "id|lod" -> MultiMeshInstance3D
 var _pools := {}
 var _pool_root: Node3D
-var _sun: DirectionalLight3D
-var _sky: DirectionalLight3D
-var _sky_low: DirectionalLight3D
 ## The street lamps' part in the plants' light: [the sky's share of the fills, the lamps' per unit of a plant's own
 ## light]; [1, 0] by day.
 var _lamp := Vector2(1.0, 0.0)
@@ -71,24 +69,7 @@ func setup(p_detail: String) -> void:
 	_pool_root = Node3D.new()
 	_pool_root.name = "Pools"
 	add_child(_pool_root)
-	_sun = _make_light("OutdoorSun")
-	_sky = _make_light("OutdoorSky")
-	_sky_low = _make_light("OutdoorSkyLow")
 	set_detail(p_detail)
-
-
-func _make_light(n: String) -> DirectionalLight3D:
-	var l := DirectionalLight3D.new()
-	l.name = n
-	l.light_cull_mask = OUTDOOR_LAYER
-	# Never in the cabin's lightmap bake: a light left at its default lends the bake its bounced light, and the
-	# first bake with these three in it lost the graphics device on the headset (2026-11-28).
-	l.light_bake_mode = Light3D.BAKE_DISABLED
-	l.shadow_enabled = false
-	l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
-	l.light_specular = 0.4
-	add_child(l)
-	return l
 
 
 ## The levels each plant is drawn at with a detail, from the library's own distances.
@@ -318,7 +299,11 @@ static func assemble(job: Dictionary) -> Dictionary:
 					box = wb if not has_box else box.merge(wb)
 					has_box = true
 		if not buf.is_empty():
-			pools[pk] = [buf, buf.size() / 16, box]
+			# Padded to a round capacity: the pool's storage then changes size only when a plant's count crosses a
+			# power of two, not at every assembly (see _apply()).
+			var count := buf.size() / 16
+			buf.resize(maxi(64, nearest_po2(count)) * 16)
+			pools[pk] = [buf, count, box]
 	return {"rebase": job["rebase"], "pools": pools, "ms": (Time.get_ticks_usec() - t0) / 1000.0}
 
 
@@ -335,7 +320,7 @@ func _apply(r: Dictionary) -> void:
 	for pk: String in _pools:
 		if not pools.has(pk):
 			var mmi: MultiMeshInstance3D = _pools[pk]
-			mmi.multimesh.instance_count = 0
+			mmi.multimesh.visible_instance_count = 0
 			mmi.visible = false
 			mmi.set_meta("instances", 0)
 	for pk: String in pools:
@@ -346,8 +331,15 @@ func _apply(r: Dictionary) -> void:
 				continue
 		var e: Array = pools[pk]
 		var mm := mmi.multimesh
-		mm.instance_count = int(e[1])
-		mm.buffer = e[0]
+		# The storage is made anew only when the capacity changes: setting instance_count at every assembly (six a
+		# second at 70 mph) held the headset at half its frame rate while the car moved (measured 2026-11-28: 72
+		# frames a second standing still, 36 moving, the same picture).
+		var buf: PackedFloat32Array = e[0]
+		var capacity := buf.size() / 16
+		if mm.instance_count != capacity:
+			mm.instance_count = capacity
+		mm.buffer = buf
+		mm.visible_instance_count = int(e[1])
 		var box: AABB = e[2]
 		mm.custom_aabb = box.grow(mmi.get_meta("radius", 20.0))
 		mmi.visible = true
@@ -383,33 +375,39 @@ func _make_pool(pk: String) -> MultiMeshInstance3D:
 	return mmi
 
 
-## The two outdoor lights: the sun (towards it, absolute frame; it is a child of the road world, which turns with the
-## car, so it stays put in the sky) and the sky's light from above. Colours sRGB, energies as roadway.gd's light model.
+## The outdoor light, to the shaders: the sun (towards it, in the road world's absolute frame) and the sky's light as
+## two fills. Colours sRGB, energies as roadway.gd's light model.
 ## lamps: the street lamps' light where they are on (the land shader's rw_lamps times its 1.15), 0 by day.
 func set_light(sun_dir_abs: Vector3, sun_colour: Color, sun_energy: float, sky_colour: Color, sky_energy: float,
 		lamps := 0.0) -> void:
-	if _sun == null:
+	if not is_inside_tree():
 		return
 	var d := sun_dir_abs.normalized()
-	_sun.basis = Basis.looking_at(-d, Vector3.UP if absf(d.y) < 0.99 else Vector3.BACK)
-	_sun.light_color = sun_colour
-	_sun.light_energy = sun_energy
-	_sun.visible = sun_energy > 0.001
 	# The sky's two fills: high up from the side away from the sun, and low from the other side of the sky.
 	var away := Vector3(-d.x, 0.0, -d.z)
 	away = away.normalized() if away.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
 	var high := (Vector3.UP * 0.85 + away * 0.5).normalized()
 	var low := (Vector3.UP * 0.3 - away * 0.95).normalized()
-	_sky.basis = Basis.looking_at(-high, away.cross(Vector3.UP) if absf(high.y) < 0.99 else Vector3.BACK)
-	_sky_low.basis = Basis.looking_at(-low, Vector3.UP)
 	# Under lit street lamps the fills rise to a lit verge's level; each plant is then dimmed or kept by its own light.
 	var fill := sky_energy + lamps * LAMP_REF
 	_lamp = Vector2(sky_energy / maxf(fill, 0.0001), lamps / maxf(fill, 0.0001))
 	var lamp_share: float = clampf(lamps * LAMP_REF / maxf(fill, 0.0001), 0.0, 1.0)
-	_sky.light_color = sky_colour.lerp(Color(1.0, 0.82, 0.55), lamp_share * 0.6)
-	_sky.light_energy = fill * 0.7
-	_sky_low.light_color = _sky.light_color
-	_sky_low.light_energy = fill * 0.45
+	var fill_lin := sky_colour.lerp(Color(1.0, 0.82, 0.55), lamp_share * 0.6).srgb_to_linear()
+	var sun_lin := sun_colour.srgb_to_linear()
+	# The shaders light themselves from these (shaders/env_outdoor.gdshaderinc): directions in the scene's own space
+	# (this node turns with the road world, the sun does not).
+	var turn := global_transform.basis.orthonormalized()
+	var ds := turn * d
+	var dh := turn * high
+	var dl := turn * low
+	var e_sun := sun_energy if sun_energy > 0.001 else 0.0
+	RenderingServer.global_shader_parameter_set("env_out_sun_dir", Vector4(ds.x, ds.y, ds.z, 0.0))
+	RenderingServer.global_shader_parameter_set("env_out_sun",
+			Vector4(sun_lin.r * e_sun, sun_lin.g * e_sun, sun_lin.b * e_sun, 0.0))
+	RenderingServer.global_shader_parameter_set("env_out_high_dir", Vector4(dh.x, dh.y, dh.z, 0.7))
+	RenderingServer.global_shader_parameter_set("env_out_low_dir", Vector4(dl.x, dl.y, dl.z, 0.45))
+	RenderingServer.global_shader_parameter_set("env_out_fill",
+			Vector4(fill_lin.r * fill, fill_lin.g * fill, fill_lin.b * fill, 0.0))
 	if absf(_lamp.y - float(get_meta("lamp_sent", -1.0))) > 0.02:
 		set_meta("lamp_sent", _lamp.y)
 		_dirty = true
@@ -419,7 +417,7 @@ func draws() -> int:
 	var n := 0
 	for pk: String in _pools:
 		var mmi: MultiMeshInstance3D = _pools[pk]
-		if mmi.visible and mmi.multimesh.instance_count > 0:
+		if mmi.visible and int(mmi.get_meta("instances", 0)) > 0:
 			n += mmi.multimesh.mesh.get_surface_count()
 	return n
 
@@ -428,9 +426,9 @@ func triangles() -> int:
 	var n := 0
 	for pk: String in _pools:
 		var mmi: MultiMeshInstance3D = _pools[pk]
-		if mmi.visible and mmi.multimesh.instance_count > 0:
+		if mmi.visible and int(mmi.get_meta("instances", 0)) > 0:
 			n += FloraLibrary.triangles(str(mmi.get_meta("flora_id")), int(mmi.get_meta("lod"))) \
-					* mmi.multimesh.instance_count
+					* int(mmi.get_meta("instances", 0))
 	return n
 
 
@@ -439,7 +437,7 @@ func instances() -> int:
 	for pk: String in _pools:
 		var mmi: MultiMeshInstance3D = _pools[pk]
 		if mmi.visible:
-			n += mmi.multimesh.instance_count
+			n += int(mmi.get_meta("instances", 0))
 	return n
 
 
@@ -447,7 +445,7 @@ func pools() -> Dictionary:
 	var out := {}
 	for pk: String in _pools:
 		var mmi: MultiMeshInstance3D = _pools[pk]
-		out[pk] = [str(mmi.get_meta("flora_id")), int(mmi.get_meta("lod")), mmi.multimesh.instance_count if mmi.visible
+		out[pk] = [str(mmi.get_meta("flora_id")), int(mmi.get_meta("lod")), int(mmi.get_meta("instances", 0)) if mmi.visible
 				else 0]
 	return out
 

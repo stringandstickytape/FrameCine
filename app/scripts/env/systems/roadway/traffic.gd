@@ -67,6 +67,7 @@ class Veh:
 	var exit_nose := INF     # a way off it will take (its nose's chainage), INF none
 	var slip := 0            # 0 the main road, 1 leaving (on a way off), 2 joining (on a way on)
 	var nose := 0.0          # the slip road's nose (chainage) while on one
+	var acc := 0.0           # its acceleration as last worked out (m/s2)
 	var brake := 0.0
 	var think := 0.0
 	var pushed := false      # close ahead of the car: it does not brake this step
@@ -90,6 +91,12 @@ var car_s := 0.0
 var _vehicles: Array = []
 var _rng := RandomNumberGenerator.new()
 var _spawn_timer := 0.0
+## step(): the fleet's decisions are shared over this many calls, unless a call's time is WHOLE_STEP_S or more.
+const SLICES := 6
+const WHOLE_STEP_S := 0.03
+var _slice := 0
+var _lanes := {}
+var _cycle_dt := 0.0
 var _next_id := 1
 ## The trains by "cls|variant": {parts, z_c (the middle in the lead's model space), length, width, speed [lo, hi]}.
 var _trains := {}
@@ -307,12 +314,61 @@ func _lane_end(v: Veh) -> float:
 # --- Stepping -----------------------------------------------------------------------------------------------------------
 
 ## The road moves on by sim_dt of the car's time; the car is at car_s now.
+##
+## Every vehicle moves on every call. What it decides (its acceleration from the vehicle ahead, lane changes, who
+## comes and goes) is worked out for a share of the fleet at a time when the calls come at a frame's pace: the
+## whole fleet at once took 9 ms of the headset's 13.9 ms frame (212 vehicles, measured 2026-11-28) and held the
+## room at
+## half its frame rate. A long step (a test's, a hitch's) still works the whole fleet out at once.
 func step(sim_dt: float, p_car_s: float) -> void:
 	car_s = p_car_s
 	if sim_dt <= 0.0:
 		return
 	var dt := minf(sim_dt, 0.25)
-	# Lanes: per carriageway and lane the vehicles in order along their travel.
+	var whole := dt >= WHOLE_STEP_S
+	if whole:
+		_slice = 0
+	if _slice == 0 or _lanes.is_empty():
+		_lanes = _lanes_now()
+		_mark_pushed()
+	var lanes := _lanes
+	_cycle_dt += dt
+	for v: Veh in _vehicles:
+		if whole or v.id % SLICES == _slice:
+			v.acc = _acceleration(v, lanes)
+			v.brake = clampf(-v.acc / 2.0, 0.0, 1.0)
+		v.v = maxf(v.v + v.acc * dt, 0.0)
+		v.s += float(-v.side) * v.v * dt
+		v.odo = fposmod(v.odo + v.v * dt, 4096.0)
+		if v.lc < 1.0:
+			v.lc = minf(v.lc + dt / LANE_CHANGE_S, 1.0)
+		elif v.merging:
+			v.merging = false
+		if v.signal_lane >= 0:
+			v.signal_t += dt
+	if not whole:
+		_slice = (_slice + 1) % SLICES
+		if _slice != 0:
+			return
+	var cdt := _cycle_dt
+	_cycle_dt = 0.0
+	_keep_car_lane_clear(lanes)
+	# Decisions, now and then.
+	for v: Veh in _vehicles:
+		v.think -= cdt
+		if v.think <= 0.0:
+			v.think = 1.0 + _rng.randf() * 0.6
+			_decide(v, lanes)
+	_spawn_timer -= cdt
+	if _spawn_timer <= 0.0:
+		_spawn_timer = 0.5
+		_cull_and_spawn()
+	# Lanes changed, vehicles came and went: the next call sorts them anew.
+	_lanes = {}
+
+
+## Per carriageway and lane the vehicles in order along their travel.
+func _lanes_now() -> Dictionary:
 	var lanes := {}
 	for v: Veh in _vehicles:
 		var key := v.side * 100 + v.lane + (50 if v.slip != 0 else 0)
@@ -329,57 +385,37 @@ func step(sim_dt: float, p_car_s: float) -> void:
 		var list: Array = lanes[key]
 		var d := 1.0 if key < 0 else -1.0
 		list.sort_custom(func(a: Veh, b: Veh) -> bool: return a.s * d < b.s * d)
-	_mark_pushed()
-	# Accelerations.
-	for v: Veh in _vehicles:
-		var d := float(-v.side)
-		var lead := _leader(v, lanes, v.lane)
-		var acc := _idm(v, lead[0], lead[1])
-		if v.lc < 1.0 and v.from_lane != v.lane:
-			var lead2 := _leader(v, lanes, v.from_lane)
-			acc = minf(acc, _idm(v, lead2[0], lead2[1]))
-		if v.slip == 0:
-			# The end of its lane ahead is a stopped vehicle to it (it waits there for a gap to move over).
-			var end := _lane_end(v)
-			if end != INF:
-				acc = minf(acc, _idm(v, end - v.length * 0.5, 0.0))
-		elif v.slip == 1:
-			# Leaving: down to the slip road's speed, to a stop at its give-way line.
-			var q := _slip_q(v)
-			var to_line := XS.SLIP_END - 4.0 - q
-			if q > -60.0:
-				var want := clampf(to_line * 0.3, 0.0, 22.0)
-				acc = minf(acc, (want - v.v) * 0.8)
-			acc = minf(acc, _idm(v, to_line + 0.5, 0.0))
-		elif v.slip == 2:
-			# Joining: no further than the auxiliary lane's end without a gap to go into.
-			var to_end := _slip_q(v) + XS.AUX_LEN - 35.0
-			acc = minf(acc, (clampf(to_end * 0.3, 0.0, 30.0) - v.v) * 0.8)
-			acc = minf(acc, _idm(v, to_end + 0.5, 0.0))
-		if v.pushed:
-			acc = maxf(acc, 0.0)
-		acc = clampf(acc, -8.0, ACC * 1.5)
-		v.brake = clampf(-acc / 2.0, 0.0, 1.0)
-		v.v = maxf(v.v + acc * dt, 0.0)
-		v.s += d * v.v * dt
-		v.odo = fposmod(v.odo + v.v * dt, 4096.0)
-		if v.lc < 1.0:
-			v.lc = minf(v.lc + dt / LANE_CHANGE_S, 1.0)
-		elif v.merging:
-			v.merging = false
-		if v.signal_lane >= 0:
-			v.signal_t += dt
-	_keep_car_lane_clear(lanes)
-	# Decisions, now and then.
-	for v: Veh in _vehicles:
-		v.think -= dt
-		if v.think <= 0.0:
-			v.think = 1.0 + _rng.randf() * 0.6
-			_decide(v, lanes)
-	_spawn_timer -= dt
-	if _spawn_timer <= 0.0:
-		_spawn_timer = 0.5
-		_cull_and_spawn()
+	return lanes
+
+
+## What a vehicle does about what is ahead of it (m/s2).
+func _acceleration(v: Veh, lanes: Dictionary) -> float:
+	var lead := _leader(v, lanes, v.lane)
+	var acc := _idm(v, lead[0], lead[1])
+	if v.lc < 1.0 and v.from_lane != v.lane:
+		var lead2 := _leader(v, lanes, v.from_lane)
+		acc = minf(acc, _idm(v, lead2[0], lead2[1]))
+	if v.slip == 0:
+		# The end of its lane ahead is a stopped vehicle to it (it waits there for a gap to move over).
+		var end := _lane_end(v)
+		if end != INF:
+			acc = minf(acc, _idm(v, end - v.length * 0.5, 0.0))
+	elif v.slip == 1:
+		# Leaving: down to the slip road's speed, to a stop at its give-way line.
+		var q := _slip_q(v)
+		var to_line := XS.SLIP_END - 4.0 - q
+		if q > -60.0:
+			var want := clampf(to_line * 0.3, 0.0, 22.0)
+			acc = minf(acc, (want - v.v) * 0.8)
+		acc = minf(acc, _idm(v, to_line + 0.5, 0.0))
+	elif v.slip == 2:
+		# Joining: no further than the auxiliary lane's end without a gap to go into.
+		var to_end := _slip_q(v) + XS.AUX_LEN - 35.0
+		acc = minf(acc, (clampf(to_end * 0.3, 0.0, 30.0) - v.v) * 0.8)
+		acc = minf(acc, _idm(v, to_end + 0.5, 0.0))
+	if v.pushed:
+		acc = maxf(acc, 0.0)
+	return clampf(acc, -8.0, ACC * 1.5)
 
 
 ## The vehicle ahead in a lane: [gap (m, bumper to bumper), its speed] (INF, want when none). The viewer's car

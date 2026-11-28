@@ -11,13 +11,14 @@
 // A MeshInstance3D (no custom data) reads zeros: drawn, neutral.
 // Vertex CUSTOM0 (RGBA8, from the exporter): wind weight, canopy occlusion, card random, dead-leaf flag.
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
+render_mode cull_disabled, unshaded;
 //#define FLORA_OPAQUE
 
 global uniform vec4 flora_wind;
 global uniform float flora_season;
 global uniform float flora_wet;
 #include "res://shaders/env_air.gdshaderinc"
+#include "res://shaders/env_outdoor.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool use_texture = true;
@@ -132,20 +133,19 @@ void fragment() {
 	albedo *= 1.0 + v_bright;
 	// Wet: darker and glossier.
 	albedo *= mix(1.0, 0.72, flora_wet);
-	ALBEDO = albedo;
-	ROUGHNESS = mix(0.9, 0.45, flora_wet);
+	float rough = mix(0.9, 0.45, flora_wet);
 	// Little specular: at a card's grazing angles a stronger one mirrors the sky and turns leaves cyan.
-	SPECULAR = mix(0.12, 0.45, flora_wet);
-	AO = 1.0 - v_occlusion * ao_strength;
-	AO_LIGHT_AFFECT = 0.0;
+	float spec = mix(0.12, 0.45, flora_wet);
+	vec3 n = normalize(NORMAL);
+	vec3 back = vec3(0.0);
 	if (!FRONT_FACING) {
-		NORMAL = -NORMAL;
+		n = -n;
 	}
 #ifndef FLORA_OPAQUE
 	if (role != 0) {
 		vec3 up_view = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-		NORMAL = normalize(mix(NORMAL, up_view, normal_up_bias));
-		BACKLIGHT = albedo * translucency;
+		n = normalize(mix(n, up_view, normal_up_bias));
+		back = albedo * translucency;
 	}
 	ALPHA = tex.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
@@ -153,5 +153,8 @@ void fragment() {
 	// (no depth written, pools drawn in no order of distance), so a near tree's quad hid or was hidden by the
 	// trees behind it on the headset, and every plant paid for blending (2026-11-28).
 #endif
-	FOG = env_air(VERTEX);
+	// Lit here, not by engine lights (env_outdoor.gdshaderinc), and the air mixed in by hand.
+	vec3 lit = env_outdoor_lit(albedo, n, normalize(VIEW), VIEW_MATRIX, back, rough, spec, 0.0);
+	vec4 air = env_air(VERTEX);
+	ALBEDO = mix(lit, air.rgb, air.a);
 }
