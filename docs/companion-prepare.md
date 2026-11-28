@@ -141,6 +141,37 @@ used only when its lines match the new file's cues (the same count, 90 % of the 
 under the new key too. The scripts are listed and deleted with the notes (`companion_memory.gd list_files()` kind
 `script`, `delete_file`, `delete_everything()`), never with their text over a command.
 
+## Beside the video
+
+The store lives in the app's user data, so a reinstall, a reset of the app's data or "Delete everything" loses it,
+and the listening pass costs money and minutes. So a complete script is also written next to a local video
+(`[companion] script_sidecars`, default true; System, Companion, **Save the script beside the video**, shown with the
+preparation on):
+
+- **The file.** `<video name without extension>.companion.json` in the video's folder: the store's JSON (format
+  version, episode key, the script and the episode's show key, series and number) without the video's path. Written
+  atomically (a `.tmp` beside it, renamed); a folder that cannot be written to is skipped without a word. It is written
+  when a pass completes, and also when a cached script is used and nothing is beside the video yet (scripts made before
+  this existed); a file already there, ours or not, is never overwritten.
+- **Found first.** Before preparing, after the store (this key, then a re-encode's), the worker reads the sidecar: used
+  when its format is known, it is complete and it fits this file (the same episode key with a line for each cue, or,
+  for a re-encode, the store's own subtitle check: the same count and 90 % of the texts equal). It is then copied into
+  the store under this file's key. One that does not parse, is not ours, is incomplete or does not fit is ignored and
+  left alone. Reading happens whatever the setting (it costs nothing and saves a pass); the setting stops writing.
+- **Shares.** A file on a share (`smb://`) has no write path: nothing is written or read there, and the store's copy
+  serves.
+- **Deleting.** The store's copy records the video's path (`source`; it never leaves the headset), so deleting a script
+  (Notes' Delete file, `companion_script_delete`, `companion_notes_file_delete` kind script) and Delete everything
+  remove the sidecar too, when it is ours with the same episode key. The Notes view's row says "A copy is saved
+  beside the video. Delete file removes both." A sidecar whose store copy is gone (after a reinstall) is not known to
+  Delete everything until the programme is played again and the sidecar is copied back into the store.
+- **The library.** It lists only video files (`library_index.gd _videos`, the file browser's `is_media_file`), and the
+  subtitle finders take only `.srt`, `.vtt`, `.ass`, `.ssa`: no exclusion was needed. `test_companion_sidecar.gd`
+  checks the library's views, its playlist, the browser's filter and `director.gd sidecar_files()`.
+- **Commands.** `companion_scripts` gives `sidecar: true|false` per script, never a path.
+
+Tests: `app/tests/test_companion_sidecar.gd`.
+
 ## In the player
 
 `companion.gd`, a fourth job `prepare` (`companion_jobs.gd`; Google only, its own model and thinking level, default
@@ -152,11 +183,13 @@ With the companion and `prepare` on, when a file opens:
 
 ```
  file_opened ─► the film held (paused where it opened: its start or its resume position)
-            ─► subtitles read ─► worker: details, episode key, the store (this key, else a re-encode's)
-            ─► cached and complete: ready at once
+            ─► subtitles read ─► worker: details, episode key, the store (this key, else a re-encode's), else the
+                 script beside the video (below, "Beside the video")
+            ─► cached and complete: ready at once (and written beside the video when nothing is there yet)
             ─► else the preparer (resuming cached lumps): extracting ─► uploading ─► listening ─► checking
                  progress on the panel's line (or toasts), "Getting ready: listening to the programme (part 2 of
-                 3), 40 %"; each lump cached; each call in the ledger (call type "prepare")
+                 3), 40 %"; each lump cached; each call in the ledger (call type "prepare"); complete: also
+                 written beside the video
             ─► ready: "Ready: press Start, or play." ─► Start (the panel's button, companion_start, or play)
                  ask_before_start off: it starts by itself
 ```
@@ -180,8 +213,9 @@ by default) before it plays. Google's Files API page says uploaded files are del
 app deletes each upload as soon as its lump's calls are done, and sends `store: false` with each call. The settings'
 privacy lines say so.
 
-**Commands.** `companion_status` (prepare, ask_before_start, gate, prepared_script, the prepare job and its lists),
-`companion_settings` (prepare, ask_before_start, prepare_provider, prepare_model, prepare_effort, credit_google),
-`companion_start` {start, skip}, `companion_scripts` (key, title, counts, model, date: never the text, as the notes),
+**Commands.** `companion_status` (prepare, ask_before_start, gate, prepared_script, script_sidecars, the prepare job
+and its lists), `companion_settings` (prepare, ask_before_start, script_sidecars, prepare_provider, prepare_model,
+prepare_effort, credit_google), `companion_start` {start, skip}, `companion_scripts` (key, title, counts, model,
+date, sidecar: never the text or a path, as the notes),
 `companion_script_delete` {script} (its episode key), `companion_notes_file_delete` {kind: script}. Rows in
 `docs/dev/assistant-coverage/room-system.md`.
