@@ -117,19 +117,22 @@ func _bands_for(key: String) -> Array:
 	var lods: Array = []
 	match kind:
 		"tree":
-			if wood:
+			# Low and medium: the library's octahedral impostor from the first metre (the owner, 2026-11-28: a tree
+			# is near for a second at motorway speed, and its meshes were most of the room's triangles). High keeps
+			# the meshes near, for comparison on the headset.
+			if detail != "high":
+				lods = []
+			elif wood:
 				lods = [[3, minf(d[3] * 0.5, 60.0)]]
-			elif detail == "high":
-				lods = [[2, d[2]], [3, d[3] * 0.8]]
 			else:
-				lods = [[3, d[3] * 0.7]]
+				lods = [[2, d[2]], [3, d[3] * 0.8]]
 		"hedge":
 			lods = [[1, d[1]], [2, d[2]], [3, d[3]]] if detail == "high" else [[2, d[2]], [3, d[3]]]
 		"shrub", "scrub":
 			lods = [[1, d[1]], [3, d[3]]]
 		_:
 			lods = [[0, d[0]], [1, d[1]], [3, d[3]]] if detail == "high" else [[1, d[1]], [3, d[3]]]
-	if detail == "low":
+	if detail == "low" and not lods.is_empty():
 		lods = [lods[lods.size() - 1]]
 	var out: Array = []
 	for e: Array in lods:
@@ -138,7 +141,8 @@ func _bands_for(key: String) -> Array:
 		var imp_end := d[n]
 		if kind != "tree" and kind != "hedge":
 			imp_end *= float(dt["low_reach"])
-		out.append([n, maxf(imp_end, float(out[out.size() - 1][1]) + 1.0)])
+		var last_end := float(out[out.size() - 1][1]) if not out.is_empty() else 0.0
+		out.append([n, maxf(imp_end, last_end + 1.0)])
 	return out
 
 

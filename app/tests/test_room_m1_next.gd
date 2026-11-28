@@ -431,14 +431,17 @@ func _settings(room: Node3D, rw: Node) -> void:
 		room.host.step(0.25)
 	check("clear: the view to %.0f m" % float(rw.view_distance()), float(rw.view_distance()) >= 2400.0)
 	# Detail: the view, the plants' levels and density.
-	var medium_bands: Array = rw.planter().bands("oak_a")
+	var medium_bands: Array = rw.planter().bands("hedge_hawthorn_a")
+	var tree_bands: Array = rw.planter().bands("oak_a")
 	room.host.set_setting("detail", "low")
 	for i in 4:
 		room.host.step(0.25)
-	var low_bands: Array = rw.planter().bands("oak_a")
-	check("detail low: a shorter view (%.0f m), fewer levels for a tree (%s against %s)" % [float(rw.view_distance()),
+	var low_bands: Array = rw.planter().bands("hedge_hawthorn_a")
+	check("detail low: a shorter view (%.0f m), fewer levels for a hedge (%s against %s)" % [float(rw.view_distance()),
 			low_bands, medium_bands], float(rw.view_distance()) <= 1800.0 and rw.planter().detail == "low"
-			and low_bands.size() < medium_bands.size() + 1 and float(low_bands[0][1]) < float(medium_bands[0][1]))
+			and low_bands.size() < medium_bands.size())
+	# A tree below high is its impostor from the first metre (the owner's trial, 2026-11-28).
+	check("detail medium: a tree is its impostor alone (%s)" % [tree_bands], tree_bands.size() == 1)
 	room.host.set_setting("detail", "medium")
 	# Season: the time of year the plants show, and the verges' flowers (none of summer's in winter).
 	room.host.set_setting("season", "winter")
