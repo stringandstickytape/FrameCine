@@ -394,6 +394,9 @@ msgstr "观影伙伴需要可读取的字幕：此文件没有找到"
 msgid "Sources: %s"
 msgstr "来源：%s"
 
+msgid "Nothing is next in the queue: choose something in the library."
+msgstr "队列中没有下一个：请在片库中选择。"
+
 msgid "The companion didn't hear anything: hold B and speak."
 msgstr "观影伙伴没有听到声音：请按住 B 键说话。"
 
@@ -1193,6 +1196,21 @@ msgstr "影片开始前，它的声音和字幕会发送给 Google Gemini，由�
 msgid "Wait for Start when ready"
 msgstr "准备好后等待“开始”"
 
+msgid "Save the script beside the video"
+msgstr "把剧本保存在视频旁边"
+
+msgid "The script is saved next to the video file, so it is never worked out twice, even after a reinstall. Not for files on a share."
+msgstr "剧本保存在视频文件旁边，因此即使重新安装也不必再做一次。不适用于共享上的文件。"
+
+msgid "Talk it over when it ends"
+msgstr "结束后聊一聊"
+
+msgid "When a programme ends it says a few words about it, and stays to talk about it and what to watch next. Hold B to talk."
+msgstr "节目结束时它会说几句感想，并留下来聊聊这个节目以及接下来看什么。按住 B 说话。"
+
+msgid "Tell it what is in my library, for suggestions"
+msgstr "告诉它我的片库里有什么，以便推荐"
+
 msgid "Shows in"
 msgstr "显示方式"
 
@@ -1222,6 +1240,9 @@ msgstr "你的笔记、字幕和你的问题会发送给你选择的模型服务
 
 msgid "With Listen to the programme first on, the programme's sound and subtitles go to Google before it plays. Google says uploaded files are deleted after 48 hours at most; the app deletes them as soon as it has the script."
 msgstr "开启“先收听节目”后，节目的声音和字幕会在播放前发送给 Google。Google 表示上传的文件最多 48 小时后删除；应用拿到剧本后会立即删除它们。"
+
+msgid "With Tell it what is in my library on, the titles in your library go to the model provider at the end of a programme."
+msgstr "开启“告诉它我的片库里有什么”后，片库中的标题会在节目结束时发送给模型服务商。"
 
 msgid "Deleting here does not recall what was already sent."
 msgstr "在这里删除不会收回已经发送的内容。"
@@ -1289,11 +1310,14 @@ msgstr "还没有笔记。"
 msgid "Delete file"
 msgstr "删除文件"
 
+msgid "A copy is saved beside the video. Delete file removes both."
+msgstr "视频旁边保存了一份副本。“删除文件”会同时删除两者。"
+
 msgid "Delete"
 msgstr "删除"
 
-msgid "Delete every note and session log?"
-msgstr "删除所有笔记和会话记录？"
+msgid "Delete every note, session log and prepared script, with the copies beside the videos?"
+msgstr "删除所有笔记、会话记录和已准备的剧本，以及视频旁边的副本？"
 
 msgid "Delete everything"
 msgstr "全部删除"
@@ -5192,6 +5216,9 @@ msgstr "风暴流金"
 
 msgid "Distant glow"
 msgstr "远云微闪"
+
+#~ msgid "Delete every note and session log?"
+#~ msgstr "删除所有笔记和会话记录？"
 
 #~ msgid "Foveation"
 #~ msgstr "注视点渲染"

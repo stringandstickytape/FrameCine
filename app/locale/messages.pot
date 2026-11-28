@@ -436,118 +436,122 @@ msgstr ""
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr ""
 
-#: scripts/companion/companion.gd:365
+#: scripts/companion/companion.gd:390
 msgid "Ready: press Start, or play."
 msgstr ""
 
-#: scripts/companion/companion.gd:365
+#: scripts/companion/companion.gd:390
 msgid "Ready."
 msgstr ""
 
-#: scripts/companion/companion.gd:369
+#: scripts/companion/companion.gd:394
 #, c-format
 msgid "(part %d of %d)"
 msgstr ""
 
-#: scripts/companion/companion.gd:371
+#: scripts/companion/companion.gd:396
 #, c-format
 msgid "Getting ready: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:372
+#: scripts/companion/companion.gd:397
 #, c-format
 msgid "Getting ready: %s, %d %%"
 msgstr ""
 
-#: scripts/companion/companion.gd:523
+#: scripts/companion/companion.gd:550
 msgid "Part of the programme was refused by the provider: those lines are as the subtitles have them."
 msgstr ""
 
-#: scripts/companion/companion.gd:535
+#: scripts/companion/companion.gd:562
 msgid "Getting ready failed: the Google Gemini API key was refused. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:537
+#: scripts/companion/companion.gd:564
 msgid "Getting ready failed: the Google account has no credit left. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:539
+#: scripts/companion/companion.gd:566
 msgid "Getting ready failed: Google could not be reached. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:541
+#: scripts/companion/companion.gd:568
 msgid "Getting ready failed: the sound could not be taken from this file. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:543
+#: scripts/companion/companion.gd:570
 msgid "Getting ready failed: the provider refused this programme. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:544
+#: scripts/companion/companion.gd:571
 msgid "Getting ready failed. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:614
+#: scripts/companion/companion.gd:644
 msgid "Getting ready needs a Google Gemini API key: set one in the PC companion app, in its \"API keys\" group. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:615
+#: scripts/companion/companion.gd:645
 msgid "Getting ready can't use this provider in this version of the app. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:674
+#: scripts/companion/companion.gd:717
 #, c-format
 msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:680
+#: scripts/companion/companion.gd:723
 #, c-format
 msgid "The companion can't use %s in this version of the app."
 msgstr ""
 
-#: scripts/companion/companion.gd:685
+#: scripts/companion/companion.gd:728
 #, c-format
 msgid "The companion is off: the %s API key was refused. Set a new one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:707
+#: scripts/companion/companion.gd:750
 msgid "The companion needs subtitles it can read: none found for this file"
 msgstr ""
 
-#: scripts/companion/companion.gd:1028 ui/companion_panel.gd:357
+#: scripts/companion/companion.gd:1083 ui/companion_panel.gd:357
 #, c-format
 msgid "Sources: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:1246
+#: scripts/companion/companion.gd:1210
+msgid "Nothing is next in the queue: choose something in the library."
+msgstr ""
+
+#: scripts/companion/companion.gd:1356
 msgid "The companion didn't hear anything: hold B and speak."
 msgstr ""
 
-#: scripts/companion/companion.gd:1280
+#: scripts/companion/companion.gd:1390
 msgid "Speech to text isn't working on the headset, so the companion heard nothing"
 msgstr ""
 
-#: scripts/companion/companion.gd:1293
+#: scripts/companion/companion.gd:1403
 msgid "The companion couldn't make out what you said."
 msgstr ""
 
-#: scripts/companion/companion.gd:90
+#: scripts/companion/companion.gd:110
 msgid "reading the subtitles"
 msgstr ""
 
-#: scripts/companion/companion.gd:90
+#: scripts/companion/companion.gd:110
 msgid "taking the sound from the film"
 msgstr ""
 
-#: scripts/companion/companion.gd:91
+#: scripts/companion/companion.gd:111
 msgid "sending the sound"
 msgstr ""
 
-#: scripts/companion/companion.gd:91
+#: scripts/companion/companion.gd:111
 msgid "listening to the programme"
 msgstr ""
 
-#: scripts/companion/companion.gd:92
+#: scripts/companion/companion.gd:112
 msgid "checking the script"
 msgstr ""
 
@@ -579,36 +583,36 @@ msgstr ""
 msgid "the key could not be written on the headset"
 msgstr ""
 
-#: scripts/companion/companion_memory.gd:614
+#: scripts/companion/companion_memory.gd:615
 msgid "About you"
 msgstr ""
 
-#: scripts/companion/companion_memory.gd:638
+#: scripts/companion/companion_memory.gd:639
 #, c-format
 msgid "Prepared script: %s"
 msgstr ""
 
-#: scripts/companion/companion_session.gd:230
+#: scripts/companion/companion_session.gd:287
 msgid "Couldn't find that out."
 msgstr ""
 
-#: scripts/companion/companion_session.gd:392
+#: scripts/companion/companion_session.gd:528
 msgid "Looking that up…"
 msgstr ""
 
-#: scripts/companion/companion_session.gd:514
+#: scripts/companion/companion_session.gd:650
 msgid "The companion couldn't answer just now."
 msgstr ""
 
-#: scripts/companion/companion_session.gd:585
+#: scripts/companion/companion_session.gd:724
 msgid "The companion is off: the service stopped accepting its requests."
 msgstr ""
 
-#: scripts/companion/companion_session.gd:588
+#: scripts/companion/companion_session.gd:727
 msgid "The companion is off: the API key was refused."
 msgstr ""
 
-#: scripts/companion/companion_session.gd:590
+#: scripts/companion/companion_session.gd:729
 msgid "The companion is off: this month's credit is used up."
 msgstr ""
 
@@ -1457,7 +1461,7 @@ msgstr ""
 msgid "An AI assistant on a computer on this network sees what plays, answers you on a card, and hears you while you hold the bumper. No program to install."
 msgstr ""
 
-#: ui/assistant_row.gd:80 ui/companion_row.gd:286 ui/fab_panel.gd:104 ui/files_tab.gd:872
+#: ui/assistant_row.gd:80 ui/companion_row.gd:321 ui/fab_panel.gd:104 ui/files_tab.gd:872
 #: ui/host_form.gd:60 ui/pc_windows_row.gd:55 ui/search_form.gd:42 ui/url_form.gd:59
 msgid "Cancel"
 msgstr ""
@@ -1546,215 +1550,243 @@ msgstr ""
 msgid "You"
 msgstr ""
 
-#: ui/companion_row.gd:57
+#: ui/companion_row.gd:64
 msgid "Companion (experimental)"
 msgstr ""
 
-#: ui/companion_row.gd:62
+#: ui/companion_row.gd:69
 msgid "Watches with you and remarks in small notes beside the screen, from the subtitles. Hold B to talk to it."
 msgstr ""
 
-#: ui/companion_row.gd:73
+#: ui/companion_row.gd:80
 msgid "Chattiness"
 msgstr ""
 
-#: ui/companion_row.gd:74
+#: ui/companion_row.gd:81
 msgid "Give it the whole script first"
 msgstr ""
 
-#: ui/companion_row.gd:78
+#: ui/companion_row.gd:85
 msgid "It knows what is coming, as you do. Uses more of your credit."
 msgstr ""
 
-#: ui/companion_row.gd:79
+#: ui/companion_row.gd:86
 msgid "Listen to the programme first"
 msgstr ""
 
-#: ui/companion_row.gd:83
+#: ui/companion_row.gd:90
 msgid "Before the film starts, its sound and subtitles go to Google Gemini, which works out who says what and what is heard. Once per programme; the film waits until it is ready."
 msgstr ""
 
-#: ui/companion_row.gd:85
+#: ui/companion_row.gd:92
 msgid "Wait for Start when ready"
 msgstr ""
 
-#: ui/companion_row.gd:92
+#: ui/companion_row.gd:96
+msgid "Save the script beside the video"
+msgstr ""
+
+#: ui/companion_row.gd:100
+msgid "The script is saved next to the video file, so it is never worked out twice, even after a reinstall. Not for files on a share."
+msgstr ""
+
+#: ui/companion_row.gd:103
+msgid "Talk it over when it ends"
+msgstr ""
+
+#: ui/companion_row.gd:107
+msgid "When a programme ends it says a few words about it, and stays to talk about it and what to watch next. Hold B to talk."
+msgstr ""
+
+#: ui/companion_row.gd:109
+msgid "Tell it what is in my library, for suggestions"
+msgstr ""
+
+#: ui/companion_row.gd:116
 msgid "Shows in"
 msgstr ""
 
-#: ui/companion_row.gd:93
+#: ui/companion_row.gd:117
 msgid "Show the panel"
 msgstr ""
 
-#: ui/companion_row.gd:101
+#: ui/companion_row.gd:125
 msgid "API keys are set from the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: ui/companion_row.gd:108
+#: ui/companion_row.gd:132
 #, c-format
 msgid "Monthly credit, %s"
 msgstr ""
 
-#: ui/companion_row.gd:109
+#: ui/companion_row.gd:133
 msgid "not shown"
 msgstr ""
 
-#: ui/companion_row.gd:115
+#: ui/companion_row.gd:139
 msgid "Notes"
 msgstr ""
 
-#: ui/companion_row.gd:124
+#: ui/companion_row.gd:148
 msgid "Notes can hold personal things you asked the companion to remember."
 msgstr ""
 
-#: ui/companion_row.gd:125
+#: ui/companion_row.gd:149
 msgid "They are kept in plain files on this headset, with logs of what you said to it."
 msgstr ""
 
-#: ui/companion_row.gd:126
+#: ui/companion_row.gd:150
 msgid "Your notes, the subtitles and your questions go to the model provider you chose."
 msgstr ""
 
-#: ui/companion_row.gd:127
+#: ui/companion_row.gd:151
 msgid "With Listen to the programme first on, the programme's sound and subtitles go to Google before it plays. Google says uploaded files are deleted after 48 hours at most; the app deletes them as soon as it has the script."
 msgstr ""
 
-#: ui/companion_row.gd:130
+#: ui/companion_row.gd:154
+msgid "With Tell it what is in my library on, the titles in your library go to the model provider at the end of a programme."
+msgstr ""
+
+#: ui/companion_row.gd:156
 msgid "Deleting here does not recall what was already sent."
 msgstr ""
 
-#: ui/companion_row.gd:170
+#: ui/companion_row.gd:202
 msgid "Waiting for a programme with subtitles."
 msgstr ""
 
-#: ui/companion_row.gd:170
+#: ui/companion_row.gd:202
 msgid "Reading the subtitles..."
 msgstr ""
 
-#: ui/companion_row.gd:171
+#: ui/companion_row.gd:203
 msgid "Watching with you."
 msgstr ""
 
-#: ui/companion_row.gd:171
+#: ui/companion_row.gd:203
 msgid "No subtitles it can read for this file."
 msgstr ""
 
-#: ui/companion_row.gd:172
+#: ui/companion_row.gd:204
 msgid "No API key for the chosen provider."
 msgstr ""
 
-#: ui/companion_row.gd:172
+#: ui/companion_row.gd:204
 msgid "The API key was refused."
 msgstr ""
 
-#: ui/companion_row.gd:173
+#: ui/companion_row.gd:205
 msgid "The chosen provider isn't in this version."
 msgstr ""
 
-#: ui/companion_row.gd:173
+#: ui/companion_row.gd:205
 msgid "Stopped for this programme."
 msgstr ""
 
-#: ui/companion_row.gd:179
+#: ui/companion_row.gd:211
 msgid "It gets the whole script from the next programme."
 msgstr ""
 
-#: ui/companion_row.gd:180
+#: ui/companion_row.gd:212
 msgid "It stops getting the whole script from the next programme."
 msgstr ""
 
-#: ui/companion_row.gd:211
+#: ui/companion_row.gd:243
 msgid "Provider"
 msgstr ""
 
-#: ui/companion_row.gd:213
+#: ui/companion_row.gd:245
 msgid "Unavailable: this version has no code for this provider here."
 msgstr ""
 
-#: ui/companion_row.gd:217
+#: ui/companion_row.gd:249
 msgid "Default"
 msgstr ""
 
-#: ui/companion_row.gd:221
+#: ui/companion_row.gd:253
 msgid "Model"
 msgstr ""
 
-#: ui/companion_row.gd:226
+#: ui/companion_row.gd:258
 msgid "Thinking"
 msgstr ""
 
-#: ui/companion_row.gd:236 environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json environments/reclaimed.env.json
+#: ui/companion_row.gd:268 environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json environments/reclaimed.env.json
 msgid "Clear"
 msgstr ""
 
-#: ui/companion_row.gd:250
+#: ui/companion_row.gd:282
 #, c-format
 msgid "%s this month: %d calls, %d lookups, %d tokens, about $%.2f"
 msgstr ""
 
-#: ui/companion_row.gd:253
+#: ui/companion_row.gd:285
 #, c-format
 msgid "%d %% of $%d"
 msgstr ""
 
-#: ui/companion_row.gd:255
+#: ui/companion_row.gd:287
 msgid "estimate incomplete (a model without prices)"
 msgstr ""
 
-#: ui/companion_row.gd:265
+#: ui/companion_row.gd:297
 msgid "No notes yet."
 msgstr ""
 
-#: ui/companion_row.gd:271
+#: ui/companion_row.gd:303
 msgid "Delete file"
 msgstr ""
 
-#: ui/companion_row.gd:280 ui/mixed_reality_tab.gd:104 ui/object_section.gd:133 ui/object_section.gd:396
+#: ui/companion_row.gd:307
+msgid "A copy is saved beside the video. Delete file removes both."
+msgstr ""
+
+#: ui/companion_row.gd:314 ui/mixed_reality_tab.gd:104 ui/object_section.gd:133 ui/object_section.gd:396
 #: ui/picture_panel.gd:70 ui/picture_panel.gd:199 ui/surface_panel.gd:119 ui/surface_panel.gd:468
 msgid "Delete"
 msgstr ""
 
-#: ui/companion_row.gd:283
-msgid "Delete every note and session log?"
+#: ui/companion_row.gd:317
+msgid "Delete every note, session log and prepared script, with the copies beside the videos?"
 msgstr ""
 
-#: ui/companion_row.gd:283 ui/companion_row.gd:289
+#: ui/companion_row.gd:318 ui/companion_row.gd:324
 msgid "Delete everything"
 msgstr ""
 
-#: ui/companion_row.gd:18 environments/bookshop_loft.env.json environments/giants_study.env.json environments/kyoto_pavilion.env.json
+#: ui/companion_row.gd:21 environments/bookshop_loft.env.json environments/giants_study.env.json environments/kyoto_pavilion.env.json
 msgid "Quiet"
 msgstr ""
 
-#: ui/companion_row.gd:18
+#: ui/companion_row.gd:21
 msgid "Talkative"
 msgstr ""
 
-#: ui/companion_row.gd:18
+#: ui/companion_row.gd:21
 msgid "Chatty"
 msgstr ""
 
-#: ui/companion_row.gd:20
+#: ui/companion_row.gd:23
 msgid "A panel beside the screen"
 msgstr ""
 
-#: ui/companion_row.gd:20
+#: ui/companion_row.gd:23
 msgid "Toasts"
 msgstr ""
 
-#: ui/companion_row.gd:21
+#: ui/companion_row.gd:24
 msgid "Remarks and replies"
 msgstr ""
 
-#: ui/companion_row.gd:22
+#: ui/companion_row.gd:25
 msgid "Notes after a programme"
 msgstr ""
 
-#: ui/companion_row.gd:23
+#: ui/companion_row.gd:26
 msgid "Looking things up"
 msgstr ""
 
-#: ui/companion_row.gd:24
+#: ui/companion_row.gd:27
 msgid "Getting ready: listening first"
 msgstr ""
 
