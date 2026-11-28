@@ -4168,6 +4168,9 @@ msgstr "天气"
 msgid "Traffic"
 msgstr "车流密度"
 
+msgid "Detail"
+msgstr "细节"
+
 msgid "Cabin lighting"
 msgstr "车厢灯光"
 
@@ -4472,6 +4475,12 @@ msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨
 
 msgid "Density of slower Lane 1 lorries and cars plus oncoming motorway traffic."
 msgstr "外侧慢车道货车与轿车以及对向高速公路车流的密度。"
+
+msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
+msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。"
+
+msgid "How much of the landscape is drawn: plants, how far their detail reaches, and the view's depth."
+msgstr "绘制多少景观：植物、细节延伸的距离，以及视野的深度。"
 
 msgid "Indirect expedition cove strips along the overhead raceways, screen surround and aisle floor guides."
 msgstr "头顶线槽、银幕边框与过道地面的柔和间接灯带。"
@@ -4961,6 +4970,27 @@ msgstr "河谷薄雾与浓雾"
 msgid "Thunderstorm"
 msgstr "雷雨"
 
+msgid "Spring"
+msgstr "春"
+
+msgid "Summer"
+msgstr "夏"
+
+msgid "Autumn"
+msgstr "秋"
+
+msgid "Winter"
+msgstr "冬"
+
+msgid "Low"
+msgstr "低"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "High"
+msgstr "高"
+
 msgid "Habitat amber"
 msgstr "基地琥珀色"
 
@@ -5168,15 +5198,6 @@ msgstr "远云微闪"
 
 #~ msgid "Sharp while the panel shows"
 #~ msgstr "面板显示时保持清晰"
-
-#~ msgid "Low"
-#~ msgstr "低"
-
-#~ msgid "Medium"
-#~ msgstr "中"
-
-#~ msgid "High"
-#~ msgstr "高"
 
 #~ msgid "Saves GPU time at the edges of your view. High can look blocky."
 #~ msgstr "在视野边缘节省 GPU 时间。“高”可能出现块状。"

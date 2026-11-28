@@ -39,7 +39,7 @@ msgstr ""
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1520
+#: scripts/main.gd:1523
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -436,98 +436,98 @@ msgstr ""
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr ""
 
-#: scripts/companion/companion.gd:358
+#: scripts/companion/companion.gd:365
 msgid "Ready: press Start, or play."
 msgstr ""
 
-#: scripts/companion/companion.gd:358
+#: scripts/companion/companion.gd:365
 msgid "Ready."
 msgstr ""
 
-#: scripts/companion/companion.gd:362
+#: scripts/companion/companion.gd:369
 #, c-format
 msgid "(part %d of %d)"
 msgstr ""
 
-#: scripts/companion/companion.gd:364
+#: scripts/companion/companion.gd:371
 #, c-format
 msgid "Getting ready: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:365
+#: scripts/companion/companion.gd:372
 #, c-format
 msgid "Getting ready: %s, %d %%"
 msgstr ""
 
-#: scripts/companion/companion.gd:484
+#: scripts/companion/companion.gd:523
 msgid "Part of the programme was refused by the provider: those lines are as the subtitles have them."
 msgstr ""
 
-#: scripts/companion/companion.gd:496
+#: scripts/companion/companion.gd:535
 msgid "Getting ready failed: the Google Gemini API key was refused. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:498
+#: scripts/companion/companion.gd:537
 msgid "Getting ready failed: the Google account has no credit left. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:500
+#: scripts/companion/companion.gd:539
 msgid "Getting ready failed: Google could not be reached. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:502
+#: scripts/companion/companion.gd:541
 msgid "Getting ready failed: the sound could not be taken from this file. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:504
+#: scripts/companion/companion.gd:543
 msgid "Getting ready failed: the provider refused this programme. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:505
+#: scripts/companion/companion.gd:544
 msgid "Getting ready failed. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:575
+#: scripts/companion/companion.gd:614
 msgid "Getting ready needs a Google Gemini API key: set one in the PC companion app, in its \"API keys\" group. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:576
+#: scripts/companion/companion.gd:615
 msgid "Getting ready can't use this provider in this version of the app. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:635
+#: scripts/companion/companion.gd:674
 #, c-format
 msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:641
+#: scripts/companion/companion.gd:680
 #, c-format
 msgid "The companion can't use %s in this version of the app."
 msgstr ""
 
-#: scripts/companion/companion.gd:646
+#: scripts/companion/companion.gd:685
 #, c-format
 msgid "The companion is off: the %s API key was refused. Set a new one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:668
+#: scripts/companion/companion.gd:707
 msgid "The companion needs subtitles it can read: none found for this file"
 msgstr ""
 
-#: scripts/companion/companion.gd:988 ui/companion_panel.gd:357
+#: scripts/companion/companion.gd:1028 ui/companion_panel.gd:357
 #, c-format
 msgid "Sources: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:1206
+#: scripts/companion/companion.gd:1246
 msgid "The companion didn't hear anything: hold B and speak."
 msgstr ""
 
-#: scripts/companion/companion.gd:1240
+#: scripts/companion/companion.gd:1280
 msgid "Speech to text isn't working on the headset, so the companion heard nothing"
 msgstr ""
 
-#: scripts/companion/companion.gd:1253
+#: scripts/companion/companion.gd:1293
 msgid "The companion couldn't make out what you said."
 msgstr ""
 
@@ -5610,7 +5610,7 @@ msgstr ""
 msgid "Cabin mood"
 msgstr ""
 
-#: environments/kyoto_pavilion.env.json
+#: environments/kyoto_pavilion.env.json environments/m1_grand_tour_next.env.json
 msgid "Season"
 msgstr ""
 
@@ -5660,6 +5660,10 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Traffic"
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "Detail"
 msgstr ""
 
 #: environments/mars_train.env.json
@@ -6065,6 +6069,14 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Density of slower Lane 1 lorries and cars plus oncoming motorway traffic."
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "How much of the landscape is drawn: plants, how far their detail reaches, and the view's depth."
 msgstr ""
 
 #: environments/mars_train.env.json
@@ -6719,6 +6731,34 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Thunderstorm"
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "Spring"
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "Summer"
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "Autumn"
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "Winter"
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "Low"
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "Medium"
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "High"
 msgstr ""
 
 #: environments/mars_train.env.json
