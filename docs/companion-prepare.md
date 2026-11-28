@@ -183,5 +183,5 @@ privacy lines say so.
 **Commands.** `companion_status` (prepare, ask_before_start, gate, prepared_script, the prepare job and its lists),
 `companion_settings` (prepare, ask_before_start, prepare_provider, prepare_model, prepare_effort, credit_google),
 `companion_start` {start, skip}, `companion_scripts` (key, title, counts, model, date: never the text, as the notes),
-`companion_script_delete` {key}, `companion_notes_file_delete` {kind: script}. Rows in
+`companion_script_delete` {script} (its episode key), `companion_notes_file_delete` {kind: script}. Rows in
 `docs/dev/assistant-coverage/room-system.md`.

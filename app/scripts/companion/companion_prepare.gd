@@ -188,7 +188,7 @@ func _forget(_job: Job, _handle: Variant) -> void:
 	pass
 
 
-# --- The pass ----------------------------------------------------------------------------------------------------------
+# --- The pass ---------------------------------------------------------------------------------------------------------
 
 func _run(job: Job) -> void:
 	var req := job.request
@@ -409,7 +409,7 @@ static func _remove(path: String) -> void:
 		DirAccess.remove_absolute(path)
 
 
-# --- Static: lumps, questions, the script ------------------------------------------------------------------------------
+# --- Static: lumps, questions, the script -----------------------------------------------------------------------------
 
 ## The lumps for these lines: [{index, from, to, first, last}] (audio seconds; line numbers, inclusive). Each cut is
 ## in a silence between two cues, the best one in [mark - CUT_BEFORE, mark + CUT_AFTER]: a gap of GOOD_GAP or more

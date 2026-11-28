@@ -1519,15 +1519,15 @@ func _register_commands() -> void:
 				+ "and speakers, the model and the date, whether complete. Never their text, as the notes.",
 		"returns": "{scripts: [{key, title, lines, speakers, model, date, complete}]}", "assistant": "read"})
 	R.register("companion_script_delete", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
-		if not script_store().delete(str(a["key"])):
-			return ctx.fail("no prepared script %s (companion_scripts lists them)" % a["key"])
+		if not script_store().delete(str(a["script"])):
+			return ctx.fail("no prepared script %s (companion_scripts lists them)" % a["script"])
 		ctx.summary = "companion: a prepared script deleted"
 		changed.emit()
-		return {"deleted": a["key"]}, {
+		return {"deleted": a["script"]}, {
 		"description": "Deletes one prepared script (it is made again the next time that programme is played with "
 				+ "the preparation on).",
-		"params": [{"name": "key", "type": "string", "required": true,
-				"description": "The script's key, from companion_scripts."}],
+		"params": [{"name": "script", "type": "string", "required": true,
+				"description": "The script's episode key, as companion_scripts lists it."}],
 		"level": "change", "returns": "{deleted}", "assistant": "settings", "destructive": true})
 
 
