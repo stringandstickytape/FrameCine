@@ -290,6 +290,14 @@ def shade_normals(merged, slots, kind, family):
             s["nrm"] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
 
 
+PRINTABLE = re.compile(rb"[\x20-\x7e]{6,}")
+LOOKS_PERSONAL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}|/home/|/Users/|Users\\")
+
+
+def looks_personal(data):
+    return any(LOOKS_PERSONAL.search(m.group(0)) for m in PRINTABLE.finditer(data))
+
+
 def write_fmesh(path, surfaces):
     payload = bytearray()
     lo = np.array([np.inf] * 3)
@@ -305,7 +313,13 @@ def write_fmesh(path, surfaces):
         if vc:
             lo = np.minimum(lo, s["pos"].min(0))
             hi = np.maximum(hi, s["pos"].max(0))
-    packed = zlib.compress(bytes(payload), 9)
+    # tools/privacy-check.sh reads binary files as runs of printable bytes; packed data can by chance hold one that
+    # looks like an e-mail address or a home path. Another compression level packs it differently.
+    for level in (9, 8, 7, 6, 5, 4, 3, 2, 1):
+        packed = zlib.compress(bytes(payload), level)
+        if not looks_personal(packed):
+            break
+        print("  %s: a run of bytes looks like personal data; packing again" % os.path.basename(path))
     head = b"FMSH" + struct.pack("<4I", 1, len(surfaces), len(payload), len(packed))
     head += struct.pack("<6f", *lo, *hi)
     with open(path, "wb") as f:
@@ -420,12 +434,18 @@ class Packer:
                 f.write(lvl.tobytes())
         h, w = levels[0].shape[:2]
         args = [kind, str(block), str(w), str(h), str(len(levels))]
-        if os.name == "nt":
-            cmd = ["wsl", "-e", "bash", "-c", 'exec %s "$@"' % self.path, "flora_pack"] + args + [
-                wsl_path(raw), wsl_path(out_path), str(self.effort)]
-        else:
-            cmd = [os.path.expanduser(self.path)] + args + [raw, out_path, str(self.effort)]
-        subprocess.run(cmd, check=True)
+        # A chance run of bytes that looks like personal data (see write_fmesh) goes away at another effort.
+        for effort in (self.effort, self.effort - 1, self.effort - 2, self.effort - 3):
+            if os.name == "nt":
+                cmd = ["wsl", "-e", "bash", "-c", 'exec %s "$@"' % self.path, "flora_pack"] + args + [
+                    wsl_path(raw), wsl_path(out_path), str(effort)]
+            else:
+                cmd = [os.path.expanduser(self.path)] + args + [raw, out_path, str(effort)]
+            subprocess.run(cmd, check=True)
+            with open(out_path, "rb") as f:
+                if not looks_personal(f.read()):
+                    break
+            print("  %s: a run of bytes looks like personal data; packing again" % os.path.basename(out_path))
         os.remove(raw)
 
 
@@ -608,7 +628,9 @@ def export_entry(lib, entry, out_dir, packer, textures_done, decoded, report):
         rel = "meshes/%s_lod%d.fmesh" % (entry["id"], lod["lod"])
         lo, hi = write_fmesh(os.path.join(out_dir, rel), out_surfaces)
         lods.append({"mesh": rel, "triangles": int(sum(len(s["idx"]) for s in out_surfaces) // 3),
-                     "surfaces": [s["slot"] for s in out_surfaces], "aabb": [lo, hi]})
+                     "surfaces": [s["slot"] for s in out_surfaces], "aabb": [lo, hi],
+                     "_leaf": int(sum(len(s["idx"]) for s in out_surfaces
+                                      if out_slots[s["slot"]]["role"] in ("leaf", "flower")) // 3)})
         if lods[-1]["triangles"] != polys:
             fail("%s lod%d: %d triangles, the file says %d" % (entry["id"], lod["lod"], lods[-1]["triangles"], polys))
     b = variant["bounds"]
@@ -622,8 +644,15 @@ def export_entry(lib, entry, out_dir, packer, textures_done, decoded, report):
         d_imp = max(size) * PIXELS_PER_RADIAN / 96.0
     if entry["kind"] == "tree":
         d_imp = max(d_imp, 60.0)
+    leaf0 = lods[0].pop("_leaf")
     for i, l in enumerate(lods):
         l["max_distance"] = round(d_imp * LOD_SHARE[i], 1)
+        leaf = l.pop("_leaf", leaf0)
+        # A LOD that has dropped its leaves (the library's bramble keeps only its canes from LOD2) is never
+        # chosen: its range closes up and the impostor starts after the last leafy one.
+        if i > 0 and impostor and leaf0 > 0 and leaf < 0.1 * leaf0:
+            l["max_distance"] = lods[i - 1]["max_distance"]
+            l["leafless"] = True
     if impostor:
         # Trees and hedges stay to the view's end; low plants give way to the ground's colour.
         far = 3000.0 if entry["kind"] in ("tree", "hedge") else (d_imp * 8.0 if entry["kind"] in ("shrub", "scrub")
