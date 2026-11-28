@@ -47,7 +47,7 @@ float rw_beam(vec3 lamp, vec3 p, vec3 n) {
 	// A grazing road still shows in the beams (the beam's hot spot is tens of thousands of candela and the eye is
 	// dark-adapted): what reads is closer to a wrapped light than to the bare cosine.
 	float facing = 0.2 + clamp(dot(n, -dir), 0.0, 1.0);
-	float spread = 8.0 / (1.0 + (dist / 14.0) * (dist / 14.0));
+	float spread = 11.0 / (1.0 + (dist / 15.0) * (dist / 15.0));
 	return v_mask * h_mask * facing * spread;
 }
 

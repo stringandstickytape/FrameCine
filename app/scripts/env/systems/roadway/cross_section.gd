@@ -33,7 +33,7 @@ const AUX_LEN := 240.0
 const TAPER := 100.0
 const GORE_LEN := 90.0
 ## The gore's opening: the slip lane parts by (q + GORE_LEN)^2 / (2 * GORE_RADIUS).
-const GORE_RADIUS := 300.0
+const GORE_RADIUS := 1500.0
 const SLIP_RISE := 6.0
 const SLIP_RISE_LEN := 260.0
 const SLIP_END := 400.0

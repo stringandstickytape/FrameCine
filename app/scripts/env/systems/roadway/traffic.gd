@@ -60,8 +60,11 @@ class Veh:
 	var length := 4.5
 	var exit_nose := INF     # a way off it will take (its nose's chainage), INF none
 	var slip := 0            # 0 the main road, 1 leaving (on a way off), 2 joining (on a way on)
+	var nose := 0.0          # the slip road's nose (chainage) while on one
 	var brake := 0.0
 	var think := 0.0
+	var pushed := false      # kept ahead of the car this step: no braking
+	var merging := false     # moving from the auxiliary lane into the nearside lane
 	var paint := Color.WHITE
 	var x := 0.0             # last drawn: signed x
 	var y := 0.0
@@ -104,6 +107,8 @@ func setup(p_route: Route, p_xs: XS) -> void:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 1000, 8000))
 		mmi.set_meta("instances", 0)
+		# No check that casts rays reads these (env_checks.gd sight_line(): an empty list of places).
+		mmi.set_meta("env_placed", [])
 		add_child(mmi)
 		_mms.append(mm)
 	var q := QuadMesh.new()
@@ -124,6 +129,7 @@ func setup(p_route: Route, p_xs: XS) -> void:
 	gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 1000, 8000))
 	gi.set_meta("instances", 0)
+	gi.set_meta("env_placed", [])
 	add_child(gi)
 
 
@@ -203,7 +209,7 @@ func reset(p_car_s: float, p_car_side: int, p_car_lane: int, p_density: float) -
 			var p := -SPAWN_BEHIND + _rng.randf() * gap
 			while p < spawn_ahead:
 				var s := car_s + d * p
-				if not _blocked_for_car(side, lane, s, 30.0):
+				if lane < xs.lanes_n(s) and not _blocked_for_car(side, lane, s, 30.0):
 					_spawn(side, lane, s)
 				p += gap * _rng.randf_range(0.6, 1.4)
 
@@ -242,6 +248,9 @@ func _spawn(side: int, lane: int, s: float, slip := 0) -> Veh:
 			break
 	if cls >= 2 and lane == 0 and n >= 3:
 		cls = 0
+	# The car's own lane: only vehicles faster than the car (the car never brakes for traffic).
+	if side == car_side and lane == car_lane and slip == 0:
+		cls = mini(cls, 1)
 	v.cls = cls
 	v.length = DIMENSIONS[cls].x
 	v.lane = lane
@@ -293,11 +302,14 @@ func _next_off(side: int, s: float) -> float:
 
 ## A vehicle's lateral place (signed x) and its rise over the road.
 func _place_of(v: Veh) -> Vector2:
-	if v.slip != 0:
-		var sl := xs.slip_lane(v.s, v.side)
-		if not sl.is_empty():
-			return Vector2(float(sl["x"]), float(sl["y"]))
 	var t := smoothstep(0.0, 1.0, v.lc)
+	if v.slip != 0:
+		var q := _slip_q(v)
+		var x := xs.outer_lanes(v.s) + XS.LANE * 0.5 + xs.gore_width(maxf(q, -XS.GORE_LEN))
+		var y := xs.slip_rise(q)
+		if v.slip == 1 and v.lc < 1.0:
+			x = lerpf(XS.INNER + XS.LANE * (v.from_lane + 0.5), x, t)
+		return Vector2(float(v.side) * x, y)
 	var lane_f := lerpf(float(v.from_lane), float(v.lane), t)
 	return Vector2(float(v.side) * (XS.INNER + XS.LANE * (lane_f + 0.5)), 0.0)
 
@@ -317,6 +329,12 @@ func step(sim_dt: float, p_car_s: float) -> void:
 		if not lanes.has(key):
 			lanes[key] = []
 		(lanes[key] as Array).append(v)
+		# While it changes lane it is in both: the vehicles behind it in the lane it leaves see it too.
+		if v.lc < 1.0 and (v.from_lane != v.lane and v.slip == 0 or v.slip == 1):
+			var k2 := v.side * 100 + v.from_lane
+			if not lanes.has(k2):
+				lanes[k2] = []
+			(lanes[k2] as Array).append(v)
 	for key: int in lanes:
 		var list: Array = lanes[key]
 		var d := 1.0 if key < 0 else -1.0
@@ -332,16 +350,28 @@ func step(sim_dt: float, p_car_s: float) -> void:
 		if v.slip == 1:
 			# Leaving: down to the slip road's speed, to a stop at its give-way line.
 			var q := _slip_q(v)
-			if q > 0.0:
-				var to_line := XS.SLIP_END - 4.0 - q
-				var want := clampf(to_line * 0.25, 0.0, 22.0)
+			var to_line := XS.SLIP_END - 4.0 - q
+			if q > -60.0:
+				var want := clampf(to_line * 0.3, 0.0, 22.0)
 				acc = minf(acc, (want - v.v) * 0.8)
+			if to_line <= 0.3:
+				acc = -v.v / maxf(dt, 0.01)
+		elif v.slip == 2:
+			# Joining: no further than the auxiliary lane's end without a gap to go into.
+			var to_end := _slip_q(v) + XS.AUX_LEN - 35.0
+			acc = minf(acc, (clampf(to_end * 0.3, 0.0, 30.0) - v.v) * 0.8)
+			if to_end <= 0.3:
+				acc = -v.v / maxf(dt, 0.01)
+		if v.pushed:
+			acc = maxf(acc, 0.0)
 		v.brake = clampf(-acc / 2.5, 0.0, 1.0)
 		v.v = maxf(v.v + acc * dt, 0.0)
 		v.s += d * v.v * dt
 		if v.lc < 1.0:
 			v.lc = minf(v.lc + dt / LANE_CHANGE_S, 1.0)
-	_keep_car_lane_clear()
+		elif v.merging:
+			v.merging = false
+	_keep_car_lane_clear(lanes)
 	# Decisions, now and then.
 	for v: Veh in _vehicles:
 		v.think -= dt
@@ -360,7 +390,11 @@ func _leader(v: Veh, lanes: Dictionary, lane: int) -> Array:
 	var d := float(-v.side)
 	var gap := INF
 	var lv := v.want
-	var list: Array = lanes.get(v.side * 100 + lane + (50 if v.slip != 0 else 0), [])
+	var key := v.side * 100 + lane + (50 if v.slip != 0 else 0)
+	# A joiner moving across: the lane it leaves is the auxiliary lane, with the joiners still on it.
+	if v.merging and lane == v.from_lane:
+		key = v.side * 100 + v.lane + 50
+	var list: Array = lanes.get(key, [])
 	for o: Veh in list:
 		if o == v:
 			continue
@@ -391,24 +425,43 @@ func _idm(v: Veh, gap: float, lead_v: float) -> float:
 
 
 func _slip_q(v: Veh) -> float:
-	var sl := xs.slip_at(v.s, v.side)
-	return float(sl[0]) if not sl.is_empty() else -INF
+	var d := float(-v.side)
+	return (v.s - v.nose) * d if v.slip == 1 else (v.nose - v.s) * d
 
 
 ## The car's own lane ahead of it is for vehicles faster than it: one slower there, or near it, moves on faster or
 ## out of the lane (a vehicle never touches the car: the car keeps its speed whatever is in front).
-func _keep_car_lane_clear() -> void:
+func _keep_car_lane_clear(lanes: Dictionary) -> void:
 	var d := float(-car_side)
+	var ahead_list: Array = []
 	for v: Veh in _vehicles:
+		v.pushed = false
 		if v.side != car_side or v.slip != 0:
 			continue
 		var in_lane := v.lane == car_lane or (v.lc < 1.0 and v.from_lane == car_lane)
 		if not in_lane:
 			continue
 		var ahead := (v.s - car_s) * d - (v.length + CAR_LENGTH) * 0.5
-		if ahead > -0.5 and ahead < 160.0:
-			v.v = maxf(v.v, CRUISE + 1.5 * (1.0 - ahead / 160.0) + 0.5)
+		if ahead > -0.5 and ahead < 400.0:
 			v.want = maxf(v.want, CRUISE + 2.0)
+			ahead_list.append([ahead, v])
+			# Held up in front of the car: out of its lane, to either side, where there is room.
+			if ahead < 150.0 and v.v < CRUISE + 0.5 and v.lc >= 1.0 and v.lane == car_lane:
+				var n := xs.lanes_n(v.s)
+				for target: int in [car_lane + 1, car_lane - 1]:
+					if target >= 0 and target < n and _gap_ok(v, lanes, target, 4.0):
+						_change(v, target, lanes)
+						break
+	# Close in front of the car: kept faster than it, and so is whatever close in front of those.
+	ahead_list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var reach := 25.0
+	for e: Array in ahead_list:
+		var v: Veh = e[1]
+		if float(e[0]) > reach:
+			break
+		v.v = maxf(v.v, CRUISE + 0.3)
+		v.pushed = true
+		reach = float(e[0]) + v.length + 25.0
 
 
 ## Lane changes (overtake on the right, return to the left), joining from a way on, leaving at a way off.
@@ -425,25 +478,33 @@ func _decide(v: Veh, lanes: Dictionary) -> void:
 			v.from_lane = n
 			v.lane = n - 1
 			v.lc = 0.0
+			v.merging = true
 		return
 	if v.slip == 1:
 		return
-	if v.lane > n - 1:
-		v.lane = n - 1
-		v.from_lane = v.lane
+	# A lane that ends ahead (all-lane running to a hard shoulder): out of it in time.
+	var n_ahead := mini(n, mini(xs.lanes_n(v.s + d * 200.0), xs.lanes_n(v.s + d * 400.0)))
+	if v.lane > n_ahead - 1:
+		if _gap_ok(v, lanes, v.lane - 1, 6.0) and _car_allows(v, v.lane - 1):
+			_change(v, v.lane - 1, lanes)
+		elif v.lane > n - 1:
+			v.v = maxf(v.v - 3.0, 0.0)
+		return
 	if v.exit_nose != INF:
 		var to_nose := (v.exit_nose - v.s) * d
 		if to_nose < 0.0:
 			v.exit_nose = INF
 		elif to_nose < 230.0 and v.lane == n - 1:
 			var sl := xs.slip_at(v.s, v.side)
-			if not sl.is_empty() and bool(sl[1]) and float(sl[0]) > -XS.AUX_LEN + XS.TAPER:
+			if not sl.is_empty() and bool(sl[1]) and float(sl[0]) > -XS.AUX_LEN + XS.TAPER \
+					and _slip_clear(v, lanes):
 				v.slip = 1
+				v.nose = v.exit_nose
 				v.from_lane = v.lane
-				v.lc = 1.0
+				v.lc = 0.0
 				return
 		elif to_nose < 900.0 and v.lane < n - 1 and _gap_ok(v, lanes, v.lane + 1, 14.0):
-			_change(v, v.lane + 1)
+			_change(v, v.lane + 1, lanes)
 			return
 	var lead := _leader(v, lanes, v.lane)
 	var heavy := v.cls >= 2
@@ -451,20 +512,33 @@ func _decide(v: Veh, lanes: Dictionary) -> void:
 	if v.lane > 0 and float(lead[0]) < 70.0 and float(lead[1]) < v.want - 1.5:
 		var target := v.lane - 1
 		if not (heavy and target == 0 and n >= 3) and _gap_ok(v, lanes, target, 16.0) and _car_allows(v, target):
-			_change(v, target)
+			_change(v, target, lanes)
 			return
 	# Back to the left when there is room for a while.
 	if v.lane < n - 1 and v.exit_nose == INF:
 		var left := _leader(v, lanes, v.lane + 1)
 		if float(left[0]) > 120.0 or float(left[1]) >= v.want - 0.5:
 			if _gap_ok(v, lanes, v.lane + 1, 25.0) and _car_allows(v, v.lane + 1):
-				_change(v, v.lane + 1)
+				_change(v, v.lane + 1, lanes)
 
 
-func _change(v: Veh, lane: int) -> void:
+## Room on the slip lane beside a vehicle about to move onto it.
+func _slip_clear(v: Veh, lanes: Dictionary) -> bool:
+	for o: Veh in lanes.get(v.side * 100 + v.lane + 50, []):
+		if absf(o.s - v.s) - (o.length + v.length) * 0.5 < 12.0:
+			return false
+	return true
+
+
+func _change(v: Veh, lane: int, lanes: Dictionary) -> void:
 	v.from_lane = v.lane
 	v.lane = lane
 	v.lc = 0.0
+	# Seen at once in the lane it moves into: no two vehicles take the same gap in one round of decisions.
+	var key := v.side * 100 + lane
+	if not lanes.has(key):
+		lanes[key] = []
+	(lanes[key] as Array).append(v)
 
 
 ## Room in a lane beside: a gap ahead and behind the vehicle, more behind when the follower is faster.
@@ -492,8 +566,8 @@ func _car_allows(v: Veh, lane: int) -> bool:
 	if v.side != car_side or lane != car_lane:
 		return true
 	var ahead := (v.s - car_s) * float(-car_side)
-	if ahead > -40.0 and ahead < 400.0:
-		return v.want > CRUISE + 2.0 and v.v > CRUISE + 0.5 and ahead > 25.0
+	if ahead > -40.0:
+		return v.cls < 2 and v.want > CRUISE + 2.0 and (ahead > 400.0 or (v.v > CRUISE + 0.5 and ahead > 25.0))
 	return true
 
 
@@ -553,6 +627,7 @@ func _join_from_slips() -> void:
 				var nv := _spawn(side, xs.lanes_n(top) - 1, top, 2)
 				if nv != null:
 					nv.v = 18.0
+					nv.nose = nose
 
 
 func _clear_at(side: int, lane: int, s: float, need: float) -> bool:
@@ -594,7 +669,7 @@ func draw(rebase: PackedFloat64Array, lamps: float, halo_level: float) -> void:
 		_mms[c].set_instance_custom_data(counts[c], Color(lamps, maxf(v.brake, 0.0), 0.0, 0.0))
 		counts[c] += 1
 		# The glow of its lamps after dark: its head lamps' towards the car's front, its tail lamps'.
-		if halo_level > 0.02 and glow < _glow_mm.instance_count - 2:
+		if halo_level > 0.08 and glow < _glow_mm.instance_count - 2:
 			var l := DIMENSIONS[c].x * 0.5
 			var ly := 0.62 if c < 2 else 0.75
 			var fwd := basis * Vector3.FORWARD

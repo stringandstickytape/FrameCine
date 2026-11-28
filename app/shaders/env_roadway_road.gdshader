@@ -70,7 +70,7 @@ void fragment() {
 		// Paint: worn where the wheels cross it, beaded (it returns the car's beams).
 		float wear = rw_noise(uv * vec2(6.0, 1.3) + 5.0);
 		albedo *= 0.82 + 0.18 * mix(0.6, wear, fine);
-		retro = 6.0;
+		retro = 12.0;
 	}
 	vec3 n = normalize(wnrm);
 	vec3 lamp = custom0.rgb;

@@ -256,6 +256,7 @@ func _make_halos() -> void:
 	_halo_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo_mmi.custom_aabb = AABB(Vector3(-5000, -800, -5000), Vector3(10000, 1600, 10000))
 	_halo_mmi.set_meta("instances", 0)
+	_halo_mmi.set_meta("env_placed", [])
 	_world.add_child(_halo_mmi)
 
 

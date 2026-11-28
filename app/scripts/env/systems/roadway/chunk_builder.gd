@@ -437,7 +437,7 @@ func _studs(st: MeshKit, side: int, s_a: float, s_b: float, la: Dictionary, lb: 
 					c = Color(1.0, 0.55, 0.04)
 				"aux":
 					c = Color(0.1, 0.85, 0.25)
-			# Lane-line studs sit in the gaps of the broken line, 2.5 m after a mark begins... in the gap.
+			# Lane-line studs sit in the gaps of the broken line: 4 m on from a mark's start (marks 2 m, gaps 7 m).
 			var sm := m + (4.0 if str(lb[id][1]) == "lane" else 0.0)
 			st.color = c
 			st.kind = MeshKit.KIND_RETRO
