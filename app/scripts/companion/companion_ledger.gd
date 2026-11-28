@@ -5,7 +5,9 @@ extends RefCounted
 ## and per month, per provider.
 ##
 ## A record: {t (Unix seconds), session, programme, film_s, provider, model, effort,
-##   call_type: "companion" | "question" | "wrapup" | "tidy" | "lookup", input, cache_write, cache_write_1h,
+##   call_type: "companion" | "question" | "wrapup" | "tidy" | "lookup" | "prepare" (the preparation pass, provider
+##   "google"; its record also has audio and thinking: the audio part of input, the thinking part of output, for the
+##   record only), input, cache_write, cache_write_1h,
 ##   cache_read, output (tokens), searches (web searches, lookups), cost (estimated dollars), priced (false when the
 ##   model is not in PRICES and tokens were used: the cost is then 0 and the estimate incomplete), latency_ms (first
 ##   line; -1 with none), total_ms, returned, shown, dropped_late, dropped (other reasons), ok, error, seconds
@@ -35,7 +37,7 @@ extends RefCounted
 ##   Haiku 5.5 above 100,000: 0.50 / 2.50 published; its long cache-read price is not, and is taken at the same five
 ##   times (0.05). OpenAI above 272,000: input and cache prices double, output 1.5 times.
 ## Cache writes cost the provider's CACHE_WRITE multiplier times the input price in force (long prices included).
-const PRICES_DATE := "2026-11-27"
+const PRICES_DATE := "2026-11-28"
 const PRICES := {
 	"claude-opus-5-5": {"provider": "claude", "input": 4.00, "cache_read": 0.20, "output": 20.00},
 	"claude-sonnet-5-5": {"provider": "claude", "input": 2.00, "cache_read": 0.10, "output": 10.00},
@@ -47,12 +49,21 @@ const PRICES := {
 		"long_above": 272000, "long_input": 16.00, "long_cache_read": 0.80, "long_output": 60.00},
 	"gpt-6-luna": {"provider": "openai", "input": 0.10, "cache_read": 0.01, "output": 0.50,
 		"long_above": 272000, "long_input": 0.20, "long_cache_read": 0.02, "long_output": 0.75},
+	# Google (checked 2026-11-28, https://aistudio.google.com/docs/pricing, Standard tier): one input price for text
+	# and audio alike (the page lists no separate audio rate), output includes thinking, implicit caching only.
+	# Carbon and Argon are 2.00 / 10.00 / 0.10 until 2026-11-30 and the prices below from 2026-12-01.
+	"gemini-4-neon": {"provider": "google", "input": 3.00, "cache_read": 0.15, "output": 15.00},
+	"gemini-4-hydrogen": {"provider": "google", "input": 1.50, "cache_read": 0.075, "output": 7.50},
+	"gemini-4-carbon": {"provider": "google", "input": 4.00, "cache_read": 0.20, "output": 20.00},
+	"gemini-4-argon": {"provider": "google", "input": 4.00, "cache_read": 0.20, "output": 20.00},
 }
 ## Cache-write multipliers of the input price, per provider: short = the short-lifetime cache (Claude five minutes,
 ## OpenAI thirty minutes), long = the long-lifetime one (Claude one hour, OpenAI twelve hours; cache_write_1h).
 const CACHE_WRITE := {
 	"claude": {"short": 1.25, "long": 2.0},
 	"openai": {"short": 1.25, "long": 2.5},
+	# Implicit caching only: nothing is written at a price of its own (cache_write stays 0).
+	"google": {"short": 1.0, "long": 1.0},
 }
 ## Dollars per web search, per provider (OpenAI: $10.00 per 1,000 web search calls).
 const SEARCH_PRICE := {"openai": 0.01}

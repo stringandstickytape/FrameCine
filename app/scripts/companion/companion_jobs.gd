@@ -1,37 +1,46 @@
 extends RefCounted
 
 ## The companion's jobs and the provider object each one gets (docs/companion.md, "In the player"; design 11.1).
-## Three jobs, each with its own provider (which decides the API key), model and thinking level, from the [companion]
-## settings: "companion" (remarks and replies), "notes" (the wrap-up and tidying) and "lookup" (looking things up).
+## Four jobs, each with its own provider (which decides the API key), model and thinking level, from the [companion]
+## settings: "companion" (remarks and replies), "notes" (the wrap-up and tidying), "lookup" (looking things up) and
+## "prepare" (the preparation pass that listens to the programme first: docs/companion-prepare.md).
 ## The key comes from the key store (companion_keys.gd), never from the settings.
 ##
-## A provider is known here by the name the key store and the settings use ("anthropic", "openai"). A provider's
-## script is loaded by path only when the file is there (ResourceLoader.exists), so a vendor whose code is not in
-## this build shows as unavailable and nothing breaks; scripts added later are picked up with no change here.
+## A provider is known here by the name the key store and the settings use ("anthropic", "openai", "google"). A
+## provider's script is loaded by path only when the file is there (ResourceLoader.exists), so a vendor whose code is
+## not in this build shows as unavailable and nothing breaks; scripts added later are picked up with no change here.
+## Each job offers its own providers (providers_for): the preparation pass only Google's, the others not Google's.
 ##
 ##   var jobs := preload("res://scripts/companion/companion_jobs.gd").new(main.settings)
-##   jobs.provider_for(job) -> a companion_provider.gd object for "companion" or "notes", or null (no key, or no
-##                             implementation for the chosen provider)
+##   jobs.provider_for(job) -> a companion_provider.gd object for "companion" or "notes", a companion_prepare.gd
+##                             object for "prepare", or null (no key, or no implementation for the chosen provider)
 ##   jobs.lookup_for() -> a companion_lookup.gd object for the lookup job, or null
 ##   jobs.job(job) -> {provider, model ("" = the provider's default), effort}
 ##   jobs.why_not(job) -> "" or why the job cannot run: "no_implementation" or "no_key"
-##   static: JOBS, PROVIDERS, implemented(provider, job) -> bool, models(provider, job) -> [{id, name}],
-##           efforts(provider, job) -> [String], provider_label(provider) -> String
+##   static: JOBS, PROVIDERS (every provider with a key), providers_for(job), implemented(provider, job) -> bool,
+##           models(provider, job) -> [{id, name}], efforts(provider, job) -> [String], provider_label(provider),
+##           default_effort(job)
 ## Tests: `test_factory` (a Callable (job) -> object or null) replaces the whole lookup for every job.
 
 const Keys := preload("res://scripts/companion/companion_keys.gd")
 
-const JOBS: Array[String] = ["companion", "notes", "lookup"]
-const PROVIDERS: Array[String] = ["anthropic", "openai"]
-const DEFAULT_PROVIDER := {"companion": "anthropic", "notes": "anthropic", "lookup": "openai"}
+const JOBS: Array[String] = ["companion", "notes", "lookup", "prepare"]
+const PROVIDERS: Array[String] = ["anthropic", "openai", "google"]
+const JOB_PROVIDERS := {"companion": ["anthropic", "openai"], "notes": ["anthropic", "openai"],
+	"lookup": ["anthropic", "openai"], "prepare": ["google"]}
+const DEFAULT_PROVIDER := {"companion": "anthropic", "notes": "anthropic", "lookup": "openai", "prepare": "google"}
 const DEFAULT_EFFORT := "low"
-## Provider -> job kind -> script path. "model" serves the companion and notes jobs; "lookup" the lookup job.
+## The preparation pass runs once, before playback: Gemini 4 Neon's own default level, not the loop's "low".
+const JOB_EFFORT := {"prepare": "high"}
+## Provider -> job kind -> script path. "model" serves the companion and notes jobs; "lookup" the lookup job;
+## "prepare" the preparation pass.
 const SCRIPTS := {
 	"anthropic": {"model": "res://scripts/companion/companion_provider_claude.gd"},
 	"openai": {"model": "res://scripts/companion/companion_provider_openai.gd",
 		"lookup": "res://scripts/companion/companion_lookup_openai.gd"},
+	"google": {"prepare": "res://scripts/companion/companion_prepare_gemini.gd"},
 }
-const LABELS := {"anthropic": "Anthropic", "openai": "OpenAI"}
+const LABELS := {"anthropic": "Anthropic", "openai": "OpenAI", "google": "Google Gemini"}
 
 ## (job) -> object or null, for tests: used instead of the scripts and the keys when set.
 static var test_factory: Callable
@@ -48,8 +57,18 @@ static func provider_label(provider: String) -> String:
 	return str(LABELS.get(provider, provider))
 
 
+static func providers_for(job_name: String) -> Array:
+	return (JOB_PROVIDERS.get(job_name, PROVIDERS) as Array).duplicate()
+
+
+static func default_effort(job_name: String) -> String:
+	return str(JOB_EFFORT.get(job_name, DEFAULT_EFFORT))
+
+
 static func _kind(job: String) -> String:
-	return "lookup" if job == "lookup" else "model"
+	if job == "lookup" or job == "prepare":
+		return job
+	return "model"
 
 
 static func script_path(provider: String, job: String) -> String:
@@ -82,10 +101,10 @@ static func efforts(provider: String, job: String) -> Array:
 ## {provider, model, effort} of a job from the settings.
 func job(name: String) -> Dictionary:
 	var provider := str(_get(name + "_provider", DEFAULT_PROVIDER.get(name, "anthropic")))
-	if not provider in PROVIDERS:
+	if not provider in providers_for(name):
 		provider = str(DEFAULT_PROVIDER.get(name, "anthropic"))
 	return {"provider": provider, "model": str(_get(name + "_model", "")),
-		"effort": str(_get(name + "_effort", DEFAULT_EFFORT))}
+		"effort": str(_get(name + "_effort", default_effort(name)))}
 
 
 func why_not(name: String) -> String:
