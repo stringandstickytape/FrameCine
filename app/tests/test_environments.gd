@@ -54,7 +54,8 @@ func _run() -> void:
 		var units := EnvChecks.build_units(build_ms)
 		print("  %s: %s  blend %s (peak %d)  build %s (%d ms; %d ms the first time)" % [f, stats, blend["mean"],
 				blend["peak"], units, roundi(build_ms), roundi(first_ms)])
-		var over := EnvChecks.budget(stats)
+		# The headset's budget, raised only by a system's own allowance with its reason (env_checks.gd).
+		var over := EnvChecks.budget(stats, EnvChecks.limits_for(doc))
 		_check("%s: within the headset's budget %s" % [f, over], over.is_empty())
 		_check("%s: %s blended layers over the view, at most %s" % [f, blend["mean"], EnvChecks.BLEND_BUDGET],
 				float(blend["mean"]) <= EnvChecks.BLEND_BUDGET)

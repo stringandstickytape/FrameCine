@@ -2,22 +2,24 @@ extends "res://tests/env_builder_harness.gd"
 
 ## M1 Grand Tour, rebuilt (app/environments/m1_grand_tour_next.env.json; docs/environments/roadway.md): the roadway
 ## system on the route round Watford Gap. Tests: the document's checks (schema, comfort, licences, names, people,
-## sight lines; the budget against the rebuild's own targets: the room-wide 40 draws is not met, see the docs), the
-## chunks built and freed over a 20 km drive with no growth in nodes or objects, no gaps at chunk joins, signs from
-## the plan at their places (rivers too), traffic never touching the car or another vehicle over ten minutes at
-## three densities, nothing appearing or vanishing near the car, the car's turning rates under the comfort limits,
-## and the time of day, weather, direction and cabin settings.
+## sight lines; the budget with the roadway's own allowance, env_checks.gd SYSTEM_ALLOWANCE), the room hidden from the
+## viewer's list, the chunks built and freed over a 20 km drive with real plants and vehicles and no growth in nodes
+## or objects, no gaps at chunk joins, signs from the plan at their places (rivers too), planting never on the road,
+## any slip road or in front of a sign's face, traffic never touching the car or another vehicle over ten minutes at
+## three densities and never changing speed in a step, articulated trains' parts coupled through bends, nothing
+## appearing or vanishing near the car, the car's turning rates under the comfort limits, and the time of day,
+## weather, direction, cabin, season and detail settings.
 ## godot --headless --xr-mode off --path app --script res://tests/test_room_m1_next.gd
 
 const DOC := "res://environments/m1_grand_tour_next.env.json"
 const Route := preload("res://scripts/env/systems/roadway/route_data.gd")
 const XS := preload("res://scripts/env/systems/roadway/cross_section.gd")
 const Builder := preload("res://scripts/env/systems/roadway/chunk_builder.gd")
+const Plan := preload("res://scripts/env/systems/roadway/planting_plan.gd")
 const Traffic := preload("res://scripts/env/systems/roadway/traffic.gd")
 const Roadway := preload("res://scripts/env/systems/roadway.gd")
-## The rebuild's first cost targets with stand-ins (the brief's): draws and triangles in the tree.
-const TARGET_DRAWS := 250
-const TARGET_TRIS := 400000
+const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
+const EnvLibrary := preload("res://scripts/env/env_library.gd")
 
 
 func run_tests() -> void:
@@ -45,10 +47,17 @@ func run_tests() -> void:
 	room.host.step(0.05)
 	await process_frame
 	var stats := EnvChecks.measure(room)
-	print("  measured at Watford Gap: %s" % [stats])
-	check("within the rebuild's targets: <= %d draws, <= %d triangles, no live light (%s)" % [TARGET_DRAWS,
-			TARGET_TRIS, stats], int(stats["draws"]) <= TARGET_DRAWS and int(stats["triangles"]) <= TARGET_TRIS
-			and int(stats["lights"]) == 0)
+	print("  measured at Watford Gap (every instance, in view or not): %s" % [stats])
+	var over := EnvChecks.budget(stats, EnvChecks.limits_for(doc))
+	check("within the budget with the roadway's allowance %s (%s)" % [over, EnvChecks.limits_for(doc)], over.is_empty())
+	check("the room is hidden from the viewer's list, still a room by its id", EnvLibrary.is_hidden("m1_grand_tour_next")
+			and not EnvLibrary.is_hidden("m1_grand_tour")
+			and EnvLibrary.environments().any(func(e: Array) -> bool: return str(e[0]) == "m1_grand_tour_next"))
+	var dome: ShaderMaterial = room.host.system("sky").call("material", "dome")
+	check("the sky drawn beyond the land (its far: dome %.0f m)" % float(dome.get_shader_parameter("radius")),
+			float(dome.get_shader_parameter("radius")) > 3000.0)
+	var bad := EnvDoc.validate({"schema": 4, "name": "x", "room": {"hidden": "yes"}})
+	check("room.hidden must be a bool", not (bad["errors"] as Array).is_empty())
 	var blocked: Array = await EnvChecks.sight_line(self, room)
 	check("a clear sight line from every seat %s" % [blocked], blocked.is_empty())
 	var flow: Array = await EnvChecks.flow_clear(self, room)
@@ -59,8 +68,10 @@ func run_tests() -> void:
 		check("room has %s" % n, room.find_child(n, true, false) != null)
 	_joins(rw)
 	_signs(rw)
+	_planting(rw)
 	await _drive(room, rw)
 	_traffic(rw)
+	_coupling(rw)
 	await _settings(room, rw)
 	await done(room)
 
@@ -183,6 +194,110 @@ func _signs(rw: Node) -> void:
 			want > 10 and found == want and rivers >= 1)
 
 
+## Planting near J16 (6 km, the near level): every plant off the paving and beyond the barrier line (but a planted
+## reserve's), off any slip road, and nothing taller than the sign rule allows upstream of a verge sign's face; the
+## plants are the library's; feet on the land mesh.
+func _planting(rw: Node) -> void:
+	var route: Route = rw.route()
+	var xs := XS.new(route)
+	var b := Builder.new(route, xs)
+	var j16 := float(route.junctions["16"])
+	var total := 0
+	var on_road := 0
+	var on_slip := 0
+	var at_signs := 0
+	var unknown := 0
+	var floating := 0.0
+	var keys := {}
+	for k in range(int((j16 - 3000.0) / Builder.CHUNK), int((j16 + 3000.0) / Builder.CHUNK) + 1):
+		var r := b.build(k, 0)
+		var o: PackedFloat64Array = r["origin"]
+		var zones: Array = b._sign_zones(float(r["s0"]) - 20.0, float(r["s1"]) + 200.0)
+		var fl: Dictionary = r["flora"]
+		for key: String in fl:
+			var id := key.trim_suffix("@wood")
+			keys[id] = true
+			if not FloraLibrary.has(id):
+				unknown += 1
+				continue
+			var hgt := float((FloraLibrary.info(id)["size"] as Array)[1])
+			var buf: PackedFloat32Array = fl[key][0]
+			for n in buf.size() / 16:
+				var a := n * 16
+				var p := Vector3(buf[a + 3] + o[0], buf[a + 7] + o[1], buf[a + 11] + o[2])
+				var sc := Vector3(buf[a], buf[a + 4], buf[a + 8]).length()
+				var near := b.nearest(p.x, p.z)
+				if near.is_empty():
+					continue
+				total += 1
+				var s := float(near[0])
+				var x := float(near[1])
+				var side := -1 if x < 0.0 else 1
+				var sec: Dictionary = xs.section(s, side)
+				if absf(x) > XS.RESERVE + 0.6 and absf(x) < float(sec["paved"]) + 2.0:
+					on_road += 1
+				var sl: Dictionary = sec["slip"]
+				if not sl.is_empty() and absf(x) > float(sl["xin"]) - 1.5 and absf(x) < float(sl["xout"]) + 1.5:
+					on_slip += 1
+				# In front of a verge sign: on its side of the road, between the paving and beyond the sign.
+				if hgt * sc > Plan.SIGN_CLEAR_H + 0.05 and absf(x) > float(sec["paved"]):
+					for z: Array in zones:
+						if int(z[2]) == side and s >= float(z[0]) + 2.5 and s <= float(z[1]) - 2.5 \
+								and absf(x) <= float(z[3]) - 0.5:
+							at_signs += 1
+							if at_signs <= 3:
+								print("  in front of a sign: %s at s %.1f x %.1f (zone %s)" % [key, s, x, z])
+				# The feet, where the chunk's own land is (within its stretch, near the road).
+				if s > float(r["s0"]) + 1.0 and s < float(r["s1"]) - 1.0 and absf(x) < 300.0:
+					var ground := float(xs.surface_y(s, 0.0)) if absf(x) < XS.RESERVE else b.surface_height(s, x)
+					var dy := absf(p.y - ground)
+					if dy > floating:
+						floating = dy
+						if dy > 0.08:
+							print("  feet off the land by %.3f: %s at s %.1f x %.1f" % [dy, key, s, x])
+	check(("planting near J16: %d plants of %d kinds, none on the paving or inside the barrier line (%d), on a slip "
+			+ "road (%d), in front of a sign (%d), unknown to the library (%d); feet on the land (%.3f m)") % [total,
+			keys.size(), on_road, on_slip, at_signs, unknown, floating], total > 5000 and keys.size() >= 25
+			and on_road == 0 and on_slip == 0 and at_signs == 0 and unknown == 0 and floating < 0.08)
+
+
+## Articulated lorries and caravans: the trailer's kingpin (or hitch) on the part before it, through the bends near
+## J16, as drawn.
+func _coupling(rw: Node) -> void:
+	var route: Route = rw.route()
+	var xs := XS.new(route)
+	var j16 := float(route.junctions["16"])
+	var tr := Traffic.new()
+	tr.setup(route, xs)
+	tr.spawn_ahead = 2600.0
+	var car_s := j16 - 3000.0
+	tr.reset(car_s, -1, Roadway.CAR_LANE, 1.0)
+	var worst := 0.0
+	var trains := 0
+	for i in 240:
+		car_s += Traffic.CRUISE * 0.25
+		tr.step(0.25, car_s)
+		if i % 20 != 0:
+			continue
+		var p := route.pose(car_s)
+		var rebase := PackedFloat64Array([p[0], p[1], p[2]])
+		tr.draw(rebase, Vector3.ZERO)
+		for v: Dictionary in tr.vehicles():
+			var parts: Array = tr.parts(int(v["id"]))
+			if parts.size() < 2:
+				continue
+			trains += 1
+			var spec: Array = tr.train(int(v["cls"]), str(v["variant"]))["parts"]
+			var on_prev: Vector3 = (spec[1]["offset"] as Vector3) + (spec[1]["pivot"] as Vector3) \
+					- (spec[0]["offset"] as Vector3)
+			var a: Vector3 = (parts[0][1] as Transform3D) * on_prev
+			var c: Vector3 = (parts[1][1] as Transform3D) * (spec[1]["pivot"] as Vector3)
+			worst = maxf(worst, a.distance_to(c))
+	tr.free()
+	check("trailers stay coupled: %d trains drawn, the widest kingpin gap %.4f m" % [trains, worst],
+			trains > 20 and worst < 0.01)
+
+
 ## A 20 km drive: chunks built and freed with no growth in nodes or objects; the car's turning rates under the
 ## comfort limits.
 func _drive(room: Node3D, rw: Node) -> void:
@@ -250,6 +365,8 @@ func _traffic(rw: Node) -> void:
 		var dt := 0.25
 		var steps := int(600.0 / dt)
 		var peak := 0
+		var speeds := {}
+		var jump := 0.0
 		for i in steps:
 			car_s += Traffic.CRUISE * dt
 			tr.step(dt, car_s)
@@ -258,6 +375,10 @@ func _traffic(rw: Node) -> void:
 			var seen := {}
 			for v: Dictionary in list:
 				seen[v["id"]] = true
+				# No vehicle changes speed in a step faster than the model's hardest braking (8 m/s2).
+				if speeds.has(v["id"]):
+					jump = maxf(jump, absf(float(v["v"]) - float(speeds[v["id"]])) / dt)
+				speeds[v["id"]] = float(v["v"])
 				if not known.has(v["id"]) and absf(float(v["s"]) - car_s) < 450.0:
 					popped += 1
 			for id: int in known:
@@ -281,8 +402,8 @@ func _traffic(rw: Node) -> void:
 							touches += 1
 		tr.free()
 		check(("traffic %.1f: ten minutes, up to %d vehicles, none touching the car (%d) or another (%d), none new "
-				+ "within 450 m (%d)") % [density, peak, car_touches, touches, popped], peak > 10 and car_touches == 0
-				and touches == 0 and popped == 0)
+				+ "within 450 m (%d), no speed changing faster than 8 m/s2 (%.2f)") % [density, peak, car_touches, touches,
+				popped, jump], peak > 10 and car_touches == 0 and touches == 0 and popped == 0 and jump <= 8.01)
 
 
 func _settings(room: Node3D, rw: Node) -> void:
@@ -309,6 +430,32 @@ func _settings(room: Node3D, rw: Node) -> void:
 	for i in 30:
 		room.host.step(0.25)
 	check("clear: the view to %.0f m" % float(rw.view_distance()), float(rw.view_distance()) >= 2400.0)
+	# Detail: the view, the plants' levels and density.
+	var medium_bands: Array = rw.planter().bands("oak_a")
+	room.host.set_setting("detail", "low")
+	for i in 4:
+		room.host.step(0.25)
+	var low_bands: Array = rw.planter().bands("oak_a")
+	check("detail low: a shorter view (%.0f m), fewer levels for a tree (%s against %s)" % [float(rw.view_distance()),
+			low_bands, medium_bands], float(rw.view_distance()) <= 1800.0 and rw.planter().detail == "low"
+			and low_bands.size() < medium_bands.size() + 1 and float(low_bands[0][1]) < float(medium_bands[0][1]))
+	room.host.set_setting("detail", "medium")
+	# Season: the time of year the plants show, and the verges' flowers (none of summer's in winter).
+	room.host.set_setting("season", "winter")
+	room.host.step(0.1)
+	var phase := float(rw.season_phase())
+	var b := Builder.new(rw.route(), XS.new(rw.route()))
+	b.season = Plan.WINTER
+	var j16 := float(rw.junctions()["16"])
+	var summer_flowers := 0
+	for k in range(int((j16 - 1500.0) / Builder.CHUNK), int((j16 + 1500.0) / Builder.CHUNK)):
+		var fl: Dictionary = b.build(k, 0)["flora"]
+		for key: String in ["poppy", "oxeye_daisy", "cow_parsley", "rape_flowering", "crop_ripe"]:
+			if fl.has(key):
+				summer_flowers += (fl[key][0] as PackedFloat32Array).size() / 16
+	check("winter: the plants' year at %.2f, no summer flowers or crops near J16 (%d)" % [phase, summer_flowers],
+			absf(phase - float(Roadway.SEASON_PHASE["winter"])) < 0.01 and summer_flowers == 0)
+	room.host.set_setting("season", "summer")
 	var km0 := float(rw.current_km())
 	room.host.set_setting("direction", "southbound")
 	room.host.step(0.1)

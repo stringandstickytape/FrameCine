@@ -1,36 +1,38 @@
 extends Node3D
 
-## The roadway's traffic (docs/environments/roadway.md): vehicles as agents on the lanes of both carriageways,
-## drawn as one MultiMesh per class. Each has a speed it wants and keeps its distance (the Intelligent Driver Model),
-## overtakes on the right and moves back to the left (UK practice), lorries held to 56 mph and kept out of the
-## offside lane, coaches to 62 mph; some leave at the slip roads and stop at the give-way line, some join from them.
-## Their lamps come on at dusk, in rain and fog; brake lamps when they slow.
+## The roadway's traffic (docs/environments/roadway.md): vehicles as agents on the lanes of both carriageways, drawn
+## with the vehicle library's models (docs/environments/vehicles.md). Each has a speed it wants and keeps its distance
+## (the Intelligent Driver Model), signals, then overtakes on the right and moves back to the left (UK practice);
+## lorries held to their limiters and kept out of the offside lane of three or more, as are coaches and caravans;
+## some leave at the slip roads (signalling, then queueing at the give-way line), some join from them. Articulated
+## lorries are a tractor and a trailer, the trailer turning about its kingpin and following the road through bends;
+## now and then a car tows a caravan the same way. Body colours by the library's palettes and shares; running lamps,
+## head and tail lamps at dusk, at night and in rain and fog, brake lamps when a vehicle brakes, indicators before a
+## lane change and at the slips; wheels turn by the distance travelled.
 ##
 ## Time: the traffic runs in the car's time. The viewer's car is one of the vehicles, always at CRUISE in that time;
 ## the clock runs at (the car's real speed / CRUISE). A paused film holds the whole road, the Motion setting slows
 ## everything alike, and the relations between vehicles are the same at any speed.
-## Never: a vehicle touching the viewer's car or another (the car's lane ahead of it is kept for vehicles faster
-## than it), a vehicle appearing or vanishing nearer than `spawn_ahead` ahead or SPAWN_BEHIND behind.
+## Never: a vehicle touching the viewer's car or another, a vehicle ahead of the car changing speed in a step (the
+## car's lane ahead of it holds only vehicles faster than the car: those placed there are, nothing slower moves in,
+## and one held up moves over in good time), a vehicle appearing or vanishing nearer than `spawn_ahead` ahead or
+## SPAWN_BEHIND behind.
 ##
-##   setup(route, xs) ; reset(car_s, car_side, car_lane, density) ; step(sim_dt, car_s) ; draw(rebase, lamps)
-##   vehicle_mesh(cls, variant) -> Mesh     the stand-in shape of a class (the lead rebinds it to the vehicle models)
-##   vehicles() -> Array[Dictionary]        {side, s, x, length, width, cls} (tests)
-##   CLASSES, DIMENSIONS
+##   setup(route, xs) ; reset(car_s, car_side, car_lane, density) ; step(sim_dt, car_s)
+##   draw(rebase, car_world) ; set_look(night, lamps, glow, wet)
+##   vehicle_mesh(cls, variant) -> Dictionary   the library's parts for a class and variant (vehicle_library.gd)
+##   vehicles() -> Array[Dictionary]            {id, side, s, x, length, width, cls, lane, slip, v} (tests)
+##   parts(id) -> Array[[model id, Transform3D, hitch point on it or null, pivot or null]]  as last drawn (tests)
+##   draws() -> int ; triangles() -> int
+##   CLASSES
 
 const Route := preload("res://scripts/env/systems/roadway/route_data.gd")
 const XS := preload("res://scripts/env/systems/roadway/cross_section.gd")
-const MeshKit := preload("res://scripts/env/systems/roadway/mesh_kit.gd")
-const VEHICLE_SHADER := preload("res://shaders/env_roadway_vehicle.gdshader")
-const HALO_SHADER := preload("res://shaders/env_roadway_halo.gdshader")
+const VehicleLibrary := preload("res://scripts/env/vehicles/vehicle_library.gd")
+const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
 
-const CLASSES: Array[String] = ["car", "van", "rigid", "artic", "coach"]
-## Length, width, height (m) of each class.
-const DIMENSIONS: Array[Vector3] = [Vector3(4.5, 1.82, 1.46), Vector3(5.6, 2.0, 2.4), Vector3(9.0, 2.5, 3.5),
-		Vector3(16.5, 2.55, 4.0), Vector3(12.8, 2.55, 3.6)]
-## The share of each class in the traffic (UK motorway flows: cars about three quarters).
-const SHARE: Array[float] = [0.70, 0.12, 0.06, 0.09, 0.03]
-## The speed each class wants (m/s): cars about 70 mph (some faster), lorries 56 mph (their limiters), coaches 62.
-const WANT: Array[float] = [31.5, 30.0, 25.0, 25.0, 27.7]
+## The library's classes (vehicle_library.gd classes()).
+const CLASSES: Array[String] = ["car", "van", "rigid", "artic", "coach", "towing"]
 const CRUISE := 31.2928
 ## IDM: time headway (s), jam distance (m), comfortable acceleration and braking (m/s2).
 const HEADWAY := 1.6
@@ -43,8 +45,11 @@ const SPAWN_BEHIND := 950.0
 ## Vehicles per kilometre per lane at full Traffic.
 const DENSITY := 14.0
 const LANE_CHANGE_S := 4.5
+## A vehicle signals this long before it moves over (s).
+const SIGNAL_S := 1.2
 const CAP := 220
 const CAR_LENGTH := 4.8
+const MPH := 0.44704
 
 class Veh:
 	var id := 0
@@ -56,16 +61,22 @@ class Veh:
 	var v := 30.0
 	var want := 30.0
 	var cls := 0
-	var variant := 0
+	var variant := ""
 	var length := 4.5
+	var width := 2.0
 	var exit_nose := INF     # a way off it will take (its nose's chainage), INF none
 	var slip := 0            # 0 the main road, 1 leaving (on a way off), 2 joining (on a way on)
 	var nose := 0.0          # the slip road's nose (chainage) while on one
 	var brake := 0.0
 	var think := 0.0
-	var pushed := false      # kept ahead of the car this step: no braking
+	var pushed := false      # close ahead of the car: it does not brake this step
 	var merging := false     # moving from the auxiliary lane into the nearside lane
-	var paint := Color.WHITE
+	var signal_lane := -1    # the lane it is signalling for (-1 none)
+	var signal_t := 0.0
+	var body := Color.WHITE
+	var body2 := Color.WHITE
+	var phase := 0.0
+	var odo := 0.0
 	var x := 0.0             # last drawn: signed x
 	var y := 0.0
 
@@ -78,117 +89,72 @@ var car_lane := 1
 var car_s := 0.0
 var _vehicles: Array = []
 var _rng := RandomNumberGenerator.new()
-var _mms: Array[MultiMesh] = []
-var _glow_mm: MultiMesh
-var _mat: ShaderMaterial
-var _glow_mat: ShaderMaterial
 var _spawn_timer := 0.0
 var _next_id := 1
+## The trains by "cls|variant": {parts, z_c (the middle in the lead's model space), length, width, speed [lo, hi]}.
+var _trains := {}
+## The pools: "model|lod" -> MultiMeshInstance3D; "model|halo" the glows.
+var _pools := {}
+var _shares: Array[float] = []
+var _night := 0.0
+var _lamps := 0.0
+var _glow := 0.0
+## The parts as last drawn, by vehicle id (tests).
+var _parts := {}
 
 
 func setup(p_route: Route, p_xs: XS) -> void:
 	route = p_route
 	xs = p_xs
 	_rng.seed = 1959
-	_mat = ShaderMaterial.new()
-	_mat.shader = VEHICLE_SHADER
-	for c in CLASSES.size():
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.use_custom_data = true
-		mm.mesh = vehicle_mesh(c, 0)
-		mm.instance_count = CAP
-		mm.visible_instance_count = 0
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Traffic_" + CLASSES[c]
-		mmi.multimesh = mm
-		mmi.material_override = _mat
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 1000, 8000))
-		mmi.set_meta("instances", 0)
-		# No check that casts rays reads these (env_checks.gd sight_line(): an empty list of places).
-		mmi.set_meta("env_placed", [])
-		add_child(mmi)
-		_mms.append(mm)
-	var q := QuadMesh.new()
-	q.size = Vector2(1.0, 1.0)
-	_glow_mat = ShaderMaterial.new()
-	_glow_mat.shader = HALO_SHADER
-	_glow_mm = MultiMesh.new()
-	_glow_mm.transform_format = MultiMesh.TRANSFORM_3D
-	_glow_mm.use_colors = true
-	_glow_mm.use_custom_data = true
-	_glow_mm.mesh = q
-	_glow_mm.instance_count = CAP * 2
-	_glow_mm.visible_instance_count = 0
-	var gi := MultiMeshInstance3D.new()
-	gi.name = "TrafficGlow"
-	gi.multimesh = _glow_mm
-	gi.material_override = _glow_mat
-	gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	gi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 1000, 8000))
-	gi.set_meta("instances", 0)
-	gi.set_meta("env_placed", [])
-	add_child(gi)
+	var total := 0.0
+	for c: String in CLASSES:
+		total += VehicleLibrary.class_share(c)
+	for c: String in CLASSES:
+		_shares.append(VehicleLibrary.class_share(c) / maxf(total, 0.0001))
+	# Every model now (the room's load), not when it first comes into view.
+	for c: String in CLASSES:
+		for vr: String in VehicleLibrary.variants(c):
+			_train(CLASSES.find(c), vr)
+	VehicleLibrary.material()
+	VehicleLibrary.halo_material()
 
 
-## The stand-in shape of a vehicle class: a body box the size of the class (a cab and a box for lorries, a
-## glasshouse for cars and vans), its lamps, wheels and rear reflectors as parts the shader knows (UV2.x). Front at
-## -z, its foot at y 0. One per class (variant unused for now). The lead rebinds this to the vehicle models.
-func vehicle_mesh(cls: int, _variant: int) -> Mesh:
-	var d: Vector3 = DIMENSIONS[cls]
-	var k := MeshKit.new()
-	var l := d.x
-	var w := d.y
-	var h := d.z
-	k.color = Color.WHITE
-	k.kind = 0.0
-	match cls:
-		0:
-			k.box(Transform3D(Basis(), Vector3(0, 0.55, 0)), Vector3(w, 0.62, l), true)
-			k.box(Transform3D(Basis(), Vector3(0, 1.08, 0.25)), Vector3(w * 0.86, 0.45, l * 0.52))
-			k.kind = 3.0
-			k.box(Transform3D(Basis(Vector3.RIGHT, -0.6), Vector3(0, 1.06, -0.92)), Vector3(w * 0.84, 0.5, 0.05))
-			k.box(Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0, 1.06, 1.42)), Vector3(w * 0.84, 0.45, 0.05))
-		1:
-			k.box(Transform3D(Basis(), Vector3(0, h * 0.5 + 0.15, 0.3)), Vector3(w, h - 0.3, l - 0.6), true)
-			k.box(Transform3D(Basis(), Vector3(0, 0.75, -l * 0.5 + 0.35)), Vector3(w * 0.96, 0.9, 0.7))
-			k.kind = 3.0
-			k.box(Transform3D(Basis(Vector3.RIGHT, -0.35), Vector3(0, 1.55, -l * 0.5 + 0.55)), Vector3(w * 0.9, 0.7, 0.05))
-		_:
-			# A cab at the front, the body (box van, trailer or a coach's long saloon) behind.
-			var cab := 2.3
-			if cls == 4:
-				k.box(Transform3D(Basis(), Vector3(0, h * 0.5 + 0.2, 0)), Vector3(w, h - 0.4, l), true)
-				k.kind = 3.0
-				k.box(Transform3D(Basis(), Vector3(w * 0.5 + 0.01, h * 0.62, 0.4)), Vector3(0.04, 1.1, l - 2.0))
-				k.box(Transform3D(Basis(), Vector3(-w * 0.5 - 0.01, h * 0.62, 0.4)), Vector3(0.04, 1.1, l - 2.0))
-				k.box(Transform3D(Basis(), Vector3(0, h * 0.55, -l * 0.5 - 0.01)), Vector3(w * 0.9, 1.5, 0.04))
-			else:
-				k.box(Transform3D(Basis(), Vector3(0, 1.5, -l * 0.5 + cab * 0.5)), Vector3(w, 2.4, cab), true)
-				k.box(Transform3D(Basis(), Vector3(0, h * 0.5 + 0.55, cab * 0.5 + 0.15)), Vector3(w, h - 1.1, l - cab - 0.3),
-						true)
-				k.kind = 3.0
-				k.box(Transform3D(Basis(), Vector3(0, 2.0, -l * 0.5 - 0.01)), Vector3(w * 0.9, 0.9, 0.04))
-				k.kind = 5.0
-				k.box(Transform3D(Basis(), Vector3(0, 0.6, l * 0.5 + 0.02)), Vector3(w * 0.9, 0.12, 0.03))
-	# Wheels (dark), lamps.
-	k.kind = 4.0
-	var axles: Array = [-l * 0.32, l * 0.32] if cls < 2 else [-l * 0.38, l * 0.05, l * 0.38]
-	for az: float in axles:
-		for sx: float in [-1.0, 1.0]:
-			k.box(Transform3D(Basis(), Vector3(sx * (w * 0.5 - 0.12), 0.36, az)), Vector3(0.28, 0.72, 0.72))
-	var ly := 0.62 if cls < 2 else 0.75
-	for sx: float in [-1.0, 1.0]:
-		k.kind = 1.0
-		k.box(Transform3D(Basis(), Vector3(sx * (w * 0.5 - 0.3), ly, -l * 0.5 - 0.01)), Vector3(0.36, 0.16, 0.04))
-		k.kind = 2.0
-		k.box(Transform3D(Basis(), Vector3(sx * (w * 0.5 - 0.22), ly + (0.25 if cls >= 2 else 0.2), l * 0.5 + 0.01)),
-				Vector3(0.26, 0.2, 0.04))
-	var mesh := ArrayMesh.new()
-	k.commit(mesh, null)
-	return mesh
+## The library's parts for a class and variant (THE binding point; vehicle_library.gd vehicle_mesh()).
+func vehicle_mesh(cls: String, variant: String) -> Dictionary:
+	return VehicleLibrary.vehicle_mesh(cls, variant)
+
+
+func _train(cls: int, variant: String) -> Dictionary:
+	var key := "%d|%s" % [cls, variant]
+	if _trains.has(key):
+		return _trains[key]
+	var vm := vehicle_mesh(CLASSES[cls], variant)
+	var front := INF
+	var back := -INF
+	var width := 0.0
+	var parts: Array = []
+	for p: Dictionary in vm.get("parts", []):
+		var id := str(p["id"])
+		var aabb: Array = VehicleLibrary.info(id).get("aabb", [[-1, 0, -2], [1, 1.5, 2]])
+		var off: Vector3 = p["offset"]
+		front = minf(front, off.z + float(aabb[0][2]))
+		back = maxf(back, off.z + float(aabb[1][2]))
+		width = maxf(width, VehicleLibrary.size(id).x)
+		var axle := 0.0
+		var wl: Array = VehicleLibrary.wheels(id)
+		for w: Dictionary in wl:
+			axle += (w["axle"] as Vector2).x
+		axle = axle / maxf(wl.size(), 1)
+		parts.append({"id": id, "offset": off, "pivot": p["pivot"], "axle_z": axle,
+				"lods": VehicleLibrary.lod_distances(id)})
+	var lead: Dictionary = VehicleLibrary.info(str(parts[0]["id"])) if not parts.is_empty() else {}
+	var sp: Array = lead.get("speed_mph", [60, 70])
+	var out := {"parts": parts, "z_c": (front + back) * 0.5, "length": back - front, "width": width,
+			"speed": [float(sp[0]) * MPH, float(sp[1]) * MPH], "palette": str(vm.get("palette", "car")),
+			"palette2": str(vm.get("palette2", "car"))}
+	_trains[key] = out
+	return out
 
 
 ## The traffic set up afresh round the car (a start, a jump): every lane filled at the density, the car's own lane
@@ -209,7 +175,7 @@ func reset(p_car_s: float, p_car_side: int, p_car_lane: int, p_density: float) -
 			var p := -SPAWN_BEHIND + _rng.randf() * gap
 			while p < spawn_ahead:
 				var s := car_s + d * p
-				if lane < xs.lanes_n(s) and not _blocked_for_car(side, lane, s, 30.0):
+				if lane < xs.lanes_n(s) and not _blocked_for_car(side, lane, s, 30.0) and _clear_at(side, lane, s, 12.0):
 					_spawn(side, lane, s)
 				p += gap * _rng.randf_range(0.6, 1.4)
 
@@ -237,33 +203,43 @@ func _spawn(side: int, lane: int, s: float, slip := 0) -> Veh:
 	v.side = side
 	v.s = s
 	var n := xs.lanes_n(s)
-	# The class: lorries and coaches never in the offside lane of a road of three lanes or more.
 	var pick := _rng.randf()
 	var cls := 0
 	var acc := 0.0
-	for c in SHARE.size():
-		acc += SHARE[c]
+	for c in _shares.size():
+		acc += _shares[c]
 		if pick < acc:
 			cls = c
 			break
+	# Lorries, coaches and caravans never in the offside lane of a road of three lanes or more.
 	if cls >= 2 and lane == 0 and n >= 3:
 		cls = 0
-	# The car's own lane: only vehicles faster than the car (the car never brakes for traffic).
-	if side == car_side and lane == car_lane and slip == 0:
+	# The car's own lane, and any lane of the car's carriageway where it is only two lanes wide: only cars and vans
+	# faster than the car (the car never brakes for traffic; nothing in front of it may be slower).
+	var car_way := side == car_side and slip == 0
+	if car_way and (lane == car_lane or n <= 2):
 		cls = mini(cls, 1)
 	v.cls = cls
-	v.length = DIMENSIONS[cls].x
+	v.variant = _pick_variant(CLASSES[cls])
+	var tr := _train(cls, v.variant)
+	v.length = float(tr["length"])
+	v.width = float(tr["width"])
 	v.lane = lane
 	v.from_lane = lane
-	v.want = WANT[cls] * (1.0 if cls >= 2 else _rng.randf_range(0.9, 1.12))
-	if side == car_side and lane == car_lane and cls < 2:
+	var sp: Array = tr["speed"]
+	v.want = _rng.randf_range(float(sp[0]), float(sp[1]))
+	if car_way and lane == car_lane:
 		v.want = maxf(v.want, CRUISE + 2.5)
 	if lane == 0 and cls < 2:
 		v.want = maxf(v.want, CRUISE + 1.5)
 	v.v = v.want * _rng.randf_range(0.92, 1.0)
+	if car_way and lane == car_lane:
+		v.v = maxf(v.v, CRUISE + 1.0)
 	v.slip = slip
-	v.variant = _rng.randi() % 8
-	v.paint = _paint(cls, v.variant)
+	v.body = VehicleLibrary.pick_colour(str(tr["palette"]), _rng.randf())
+	v.body2 = VehicleLibrary.pick_colour(str(tr["palette2"]), _rng.randf())
+	v.phase = _rng.randf()
+	v.odo = _rng.randf() * 100.0
 	v.think = _rng.randf()
 	# One in eight in the nearside lane will leave at the next way off.
 	if slip == 0 and lane == n - 1 and _rng.randf() < 0.12:
@@ -274,16 +250,18 @@ func _spawn(side: int, lane: int, s: float, slip := 0) -> Veh:
 	return v
 
 
-static func _paint(cls: int, variant: int) -> Color:
-	var cars: Array[Color] = [Color(0.85, 0.86, 0.87), Color(0.12, 0.13, 0.15), Color(0.45, 0.47, 0.50),
-			Color(0.62, 0.64, 0.66), Color(0.16, 0.24, 0.42), Color(0.48, 0.10, 0.10), Color(0.92, 0.92, 0.9),
-			Color(0.22, 0.30, 0.24)]
-	if cls == 0:
-		return cars[variant % cars.size()]
-	if cls == 1:
-		return [Color(0.92, 0.92, 0.92), Color(0.85, 0.86, 0.88), Color(0.2, 0.25, 0.4)][variant % 3]
-	return [Color(0.9, 0.9, 0.9), Color(0.75, 0.76, 0.78), Color(0.18, 0.28, 0.45), Color(0.5, 0.14, 0.12),
-			Color(0.2, 0.32, 0.22)][variant % 5]
+func _pick_variant(cls: String) -> String:
+	var vs := VehicleLibrary.variants(cls)
+	var total := 0.0
+	for vr: String in vs:
+		total += maxf(VehicleLibrary.variant_share(cls, vr), 0.0)
+	var u := _rng.randf() * total
+	var acc := 0.0
+	for vr: String in vs:
+		acc += maxf(VehicleLibrary.variant_share(cls, vr), 0.0)
+		if u <= acc:
+			return vr
+	return vs[0]
 
 
 func _next_off(side: int, s: float) -> float:
@@ -305,13 +283,25 @@ func _place_of(v: Veh) -> Vector2:
 	var t := smoothstep(0.0, 1.0, v.lc)
 	if v.slip != 0:
 		var q := _slip_q(v)
-		var x := xs.outer_lanes(v.s) + XS.LANE * 0.5 + xs.gore_width(maxf(q, -XS.GORE_LEN))
+		var qc := maxf(q, -XS.GORE_LEN)
+		var x := xs.outer_lanes(v.s) + xs.gore_width(qc) + xs.slip_span(qc) * 0.5
 		var y := xs.slip_rise(q)
 		if v.slip == 1 and v.lc < 1.0:
 			x = lerpf(XS.INNER + XS.LANE * (v.from_lane + 0.5), x, t)
 		return Vector2(float(v.side) * x, y)
 	var lane_f := lerpf(float(v.from_lane), float(v.lane), t)
 	return Vector2(float(v.side) * (XS.INNER + XS.LANE * (lane_f + 0.5)), 0.0)
+
+
+## Where a lane ends ahead of a vehicle (metres; INF when it goes on for 400 m).
+func _lane_end(v: Veh) -> float:
+	var d := float(-v.side)
+	var k := 1
+	while k <= 16:
+		if v.lane >= xs.lanes_n(v.s + d * k * 25.0):
+			return k * 25.0 - 25.0
+		k += 1
+	return INF
 
 
 # --- Stepping -----------------------------------------------------------------------------------------------------------
@@ -339,6 +329,7 @@ func step(sim_dt: float, p_car_s: float) -> void:
 		var list: Array = lanes[key]
 		var d := 1.0 if key < 0 else -1.0
 		list.sort_custom(func(a: Veh, b: Veh) -> bool: return a.s * d < b.s * d)
+	_mark_pushed()
 	# Accelerations.
 	for v: Veh in _vehicles:
 		var d := float(-v.side)
@@ -347,30 +338,37 @@ func step(sim_dt: float, p_car_s: float) -> void:
 		if v.lc < 1.0 and v.from_lane != v.lane:
 			var lead2 := _leader(v, lanes, v.from_lane)
 			acc = minf(acc, _idm(v, lead2[0], lead2[1]))
-		if v.slip == 1:
+		if v.slip == 0:
+			# The end of its lane ahead is a stopped vehicle to it (it waits there for a gap to move over).
+			var end := _lane_end(v)
+			if end != INF:
+				acc = minf(acc, _idm(v, end - v.length * 0.5, 0.0))
+		elif v.slip == 1:
 			# Leaving: down to the slip road's speed, to a stop at its give-way line.
 			var q := _slip_q(v)
 			var to_line := XS.SLIP_END - 4.0 - q
 			if q > -60.0:
 				var want := clampf(to_line * 0.3, 0.0, 22.0)
 				acc = minf(acc, (want - v.v) * 0.8)
-			if to_line <= 0.3:
-				acc = -v.v / maxf(dt, 0.01)
+			acc = minf(acc, _idm(v, to_line + 0.5, 0.0))
 		elif v.slip == 2:
 			# Joining: no further than the auxiliary lane's end without a gap to go into.
 			var to_end := _slip_q(v) + XS.AUX_LEN - 35.0
 			acc = minf(acc, (clampf(to_end * 0.3, 0.0, 30.0) - v.v) * 0.8)
-			if to_end <= 0.3:
-				acc = -v.v / maxf(dt, 0.01)
+			acc = minf(acc, _idm(v, to_end + 0.5, 0.0))
 		if v.pushed:
 			acc = maxf(acc, 0.0)
-		v.brake = clampf(-acc / 2.5, 0.0, 1.0)
+		acc = clampf(acc, -8.0, ACC * 1.5)
+		v.brake = clampf(-acc / 2.0, 0.0, 1.0)
 		v.v = maxf(v.v + acc * dt, 0.0)
 		v.s += d * v.v * dt
+		v.odo = fposmod(v.odo + v.v * dt, 4096.0)
 		if v.lc < 1.0:
 			v.lc = minf(v.lc + dt / LANE_CHANGE_S, 1.0)
 		elif v.merging:
 			v.merging = false
+		if v.signal_lane >= 0:
+			v.signal_t += dt
 	_keep_car_lane_clear(lanes)
 	# Decisions, now and then.
 	for v: Veh in _vehicles:
@@ -429,51 +427,64 @@ func _slip_q(v: Veh) -> float:
 	return (v.s - v.nose) * d if v.slip == 1 else (v.nose - v.s) * d
 
 
-## The car's own lane ahead of it is for vehicles faster than it: one slower there, or near it, moves on faster or
-## out of the lane (a vehicle never touches the car: the car keeps its speed whatever is in front).
-func _keep_car_lane_clear(lanes: Dictionary) -> void:
+## Close in front of the car in its lane (and whatever close in front of those): no braking this step. They are all
+## faster than the car by the rules below, so this only keeps a moment's dip in a leader's speed from closing the gap.
+func _mark_pushed() -> void:
 	var d := float(-car_side)
 	var ahead_list: Array = []
 	for v: Veh in _vehicles:
 		v.pushed = false
 		if v.side != car_side or v.slip != 0:
 			continue
-		var in_lane := v.lane == car_lane or (v.lc < 1.0 and v.from_lane == car_lane)
-		if not in_lane:
+		if not (v.lane == car_lane or (v.lc < 1.0 and v.from_lane == car_lane)):
 			continue
 		var ahead := (v.s - car_s) * d - (v.length + CAR_LENGTH) * 0.5
-		if ahead > -0.5 and ahead < 400.0:
-			v.want = maxf(v.want, CRUISE + 2.0)
+		if ahead > -0.5 and ahead < 200.0:
 			ahead_list.append([ahead, v])
-			# Held up in front of the car: out of its lane, to either side, where there is room.
-			if ahead < 150.0 and v.v < CRUISE + 0.5 and v.lc >= 1.0 and v.lane == car_lane:
-				var n := xs.lanes_n(v.s)
-				for target: int in [car_lane + 1, car_lane - 1]:
-					if target >= 0 and target < n and _gap_ok(v, lanes, target, 4.0):
-						_change(v, target, lanes)
-						break
-	# Close in front of the car: kept faster than it, and so is whatever close in front of those.
 	ahead_list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-	var reach := 25.0
+	var reach := 40.0
 	for e: Array in ahead_list:
 		var v: Veh = e[1]
 		if float(e[0]) > reach:
 			break
-		v.v = maxf(v.v, CRUISE + 0.3)
 		v.pushed = true
-		reach = float(e[0]) + v.length + 25.0
+		reach = float(e[0]) + v.length + 40.0
 
 
-## Lane changes (overtake on the right, return to the left), joining from a way on, leaving at a way off.
+## The car's own lane ahead of it is for vehicles faster than it: one there wants more than the car's speed, and one
+## held up (its leader slower than the car) moves over in good time, to either side, without waiting to signal long.
+func _keep_car_lane_clear(lanes: Dictionary) -> void:
+	var d := float(-car_side)
+	for v: Veh in _vehicles:
+		if v.side != car_side or v.slip != 0 or v.lane != car_lane or v.lc < 1.0:
+			continue
+		var ahead := (v.s - car_s) * d - (v.length + CAR_LENGTH) * 0.5
+		if ahead < -0.5 or ahead > spawn_ahead:
+			continue
+		v.want = maxf(v.want, CRUISE + 2.0)
+		var lead := _leader(v, lanes, car_lane)
+		var held := float(lead[1]) < CRUISE + 1.0 and float(lead[0]) < 150.0
+		if (held or v.v < CRUISE + 0.8) and ahead < 600.0:
+			var n := xs.lanes_n(v.s)
+			for target: int in [car_lane + 1, car_lane - 1]:
+				if target >= 0 and target < n and _gap_ok(v, lanes, target, 6.0):
+					v.signal_lane = target
+					v.signal_t = SIGNAL_S
+					_change(v, target, lanes)
+					break
+
+
+## Lane changes (overtake on the right, return to the left), joining from a way on, leaving at a way off: the lane it
+## wants, signalled SIGNAL_S before it moves (the gap checked again then).
 func _decide(v: Veh, lanes: Dictionary) -> void:
 	if v.lc < 1.0:
 		return
 	var n := xs.lanes_n(v.s)
 	var d := float(-v.side)
 	if v.slip == 2:
-		# Joining: into the nearside lane when there is room.
+		# Joining: into the nearside lane when there is room (it has signalled since it came down the slip road).
 		var q := _slip_q(v)
-		if q < -40.0 and _gap_ok(v, lanes, n - 1, 18.0):
+		if q < -40.0 and _gap_ok(v, lanes, n - 1, 18.0) and _car_allows(v, n - 1):
 			v.slip = 0
 			v.from_lane = n
 			v.lane = n - 1
@@ -482,15 +493,13 @@ func _decide(v: Veh, lanes: Dictionary) -> void:
 		return
 	if v.slip == 1:
 		return
+	var target := -1
 	# A lane that ends ahead (all-lane running to a hard shoulder): out of it in time.
 	var n_ahead := mini(n, mini(xs.lanes_n(v.s + d * 200.0), xs.lanes_n(v.s + d * 400.0)))
 	if v.lane > n_ahead - 1:
 		if _gap_ok(v, lanes, v.lane - 1, 6.0) and _car_allows(v, v.lane - 1):
-			_change(v, v.lane - 1, lanes)
-		elif v.lane > n - 1:
-			v.v = maxf(v.v - 3.0, 0.0)
-		return
-	if v.exit_nose != INF:
+			target = v.lane - 1
+	elif v.exit_nose != INF:
 		var to_nose := (v.exit_nose - v.s) * d
 		if to_nose < 0.0:
 			v.exit_nose = INF
@@ -504,22 +513,31 @@ func _decide(v: Veh, lanes: Dictionary) -> void:
 				v.lc = 0.0
 				return
 		elif to_nose < 900.0 and v.lane < n - 1 and _gap_ok(v, lanes, v.lane + 1, 14.0):
-			_change(v, v.lane + 1, lanes)
-			return
-	var lead := _leader(v, lanes, v.lane)
-	var heavy := v.cls >= 2
-	# Overtake: slower leader near, the lane to the right free (lorries never into the offside lane of 3+).
-	if v.lane > 0 and float(lead[0]) < 70.0 and float(lead[1]) < v.want - 1.5:
-		var target := v.lane - 1
-		if not (heavy and target == 0 and n >= 3) and _gap_ok(v, lanes, target, 16.0) and _car_allows(v, target):
-			_change(v, target, lanes)
-			return
-	# Back to the left when there is room for a while.
-	if v.lane < n - 1 and v.exit_nose == INF:
-		var left := _leader(v, lanes, v.lane + 1)
-		if float(left[0]) > 120.0 or float(left[1]) >= v.want - 0.5:
-			if _gap_ok(v, lanes, v.lane + 1, 25.0) and _car_allows(v, v.lane + 1):
-				_change(v, v.lane + 1, lanes)
+			target = v.lane + 1
+	if target < 0 and v.exit_nose == INF:
+		var lead := _leader(v, lanes, v.lane)
+		var heavy := v.cls >= 2
+		# Overtake: slower leader near, the lane to the right free (no lorry, coach or caravan into the offside lane
+		# of 3+).
+		if v.lane > 0 and float(lead[0]) < 70.0 and float(lead[1]) < v.want - 1.5:
+			var t := v.lane - 1
+			if not (heavy and t == 0 and n >= 3) and _gap_ok(v, lanes, t, 16.0) and _car_allows(v, t):
+				target = t
+		# Back to the left when there is room for a while.
+		if target < 0 and v.lane < n - 1:
+			var left := _leader(v, lanes, v.lane + 1)
+			if float(left[0]) > 120.0 or float(left[1]) >= v.want - 0.5:
+				if _gap_ok(v, lanes, v.lane + 1, 25.0) and _car_allows(v, v.lane + 1):
+					target = v.lane + 1
+	if target < 0:
+		v.signal_lane = -1
+		return
+	if v.signal_lane == target and v.signal_t >= SIGNAL_S:
+		_change(v, target, lanes)
+	elif v.signal_lane != target:
+		v.signal_lane = target
+		v.signal_t = 0.0
+		v.think = SIGNAL_S + 0.05
 
 
 ## Room on the slip lane beside a vehicle about to move onto it.
@@ -561,13 +579,22 @@ func _gap_ok(v: Veh, lanes: Dictionary, lane: int, need: float) -> bool:
 	return true
 
 
-## Into the car's lane ahead of it only when faster than the car by a margin.
+## Into the car's lane anywhere ahead of it (or close behind) only a car or van faster than the car by a margin, with
+## nothing slower in front of it there.
 func _car_allows(v: Veh, lane: int) -> bool:
 	if v.side != car_side or lane != car_lane:
 		return true
 	var ahead := (v.s - car_s) * float(-car_side)
 	if ahead > -40.0:
-		return v.cls < 2 and v.want > CRUISE + 2.0 and (ahead > 400.0 or (v.v > CRUISE + 0.5 and ahead > 25.0))
+		if v.cls >= 2 or v.want < CRUISE + 2.0 or v.v < CRUISE + 0.8:
+			return false
+		# What it would follow in the car's lane.
+		var d := float(-v.side)
+		for o: Veh in _vehicles:
+			if o.side == v.side and o.slip == 0 and (o.lane == lane or o.from_lane == lane):
+				var oa := (o.s - v.s) * d
+				if oa > 0.0 and oa < 250.0 and o.v < CRUISE + 1.0:
+					return false
 	return true
 
 
@@ -591,7 +618,6 @@ func _cull_and_spawn() -> void:
 			var per_km := DENSITY * density * _lane_weight(lane, n)
 			var band := 320.0
 			var expected := per_km * band / 1000.0
-			# Ahead (the car's direction): new vehicles there for the slow lanes and the other carriageway.
 			for edge: float in [spawn_ahead - band * 0.5, -SPAWN_BEHIND + band * 0.5]:
 				var centre := car_s + float(-car_side) * edge
 				var count := 0
@@ -600,7 +626,7 @@ func _cull_and_spawn() -> void:
 						count += 1
 				if count < floori(expected) or (count == floori(expected) and _rng.randf() < expected - floorf(expected)):
 					var s := centre + d * _rng.randf_range(-band * 0.4, band * 0.4)
-					if _clear_at(side, lane, s, 45.0) and not _blocked_for_car(side, lane, s, 30.0):
+					if lane < xs.lanes_n(s) and _clear_at(side, lane, s, 45.0) and not _blocked_for_car(side, lane, s, 30.0):
 						_spawn(side, lane, s)
 	_join_from_slips()
 
@@ -639,72 +665,231 @@ func _clear_at(side: int, lane: int, s: float, need: float) -> bool:
 
 # --- Drawing ------------------------------------------------------------------------------------------------------------
 
-## Every vehicle where it is, in the road world's frame (absolute less `rebase`); lamps 0..1.
-func draw(rebase: PackedFloat64Array, lamps: float, halo_level: float) -> void:
-	var counts: Array[int] = [0, 0, 0, 0, 0]
-	var glow := 0
+## The look the room sets: night (0..1: retroreflectors and glass), lamps (0..1: head and tail lamps on over 0.3),
+## glow (the lamps' halo), wet (0..1).
+func set_look(night: float, lamps: float, glow: float, wet: float) -> void:
+	_night = night
+	_lamps = lamps
+	_glow = glow
+	var m := VehicleLibrary.material()
+	m.set_shader_parameter("night", night)
+	m.set_shader_parameter("lamp_gain", 1.0)
+	VehicleLibrary.halo_material().set_shader_parameter("glow", glow)
+	RenderingServer.global_shader_parameter_set(VehicleLibrary.WET_GLOBAL, wet)
+
+
+## A vehicle's lamps now (vehicle_library.gd LAMP_* bits).
+func _lamp_bits(v: Veh) -> int:
+	var bits := VehicleLibrary.LAMP_RUNNING
+	if _lamps > 0.3:
+		bits |= VehicleLibrary.LAMP_LIGHTS
+	if v.brake > 0.12:
+		bits |= VehicleLibrary.LAMP_BRAKE
+	var dir := 0
+	if v.slip == 2:
+		dir = -1
+	elif v.slip == 1:
+		dir = 1 if _slip_q(v) < 60.0 else 0
+	elif v.lc < 0.8 and v.lane != v.from_lane:
+		dir = 1 if v.lane > v.from_lane else -1
+	elif v.signal_lane >= 0:
+		dir = 1 if v.signal_lane > v.lane else -1
+	elif v.exit_nose != INF:
+		var to_nose := (v.exit_nose - v.s) * float(-v.side)
+		if to_nose > 0.0 and to_nose < 300.0:
+			dir = 1
+	# Towards the nearside (a higher lane number) is to the left: traffic keeps left.
+	if dir > 0:
+		bits |= VehicleLibrary.LAMP_LEFT
+	elif dir < 0:
+		bits |= VehicleLibrary.LAMP_RIGHT
+	return bits
+
+
+## Every vehicle where it is, in the road world's frame (absolute less `rebase`); car_world: the viewer's car there.
+func draw(rebase: PackedFloat64Array, car_world: Vector3) -> void:
+	var batches := {}
+	var glow_on := _glow > 0.02
+	_parts.clear()
 	for v: Veh in _vehicles:
+		var tr: Dictionary = _trains["%d|%s" % [v.cls, v.variant]]
 		var place := _place_of(v)
 		v.x = place.x
-		var p := route.pose(v.s)
-		var ch := cos(p[3])
-		var sh := sin(p[3])
-		var X := p[0] + ch * place.x
-		var Z := p[2] + sh * place.x
-		var Y := xs.surface_y(v.s, absf(place.x)) + place.y
-		v.y = Y
-		var h := p[3] + (PI if v.side > 0 else 0.0)
-		# Its yaw: the road's, turned by its own sideways motion while it changes lane or follows a slip road.
-		var lat_rate := 0.0
+		var d := float(-v.side)
+		var parts: Array = tr["parts"]
+		var lat := 0.0
 		if v.lc < 1.0 and v.slip == 0:
-			lat_rate = (float(v.lane) - float(v.from_lane)) * XS.LANE / (LANE_CHANGE_S * maxf(v.v, 1.0)) \
+			lat = (float(v.lane) - float(v.from_lane)) * XS.LANE / (LANE_CHANGE_S * maxf(v.v, 1.0)) \
 					* 6.0 * v.lc * (1.0 - v.lc) * float(v.side)
-		var basis := Basis(Vector3.UP, -h - lat_rate)
-		var pos := Vector3(X - rebase[0], Y - rebase[1], Z - rebase[2])
-		var c := v.cls
-		if counts[c] >= CAP:
+		elif v.slip != 0:
+			var q := _slip_q(v)
+			var k := atan(xs.slip_slope(maxf(q, -XS.GORE_LEN)))
+			lat = k * float(v.side) * (1.0 if v.slip == 1 else -1.0)
+		var custom := VehicleLibrary.pack_custom(v.body, _lamp_bits(v), v.odo, v.body2, v.phase)
+		var recs: Array = []
+		var prev_xf := Transform3D()
+		for pi in parts.size():
+			var part: Dictionary = parts[pi]
+			var xf: Transform3D
+			if pi == 0:
+				var s0 := v.s + d * float(tr["z_c"])
+				var pos := _road_point(s0, place, rebase)
+				var h := float(route.heading_at(s0)) + (PI if v.side > 0 else 0.0)
+				var pitch := atan(float(route.grade_at(s0)) * d)
+				xf = Transform3D(Basis(Vector3.UP, -h - lat) * Basis(Vector3.RIGHT, pitch), pos)
+			else:
+				# The trailer: its kingpin (or hitch) on the part before, its axle following the road behind it.
+				var prev: Dictionary = parts[pi - 1]
+				var on_prev: Vector3 = (part["offset"] as Vector3) + (part["pivot"] as Vector3) - (prev["offset"] as Vector3)
+				var king := prev_xf * on_prev
+				var king_s := v.s + d * float(tr["z_c"]) - d * ((part["offset"] as Vector3).z + (part["pivot"] as Vector3).z)
+				var tail := float(part["axle_z"]) - (part["pivot"] as Vector3).z
+				var axle := _road_point(king_s - d * tail, place, rebase)
+				axle.y += (part["pivot"] as Vector3).y
+				var dir := king - axle
+				var flat := Vector2(dir.x, dir.z)
+				var yaw := atan2(dir.x, -dir.z)
+				var pitch := atan2(dir.y, maxf(flat.length(), 0.01))
+				var basis := Basis(Vector3.UP, -yaw) * Basis(Vector3.RIGHT, pitch)
+				xf = Transform3D(basis, king - basis * (part["pivot"] as Vector3))
+			prev_xf = xf
+			var id := str(part["id"])
+			var dist := xf.origin.distance_to(car_world)
+			var ld: PackedFloat32Array = part["lods"]
+			var lod := 0 if dist < ld[0] else (1 if dist < ld[1] else (2 if dist < ld[2] else 3))
+			if lod <= 2:
+				var pk := "%s|%d" % [id, lod]
+				if not batches.has(pk):
+					batches[pk] = []
+				(batches[pk] as Array).append([xf, custom])
+				if glow_on:
+					var hk := "%s|halo" % id
+					if not batches.has(hk):
+						batches[hk] = []
+					(batches[hk] as Array).append([xf, custom])
+			recs.append([id, xf])
+		_parts[v.id] = recs
+	for pk: String in _pools:
+		if not batches.has(pk):
+			var mmi: MultiMeshInstance3D = _pools[pk]
+			mmi.multimesh.visible_instance_count = 0
+			mmi.visible = false
+			mmi.set_meta("instances", 0)
+	for pk: String in batches:
+		var list: Array = batches[pk]
+		var mmi := _pool(pk)
+		if mmi == null:
 			continue
-		_mms[c].set_instance_transform(counts[c], Transform3D(basis, pos))
-		_mms[c].set_instance_color(counts[c], v.paint)
-		_mms[c].set_instance_custom_data(counts[c], Color(lamps, maxf(v.brake, 0.0), 0.0, 0.0))
-		counts[c] += 1
-		# The glow of its lamps after dark: its head lamps' towards the car's front, its tail lamps'.
-		if halo_level > 0.08 and glow < _glow_mm.instance_count - 2:
-			var l := DIMENSIONS[c].x * 0.5
-			var ly := 0.62 if c < 2 else 0.75
-			var fwd := basis * Vector3.FORWARD
-			_glow_mm.set_instance_transform(glow, Transform3D(Basis(), pos + fwd * (l + 0.3) + Vector3.UP * ly))
-			_glow_mm.set_instance_color(glow, Color(1.0, 0.95, 0.85) * 0.9)
-			_glow_mm.set_instance_custom_data(glow, Color(1.3, 0.0, 0.0, 0.0))
-			glow += 1
-			_glow_mm.set_instance_transform(glow, Transform3D(Basis(), pos - fwd * (l + 0.3) + Vector3.UP * (ly + 0.2)))
-			_glow_mm.set_instance_color(glow, Color(1.0, 0.08, 0.04) * (0.6 + 1.2 * v.brake))
-			_glow_mm.set_instance_custom_data(glow, Color(0.9, 0.0, 0.0, 0.0))
-			glow += 1
-	for c in _mms.size():
-		_mms[c].visible_instance_count = counts[c]
-		(get_child(c) as Node).set_meta("instances", counts[c])
-	_glow_mm.visible_instance_count = glow
-	get_node("TrafficGlow").set_meta("instances", glow)
-	_glow_mat.set_shader_parameter("halo_level", halo_level)
+		var mm := mmi.multimesh
+		if mm.instance_count < list.size():
+			mm.instance_count = maxi(list.size() + 8, int(mm.instance_count * 1.5))
+		var buf := PackedFloat32Array()
+		buf.resize(mm.instance_count * 16)
+		for n in list.size():
+			var t: Transform3D = list[n][0]
+			var c: Color = list[n][1]
+			var b := n * 16
+			buf[b] = t.basis.x.x
+			buf[b + 1] = t.basis.y.x
+			buf[b + 2] = t.basis.z.x
+			buf[b + 3] = t.origin.x
+			buf[b + 4] = t.basis.x.y
+			buf[b + 5] = t.basis.y.y
+			buf[b + 6] = t.basis.z.y
+			buf[b + 7] = t.origin.y
+			buf[b + 8] = t.basis.x.z
+			buf[b + 9] = t.basis.y.z
+			buf[b + 10] = t.basis.z.z
+			buf[b + 11] = t.origin.z
+			buf[b + 12] = c.r
+			buf[b + 13] = c.g
+			buf[b + 14] = c.b
+			buf[b + 15] = c.a
+		mm.buffer = buf
+		mm.visible_instance_count = list.size()
+		mmi.visible = true
+		mmi.set_meta("instances", list.size())
 
 
-func materials() -> Array:
-	return [_mat]
+## A point on the road at s with a vehicle's lateral place, in the road world's frame.
+func _road_point(s: float, place: Vector2, rebase: PackedFloat64Array) -> Vector3:
+	var p := route.pose(s)
+	var X := p[0] + cos(p[3]) * place.x
+	var Z := p[2] + sin(p[3]) * place.x
+	var Y := xs.surface_y(s, absf(place.x)) + place.y
+	return Vector3(X - rebase[0], Y - rebase[1], Z - rebase[2])
 
 
-func glow_material() -> ShaderMaterial:
-	return _glow_mat
+func _pool(pk: String) -> MultiMeshInstance3D:
+	if _pools.has(pk):
+		return _pools[pk]
+	var parts := pk.split("|")
+	var halo := parts[1] == "halo"
+	var mesh: Mesh = VehicleLibrary.halo_mesh(parts[0]) if halo else VehicleLibrary.mesh(parts[0], int(parts[1]))
+	if mesh == null:
+		return null
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = 8
+	mm.visible_instance_count = 0
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Traffic_" + pk.replace("|", "_")
+	mmi.multimesh = mm
+	mmi.material_override = VehicleLibrary.halo_material() if halo else VehicleLibrary.material()
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.layers = 1 | Planter.OUTDOOR_LAYER
+	mmi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 1000, 8000))
+	mmi.set_meta("instances", 0)
+	mmi.set_meta("model", parts[0])
+	mmi.set_meta("lod", -1 if halo else int(parts[1]))
+	mmi.add_to_group("env_outside")
+	add_child(mmi)
+	_pools[pk] = mmi
+	return mmi
 
 
-## The vehicles as they were last stepped: [{side, s, x, length, width, cls, lane, slip, v}] (tests).
+func draws() -> int:
+	var n := 0
+	for pk: String in _pools:
+		var mmi: MultiMeshInstance3D = _pools[pk]
+		if mmi.visible and mmi.multimesh.visible_instance_count > 0:
+			n += mmi.multimesh.mesh.get_surface_count()
+	return n
+
+
+func triangles() -> int:
+	var n := 0
+	for pk: String in _pools:
+		var mmi: MultiMeshInstance3D = _pools[pk]
+		var lod := int(mmi.get_meta("lod"))
+		if lod < 0 or not mmi.visible:
+			continue
+		var tris: Array = VehicleLibrary.info(str(mmi.get_meta("model"))).get("lods", [])
+		if lod < tris.size():
+			n += int(tris[lod]["triangles"]) * mmi.multimesh.visible_instance_count
+	return n
+
+
+## The vehicles as they were last stepped: [{id, side, s, x, length, width, cls, lane, slip, v}] (tests).
 func vehicles() -> Array:
 	var out: Array = []
 	for v: Veh in _vehicles:
 		var place := _place_of(v)
-		out.append({"id": v.id, "side": v.side, "s": v.s, "x": place.x, "length": v.length, "width": DIMENSIONS[v.cls].y,
-				"cls": v.cls, "lane": v.lane, "slip": v.slip, "v": v.v})
+		out.append({"id": v.id, "side": v.side, "s": v.s, "x": place.x, "length": v.length, "width": v.width,
+				"cls": v.cls, "lane": v.lane, "slip": v.slip, "v": v.v, "variant": v.variant})
 	return out
+
+
+## A vehicle's parts as last drawn: [[model id, Transform3D]] (tests: a trailer's kingpin stays on its tractor).
+func parts(id: int) -> Array:
+	return _parts.get(id, [])
+
+
+## The train of a class and variant as the traffic uses it (tests).
+func train(cls: int, variant: String) -> Dictionary:
+	return _train(cls, variant)
 
 
 func count() -> int:

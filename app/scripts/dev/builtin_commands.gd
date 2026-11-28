@@ -103,7 +103,7 @@ func _register_settings() -> void:
 			func(v: bool) -> void: _main().set_overlay(v),
 			{"type": "bool", "level": "control", "description": "the info overlay"})
 	var env_ids: Array = []
-	for e: Array in _main().get_environment_list():
+	for e: Array in _main().get_environment_list(true):
 		env_ids.append(e[0])
 	R.register_setting("environment", func() -> String: return _main().env_id,
 			func(v: String) -> void: _main().set_environment(v),

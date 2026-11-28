@@ -27,11 +27,21 @@ Part of the environments engine: [`docs/environments.md`](../environments.md) ha
    The budget leaves room for a sky, weather and life on top of a hall like the cinema. Measured headless
    (`test_environments.gd`); the GPU time on the Frame is the showrooms' measure (`docs/showrooms.md`).
 
+   A system may have an allowance over it, with the figures it may reach and the reason, in
+   `env_checks.gd SYSTEM_ALLOWANCE` (since 2026-11-28); `limits_for(doc)` raises a room's limits to those of the
+   systems it has, and only those figures. Nothing else is loosened, and no room gets a blanket waiver.
+
+   | System | Draw calls | Triangles | Live lights | Texture memory | Why |
+   |---|---|---|---|---|---|
+   | `roadway` | 350 | 900 000 | 3 | 128 MB | the lights are directional, unshadowed and reach only the plants and the traffic (a sun and two sky fills: their shaders are lit by the engine); a landscape to 2.5 km round a car at 70 mph: the road's chunks, about forty plants at their levels of detail and the traffic fleet, pooled so each plant and model costs a few draws; the flora's textures and the sign atlas are most of the memory (`docs/environments/roadway.md`, "Cost") |
+
 3. **Clear sight line:** from every seat's eyes (1.2 m over its floor point) to nine points of the default screen
    (its corners, edges and centre, 5 % in), nothing static is hit: the room's meshes and seats as physics shapes, ray
    by ray. A seat's own back and anything behind the eyes do not count. A MultiMesh stands at the seats unless it has
    meta `env_placed` (an Array of its instances' transforms, since 2026-11-08: the drive-in's parked cars), which
-   places it there instead (a headless MultiMesh keeps no transforms of its own). A mesh in the group
+   places it there instead (a headless MultiMesh keeps no transforms of its own). A MultiMesh in the group
+   `env_outside` (`OUTSIDE`, since 2026-11-28) is not read at all: its instances are scenery outside the room that
+   goes by (the roadway's plants and traffic), neither seats nor anywhere fixed. A mesh in the group
    `env_placed_in_shader` (`PLACED_IN_SHADER`) is not read: its vertices are not where it is drawn (a vertex shader
    carries them there: the passing system's scenery lies about each item's own foot in its mesh). Read as it is, it
    is a heap at the room's origin round the viewer's head, and it would hide everything behind it. What it costs is

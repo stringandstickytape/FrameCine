@@ -5,8 +5,10 @@ extends "res://scripts/env/systems/env_system.gd"
 ## from CHUNKS_BEHIND behind the car to the view distance ahead (2.5 km in clear air, less in fog) with three levels
 ## of detail, freed behind it. The viewer's seat stays at the room's origin as in every room: the WORLD moves past
 ## the car as one rigid transform each frame, from the car's place and attitude on its lane (rebased so the numbers
-## near the car stay small). Traffic (roadway/traffic.gd), the planting plan (roadway/planting_plan.gd, stand-ins
-## drawn by roadway/planting_placeholder.gd), one lighting model for all of it (shaders/env_roadway_light.gdshaderinc).
+## near the car stay small). Traffic (roadway/traffic.gd, the vehicle library's models), the planting plan
+## (roadway/planting_plan.gd) drawn with the flora library (roadway/planter.gd), one lighting model for all of it
+## (shaders/env_roadway_light.gdshaderinc; the plants and vehicles, lit by the engine, get the same sun, sky and air
+## through the planter's two outdoor lights and shaders/env_air.gdshaderinc).
 ##
 ## Speed and settings as motorway.gd has them (the same parameters, so a room's options work unchanged): 70 mph while
 ## the film plays, PRESHOW_FACTOR of it before and after, none while it is paused, scaled by Motion, eased at ACCEL.
@@ -28,6 +30,8 @@ const Builder := preload("res://scripts/env/systems/roadway/chunk_builder.gd")
 const MeshKit := preload("res://scripts/env/systems/roadway/mesh_kit.gd")
 const Furniture := preload("res://scripts/env/systems/roadway/furniture.gd")
 const Traffic := preload("res://scripts/env/systems/roadway/traffic.gd")
+const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
+const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 const ROAD_SHADER := preload("res://shaders/env_roadway_road.gdshader")
 const LAND_SHADER := preload("res://shaders/env_roadway_land.gdshader")
 const STRUCT_SHADER := preload("res://shaders/env_roadway_struct.gdshader")
@@ -68,15 +72,23 @@ const MAX_TASKS := 3
 const ADOPT_MS := 3.0
 ## The world is rebased when the car is this far from its origin.
 const REBASE_M := 1200.0
-## The camera's far plane while this room shows (the app's is 200 m), and the sky's dome pushed out to just inside it.
+## The camera's far plane while this room shows (the app's is 200 m); the room's sky `far` that puts its dome (190 m
+## times it) just inside that and beyond the land (2.6 km).
 const CAMERA_FAR := 3300.0
-const SKY_RADIUS := 3100.0
+const SKY_FAR := 16.3
 ## The car's body: how fast its heading and pitch follow the road (a critically damped spring, rad/s).
 const BODY_OMEGA := 2.2
 ## The comfort limits the tests hold the car to (deg/s).
 const MAX_YAW_RATE := 3.0
 const MAX_PITCH_RATE := 1.0
 const MAX_ROLL_RATE := 1.0
+## The room's detail (low, medium, high): the view distance; the plants' density and reach are the planter's.
+const DETAIL_VIEW := {"low": 1800.0, "medium": 2500.0, "high": 2500.0}
+const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
+## The time of year each season shows (flora_library.gd set_season(): 0 = 1 January).
+const SEASON_PHASE := {"spring": 0.31, "summer": 0.55, "autumn": 0.785, "winter": 0.04}
+## The wind, absolute (from the south-west).
+const WIND_ABS := Vector3(0.62, 0.0, -0.78)
 
 
 static func spec() -> Dictionary:
@@ -85,9 +97,11 @@ static func spec() -> Dictionary:
 		"moves_viewer": false,
 		"description": "A real motorway in world space, the car travelling along it: the M1 from London to Leeds, "
 				+ "310 km, built from open data in chunks as you drive (two carriageways of the real lane count, "
-				+ "slip roads, bridges, gantries and signs, lamps, earthworks and fields), 2.5 km of road ahead in clear "
-				+ "air, traffic that drives by the rules, one light for day, dusk, night and rain. 70 mph while the film "
-				+ "plays (scaled by Motion, held on pause).",
+				+ "slip roads, bridges, gantries and signs, lamps, earthworks, fields and farms, verges, "
+				+ "hedges and woods of real plants by the season), 2.5 km of road ahead in clear "
+				+ "air, traffic of real vehicles that drives by the rules, one light for day, dusk, night and "
+				+ "rain. 70 mph "
+				+ "while the film plays (scaled by Motion, held on pause).",
 		"params": {
 			"route": {"type": "enum", "values": Route.ROUTES.keys(), "default": "m1",
 					"description": "which bundled route"},
@@ -107,11 +121,15 @@ static func spec() -> Dictionary:
 					"description": "whether a thunderstorm's sheet lightning shows (a slow swell, never a flash)"},
 			"headlights": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
 					"description": "how bright the car's own beams are when dusk, night, fog or rain calls for them"},
+			"season": {"type": "enum", "values": SEASONS, "default": "summer", "live": true,
+					"description": "the time of year: the leaves, the flowers on the verges, the crops in the fields"},
+			"detail": {"type": "enum", "values": ["low", "medium", "high"], "default": "medium", "live": true,
+					"description": "how much is drawn: the plants' density, how far their detail reaches, the view's depth"},
 		},
 		"actions": {
 			"jump_km": "goes to a place on the route (args: km)",
 		},
-		"cost": {"draws": 90, "triangles": 260000, "lights": 0, "particles": 0, "texture_mb": 34},
+		"cost": {"draws": 300, "triangles": 700000, "lights": 3, "particles": 0, "texture_mb": 115},
 	}
 
 
@@ -129,6 +147,7 @@ var _root: Node3D
 var _world: Node3D
 var _horizon: MeshInstance3D
 var _traffic: Traffic
+var _planter: Planter
 var _mat_road: ShaderMaterial
 var _mat_land: ShaderMaterial
 var _mat_struct: ShaderMaterial
@@ -215,7 +234,17 @@ func setup() -> void:
 	_traffic.name = "Traffic"
 	_world.add_child(_traffic)
 	_traffic.setup(_route, _xs)
-	_lit_mats.append_array(_traffic.materials())
+	_planter = Planter.new()
+	_planter.name = "Plants"
+	_world.add_child(_planter)
+	_planter.setup(_detail())
+	# Every plant's levels and textures now, in the room's load, not when they first come into view.
+	var keys: Array = []
+	for id: String in FloraLibrary.ids():
+		keys.append(id)
+		if str(FloraLibrary.info(id).get("kind", "")) == "tree":
+			keys.append(id + "@wood")
+	_planter.preload_plants(keys)
 	_apply_start(true)
 	_step_weather(0.0)
 	_update_car(0.0)
@@ -256,7 +285,7 @@ func _make_halos() -> void:
 	_halo_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo_mmi.custom_aabb = AABB(Vector3(-5000, -800, -5000), Vector3(10000, 1600, 10000))
 	_halo_mmi.set_meta("instances", 0)
-	_halo_mmi.set_meta("env_placed", [])
+	_halo_mmi.add_to_group("env_outside")
 	_world.add_child(_halo_mmi)
 
 
@@ -310,6 +339,7 @@ func _go_to(s_m: float) -> void:
 	_look_due = true
 	_body_reset = true
 	_clear_chunks()
+	_planter.clear()
 	_rebase = PackedFloat64Array([0.0, 0.0, 0.0])
 	var p := _route.pose(_s)
 	_rebase = PackedFloat64Array([p[0], p[1], p[2]])
@@ -333,6 +363,31 @@ func _param_changed(param: String, _value: Variant) -> void:
 			_traffic.reset(_s, _side, CAR_LANE, clampf(float(params.get("traffic", 0.72)), 0.0, 1.0))
 		"headlights", "flicker_allowed":
 			_look_due = true
+		"season", "detail":
+			_planter.set_detail(_detail())
+			_clear_chunks()
+			_look_due = true
+			_step_weather(0.0)
+			_build_now(1)
+			_update_world()
+
+
+func _detail() -> String:
+	var d := str(params.get("detail", "medium"))
+	return d if DETAIL_VIEW.has(d) else "medium"
+
+
+func _season() -> String:
+	var s := str(params.get("season", "summer"))
+	return s if SEASON_PHASE.has(s) else "summer"
+
+
+## A chunk builder with the room's planting settings.
+func _builder() -> Builder:
+	var b := Builder.new(_route, _xs)
+	b.season = SEASONS.find(_season())
+	b.density = float(Planter.DETAIL[_detail()]["density"])
+	return b
 
 
 func act(action: String, args: Dictionary) -> void:
@@ -373,6 +428,10 @@ func tick(delta: float) -> void:
 	_step_weather(dt)
 	_step_bridges(dt)
 	_update_car(dt)
+	# The wind on the plants: from the south-west, in the room's frame (the world turns under the car).
+	if _world != null and _world.is_inside_tree():
+		var wg := _world.global_transform.basis * WIND_ABS
+		FloraLibrary.set_wind(Vector2(wg.x, wg.z), clampf(0.25 + _rain_level * 0.5 + _fog_density * 0.2, 0.0, 1.0), dt)
 	# The traffic in the car's time.
 	_traffic.spawn_ahead = _view + 100.0
 	_traffic.step(dt * _speed / CRUISE_MPS, _s)
@@ -440,6 +499,7 @@ func _do_rebase(x: float, y: float, z: float) -> void:
 		(c["node"] as Node3D).position = Vector3(o[0] - x, o[1] - y, o[2] - z)
 	_car_xf.origin -= shift
 	_halos_due = true
+	_planter.rebased(_rebase)
 
 
 ## The world under the car: one transform for all of it; the lights that follow the car's attitude.
@@ -448,10 +508,13 @@ func _update_world() -> void:
 		return
 	_world.transform = _car_xf.affine_inverse()
 	_ensure_far()
+	if _sync:
+		_planter.update_now(_car_xf.origin, _rebase)
+	else:
+		_planter.update(_car_xf.origin, _rebase)
 	if _halos_due:
 		_rebuild_halos()
-	_traffic.draw(_rebase, clampf(_headlight_now * 1.3 + (1.0 - _day_level) * 0.4, 0.0, 1.0),
-			clampf((1.0 - _day_level) * 1.1 + _fog_density * 0.9, 0.0, 1.2))
+	_traffic.draw(_rebase, _car_xf.origin)
 	# The sun stays where it is in the sky; the car turns under it.
 	var room_xf := _root.global_transform if _root.is_inside_tree() else Transform3D()
 	var sun_room := _car_xf.basis.inverse() * _sun_abs
@@ -463,8 +526,8 @@ func _update_world() -> void:
 	_follow_sky()
 
 
-## The camera's far plane out to CAMERA_FAR while this room shows (put back when it goes), the sky's dome pushed out
-## behind the land.
+## The camera's far plane out to CAMERA_FAR while this room shows (put back when it goes). The room's sky is drawn
+## beyond the land by its own `far` (sky.gd; the room document gives it SKY_FAR).
 func _ensure_far() -> void:
 	if not is_inside_tree():
 		return
@@ -473,14 +536,11 @@ func _ensure_far() -> void:
 	if cam != null and cam.far < CAMERA_FAR:
 		_camera_far_was[cam.get_instance_id()] = cam.far
 		cam.far = CAMERA_FAR
-	var sky: Node = host.system("sky") if host != null else null
-	if sky != null and sky.has_method("material"):
-		var dome: ShaderMaterial = sky.call("material", "dome")
-		if dome != null and float(dome.get_shader_parameter("radius")) < SKY_RADIUS - 1.0:
-			dome.set_shader_parameter("radius", SKY_RADIUS)
 
 
 func _exit_tree() -> void:
+	# The air back to clear for the next room's plants and vehicles.
+	RenderingServer.global_shader_parameter_set("env_air_fog", Vector4(0.6, 0.65, 0.7, 0.0))
 	for id: int in _camera_far_was:
 		var cam := instance_from_id(id) as Camera3D
 		if cam != null:
@@ -556,8 +616,10 @@ func _stream() -> void:
 		if want < 0:
 			continue
 		var have: int = (_chunks[k]["lod"] as int) if _chunks.has(k) else 99
-		if want < have and not _pending.has(k):
-			order.append([absf((k + 0.5) * Builder.CHUNK - _s), k, want])
+		# A chunk built at once without its plants (a start, a jump) is built again with them.
+		var bare := _chunks.has(k) and not bool(_chunks[k]["planted"])
+		if (want < have or bare) and not _pending.has(k):
+			order.append([absf((k + 0.5) * Builder.CHUNK - _s), k, mini(want, have)])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for o: Array in order:
 		if _tasks.size() >= MAX_TASKS:
@@ -565,11 +627,10 @@ func _stream() -> void:
 		var k: int = o[1]
 		var lod: int = o[2]
 		_pending[k] = lod
-		_tasks[k] = WorkerThreadPool.add_task(_build_task.bind(k, lod), false, "roadway chunk")
+		_tasks[k] = WorkerThreadPool.add_task(_build_task.bind(k, lod, _builder()), false, "roadway chunk")
 
 
-func _build_task(k: int, lod: int) -> void:
-	var b := Builder.new(_route, _xs)
+func _build_task(k: int, lod: int, b: Builder) -> void:
 	var r := b.build(k, lod)
 	_mutex.lock()
 	_done.append(r)
@@ -577,8 +638,9 @@ func _build_task(k: int, lod: int) -> void:
 
 
 ## Builds on this thread every chunk that is wanted and not there at its level (sync), or (at a start or a jump)
-## just enough that the first frame has a road: the car's chunk at `lod_floor`, the others within NEAR at level 2;
-## the workers bring the rest within a second or so.
+## just enough that the first frame has a road: the car's chunk at `lod_floor`, the others within NEAR at level 2,
+## without their plants (the planting plan is most of a chunk's time); the workers bring the rest, and these again
+## with their plants, within a second or so.
 func _build_now(lod_floor: int) -> void:
 	var rng := _wanted_range()
 	var car_k := int(floor(_s / Builder.CHUNK))
@@ -592,20 +654,22 @@ func _build_now(lod_floor: int) -> void:
 			want = maxi(want, lod_floor if k == car_k else 2)
 		var have: int = (_chunks[k]["lod"] as int) if _chunks.has(k) else 99
 		if want < have and not _pending.has(k):
-			_adopt(Builder.new(_route, _xs).build(k, want))
+			var b := _builder()
+			b.plants = _sync
+			_adopt(b.build(k, want))
 
 
 ## A finished build into the world: its meshes, one node; the old version of the chunk freed.
 func _adopt(r: Dictionary) -> void:
 	var k := int(r["k"])
-	if _chunks.has(k) and int(_chunks[k]["lod"]) <= int(r["lod"]):
+	if _chunks.has(k) and (int(_chunks[k]["lod"]) < int(r["lod"]) or int(_chunks[k]["lod"]) == int(r["lod"])
+			and (bool(_chunks[k]["planted"]) or not bool(r["planted"]))):
 		return
 	var node := Node3D.new()
 	node.name = "Chunk_%d" % k
 	var o: PackedFloat64Array = r["origin"]
 	node.position = Vector3(o[0] - _rebase[0], o[1] - _rebase[1], o[2] - _rebase[2])
-	for part: Array in [["road", _mat_road], ["land", _mat_land], ["struct", _mat_struct], ["signs", _mat_sign],
-			["plants", _mat_struct]]:
+	for part: Array in [["road", _mat_road], ["land", _mat_land], ["struct", _mat_struct], ["signs", _mat_sign]]:
 		var kit: MeshKit = r[part[0]]
 		if kit == null or kit.is_empty():
 			continue
@@ -616,12 +680,13 @@ func _adopt(r: Dictionary) -> void:
 		mi.mesh = mesh
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mi)
-	node.set_meta("plan", r["plan"])
 	if _chunks.has(k):
 		_free_chunk(k, false)
 	_world.add_child(node)
+	_planter.add_chunk(k, o, r["flora"])
+	node.set_meta("flora", r["flora"])
 	_chunks[k] = {"node": node, "lod": int(r["lod"]), "halos": r["halos"], "origin": o, "s0": float(r["s0"]),
-			"s1": float(r["s1"]), "ms": float(r["ms"])}
+			"s1": float(r["s1"]), "ms": float(r["ms"]), "planted": bool(r["planted"])}
 	built_count += 1
 	_halos_due = true
 
@@ -633,6 +698,7 @@ func _free_chunk(k: int, count := true) -> void:
 	n.get_parent().remove_child(n)
 	n.free()
 	_chunks.erase(k)
+	_planter.remove_chunk(k)
 	if count:
 		freed_count += 1
 	_halos_due = true
@@ -783,7 +849,7 @@ func _step_weather(dt: float) -> void:
 			smoothstep(0.55, 0.14, _day_level) + _fog_density * 1.4 + _rain_level * 0.65, 0.0, 1.0)
 	_lamp_on = clampf(1.0 - smoothstep(0.16, 0.66, _day_level) + _fog_density * 0.85, 0.0, 1.0)
 	var vis := visibility()
-	_view = clampf(vis * 1.25 + 250.0, 600.0, VIEW_MAX)
+	_view = clampf(vis * 1.25 + 250.0, 600.0, float(DETAIL_VIEW[_detail()]))
 	var w_sys: Node = host.system("weather") if host != null else null
 	if w_sys != null and w_sys.has_method("lead"):
 		w_sys.call("lead", _rain_level, _wet_level)
@@ -876,10 +942,6 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		else:
 			for k: String in sets:
 				sky_sys.call("set_param", k, sets[k])
-		# The sky's dome is set back to its own radius by every change: out again behind the land.
-		var dome: ShaderMaterial = sky_sys.call("material", "dome") if sky_sys.has_method("material") else null
-		if dome != null:
-			dome.set_shader_parameter("radius", SKY_RADIUS)
 	# This system's light: the sun where the hour puts it (none below the horizon), the sky's hemisphere, the air.
 	_sun_abs = sun_direction(sun_hour)
 	var sun_up := smoothstep(-0.02, 0.12, _sun_abs.y)
@@ -899,6 +961,17 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 			+ Vector3(0.005, 0.006, 0.008)
 	var fog_lin := fog_col.srgb_to_linear()
 	var fog_k := 3.912 / visibility()
+	# The plants and the traffic (lit by the engine): the same sun and sky through the outdoor lights, the same air.
+	var sky_fill := sky_up * 0.75 + sky_lo * 0.55
+	var fill_e := maxf(maxf(sky_fill.x, sky_fill.y), maxf(sky_fill.z, 0.0001))
+	var fill_col := Color(sky_fill.x / fill_e, sky_fill.y / fill_e, sky_fill.z / fill_e).linear_to_srgb()
+	_planter.set_light(_sun_abs, sun_col, sun_strength, fill_col, fill_e, _lamp_on * 1.15)
+	RenderingServer.global_shader_parameter_set("env_air_fog", Vector4(fog_lin.r, fog_lin.g, fog_lin.b, fog_k))
+	RenderingServer.global_shader_parameter_set("env_wet", _wet_level)
+	FloraLibrary.set_wet(_wet_level)
+	FloraLibrary.set_season(float(SEASON_PHASE[_season()]))
+	_traffic.set_look(clampf(1.0 - smoothstep(0.12, 0.55, _day_level), 0.0, 1.0), _headlight_now,
+			clampf((1.0 - _day_level) * 1.1 + _fog_density * 0.9, 0.0, 1.2), _wet_level)
 	for m: ShaderMaterial in _lit_mats:
 		m.set_shader_parameter("rw_sun_col", Vector3(sun_lin.r, sun_lin.g, sun_lin.b) * sun_strength)
 		m.set_shader_parameter("rw_sky_up", sky_up)
@@ -915,7 +988,6 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	_mat_halo.set_shader_parameter("halo_level", clampf(night * 1.1 + _fog_density * 0.9, 0.0, 1.25))
 	_mat_halo.set_shader_parameter("lamps_on", _lamp_on)
 	_mat_halo.set_shader_parameter("fog_k", fog_k)
-	_traffic.glow_material().set_shader_parameter("fog_k", fog_k)
 	_mat_horizon.set_shader_parameter("fog_col", Vector3(fog_lin.r, fog_lin.g, fog_lin.b))
 	_mat_horizon.set_shader_parameter("sky_low", Vector3(low_lin.r, low_lin.g, low_lin.b))
 	_glow_bearing_sent = -999.0
@@ -1088,7 +1160,7 @@ func settled() -> bool:
 	var rng := _wanted_range()
 	for k in range(rng.x, rng.y + 1):
 		var want := _wanted_lod(k)
-		if want >= 0 and (not _chunks.has(k) or int(_chunks[k]["lod"]) > want):
+		if want >= 0 and (not _chunks.has(k) or int(_chunks[k]["lod"]) > want or not bool(_chunks[k]["planted"])):
 			return false
 	return true
 
@@ -1116,6 +1188,15 @@ func view_distance() -> float:
 
 func world() -> Node3D:
 	return _world
+
+
+## The time of year the plants show now (flora_library.gd set_season()'s phase).
+func season_phase() -> float:
+	return float(SEASON_PHASE[_season()])
+
+
+func planter() -> Planter:
+	return _planter
 
 
 ## A chunk's node (tests): null when it is not there.

@@ -1,5 +1,6 @@
-// The land either side of the roadway (docs/environments/roadway.md): fields on a grid turned off the compass
-// (roadway/planting_plan.gd field_at() is the same grid, so the hedges stand on these fields' edges), each field
+// The land either side of the roadway (docs/environments/roadway.md): fields on a grid turned off the compass and
+// bent by a slow warp, some split in two, lanes along some column edges (roadway/planting_plan.gd field_at() is the
+// same grid with the same numbers and hashes, so the hedges stand on these fields' edges), each field
 // pasture, rough grass, stubble, ploughed or drilled by its hash and by how green the land cover is there; grass
 // margins at their edges; the cuttings' and embankments' grass, chalk where the route says. UV: the point's absolute
 // east and north (metres); COLOR: the land cover's colour; UV2.x the kind (0 land, 1 earthworks, 2 chalk), UV2.y how
@@ -11,9 +12,15 @@ render_mode unshaded, cull_back, shadows_disabled, specular_disabled, fog_disabl
 
 const float FIELD_ANGLE = 0.42;
 const float FIELD_W = 260.0;
-const float FIELD_WJ = 110.0;
+const float FIELD_WJ = 170.0;
 const float FIELD_H = 210.0;
-const float FIELD_HJ = 120.0;
+const float FIELD_HJ = 160.0;
+const float WARP = 70.0;
+const float WARP_SCALE = 640.0;
+const float SPLIT_SHARE = 0.35;
+const float LANE_SHARE = 0.1;
+const float LANE_HALF = 2.3;
+const float LANE_FROM_ROAD = 90.0;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -41,6 +48,20 @@ float row_edge(int i, int j) {
 	return float(j) * FIELD_H + (hash2(i * 31 + 5, j) - 0.5) * FIELD_HJ;
 }
 
+// planting_plan.gd value_noise(): the same lattice and bits.
+float value_noise(vec2 p, int salt) {
+	vec2 fl = floor(p);
+	int ix = int(fl.x);
+	int iy = int(fl.y);
+	vec2 f = p - fl;
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash2(ix + salt, iy);
+	float b = hash2(ix + 1 + salt, iy);
+	float c = hash2(ix + salt, iy + 1);
+	float d = hash2(ix + 1 + salt, iy + 1);
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
 void fragment() {
 	vec3 data = COLOR.rgb;
 	float kind = floor(UV2.x + 0.5);
@@ -49,8 +70,11 @@ void fragment() {
 	float z_abs = -UV.y;
 	float c = cos(FIELD_ANGLE);
 	float s = sin(FIELD_ANGLE);
-	float u = x_abs * c + z_abs * s;
-	float v = -x_abs * s + z_abs * c;
+	vec2 uv0 = vec2(x_abs * c + z_abs * s, -x_abs * s + z_abs * c);
+	vec2 wp = uv0 / WARP_SCALE;
+	vec2 wo = vec2(value_noise(wp, 17) - 0.5, value_noise(wp, 4099) - 0.5) * (2.0 * WARP);
+	float u = uv0.x + wo.x;
+	float v = uv0.y + wo.y;
 	int i = int(floor(u / FIELD_W));
 	if (u < col_edge(i)) {
 		i -= 1;
@@ -67,12 +91,32 @@ void fragment() {
 	float u1 = col_edge(i + 1);
 	float v0 = row_edge(i, j);
 	float v1 = row_edge(i, j + 1);
+	// A field split across its column (planting_plan.gd split_u()).
+	int k = 0;
+	float hs = hash2(i * 19 + 3, j * 23 + 7);
+	if (hs < SPLIT_SHARE) {
+		float su = u0 + (0.3 + 0.4 * hs / SPLIT_SHARE) * (u1 - u0);
+		if (u >= su) {
+			k = 1;
+			u0 = su;
+		} else {
+			u1 = su;
+		}
+	}
+	// A lane along a column's edge (planting_plan.gd is_lane()), shown away from the motorway.
+	float lane_d = 1e6;
+	if (hash2(i * 3 + 1, 91) < LANE_SHARE) {
+		lane_d = abs(u - col_edge(i));
+	}
+	if (hash2((i + 1) * 3 + 1, 91) < LANE_SHARE) {
+		lane_d = min(lane_d, abs(col_edge(i + 1) - u));
+	}
 	float edge_d = min(min(u - u0, u1 - u), min(v - v0, v1 - v));
 	float px = length(fwidth(UV));
 	float fine = 1.0 - smoothstep(0.15, 1.2, px);
 	// The field's use: greener land cover, more grass.
 	float green = clamp((data.g - (data.r + data.b) * 0.5) * 9.0 + 0.45, 0.0, 1.0);
-	float h = hash2(i * 7 + 3, j * 13 + 5);
+	float h = hash2(i * 7 + 3 + k * 101, j * 13 + 5);
 	float h2 = hash2(j * 5 + 11, i * 3 + 1);
 	vec3 col;
 	float rows_u = (u - u0);
@@ -101,6 +145,10 @@ void fragment() {
 		col *= 1.0 - 0.12 * tram * fine;
 	}
 	col = mix(vec3(0.30, 0.40, 0.17), col, smoothstep(2.0, 4.0, edge_d));
+	// The lane: tarmac between grass verges.
+	float lane_show = smoothstep(LANE_FROM_ROAD - 20.0, LANE_FROM_ROAD, custom0.a);
+	col = mix(col, vec3(0.30, 0.40, 0.17), lane_show * (1.0 - smoothstep(LANE_HALF + 0.8, LANE_HALF + 1.6, lane_d)));
+	col = mix(col, vec3(0.27, 0.27, 0.27), lane_show * (1.0 - smoothstep(LANE_HALF - 0.6, LANE_HALF - 0.3, lane_d)));
 	// The region's own colour from the land cover, a little.
 	col = mix(col, data * vec3(1.0, 1.05, 0.95), 0.25);
 	// Earthworks and verges: rough grass in tussocks, chalk where the cutting is in chalk.
