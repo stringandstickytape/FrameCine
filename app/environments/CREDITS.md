@@ -14,6 +14,8 @@ The rooms' sounds are synthesised by `app/scripts/env/env_synth.gd`: ours, no sa
 | `routes/m1_signs_atlas.json` | UK TSRGD Sign Atlas UV Metadata | Generated offline for FrameCine | FrameCine | CC0 1.0 | 2026-11-25 |
 | `routes/m1_sign_plan.json` | M1 Sign Plan (which sign face stands at which junction) | Written for FrameCine | FrameCine | CC0 1.0 | 2026-11-26 |
 | `routes/uk_trees_impostors.png` | British Roadside Trees & Hedgerows Sheet | Procedural British trees & non-imported shrub cutouts | FrameCine | CC0 1.0 | 2026-11-25 |
+| `vehicles/*.glb` (19 models) | Traffic fleet: cars, vans, lorries, trailers, a coach, a caravan | Original unbranded models, built in code in Blender for this app (`tools/vehicles_blender`) | FrameCine | CC0 1.0 | 2026-11-28 |
+| `vehicles/vehicles.json` | Traffic fleet manifest (sizes, wheels, lamps, LODs, colour shares) | Written by `tools/vehicles_blender` | FrameCine | CC0 1.0 | 2026-11-28 |
 
 ## Data
 
@@ -421,6 +423,11 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   vehicle interior sculpted for FrameCine in Blender with baked vertex-colour contact ambient occlusion (**CC0 1.0**).
 - **Modern saloon interior** (`m1_grand_tour/saloon_2020s_interior.glb`): original unbranded model, built in code
   in Blender for this app (`tools/gt_blender`), on the grand tourer's body. CC0 1.0.
+- **Traffic fleet** (`vehicles/*.glb`, `vehicles/vehicles.json`; docs/environments/vehicles.md): nineteen generic
+  British road vehicles of the 2010s and 2020s (hatchbacks, a saloon, an estate, SUVs, a people carrier, vans, a
+  pickup, rigid lorries, a tractor unit and four trailers, a coach, a caravan): original unbranded models, built in
+  code in Blender for this app (`tools/vehicles_blender`), no textures, no downloaded parts, no makes, badges or
+  words. CC0 1.0.
 - **Rain loops** (`sounds/rain_panel.wav`, `sounds/rain_hard.wav`, `sounds/rain_soft.wav`): cut from two field
   recordings by Joseph Sardin, BigSoundBank.com (sounds 1293, rain on a car roof, and 1019, summer rain on a terrace),
   **CC0 1.0** (https://bigsoundbank.com/licenses.html). `tools/rain_samples/make.py` makes the loops from them.
