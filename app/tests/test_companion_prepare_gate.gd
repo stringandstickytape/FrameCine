@@ -398,7 +398,7 @@ func _test_settings_commands() -> void:
 	_check("companion_scripts: listed without text", list.size() >= 1 and not str(list).contains("marrow"))
 	_check("the prepare job offers only Google", Jobs.providers_for("prepare") == ["google"]
 			and not Jobs.providers_for("companion").has("google"))
-	_check("the prepare job's default thinking is high", comp.jobs.job("prepare")["effort"] == "high")
+	_check("the prepare job's default thinking is medium", comp.jobs.job("prepare")["effort"] == "medium")
 	_check("memory lists the prepared scripts with the notes", comp.memory_store().list_files().any(
 			func(x: Dictionary) -> bool: return x["kind"] == "script"))
 

@@ -229,7 +229,7 @@ func _test_lumps() -> void:
 
 func _test_requests() -> void:
 	var b := Gemini.body("", "", "SYSTEM", "TEXT", "https://example.invalid/files/abc", "audio/flac")
-	_check("body: Neon by default", b["model"] == "gemini-4-neon")
+	_check("body: Hydrogen by default", b["model"] == "gemini-4-hydrogen")
 	_check("body: the prompt as system_instruction", b["system_instruction"] == "SYSTEM")
 	_check("body: audio by uri first, then the text", b["input"][0] == {"type": "audio",
 			"uri": "https://example.invalid/files/abc", "mime_type": "audio/flac"} and b["input"][1]["text"] == "TEXT")

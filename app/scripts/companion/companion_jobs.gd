@@ -30,8 +30,8 @@ const JOB_PROVIDERS := {"companion": ["anthropic", "openai"], "notes": ["anthrop
 	"lookup": ["anthropic", "openai"], "prepare": ["google"]}
 const DEFAULT_PROVIDER := {"companion": "anthropic", "notes": "anthropic", "lookup": "openai", "prepare": "google"}
 const DEFAULT_EFFORT := "low"
-## The preparation pass runs once, before playback: Gemini 4 Neon's own default level, not the loop's "low".
-const JOB_EFFORT := {"prepare": "high"}
+## The preparation pass runs once, before playback: medium (companion_prepare_gemini.gd DEFAULT_MODEL has why).
+const JOB_EFFORT := {"prepare": "medium"}
 ## Provider -> job kind -> script path. "model" serves the companion and notes jobs; "lookup" the lookup job;
 ## "prepare" the preparation pass.
 const SCRIPTS := {

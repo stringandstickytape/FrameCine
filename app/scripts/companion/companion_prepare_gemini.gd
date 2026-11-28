@@ -20,7 +20,7 @@ extends "res://scripts/companion/companion_prepare.gd"
 ## PackedByteArray, error ("" or why the network failed)}) replaces HTTPS; sleep_ms (Callable(ms)) replaces waiting.
 ##
 ## Wire choices, each checked against Google's documentation on 2026-11-28 (pages below):
-## - Models: gemini-4-neon (the default: the owner's proven choice), gemini-4-hydrogen, gemini-4-carbon,
+## - Models: gemini-4-hydrogen (the default, at medium: see DEFAULT_MODEL), gemini-4-neon, gemini-4-carbon,
 ##   gemini-4-argon. All four take audio, structured output and thinking; output text only; 1,048,576 tokens of
 ##   context; 65,536 output tokens by default (more only "with long decode", not used here).
 ## - Endpoint: POST https://generativelanguage.googleapis.com/v1beta/interactions with x-goog-api-key and
@@ -65,13 +65,16 @@ extends "res://scripts/companion/companion_prepare.gd"
 const HOST := "generativelanguage.googleapis.com"
 const BASE_URL := "https://generativelanguage.googleapis.com"
 const API_REVISION := "2026-05-20"
-const MODELS: Array[String] = ["gemini-4-neon", "gemini-4-hydrogen", "gemini-4-carbon", "gemini-4-argon"]
+const MODELS: Array[String] = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon", "gemini-4-argon"]
 const MODEL_NAMES := {"gemini-4-neon": "Gemini 4 Neon", "gemini-4-hydrogen": "Gemini 4 Hydrogen",
 	"gemini-4-carbon": "Gemini 4 Carbon", "gemini-4-argon": "Gemini 4 Argon"}
-const DEFAULT_MODEL := "gemini-4-neon"
+## Hydrogen at medium: on the owner's own comparison (one 15-minute episode, 2026-11-28) it gave nearly the same
+## speakers as Neon at high and rewrote the lines as much, at under half the cost and half the time; Neon at high
+## finds about twice the sound and music events.
+const DEFAULT_MODEL := "gemini-4-hydrogen"
 ## The levels offered, the default first (Neon's own default). xhigh only for the models that list it.
-const EFFORTS: Array[String] = ["high", "medium", "low", "xhigh"]
-const DEFAULT_EFFORT := "high"
+const EFFORTS: Array[String] = ["medium", "high", "low", "xhigh"]
+const DEFAULT_EFFORT := "medium"
 const XHIGH_MODELS: Array[String] = ["gemini-4-neon", "gemini-4-hydrogen"]
 const MODEL_DEFAULT_EFFORT := {"gemini-4-neon": "high", "gemini-4-hydrogen": "high", "gemini-4-carbon": "medium",
 	"gemini-4-argon": "medium"}
