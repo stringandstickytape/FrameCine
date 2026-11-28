@@ -33,7 +33,8 @@ a clock the test drives.
   entities and merges a repeated line into one cue. `chunk(from, to)` gives the lines as the prompt shows them,
   `[HH:MM:SS.s] text`, with a speaker label from the subtitles' colours when there are any ("Speakers by colour",
   below). `gaps(min)` gives the silences, which the scheduler uses.
-- **`companion_lines.gd`** parses and checks one output line: `remark`, `reply`, `lookup`, `memory` or `none`. A bad
+- **`companion_lines.gd`** parses and checks one output line: `remark`, `reply`, `lookup`, `memory`, `play_next`
+  (below, "After the programme") or `none`. A bad
   line comes back as `malformed`. The session drops it and counts it. Nothing in it throws.
 - **`companion_provider.gd`** is the interface (below). **`companion_provider_claude.gd`** is the Claude Messages API.
   **`companion_provider_fake.gd`** gives scripted responses on the test's clock.
@@ -147,8 +148,9 @@ offer. There is no retry inside a provider. To add a vendor, extend `companion_p
 the `[companion]` section: `enabled` (false), `chattiness` ("talkative"), `whole_programme` (false), `display` ("panel": the chat panel, below; or "toasts"), `companion_provider`, `_model`, `_effort`,
 the same for `notes_` and `lookup_` ("anthropic", "anthropic" and "openai"; model "" is the provider's default;
 effort "low"), `credit_anthropic`, `credit_openai` (dollars a month for the usage display; 0 shows none) and
-`refused_key` (a hash that marks a key the provider refused; never the key). Off, the node only registers its
-commands: no objects, no files, no network.
+`refused_key` (a hash that marks a key the provider refused; never the key), `after_programme` (true) and
+`share_library_titles` (true) (below, "After the programme"), and the preparation's (`docs/companion-prepare.md`,
+with `script_sidecars`, true). Off, the node only registers its commands: no objects, no files, no network.
 
 ```
  file_opened ─► keys and refusal checked ─► subtitle files on a share loaded (external_subtitles.gd, up to 15 s)
@@ -156,7 +158,10 @@ commands: no objects, no files, no network.
             ─► worker thread: companion_programme.gd describe(), episode_key(), prompt_parts(), this month's spend
             ─► the prompt filled ─► companion_jobs.gd provider_for("companion") ─► companion_session.gd
  every frame: session.tick(position, playing)      player.seeked ─► session.seek()
- stop, end, another file ─► session.stop() ─► wrap-up (notes job) ─► tidy when over_cap
+ the programme over (last line heard; credits or the player's end) ─► <watch_next> built ─► the closing piece
+            ─► the talk afterwards (below, "After the programme")
+ stop, another file, the switch, AFTER_MINUTES of silence after the end, or an end before the last line was heard
+            ─► session.stop() ─► wrap-up (notes job) ─► tidy when over_cap
  the first time the feature is on in a run ─► catch_up
 ```
 
@@ -220,6 +225,64 @@ commands: no objects, no files, no network.
 - **Usage.** `usage()` is this month's ledger per provider (`claude` counts as `anthropic`): calls, lookups, tokens,
   estimated cost, and the share of the credit. When `unpriced_calls` > 0 (a model the ledger has no prices for) the
   display says the estimate is incomplete.
+
+### After the programme
+
+`[companion] after_programme` (true; System, Companion, **Talk it over when it ends**). The viewer's words: "It would
+be good if after the episode it wrapped up with a longer comment and you could possibly discuss what to watch next".
+
+- **When it is over** (`companion_session.gd`). First the last spoken line must be heard: the film plays through it
+  (a tick while playing that lands inside it or crosses its end, not a seek that lands beyond it). Prepared, the last
+  spoken line is the last cue that is not a non-speech line; plain, the last cue. Then the programme is over when the
+  player ends (`player.ended` → `session.player_ended()`), or, still playing, when the position passes the credits
+  point: with a prepared script, the first `music_start` heard with or after the last spoken line, plus
+  `CREDITS_AFTER_MUSIC` (3 s), never before that line's end plus a second; else the last cue's end plus
+  `CREDITS_AFTER_LAST` (15 s; a film that ends sooner is caught by the player's end). A seek past the last line, a
+  stop or another file in the middle never ends it (stopping early gets nothing: the session stops as before). Once
+  a session: `programme_over(at)`, a `programme_ended` event in the log, and no more subtitle turns.
+- **The ended turn.** `companion.gd` builds the `<watch_next>` text on a worker thread
+  (`companion_watch_next.gd`) and hands it over (`session.programme_ended(at, text)`); one turn goes with
+  `<programme_ended at="HH:MM:SS"/>` and `<watch_next>...</watch_next>` (escaped like any material). No viewer words
+  share it, so the gate is shut for its response. Its replies are the closing piece: toast kind `reply` with `closing`
+  and `stays`; the panel keeps it as a reply item with the flash; without the panel the toast stays until it is
+  dismissed or the next toast comes (`companion_toast.gd` `stays`). A remark after the end is dropped (`over`). Quiet:
+  the turn waits until the viewer speaks, then goes just before their words with `viewer_waiting="true"`, and the
+  prompt tells the model to answer it with `none` and answer the viewer next (one extra small call). A failed ended
+  turn goes again once.
+- **Then a conversation.** The session stays open while the same file is loaded (ended, or paused at the end): hold B
+  as before (no film to pause: the film is paused only when it was playing), replies at once. It closes when another
+  file opens, the file is closed (`main.current_path` changes), the companion is switched off, or after
+  `AFTER_MINUTES` (20) without the viewer speaking (`session.after_idle_ms()`, from the end or the viewer's last
+  words). The wrap-up then runs as ever; the log's `programme_ended`, `closing`, `play_next` events and the
+  `after: true` viewer and reply events reach it (`companion_wrapup.gd` lines "the programme ended", "companion's
+  closing piece: ...", "after the end, viewer said: ..."). Playing the film again from earlier after the end keeps the
+  session in its talk: nothing is remarked until the next programme.
+- **What to watch next** (`companion_watch_next.gd`), from what the app knows, no network: the next item in the
+  queue (`main.playlist`, as `play_queue.gd` edits it) and whether it is the next episode; the next episode of this
+  series from the library (`library_index.gd`: the show's seasons in its own order) or that the library does not have
+  it; the "continue watching" entries (`resume.gd continue_watching()`, title and minutes in, up to 10); and the
+  library's shows and films (kind, title, year), up to 300, the most recently added (the folder's or a season folder's
+  change time) or watched (`resume.gd entry_by_key()` for the card's files) first. Titles as the library shows them
+  (`title_for`); a file outside it by its cleaned-up name (`companion_programme.gd clean_name()`); never a path, a file
+  name, an extension or a plot. With `[companion] share_library_titles` off ("Tell it what is in my library, for
+  suggestions"), only the next episode of the same series. **With it on, the titles in the library go to the model
+  provider at the end of a programme**; the settings' privacy lines say so.
+- **play_next.** The "next" command's own action, `main.next_file()`, is safe to call: `{"type":"play_next"}` is
+  accepted only in the response to a turn holding `<viewer_said>` (the gate of `lookup` and `memory`) and only after
+  the end; the next file opens `PLAY_NEXT_DELAY_MS` (4 s) later, so the spoken-style confirmation can be read (the
+  new file then starts a new list). Nothing next in the queue: a notice. Anything else the viewer asks to start, the
+  model says how (the library, the Up next card).
+- **The prompt** (`system_prompt.txt`, AFTER THE PROGRAMME): the closing piece (what a friend says as the credits roll,
+  specific, may pick up something the viewer said, may look ahead to the next episode without spoiling it, ends
+  leaving the door open with at most one light optional prompt); then an ordinary conversation with suggestions from
+  the list, a reason each, a few at most; the spoiler rule lifted for the programme that ended, in full for anything
+  else.
+- **Cost.** The ended turn and the talk go in the same cached thread: nothing new.
+- **Off is off.** Off (or switched off before the library was read), no ended turn and no titles are sent.
+- **Commands.** `companion_status` `after_programme`, `share_library_titles`, `programme_over`; `companion_settings`
+  {after_programme, share_library_titles}.
+
+Tests: `app/tests/test_companion_after.gd`.
 
 ### The toast
 

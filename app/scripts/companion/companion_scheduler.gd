@@ -26,7 +26,8 @@ extends RefCounted
 ##   var s := preload("res://scripts/companion/companion_scheduler.gd").new(subtitles)   (null subtitles: no gaps)
 ##   s.add_remark({id, at, text, priority}, position_s) -> {id (as given or renumbered), outcome:
 ##       "queued" | "late" | "duplicate" | "overlap"}
-##   s.add_reply(text) -> toast id; s.add_toast(kind, text) -> toast id  (transcript | lookup_pending | notice)
+##   s.add_reply(text, extra := {}) -> toast id; s.add_toast(kind, text, extra := {}) -> toast id  (transcript |
+##       lookup_pending | notice); extra: more fields on the toast (closing, stays)
 ##   s.tick(position_s, playing, wall_s), s.seek(position_s), s.dismiss(id), s.discard(ids), s.shush(position_s),
 ##   s.set_chattiness("quiet" | "talkative" | "chatty"), s.current() -> the toast on screen or {}, s.pending_count()
 ##   signal show(toast)   toast: {id, kind: remark|reply|transcript|lookup_pending|notice, text, seconds,
@@ -138,14 +139,18 @@ func add_remark(r: Dictionary, position_s: float) -> Dictionary:
 	return {"id": id, "outcome": _fit(item)}
 
 
-func add_reply(text: String) -> String:
-	return add_toast("reply", text)
+## `extra`: more fields for the toast as shown (the closing piece's {closing: true, stays: true}).
+func add_reply(text: String, extra := {}) -> String:
+	return add_toast("reply", text, extra)
 
 
-func add_toast(kind: String, text: String) -> String:
+func add_toast(kind: String, text: String, extra := {}) -> String:
 	_seq += 1
 	var t := {"id": "t%d" % _seq, "kind": kind if KINDS.has(kind) else "notice", "text": text,
 		"seconds": display_seconds(text), "dismissible": true}
+	for k: String in extra:
+		if not t.has(k):
+			t[k] = extra[k]
 	_urgent.append(t)
 	_show_urgent()
 	return t["id"]

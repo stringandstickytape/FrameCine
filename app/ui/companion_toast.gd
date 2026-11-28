@@ -12,7 +12,8 @@ extends Node3D
 ## only, More on a long one, Dismiss always. No controller button is remapped and nothing reacts to gaze: explicit
 ## selection only (docs/dev/surfaces-design.md).
 ##
-##   toast.show_toast({id, kind, text, seconds})   kind: remark | reply | transcript | lookup_pending | notice
+##   toast.show_toast({id, kind, text, seconds, stays?})   kind: remark | reply | transcript | lookup_pending | notice;
+##                               stays (the closing piece after a programme): no time limit
 ##   toast.hide_toast(id)        fades out if that toast is showing (a reply ignores it: it stays until dismissed,
 ##                               the next toast, or REPLY_SECONDS)
 ##   toast.ray_hit(origin, dir) -> {distance, point} or {}; toast.click(point) -> the button's action or ""
@@ -147,6 +148,9 @@ func show_toast(toast: Dictionary) -> void:
 	_more.visible = false
 	var seconds := maxf(float(toast.get("seconds", MIN_SECONDS)), MIN_SECONDS)
 	_left = REPLY_SECONDS if kind == "reply" else seconds
+	if bool(toast.get("stays", false)):
+		# The closing piece after a programme: until it is dismissed or the next toast comes.
+		_left = INF
 	_target = 1.0
 	visible = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS

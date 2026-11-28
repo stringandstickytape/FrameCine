@@ -43,8 +43,9 @@ extends RefCounted
 ##       seconds(v), clock(seconds)
 
 ## The prepared scripts (docs/companion-prepare.md) count as memory for seeing and deleting: list_files() lists them
-## (kind "script", no text), delete_file("script", key) removes one, delete_everything() removes their folder
-## (scripts_dir: "scripts" beside the memory root unless given).
+## (kind "script", no text, sidecar: true when a copy sits beside its video), delete_file("script", key) removes one,
+## delete_everything() removes their folder (scripts_dir: "scripts" beside the memory root unless given); both remove
+## the scripts' sidecars beside the videos too (companion_script_store.gd).
 
 signal file_set_aside(path: String, broken_path: String)
 
@@ -636,7 +637,7 @@ func list_files() -> Array:
 				"notes": []})
 	for s: Dictionary in ScriptStore.new(scripts_dir).list():
 		out.append({"kind": "script", "key": s["key"], "title": tr("Prepared script: %s") % s["title"], "notes": [],
-			"lines": s["lines"]})
+			"lines": s["lines"], "sidecar": bool(s.get("sidecar", false))})
 	return out
 
 
@@ -668,6 +669,8 @@ func delete_file(kind: String, key := "") -> bool:
 ## ledger. true when nothing is left.
 func delete_everything() -> bool:
 	var ok := _remove_tree(root)
+	# The scripts' sidecars beside the videos go with them (companion_script_store.gd delete_all()).
+	ok = ScriptStore.new(scripts_dir).delete_all() and ok
 	ok = _remove_tree(scripts_dir) and ok
 	return _remove_tree(sessions_dir) and ok
 

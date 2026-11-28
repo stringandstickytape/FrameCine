@@ -2838,6 +2838,18 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
   **Start** (or play) starts it; **Skip** starts it at once without. Turn off **Wait for Start when ready** and it
   starts by itself. Once per programme: the result is kept and found again at once, also for another copy of the same
   episode. If anything fails it says so and uses the plain subtitles. Developer side: `docs/companion-prepare.md`.
+- **The script beside the video.** With **Save the script beside the video** on (the default), a finished script is
+  also saved next to the video file, as `<name>.companion.json`, so it survives a reinstall or a reset and is never
+  worked out (or paid for) twice; it is found there before anything is sent. Not for files on a share (the copy on
+  the headset serves). The library and the file browser don't show it. Deleting the script in Notes, or **Delete
+  everything**, removes that copy too; the script's row says when there is one.
+- **After the programme.** With **Talk it over when it ends** on (the default), when the last line has been heard
+  and the credits roll (or the film ends), it says a few words about what was good in this one, and stays: hold B to
+  talk it over, or to ask what to watch next (it knows the next episode, the queue, what you have started, and, with
+  **Tell it what is in my library, for suggestions** on, the titles in your library). Ask it to put the next one on
+  and it plays the next item in the queue. Stopping early gets nothing; in Quiet it says nothing until you speak. The
+  talk ends when another file opens, the file is closed, the companion is switched off, or after 20 minutes without
+  a word from you.
 - **Remarks: the panel.** A panel to the left of the screen, as tall as the picture and two fifths of its width, where
   the conversation stacks up: its remarks, what you said, its replies (with a lookup's sources), notices; newest at
   the bottom, each with its film time. Point the laser at it and use the stick to scroll back; **New** takes you to
@@ -2861,7 +2873,9 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
   and your questions go to the provider you chose; deleting on the headset does not recall what was already sent.
   Speech is written down on the headset; no sound or picture leaves it, except with **Listen to the programme
   first** on: then the programme's sound and subtitles go to Google before it plays (Google deletes uploaded files
-  after 48 hours at most; the app deletes them as soon as it has the script).
+  after 48 hours at most; the app deletes them as soon as it has the script). With **Tell it what is in my library,
+  for suggestions** on, the titles in your library (shows and films, with their years), the queue's next item and
+  your continue-watching titles go to the provider at the end of a programme; never a path or a file name.
 - **Commands:** `companion_status`, `companion_notes` (read; the notes' text never leaves the headset this way),
   `companion_settings`, `companion_key_clear`, `companion_note_delete`, `companion_notes_file_delete`,
   `companion_notes_delete_everything` (settings), `companion_feedback` (control); for listening first
@@ -2870,7 +2884,8 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
   to it has no command, on purpose: only your own voice can ask it to remember something or look something up.
 - **Files:** `scripts/companion/`, `ui/companion_panel.gd`, `ui/companion_toast.gd`, `ui/companion_row.gd`.
 - **Tested:** `tests/test_companion_panel.gd`, `tests/test_companion_feature.gd` against the main scene with a scripted provider, and the core's own
-  `tests/test_companion_*.gd`.
+  `tests/test_companion_*.gd`; the script beside the video `tests/test_companion_sidecar.gd`; after the programme
+  `tests/test_companion_after.gd`.
 
 Untested: on the headset (how the note reads and where it sits, speech to text, the pause), and with real model
 calls.

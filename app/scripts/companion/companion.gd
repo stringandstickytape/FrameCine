@@ -27,6 +27,18 @@ extends Node
 ## when it opens while a model listens to it (or the cached script is found); gate {state, stage, fraction, lump,
 ## lumps, prepared, why}, gate_text(), gate_start(), gate_skip(); the play button while getting ready is Skip, while
 ## ready Start; session_prepared; script_store(); prepare_wanted(). Off, none of it runs.
+## The prepared script beside the video ([companion] script_sidecars, default true; companion_script_store.gd): a
+## complete script is also written next to a local video ("<name>.companion.json") and a fitting one found there is
+## used (and copied into the store) before anything is prepared; nothing is written or read on a share.
+##
+## After the programme (docs/companion.md, "After the programme"; [companion] after_programme, default true): the
+## session says when the programme is over (companion_session.gd: the player's end or the credits, once the last line
+## was heard); the <watch_next> text is built off the main thread (companion_watch_next.gd; the library's titles only
+## with [companion] share_library_titles, default true) and handed to it for the closing piece. The session stays open
+## while the same file is loaded (ended, or paused at the end) for talk afterwards, and closes when another file opens,
+## the file is closed, the companion is switched off, or after AFTER_MINUTES without the viewer speaking; the
+## wrap-up then runs as ever. play_next (gated in the session): main.next_file() after PLAY_NEXT_DELAY_MS, the
+## "next" command's own action.
 ##
 ##   enabled, set_enabled(on), chattiness, set_chattiness(c), setting(key) / set_setting(key, value) ([companion])
 ##   whole_programme_pending() -> bool, fill_prompt(template, parts, info, whole) and
@@ -44,7 +56,7 @@ extends Node
 ##   signal changed        settings or state changed (the System tab's section redraws)
 ## Tests: position_source (Callable -> [seconds, playing]), recorder (an object with begin() -> bool and end() ->
 ## seconds, which calls send_event("voice_clip", {wav_b64}) like push_to_talk.gd), memory_root, ledger_dir,
-## sessions_dir, scripts_dir, tmp_dir.
+## sessions_dir, scripts_dir, tmp_dir, after_limit_ms, play_next_delay_ms.
 
 const DevCommands := preload("res://scripts/dev/dev_commands.gd")
 const WorkerTask := preload("res://scripts/dev/worker_task.gd")
@@ -80,8 +92,16 @@ const DEFAULTS := {"enabled": false, "chattiness": "talkative", "display": "pane
 	"notes_provider": "anthropic", "notes_model": "", "notes_effort": "low",
 	"lookup_provider": "openai", "lookup_model": "", "lookup_effort": "low",
 	"prepare": false, "prepare_provider": "google", "prepare_model": "", "prepare_effort": "high",
-	"ask_before_start": true,
+	"ask_before_start": true, "script_sidecars": true, "after_programme": true, "share_library_titles": true,
 	"credit_anthropic": 0.0, "credit_openai": 0.0, "credit_google": 0.0}
+## The [companion] settings that are on or off.
+const BOOL_SETTINGS: Array[String] = ["whole_programme", "prepare", "ask_before_start", "script_sidecars",
+	"after_programme", "share_library_titles"]
+## After the programme, the session closes after this long without the viewer speaking.
+const AFTER_MINUTES := 20
+## play_next: the film opens this long after the confirming reply, so it can be read first.
+const PLAY_NEXT_DELAY_MS := 4000
+const WatchNext := preload("res://scripts/companion/companion_watch_next.gd")
 ## The ledger's provider names (provider_name()) -> the key store's.
 const LEDGER_PROVIDER := {"claude": "anthropic", "anthropic": "anthropic", "openai": "openai", "google": "google"}
 const Store := preload("res://scripts/companion/companion_script_store.gd")
@@ -121,6 +141,10 @@ var sessions_dir := Memory.DEFAULT_SESSIONS
 var ledger_dir := Ledger.DIR
 var scripts_dir := Store.DIR
 var tmp_dir := Prepare.TMP_DIR
+var after_limit_ms := AFTER_MINUTES * 60 * 1000
+var play_next_delay_ms := PLAY_NEXT_DELAY_MS
+## The file being prepared (its sidecar is written when the script is complete).
+var _prep_path := ""
 ## The getting-ready gate before a programme (docs/companion-prepare.md): {} when none, else {state: "preparing" |
 ## "ready", stage, fraction, lump, lumps, prepared (the script is in), why (a failure's line, or "")}.
 var gate := {}
@@ -177,7 +201,7 @@ func _ready() -> void:
 	jobs = Jobs.new(main.settings if main != null else null)
 	if main != null:
 		main.file_opened.connect(_on_file_opened)
-		main.player.ended.connect(func() -> void: _finish())
+		main.player.ended.connect(_on_player_ended)
 		main.player.seeked.connect(func(s: float) -> void:
 			if session != null:
 				session.seek(s))
@@ -212,7 +236,7 @@ func set_setting(key: String, value: Variant) -> void:
 				return
 			# Choosing the panel shows it again after a Hide.
 			panel_hidden = false
-	if key in ["whole_programme", "prepare", "ask_before_start"]:
+	if key in BOOL_SETTINGS:
 		value = bool(value)
 	main.settings.set_value("companion", key, null if value == DEFAULTS[key] else value)
 	if key.begins_with("notes_"):
@@ -277,7 +301,8 @@ func credit(provider: String) -> float:
 
 func memory_store() -> Memory:
 	if _memory == null:
-		_memory = Memory.new(memory_root, sessions_dir)
+		# The scripts folder as the store's (the same place unless a test moves it).
+		_memory = Memory.new(memory_root, sessions_dir, scripts_dir)
 	return _memory
 
 
@@ -512,6 +537,8 @@ func _on_prep_finished(id: int, result: Dictionary) -> void:
 	if not script.is_empty() and not (script.get("lumps", []) as Array).is_empty():
 		script_store().save(_prep_key, script, _prep_meta.get("store_meta", {}),
 				{} if bool(script.get("complete", false)) else _prep_lumps)
+		if bool(script.get("complete", false)):
+			_write_sidecar(_prep_path, _prep_key)
 	if gate.is_empty():
 		return
 	if bool(result.get("ok", false)):
@@ -598,12 +625,15 @@ func _prepare_or_cached(path: String, id: int, subs: Subtitles, info: Dictionary
 	var key := str(info["episode_key"])
 	var meta := {"show_key": str(info.get("show_key", "")), "show_title": str(info.get("show_title", "")),
 		"title": str(info.get("title", "")), "series": int(info.get("series", -1)),
-		"episode": int(info.get("episode", -1))}
+		"episode": int(info.get("episode", -1)), "source": path}
 	var cached: Dictionary = found.get("script", {})
 	if not cached.is_empty() and bool(cached.get("complete", false)):
-		if bool(found.get("reencode", false)):
-			# Kept under this file's key too: found at once next time.
+		if bool(found.get("reencode", false)) or bool(found.get("sidecar", false)) \
+				or (Store.sidecar_path(path) != "" and str(cached.get("source", "")) != path):
+			# Kept under this file's key too (a re-encode's, or the one beside the video): found at once next time;
+			# and the store's copy knows its video, so that deleting it removes the sidecar too.
 			script_store().save(key, cached, meta)
+		_write_sidecar(path, key)
 		_prep_script = cached
 		gate["prepared"] = true
 		_ready_gate()
@@ -647,6 +677,7 @@ func _prepare_or_cached(path: String, id: int, subs: Subtitles, info: Dictionary
 	var models: Array = _prep.models()
 	var model_id := str(job["model"]) if str(job["model"]) != "" or models.is_empty() else str(models[0]["id"])
 	_prep_key = key
+	_prep_path = path
 	_prep_lumps = done.duplicate()
 	_prep_meta = {"lines": lines, "lumps": lumps, "store_meta": meta,
 		"info": {"model": model_id, "effort": job["effort"], "provider": str(_prep.provider_name())}}
@@ -656,6 +687,18 @@ func _prepare_or_cached(path: String, id: int, subs: Subtitles, info: Dictionary
 	print("Companion: preparing %s (%d lines, %d lumps, %d cached)" % [path.get_file(), lines.size(), lumps.size(),
 			done.size()])
 	return await _await_gate(id)
+
+
+## The store's complete script for `key` written beside the local video ([companion] script_sidecars), when nothing is
+## there yet: a file already there (ours or not, fitting or not) is left alone. A share, or a folder that cannot be
+## written to: nothing, and nothing said (the store's copy serves).
+func _write_sidecar(path: String, key: String) -> void:
+	if not bool(setting("script_sidecars")) or Store.sidecar_path(path) == "" \
+			or FileAccess.file_exists(Store.sidecar_path(path)):
+		return
+	var file := script_store().read(key)
+	if not file.is_empty() and bool(file.get("complete", false)) and Store.write_sidecar(path, file):
+		print("Companion: the prepared script is saved beside the video")
 
 
 ## Waits while the gate is getting ready (or until another file opens). -> the prepared script, or {}.
@@ -727,6 +770,11 @@ func _start(path: String, id: int) -> void:
 		if preparing:
 			found = store.find(str(info["episode_key"]), info, cue_texts)
 			own = store.read(str(info["episode_key"]))
+			if found.is_empty() or not bool((found["script"] as Dictionary).get("complete", false)):
+				# The script beside the video (a reinstall, a reset, another headset): used when it fits this file.
+				var side := Store.read_sidecar(path)
+				if Store.sidecar_fits(side, str(info["episode_key"]), cue_texts):
+					found = {"script": side, "key": str(info["episode_key"]), "reencode": false, "sidecar": true}
 		return {"info": info, "parts": parts, "spent": spent, "found": found, "own": own})
 	if id != _open_id or not (r.get("result") is Dictionary):
 		return
@@ -754,7 +802,8 @@ func _start(path: String, id: int) -> void:
 	session = Session.new({
 		"provider": provider, "subtitles": subs, "system_text": fill_prompt(_template(), parts, info, whole),
 		"settings": {"model": job["model"], "effort": job["effort"], "chattiness": chattiness,
-			"english": "British", "credit": credit(str(job["provider"])), "month_spent": r["result"]["spent"]},
+			"english": "British", "credit": credit(str(job["provider"])), "month_spent": r["result"]["spent"],
+			"after_programme": bool(setting("after_programme"))},
 		"ledger": led, "log_dir": sessions_dir,
 		"programme_info": {"show_key": info["show_key"], "show_title": info["show_title"], "title": info["title"],
 			"episode_key": info["episode_key"], "series": info["series"], "episode": info["episode"],
@@ -770,6 +819,8 @@ func _start(path: String, id: int) -> void:
 	session.lookup_wanted.connect(_on_lookup_wanted)
 	session.memory_op.connect(_on_memory_op)
 	session.off.connect(_on_off)
+	session.programme_over.connect(_on_programme_over)
+	session.play_next_wanted.connect(_on_play_next)
 	status = "running" if gate.is_empty() else ("ready_to_start" if str(gate["state"]) == "ready" else "preparing")
 	print("Companion: started on %s (%d cues, %s)" % [path.get_file(), subs.cues.size(), info["known"]])
 	changed.emit()
@@ -856,6 +907,10 @@ func _process(_delta: float) -> void:
 		var at: Array = position_source.call() if position_source.is_valid() \
 				else [main.player.get_position(), main.player.is_playing()]
 		session.tick(float(at[0]), bool(at[1]))
+		if session != null and bool(session.is_over()) and _talk.is_empty() \
+				and int(session.after_idle_ms()) > after_limit_ms:
+			# After the programme, AFTER_MINUTES without a word from the viewer: the talk is over.
+			_finish()
 	if _notes != null and not _notes_calls.is_empty():
 		_notes.poll()
 	if _lookup != null and not _lookups.is_empty():
@@ -1103,6 +1158,61 @@ func _on_off(reason: String) -> void:
 	_finish()
 	status = "refused" if reason == "auth" else "stopped"
 	changed.emit()
+
+
+## The player reached the end of the file: after a programme heard to its last line the session stays open for the
+## talk afterwards (it builds the closing piece itself, programme_over); otherwise it stops as ever.
+func _on_player_ended() -> void:
+	if session != null and enabled and bool(setting("after_programme")) and bool(session.active) \
+			and session.player_ended(_film_position()):
+		return
+	_finish()
+
+
+## The programme is over (the session's own rule): what to watch next, from the queue, the resume data and the
+## library (off the main thread), then the ended turn.
+func _on_programme_over(at: float) -> void:
+	var s: RefCounted = session
+	if s == null or not enabled:
+		return
+	print("Companion: the programme is over at %s" % Subtitles.format_clock(at))
+	var share := bool(setting("share_library_titles"))
+	var current := _path
+	var queue_next := ""
+	if main != null and main.playlist_index >= 0 and main.playlist_index + 1 < main.playlist.size():
+		queue_next = str(main.playlist[main.playlist_index + 1])
+	var cont: Array = []
+	var resume: Node = main.features.get("resume") if main != null else null
+	if share and resume != null:
+		for e: Dictionary in resume.continue_watching(WatchNext.MAX_CONTINUE + 1):
+			cont.append({"path": e["path"], "position": e["position"], "duration": e["duration"]})
+	var r: Dictionary = await WorkerTask.run(get_tree(), func() -> Variant:
+		return WatchNext.read(current, queue_next, cont, share))
+	# Off is off: switched off (or another file) while the library was read, nothing goes.
+	if session != s or not enabled or not (r.get("result") is Dictionary):
+		return
+	var watched := func(key: String) -> int:
+		if resume == null:
+			return 0
+		var e: Dictionary = resume.entry_by_key(key)
+		return int(e.get("updated", 0))
+	s.programme_ended(at, WatchNext.text(r["result"], share, watched))
+
+
+## {"type":"play_next"} from the model, at the viewer's word after the programme (the session's gate): the next item
+## of the queue opens once the confirming reply has been on show a moment (main.next_file(), the "next" command's
+## action). Nothing next: a notice.
+func _on_play_next() -> void:
+	var s: RefCounted = session
+	if s == null or not enabled or main == null:
+		return
+	if main.playlist_index < 0 or main.playlist_index + 1 >= main.playlist.size():
+		notice(tr("Nothing is next in the queue: choose something in the library."))
+		return
+	var path: String = _path
+	get_tree().create_timer(play_next_delay_ms / 1000.0).timeout.connect(func() -> void:
+		if session == s and enabled and str(main.current_path) == path:
+			main.next_file())
 
 
 ## A mark of the key now set for a provider (a hash of "provider|set, ends in ...abcd"; never the key): a refused key
@@ -1371,7 +1481,10 @@ func status_info() -> Dictionary:
 		"display": display(), "display_in_use": display_in_use(), "panel_items": panel.items.size() if panel != null
 		else 0, "jobs": js, "keys_set": keys, "credit": credits,
 		"prepare": bool(setting("prepare")), "ask_before_start": bool(setting("ask_before_start")), "gate": g,
-		"prepared_script": session_prepared, "usage": usage() if enabled else {}}
+		"prepared_script": session_prepared, "script_sidecars": bool(setting("script_sidecars")),
+		"after_programme": bool(setting("after_programme")),
+		"share_library_titles": bool(setting("share_library_titles")),
+		"programme_over": session != null and bool(session.is_over()), "usage": usage() if enabled else {}}
 
 
 ## Every notes file, without the notes' text (it can be personal; it never leaves the headset by a command).
@@ -1414,10 +1527,14 @@ func _register_commands() -> void:
 				+ "the next. prepare: the preparation pass that listens to the programme before it starts (sends its "
 				+ "audio and subtitles to the provider); gate: what it is doing before the film starts (state "
 				+ "preparing or ready, stage, fraction, lump n of lumps, and its line); prepared_script: the running "
-				+ "session has the prepared script.",
+				+ "session has the prepared script; script_sidecars: a prepared script is also saved beside a local "
+				+ "video; after_programme: it says a closing piece and stays to talk when a programme ends; "
+				+ "share_library_titles: the library's titles go to the model provider then, for suggestions; "
+				+ "programme_over: the running session is in the talk after its programme.",
 		"returns": "{enabled, chattiness, status, running, whole_programme, whole_programme_pending, display, "
 				+ "display_in_use, panel_items, jobs, keys_set, credit, prepare, ask_before_start, gate, "
-				+ "prepared_script, usage, choices}",
+				+ "prepared_script, script_sidecars, after_programme, share_library_titles, programme_over, usage, "
+				+ "choices}",
 		"assistant": "read"})
 	R.register("companion_settings", _cmd_settings, {
 		"description": "Changes the companion's settings: on or off, chattiness, where it shows (the panel or toasts; "
@@ -1447,7 +1564,17 @@ func _register_commands() -> void:
 						+ "until it is ready. false: no preparation (the default)."},
 				{"name": "ask_before_start", "type": "bool",
 				"description": "true: when the preparation is ready the film waits for Start; false: it starts by "
-						+ "itself."}],
+						+ "itself."},
+				{"name": "script_sidecars", "type": "bool",
+				"description": "true (the default): a prepared script is also saved beside a local video "
+						+ "(<name>.companion.json), so it is never worked out twice; false: only on the headset."},
+				{"name": "after_programme", "type": "bool",
+				"description": "true (the default): when a programme ends it says a closing piece and stays to talk "
+						+ "it over (what to watch next); false: it stops at the end as before."},
+				{"name": "share_library_titles", "type": "bool",
+				"description": "true (the default): at the end of a programme the titles in the library, the queue's "
+						+ "next item and the continue-watching titles go to the model provider, for suggestions; "
+						+ "false: only the next episode of the same series."}],
 		"level": "change", "returns": "companion_status", "assistant": "settings"})
 	R.register("companion_key_clear", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
 		if not str(a["provider"]) in Jobs.PROVIDERS:
@@ -1509,7 +1636,8 @@ func _register_commands() -> void:
 		changed.emit()
 		return {"deleted": true}, {
 		"description": "Deletes all the companion's memory: every note, every episode record, every prepared script "
-				+ "and every session log (as the settings' Delete everything). The usage ledger stays.",
+				+ "(with its copy beside the video), and every session log (as the settings' Delete everything). "
+				+ "The usage ledger stays.",
 		"params": [{"name": "confirm", "type": "bool", "required": true, "description": "Must be true."}],
 		"level": "change", "returns": "{deleted}", "assistant": "settings", "destructive": true})
 	R.register("companion_feedback", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
@@ -1556,16 +1684,17 @@ func _register_commands() -> void:
 	R.register("companion_scripts", func(_a: Dictionary, _c: DevCommands.Call) -> Variant:
 		return {"scripts": script_store().list()}, {
 		"description": "The prepared scripts kept on the headset (one per programme file): key, title, how many lines "
-				+ "and speakers, the model and the date, whether complete. Never their text, as the notes.",
-		"returns": "{scripts: [{key, title, lines, speakers, model, date, complete}]}", "assistant": "read"})
+				+ "and speakers, the model and the date, whether complete, and sidecar: whether a copy is saved "
+				+ "beside the video. Never their text and never a path, as the notes.",
+		"returns": "{scripts: [{key, title, lines, speakers, model, date, complete, sidecar}]}", "assistant": "read"})
 	R.register("companion_script_delete", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
 		if not script_store().delete(str(a["script"])):
 			return ctx.fail("no prepared script %s (companion_scripts lists them)" % a["script"])
 		ctx.summary = "companion: a prepared script deleted"
 		changed.emit()
 		return {"deleted": a["script"]}, {
-		"description": "Deletes one prepared script (it is made again the next time that programme is played with "
-				+ "the preparation on).",
+		"description": "Deletes one prepared script, and its copy beside the video when there is one (it is made "
+				+ "again the next time that programme is played with the preparation on).",
 		"params": [{"name": "script", "type": "string", "required": true,
 				"description": "The script's episode key, as companion_scripts lists it."}],
 		"level": "change", "returns": "{deleted}", "assistant": "settings", "destructive": true})
