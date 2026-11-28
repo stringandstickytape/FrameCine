@@ -16,6 +16,7 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 global uniform vec4 flora_wind;
 global uniform float flora_season;
 global uniform float flora_wet;
+#include "res://shaders/env_air.gdshaderinc"
 
 uniform sampler2D albedo_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D normal_atlas : hint_default_black, filter_linear_mipmap, repeat_disable;
@@ -180,4 +181,5 @@ void fragment() {
 	} else {
 		NORMAL = v_back;
 	}
+	FOG = env_air(VERTEX);
 }

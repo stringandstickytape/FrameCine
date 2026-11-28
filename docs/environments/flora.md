@@ -113,7 +113,11 @@ sun of their own. The impostor quad turns to the eye about the plant's centre in
 rolling with the head), shows the nearest captured view, and dithers to the next view only across the middle of
 each step. The season thins deciduous leaves card by card (meshes) or texel by texel (impostors) from each
 species' own calendar and turns them along the library's autumn ramps. Wind sways with the vertex wind weight
-squared (trunks stay put) and flutters cards along their normals.
+squared (trunks stay put) and flutters cards along their normals. Both include `shaders/env_air.gdshaderinc` (since
+2026-11-28): fog from the global `env_air_fog` (colour, extinction per metre), which a room with air sets (the
+roadway); 0, the default, is clear air. A loaded texture carries its ASTC size in the meta `frame_bytes`, so
+`env_checks.gd measure()` counts the headset's memory under any GPU. The globals `flora_wind`, `flora_season`,
+`flora_wet` (and `env_wet`, `env_air_fog`) are declared in `project.godot` `[shader_globals]`.
 
 ## Tests and pictures
 

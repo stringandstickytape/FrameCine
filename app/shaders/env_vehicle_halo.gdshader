@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled;
+#include "res://shaders/env_air.gdshaderinc"
 
 // The glow round the traffic's lit lamps (scripts/env/vehicles/vehicle_library.gd; docs/environments/vehicles.md):
 // one small quad a lamp in each model's `<id>_halo` mesh, all four corners at the lamp's middle, spread here and
@@ -81,5 +82,7 @@ void fragment() {
 	}
 	float falloff = exp(-r2 * 5.0) * (1.0 - r2);
 	ALBEDO = v_col * falloff;
-	ALPHA = clamp(falloff * max(v_col.r, max(v_col.g, v_col.b)), 0.0, 1.0);
+	float air = env_air_through(VERTEX);
+	ALBEDO *= air;
+	ALPHA = clamp(falloff * max(v_col.r, max(v_col.g, v_col.b)) * air, 0.0, 1.0);
 }

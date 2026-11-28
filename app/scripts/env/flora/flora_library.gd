@@ -466,6 +466,8 @@ static func _load_mtex(path: String) -> Texture2D:
 		img.decompress()
 		img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
+	# What it takes on the headset (its ASTC blocks), for env_checks.gd measure(), as the material library's maps.
+	tex.set_meta("frame_bytes", size)
 	_textures[path] = tex
 	_texture_bytes[path] = size
 	return tex

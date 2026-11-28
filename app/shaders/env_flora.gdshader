@@ -17,6 +17,7 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 global uniform vec4 flora_wind;
 global uniform float flora_season;
 global uniform float flora_wet;
+#include "res://shaders/env_air.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool use_texture = true;
@@ -151,4 +152,5 @@ void fragment() {
 	ALPHA_ANTIALIASING_EDGE = 0.25;
 	ALPHA_TEXTURE_COORDINATE = UV * texture_size;
 #endif
+	FOG = env_air(VERTEX);
 }

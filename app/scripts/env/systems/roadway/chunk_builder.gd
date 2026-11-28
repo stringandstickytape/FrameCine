@@ -6,13 +6,16 @@ extends RefCounted
 ##
 ## A chunk is CHUNK metres of route [s0, s1) with everything that stands on it: both carriageways, their markings
 ## and studs, the slip roads, the central reserve and its barrier, verges, earthworks and the land out to
-## FAR_LAND either side, lamps, signs and gantries, bridges, the skyline's pylons and masts, the landmarks, and the
-## planting plan with its stand-in shapes. Its vertices are in the chunk's own frame: metres from the centreline's
-## point at s0, unrotated (x east, y up, z south), so they stay small.
+## FAR_LAND either side, lamps, signs and gantries, bridges, the skyline's pylons and masts, the landmarks, farms far
+## off, and the planting plan (planting_plan.gd) packed for the planter (planter.gd). Its vertices are in the chunk's
+## own frame: metres from the centreline's point at s0, unrotated (x east, y up, z south), so they stay small.
 ##
 ##   build(k, lod) -> Dictionary
-##     {k, lod, s0, s1, origin: PackedFloat64Array [X, Y, Z], road, land, struct, signs, plants (MeshKit or null),
-##      plan (planting_plan.gd), halos: [[Vector3 local, Color, size]], ms}
+##     {k, lod, s0, s1, origin: PackedFloat64Array [X, Y, Z], road, land, struct, signs (MeshKit each),
+##      flora: {key: [PackedFloat32Array (16 floats an instance: the MultiMesh buffer's 12 of a transform in the
+##      chunk's frame, then INSTANCE_CUSTOM), AABB of the feet]}, halos: [[Vector3 local, Color, size]], ms}
+##   surface_height(s, x) -> float   the land mesh's own surface (absolute y): plants stand on it, not on the
+##                                   land's function between the mesh's columns
 ## Levels of detail: 0 everything (to NEAR m), 1 no small furniture, studs or fine planting (to MID m), 2 the
 ## carriageway ribbon, bridges, gantries, signs, big landmarks and the land, wood blocks (beyond).
 
@@ -21,7 +24,6 @@ const XS := preload("res://scripts/env/systems/roadway/cross_section.gd")
 const MeshKit := preload("res://scripts/env/systems/roadway/mesh_kit.gd")
 const Furniture := preload("res://scripts/env/systems/roadway/furniture.gd")
 const Plan := preload("res://scripts/env/systems/roadway/planting_plan.gd")
-const Placeholder := preload("res://scripts/env/systems/roadway/planting_placeholder.gd")
 
 const CHUNK := 250.0
 ## Rows along the road, metres, by level of detail: the paving and the land.
@@ -58,6 +60,13 @@ var _s_hi := 0.0
 var _rivers_near: Array = []
 var _o := PackedFloat64Array()
 var _lamps: Array = []
+## The land mesh's rows by side (-1, +1): [[s, PackedFloat32Array |x| of its columns, PackedFloat32Array heights]].
+var _land_rows := {}
+## The room's settings that the planting reads: the season (0 spring .. 3 winter) and the plants' density.
+var season := 1
+var density := 1.0
+## Whether to plan the chunk's plants (a chunk built at once at a start is built without, then again with them).
+var plants := true
 
 
 func _init(p_route: Route, p_xs: XS) -> void:
@@ -98,18 +107,21 @@ func build(k: int, lod: int) -> Dictionary:
 	_build_bridges(st, s0, s1, lod)
 	_build_rivers(st, s0, s1, lod)
 	_build_skyline(st, out["halos"], s0, s1, lod)
-	# Planting: the plan, and its stand-in shapes.
-	var plan := Plan.plan_chunk({"route": route, "xs": xs, "s0": s0, "s1": s1, "lod": lod, "origin": _o,
-			"height": Callable(self, "land_height"), "fence": Callable(self, "fence_x"),
-			"reserve_planted": Callable(self, "_reserve_planted"), "nearest": Callable(self, "nearest")})
-	var plants := MeshKit.new()
-	Placeholder.draw(plan, plants)
+	_build_farms(st, s0, s1, lod)
+	# Planting: the plan, packed as MultiMesh buffers for the planter.
+	var plan := {}
+	if plants:
+		plan = Plan.plan_chunk({"route": route, "xs": xs, "s0": s0, "s1": s1, "lod": lod, "origin": _o,
+				"height": Callable(self, "surface_height"), "fence": Callable(self, "fence_x"),
+				"reserve_planted": Callable(self, "_reserve_planted"), "nearest": Callable(self, "nearest"),
+				"signs": _sign_zones(s0 - 20.0, s1 + Plan.SIGN_CLEAR_LEN + 20.0), "bridges": _bridges_near(s0, s1),
+				"season": season, "density": density, "green": Callable(self, "_greenness")})
+	out["planted"] = plants
 	out["road"] = road
 	out["land"] = land
 	out["struct"] = st
 	out["signs"] = signs
-	out["plants"] = plants
-	out["plan"] = plan
+	out["flora"] = pack_plan(plan)
 	out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	return out
 
@@ -144,14 +156,14 @@ func frame(s: float, x: float, y_abs: float, facing: int) -> Transform3D:
 func nearest(px: float, pz: float) -> Array:
 	var s := (_s_lo + _s_hi) * 0.5
 	var across := 0.0
-	for it in 4:
+	for it in 6:
 		var p := route.pose(s)
 		var dx := px - p[0]
 		var dz := pz - p[2]
 		var along := dx * sin(p[3]) - dz * cos(p[3])
 		across = dx * cos(p[3]) + dz * sin(p[3])
 		s += along
-		if absf(along) < 0.3:
+		if absf(along) < 0.02:
 			break
 	if s < _s_lo - 600.0 or s > _s_hi + 600.0:
 		return []
@@ -220,7 +232,13 @@ func fence_x(s: float, side: int) -> float:
 	var g := float(route.ground(s, side * (e + 12.0)))
 	var diff := g - road_y
 	var w := diff * CUT if diff > 0.0 else -diff * FILL
-	return e + 4.0 + clampf(w, 0.0, 70.0) + 3.0
+	var f := e + 4.0 + clampf(w, 0.0, 70.0) + 3.0
+	# Beyond a slip road and its earthworks where one has parted from the main road.
+	var slip: Dictionary = (xs.section(s, side) as Dictionary)["slip"]
+	if not slip.is_empty():
+		var lift := absf(float(slip["dy"]))
+		f = maxf(f, float(slip["xout"]) + 4.0 + lift * FILL + 3.0)
+	return f
 
 
 # --- The road ------------------------------------------------------------------------------------------------------------
@@ -473,8 +491,10 @@ func _slip_row(road: MeshKit, side: int, s: float, slip: Dictionary, s_base: flo
 	var dy := float(slip["dy"])
 	var base := float(xs.surface_y(s, xin)) + dy
 	var row: Array = []
-	var strips: Array = [[xin - 1.6, xin - 0.02, 3.0, -1.1, 0.0], [xin, xin + XS.LANE, 0.0, 0.0, 0.0],
-			[xin + XS.LANE, xout, 1.0, 0.0, 0.0], [xout + 0.02, xout + 1.8, 3.0, 0.0, -1.2]]
+	# Across the main road the slip road is wider than it is (it crosses at an angle): its lane in proportion.
+	var lane_w := XS.LANE * (xout - xin) / XS.SLIP_WIDTH
+	var strips: Array = [[xin - 1.6, xin - 0.02, 3.0, -1.1, 0.0], [xin, xin + lane_w, 0.0, 0.0, 0.0],
+			[xin + lane_w, xout, 1.0, 0.0, 0.0], [xout + 0.02, xout + 1.8, 3.0, 0.0, -1.2]]
 	for e: Array in strips:
 		var kind := float(e[2])
 		road.color = _surface_colour(kind, 0.3)
@@ -497,9 +517,11 @@ func _slip_lines(k: MeshKit, side: int, s_a: float, s_b: float, qa: float, qb: f
 	var sb: Dictionary = xs.section(s_b, side)["slip"]
 	if sa.is_empty() or sb.is_empty():
 		return
+	var ka := (float(sa["xout"]) - float(sa["xin"])) / XS.SLIP_WIDTH
+	var kb := (float(sb["xout"]) - float(sb["xin"])) / XS.SLIP_WIDTH
 	for off: float in [0.15, XS.LANE - 0.1]:
-		var xa := float(sa["xin"]) + off
-		var xb := float(sb["xin"]) + off
+		var xa := float(sa["xin"]) + off * ka
+		var xb := float(sb["xin"]) + off * kb
 		var w := 0.1
 		k.color = PAINT
 		k.kind = 4.0
@@ -561,6 +583,16 @@ func _build_land(land: MeshKit, s0: float, s1: float, lod: int) -> void:
 				var p := route.point(sr, x) as PackedFloat64Array
 				row.append([Vector3(p[0] - _o[0], h - _o[1], p[1] - _o[2]), ax, kind, earth, col, p[0], p[1], urban])
 			grid.append(row)
+		# The rows as the planting reads them (surface_height()).
+		var rows_out: Array = []
+		for gi in grid.size():
+			var axs := PackedFloat32Array()
+			var hs := PackedFloat32Array()
+			for c: Array in grid[gi]:
+				axs.append(float(c[1]))
+				hs.append((c[0] as Vector3).y + _o[1])
+			rows_out.append([minf(s0 + gi * ds, s1), axs, hs])
+		_land_rows[side] = rows_out
 		# Vertices with normals from their neighbours, then the quads.
 		var base: int = land.count()
 		var nr := grid.size()
@@ -601,6 +633,174 @@ func _build_land(land: MeshKit, s0: float, s1: float, lod: int) -> void:
 				else:
 					idx.append_array([a, c2, b, a, d, c2])
 		land.add_indices(idx)
+
+
+## The land mesh's own surface at s, x (absolute y): the same triangles it is drawn with (each quad of rows i, i + 1
+## and columns j, j + 1 split along its diagonal), so a plant's foot is on the ground it is seen on.
+func surface_height(s: float, x: float) -> float:
+	var side := -1 if x < 0.0 else 1
+	var rows: Array = _land_rows.get(side, [])
+	if rows.size() < 2:
+		return land_height(s, x)
+	var ax := absf(x)
+	var ds := float(rows[1][0]) - float(rows[0][0])
+	var i := clampi(int(floor((s - float(rows[0][0])) / maxf(ds, 0.01))), 0, rows.size() - 2)
+	var ra: Array = rows[i]
+	var rb: Array = rows[i + 1]
+	var span := float(rb[0]) - float(ra[0])
+	var ts := clampf((s - float(ra[0])) / maxf(span, 0.01), 0.0, 1.0)
+	var cols_a: PackedFloat32Array = ra[1]
+	var cols_b: PackedFloat32Array = rb[1]
+	if ax <= cols_a[0] or ax <= cols_b[0]:
+		return land_height(s, x)
+	var j := clampi(cols_a.bsearch(ax) - 1, 0, cols_a.size() - 2)
+	var fa := clampf((ax - cols_a[j]) / maxf(cols_a[j + 1] - cols_a[j], 0.01), 0.0, 1.0)
+	var fb := clampf((ax - cols_b[j]) / maxf(cols_b[j + 1] - cols_b[j], 0.01), 0.0, 1.0)
+	var tx := (fa + fb) * 0.5
+	var ha: PackedFloat32Array = ra[2]
+	var hb: PackedFloat32Array = rb[2]
+	var a := ha[j]
+	var b := ha[j + 1]
+	var c := hb[j + 1]
+	var d := hb[j]
+	if tx >= ts:
+		return a + tx * (b - a) + ts * (c - b)
+	return a + ts * (d - a) + tx * (c - d)
+
+
+## How green the land cover is at s, x (0..1, as the land shader reads it).
+func _greenness(s: float, x: float) -> float:
+	var c := _land_colour(s, x)
+	return clampf((c.g - (c.r + c.b) * 0.5) * 9.0 + 0.45, 0.0, 1.0)
+
+
+## The plan as MultiMesh buffers: {key: [PackedFloat32Array 16 floats an instance (3 x 4 of the transform, then the
+## custom colour), AABB of the instances' feet]}.
+func pack_plan(plan: Dictionary) -> Dictionary:
+	var out := {}
+	for key: String in plan:
+		var xfs: Array = plan[key]["xf"]
+		var cus: Array = plan[key]["custom"]
+		var buf := PackedFloat32Array()
+		buf.resize(xfs.size() * 16)
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for n in xfs.size():
+			var t: Transform3D = xfs[n]
+			var c: Color = cus[n]
+			var b := n * 16
+			buf[b] = t.basis.x.x
+			buf[b + 1] = t.basis.y.x
+			buf[b + 2] = t.basis.z.x
+			buf[b + 3] = t.origin.x
+			buf[b + 4] = t.basis.x.y
+			buf[b + 5] = t.basis.y.y
+			buf[b + 6] = t.basis.z.y
+			buf[b + 7] = t.origin.y
+			buf[b + 8] = t.basis.x.z
+			buf[b + 9] = t.basis.y.z
+			buf[b + 10] = t.basis.z.z
+			buf[b + 11] = t.origin.z
+			buf[b + 12] = c.r
+			buf[b + 13] = c.g
+			buf[b + 14] = c.b
+			# The street lamps' light where it stands (the planter turns it into its brightness, then its fade).
+			var lamp := _lamp_light(t.origin) if not _lamps.is_empty() else Color(0, 0, 0)
+			buf[b + 15] = (lamp.r + lamp.g + lamp.b) / 3.0
+			lo = lo.min(t.origin)
+			hi = hi.max(t.origin)
+		if not xfs.is_empty():
+			out[key] = [buf, AABB(lo, hi - lo)]
+	return out
+
+
+## The verge signs' clear zones between s_a and s_b: [[s_lo, s_hi, side, |x| of the sign's far edge]] (upstream of
+## each sign by planting_plan.gd SIGN_CLEAR_LEN, from the paving to beyond the sign).
+func _sign_zones(s_a: float, s_b: float) -> Array:
+	var out: Array = []
+	for way: String in ["northbound", "southbound"]:
+		var side := -1 if way == "northbound" else 1
+		var d := float(-side)
+		var list: Array = route.signs[way]
+		var at: PackedFloat64Array = route.signs_s[way]
+		for i in range(at.bsearch(s_a - Plan.SIGN_CLEAR_LEN), at.bsearch(s_b + Plan.SIGN_CLEAR_LEN)):
+			var sg: Dictionary = list[i]
+			if bool(sg["gantry"]):
+				continue
+			var s := float(sg["s"])
+			var far := platform_edge(s, side) + 1.6 + float(sg["w"]) + 2.0
+			var up := s - d * Plan.SIGN_CLEAR_LEN
+			out.append([minf(s, up) - 2.0, maxf(s, up) + 2.0, side, far])
+	return out
+
+
+## The overbridges' chainages near a chunk.
+func _bridges_near(s_a: float, s_b: float) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	var ob_s: PackedFloat64Array = route.ob_s
+	for i in range(ob_s.bsearch(s_a - 100.0), ob_s.bsearch(s_b + 100.0)):
+		out.append(ob_s[i])
+	return out
+
+
+## Farms far off: a barn or two and a house at a corner of a few fields, 250 m to 2.3 km from the road.
+func _build_farms(st: MeshKit, s0: float, s1: float, lod: int) -> void:
+	var reach := 2300.0
+	var umin := INF
+	var umax := -INF
+	var vmin := INF
+	var vmax := -INF
+	for s: float in [s0, s1]:
+		for x: float in [-reach, reach]:
+			var p := route.point(s, x) as PackedFloat64Array
+			var uv := Plan.field_uv(p[0], p[1])
+			umin = minf(umin, uv.x)
+			umax = maxf(umax, uv.x)
+			vmin = minf(vmin, uv.y)
+			vmax = maxf(vmax, uv.y)
+	for i in range(Plan.field_col(umin - Plan.WARP), Plan.field_col(umax + Plan.WARP) + 1):
+		for j in range(Plan.field_row(i, vmin - Plan.WARP), Plan.field_row(i, vmax + Plan.WARP) + 1):
+			if Route.hash2(i * 53 + 17, j * 29 + 3) > 0.05:
+				continue
+			var w := Plan.unwarp(Vector2(Plan.col_edge(i) + 22.0, Plan.row_edge(i, j) + 22.0))
+			var xz := Plan.uv_to_xz(w.x, w.y)
+			var near := nearest(xz.x, xz.y)
+			if near.is_empty() or float(near[0]) < s0 or float(near[0]) >= s1:
+				continue
+			var ax := absf(float(near[1]))
+			if ax < 250.0 or ax > reach:
+				continue
+			var y := land_height(float(near[0]), float(near[1]))
+			var base := Vector3(xz.x - _o[0], y - _o[1], xz.y - _o[2])
+			var yaw := -Plan.FIELD_ANGLE + (PI * 0.5 if Route.hash2(i, j) < 0.5 else 0.0)
+			var basis := Basis(Vector3.UP, yaw)
+			var wall := Color(0.52, 0.48, 0.42) if Route.hash2(j, i) < 0.6 else Color(0.36, 0.38, 0.35)
+			var roof := Color(0.30, 0.31, 0.32) if Route.hash2(j, i + 1) < 0.5 else Color(0.42, 0.26, 0.20)
+			_barn(st, Transform3D(basis, base), 14.0, 30.0, 6.0, wall, roof)
+			if lod < 2 or ax < 1400.0:
+				_barn(st, Transform3D(basis, base + basis * Vector3(24.0, 0.0, 6.0)), 10.0, 18.0, 4.5, wall * 1.05, roof)
+				# The farmhouse: brick, a steeper roof.
+				_barn(st, Transform3D(basis, base + basis * Vector3(-8.0, 0.0, 30.0)), 7.0, 10.0, 5.5,
+						Color(0.50, 0.32, 0.25), Color(0.26, 0.24, 0.24), 0.6)
+
+
+## A barn: walls w by l, h to the eaves, a pitched roof (rise: the ridge's height over the eaves per half width).
+func _barn(st: MeshKit, xf: Transform3D, w: float, l: float, h: float, wall: Color, roof: Color, rise := 0.4) -> void:
+	st.kind = MeshKit.KIND_MATTE
+	st.gloss = 0.05
+	st.color = wall
+	st.box(Transform3D(xf.basis, xf * Vector3(0.0, h * 0.5 - 0.5, 0.0)), Vector3(w, h + 1.0, l))
+	var r := w * 0.5 * rise
+	var e := w * 0.5 + 0.4
+	var hl := l * 0.5 + 0.3
+	st.color = roof
+	var ridge_a := xf * Vector3(0.0, h + r, -hl)
+	var ridge_b := xf * Vector3(0.0, h + r, hl)
+	st.quad(xf * Vector3(-e, h - 0.1, hl), xf * Vector3(-e, h - 0.1, -hl), ridge_a, ridge_b)
+	st.quad(xf * Vector3(e, h - 0.1, -hl), xf * Vector3(e, h - 0.1, hl), ridge_b, ridge_a)
+	st.color = wall
+	st.tri(xf * Vector3(-w * 0.5, h, l * 0.5), xf * Vector3(w * 0.5, h, l * 0.5), xf * Vector3(0.0, h + r, l * 0.5))
+	st.tri(xf * Vector3(w * 0.5, h, -l * 0.5), xf * Vector3(-w * 0.5, h, -l * 0.5), xf * Vector3(0.0, h + r, -l * 0.5))
 
 
 ## The land cover's colour, a little richer than the satellite's average (most cells are near grey).

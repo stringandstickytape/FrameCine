@@ -19,6 +19,7 @@ render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
 // The global `env_wet` (0 dry .. 1 streaming) makes paint and glass glossier, the tyres and road dirt darker.
 
 global uniform float env_wet;
+#include "res://shaders/env_air.gdshaderinc"
 
 // Every lamp's brightness, for the room to temper by day.
 uniform float lamp_gain : hint_range(0.0, 4.0) = 1.0;
@@ -177,4 +178,5 @@ void fragment() {
 	METALLIC = metal;
 	SPECULAR = spec;
 	EMISSION = emit;
+	FOG = env_air(VERTEX);
 }

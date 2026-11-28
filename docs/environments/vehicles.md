@@ -86,9 +86,10 @@ eye's ray through the window to a plane `depth` behind it: above the far sill it
 (`through_colour`, dimmed by `night`), below it the dark of seats and door cards. **Wheels** turn in the vertex
 shader about their axle by `z / radius`. **Lamps** are emissive by state, a lit lens paling at its heart. **Retroreflectors**
 return the viewer's head lamps: they light with `night`, strongest face on. **Wet:** the global `env_wet` (0..1)
-makes paint and glass glossier and porous surfaces and the spray-dirtied lower body darker. The project has no such
-global yet: `vehicle_library.gd` adds it at run time before the shader compiles (a line in `project.godot`'s
-`[shader_globals]` would do it for good).
+makes paint and glass glossier and porous surfaces and the spray-dirtied lower body darker. `project.godot`'s
+`[shader_globals]` declares it (since 2026-11-28; `vehicle_library.gd` would add it at run time otherwise). **Air:**
+both shaders include `shaders/env_air.gdshaderinc`: the body fogs by the global `env_air_fog`, the glow fades
+through it (a room with air sets it, the roadway; 0 is clear).
 
 Uniforms for the room: `lamp_gain`, `night`, `through_colour`, `paint_roughness`, `indicator_hz`; on the glow,
 `glow` (0 by bright day, about 1 at dusk, more at night and in mist) and `min_angle` (a far lamp keeps at least this

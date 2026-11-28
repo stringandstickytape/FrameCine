@@ -9,9 +9,10 @@ extends RefCounted
 ##   road has three lanes or fewer, else all-lane running (a hard strip only), then the verge.
 ##   Slip roads: a way off leaves at a junction's nose (route_data offs), a way on joins SLIP_ON_AFTER past it
 ##   (ons). For both, q is metres from the nose along the slip road's own direction of travel away from the main
-##   road (a way off: downstream; a way on: upstream). Beside the main road from q = -AUX_LEN an auxiliary lane
-##   (tapered over TAPER), from q = -GORE_LEN the slip lane parts from it over a hatched gore, it leaves the
-##   main road's paving at the nose (q 0), rises SLIP_RISE (to its junction's roundabout) and ends at SLIP_END.
+##   road (a way off: downstream; a way on: upstream). UK practice for a parallel diverge or merge: beside the main
+##   road from q = -AUX_LEN an auxiliary lane (tapered over TAPER), from q = -GORE_LEN the slip lane parts from it over
+##   a hatched gore (GORE_AT_NOSE wide at the nose, q 0), then curves away (radius DIVERGE_RADIUS) and rises SLIP_RISE
+##   towards its junction's roundabout or bridge, ending at SLIP_END some 80 m out from the main road.
 ##
 ##   section(s, side) -> {n, hs, o, aux, gore, paved, lines: [[|x|, kind]], slip: {} or {q, xin, xout, dy, way}}
 ##   lane_x(s, side, lane) -> float       x (signed) of a lane's middle, lane 0 the offside one
@@ -29,14 +30,16 @@ const HARD_SHOULDER := 3.3
 const HARD_STRIP := 0.3
 ## The fall across a carriageway towards its verge.
 const CROSSFALL := 0.025
-const AUX_LEN := 240.0
-const TAPER := 100.0
-const GORE_LEN := 90.0
-## The gore's opening: the slip lane parts by (q + GORE_LEN)^2 / (2 * GORE_RADIUS).
-const GORE_RADIUS := 1500.0
+const AUX_LEN := 200.0
+const TAPER := 75.0
+const GORE_LEN := 80.0
+## The gore's width at the nose; the slip lane parts by GORE_AT_NOSE * ((q + GORE_LEN) / GORE_LEN)^2 up to it.
+const GORE_AT_NOSE := 3.5
+## Past the nose the slip road curves away at this radius (on top of the gore's own slope).
+const DIVERGE_RADIUS := 600.0
 const SLIP_RISE := 6.0
-const SLIP_RISE_LEN := 260.0
-const SLIP_END := 400.0
+const SLIP_RISE_LEN := 220.0
+const SLIP_END := 260.0
 const SLIP_WIDTH := LANE + 1.0
 const SLIP_ON_AFTER := 650.0
 ## A way on's nose is this far before the place it has joined (route_data ons).
@@ -131,11 +134,29 @@ func aux_width(q: float) -> float:
 	return LANE * smoothstep(-AUX_LEN, -AUX_LEN + TAPER, q)
 
 
+## How far the slip lane's inner edge has parted from the main road's lanes at q (metres, across the main road).
 func gore_width(q: float) -> float:
 	if q < -GORE_LEN:
 		return 0.0
-	var t := q + GORE_LEN
-	return t * t / (2.0 * GORE_RADIUS)
+	if q <= 0.0:
+		var t := (q + GORE_LEN) / GORE_LEN
+		return GORE_AT_NOSE * t * t
+	return GORE_AT_NOSE + 2.0 * GORE_AT_NOSE / GORE_LEN * q + q * q / (2.0 * DIVERGE_RADIUS)
+
+
+## The slip road's slope away from the main road's line at q (d gore_width / dq).
+func slip_slope(q: float) -> float:
+	if q < -GORE_LEN:
+		return 0.0
+	if q <= 0.0:
+		return 2.0 * GORE_AT_NOSE * (q + GORE_LEN) / (GORE_LEN * GORE_LEN)
+	return 2.0 * GORE_AT_NOSE / GORE_LEN + q / DIVERGE_RADIUS
+
+
+## The slip road's width measured across the main road (it crosses at an angle: wider than SLIP_WIDTH).
+func slip_span(q: float) -> float:
+	var k := slip_slope(q)
+	return SLIP_WIDTH * sqrt(1.0 + k * k)
 
 
 func slip_rise(q: float) -> float:
@@ -173,7 +194,7 @@ func section(s: float, side: int) -> Dictionary:
 		lines.append([o, "near"])
 	if q >= -GORE_LEN:
 		var xin := o + gore_width(q)
-		out["slip"] = {"q": q, "xin": xin, "xout": xin + SLIP_WIDTH, "dy": slip_rise(q), "off": bool(sl[1])}
+		out["slip"] = {"q": q, "xin": xin, "xout": xin + slip_span(q), "dy": slip_rise(q), "off": bool(sl[1])}
 	return out
 
 
@@ -192,7 +213,7 @@ func slip_lane(s: float, side: int) -> Dictionary:
 	var o := outer_lanes(s)
 	if q < -AUX_LEN + TAPER * 0.5:
 		return {}
-	var x := o + LANE * 0.5 + gore_width(q)
+	var x := o + slip_span(q) * 0.5 + gore_width(q)
 	return {"x": float(side) * x, "y": slip_rise(q), "q": q, "off": bool(sl[1])}
 
 
