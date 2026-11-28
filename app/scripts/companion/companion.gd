@@ -157,6 +157,13 @@ var _lookup_key := ""
 var _lookups := {}
 var _sources := {}
 var _talk := {}
+## The gate's shown progress (see _gate_shown_fraction()).
+const GATE_CREEP_SECONDS := 150.0
+var _gate_key := ""
+var _gate_since := 0
+var _gate_shown := 0.0
+var _gate_floor := 0.0
+var _gate_drawn := 0
 var _talk_job := -1
 var _ptt: Node = null
 var _transcriber_connected := false
@@ -362,7 +369,39 @@ func gate_text() -> String:
 		words += " " + tr("(part %d of %d)") % [int(gate["lump"]), int(gate["lumps"])]
 	if str(gate["stage"]) == "reading":
 		return tr("Getting ready: %s") % words
-	return tr("Getting ready: %s, %d %%") % [words, roundi(float(gate["fraction"]) * 100.0)]
+	return tr("Getting ready: %s, %d %%") % [words, roundi(_gate_shown_fraction() * 100.0)]
+
+
+## The fraction to show: the pass's own, and while the model listens (one long call with no news of its own) a slow
+## creep towards the end of that stage, so the line is seen to be alive (the viewer, 2026-11-28: "stuck on 35 %").
+## Never goes back.
+func _gate_shown_fraction() -> float:
+	var f := float(gate.get("fraction", 0.0))
+	var key := "%s|%s|%s" % [gate.get("stage", ""), gate.get("lump", 0), snappedf(f, 0.001)]
+	var now := Time.get_ticks_msec()
+	if key != _gate_key:
+		_gate_key = key
+		_gate_since = now
+	if str(gate.get("stage", "")) == "listening":
+		var room := 0.5 / maxf(float(gate.get("lumps", 1)), 1.0)
+		f += room * (1.0 - exp(-float(now - _gate_since) / (GATE_CREEP_SECONDS * 1000.0)))
+	_gate_shown = maxf(_gate_shown, f) if f >= _gate_floor else f
+	_gate_floor = _gate_shown
+	return _gate_shown
+
+
+## While the model listens, the line is drawn again each second for the creep.
+func _gate_tick() -> void:
+	if gate.is_empty() or str(gate.get("state", "")) == "ready" or str(gate.get("stage", "")) != "listening":
+		if gate.is_empty():
+			_gate_shown = 0.0
+			_gate_floor = 0.0
+			_gate_key = ""
+		return
+	var now := Time.get_ticks_msec()
+	if now - _gate_drawn >= 1000 and display() == "panel":
+		_gate_drawn = now
+		_show_gate()
 
 
 ## The gate on the panel (Start and Skip), else as toasts at each new stage and when ready.
@@ -613,7 +652,7 @@ func _prepare_or_cached(path: String, id: int, subs: Subtitles, info: Dictionary
 		"info": {"model": model_id, "effort": job["effort"], "provider": str(_prep.provider_name())}}
 	_prep_id = _prep.prepare({"lines": lines, "media_path": path, "audio_track": _audio_track_position(),
 		"duration": duration, "programme": str(info.get("programme", "")), "english": "British",
-		"model": job["model"], "effort": job["effort"], "done_lumps": done, "lumps": lumps})
+		"model": model_id, "effort": job["effort"], "done_lumps": done, "lumps": lumps})
 	print("Companion: preparing %s (%d lines, %d lumps, %d cached)" % [path.get_file(), lines.size(), lumps.size(),
 			done.size()])
 	return await _await_gate(id)
@@ -829,6 +868,7 @@ func _process(_delta: float) -> void:
 		if not bool(old.busy()):
 			_prep_retired.erase(old)
 	_talk_step()
+	_gate_tick()
 
 
 ## Stops the running session (or the one starting) and wraps it up in the background.
