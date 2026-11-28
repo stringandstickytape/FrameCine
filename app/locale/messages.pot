@@ -436,40 +436,119 @@ msgstr ""
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr ""
 
-#: scripts/companion/companion.gd:295
+#: scripts/companion/companion.gd:358
+msgid "Ready: press Start, or play."
+msgstr ""
+
+#: scripts/companion/companion.gd:358
+msgid "Ready."
+msgstr ""
+
+#: scripts/companion/companion.gd:362
+#, c-format
+msgid "(part %d of %d)"
+msgstr ""
+
+#: scripts/companion/companion.gd:364
+#, c-format
+msgid "Getting ready: %s"
+msgstr ""
+
+#: scripts/companion/companion.gd:365
+#, c-format
+msgid "Getting ready: %s, %d %%"
+msgstr ""
+
+#: scripts/companion/companion.gd:484
+msgid "Part of the programme was refused by the provider: those lines are as the subtitles have them."
+msgstr ""
+
+#: scripts/companion/companion.gd:496
+msgid "Getting ready failed: the Google Gemini API key was refused. Using the plain subtitles."
+msgstr ""
+
+#: scripts/companion/companion.gd:498
+msgid "Getting ready failed: the Google account has no credit left. Using the plain subtitles."
+msgstr ""
+
+#: scripts/companion/companion.gd:500
+msgid "Getting ready failed: Google could not be reached. Using the plain subtitles."
+msgstr ""
+
+#: scripts/companion/companion.gd:502
+msgid "Getting ready failed: the sound could not be taken from this file. Using the plain subtitles."
+msgstr ""
+
+#: scripts/companion/companion.gd:504
+msgid "Getting ready failed: the provider refused this programme. Using the plain subtitles."
+msgstr ""
+
+#: scripts/companion/companion.gd:505
+msgid "Getting ready failed. Using the plain subtitles."
+msgstr ""
+
+#: scripts/companion/companion.gd:575
+msgid "Getting ready needs a Google Gemini API key: set one in the PC companion app, in its \"API keys\" group. Using the plain subtitles."
+msgstr ""
+
+#: scripts/companion/companion.gd:576
+msgid "Getting ready can't use this provider in this version of the app. Using the plain subtitles."
+msgstr ""
+
+#: scripts/companion/companion.gd:635
 #, c-format
 msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:301
+#: scripts/companion/companion.gd:641
 #, c-format
 msgid "The companion can't use %s in this version of the app."
 msgstr ""
 
-#: scripts/companion/companion.gd:306
+#: scripts/companion/companion.gd:646
 #, c-format
 msgid "The companion is off: the %s API key was refused. Set a new one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:322
+#: scripts/companion/companion.gd:668
 msgid "The companion needs subtitles it can read: none found for this file"
 msgstr ""
 
-#: scripts/companion/companion.gd:607 ui/companion_panel.gd:330
+#: scripts/companion/companion.gd:988 ui/companion_panel.gd:357
 #, c-format
 msgid "Sources: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:820
+#: scripts/companion/companion.gd:1206
 msgid "The companion didn't hear anything: hold B and speak."
 msgstr ""
 
-#: scripts/companion/companion.gd:854
+#: scripts/companion/companion.gd:1240
 msgid "Speech to text isn't working on the headset, so the companion heard nothing"
 msgstr ""
 
-#: scripts/companion/companion.gd:867
+#: scripts/companion/companion.gd:1253
 msgid "The companion couldn't make out what you said."
+msgstr ""
+
+#: scripts/companion/companion.gd:90
+msgid "reading the subtitles"
+msgstr ""
+
+#: scripts/companion/companion.gd:90
+msgid "taking the sound from the film"
+msgstr ""
+
+#: scripts/companion/companion.gd:91
+msgid "sending the sound"
+msgstr ""
+
+#: scripts/companion/companion.gd:91
+msgid "listening to the programme"
+msgstr ""
+
+#: scripts/companion/companion.gd:92
+msgid "checking the script"
 msgstr ""
 
 #: scripts/companion/companion_keys.gd:102
@@ -500,8 +579,13 @@ msgstr ""
 msgid "the key could not be written on the headset"
 msgstr ""
 
-#: scripts/companion/companion_memory.gd:605
+#: scripts/companion/companion_memory.gd:614
 msgid "About you"
+msgstr ""
+
+#: scripts/companion/companion_memory.gd:638
+#, c-format
+msgid "Prepared script: %s"
 msgstr ""
 
 #: scripts/companion/companion_session.gd:230
@@ -1373,7 +1457,7 @@ msgstr ""
 msgid "An AI assistant on a computer on this network sees what plays, answers you on a card, and hears you while you hold the bumper. No program to install."
 msgstr ""
 
-#: ui/assistant_row.gd:80 ui/companion_row.gd:263 ui/fab_panel.gd:104 ui/files_tab.gd:872
+#: ui/assistant_row.gd:80 ui/companion_row.gd:286 ui/fab_panel.gd:104 ui/files_tab.gd:872
 #: ui/host_form.gd:60 ui/pc_windows_row.gd:55 ui/search_form.gd:42 ui/url_form.gd:59
 msgid "Cancel"
 msgstr ""
@@ -1407,7 +1491,7 @@ msgstr ""
 msgid "%s on this headset"
 msgstr ""
 
-#: ui/assistant_row.gd:163 ui/companion_panel.gd:175 ui/system_tab.gd:364
+#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:364
 msgid "Companion"
 msgstr ""
 
@@ -1450,175 +1534,191 @@ msgstr ""
 msgid "Starts, stops, shows and hides Android apps and the agents on this headset."
 msgstr ""
 
-#: ui/companion_panel.gd:188
+#: ui/companion_panel.gd:215
 msgid "Remarks and replies show here."
 msgstr ""
 
-#: ui/companion_panel.gd:190
+#: ui/companion_panel.gd:217
 msgid "Listening..."
 msgstr ""
 
-#: ui/companion_panel.gd:307 ui/companion_panel.gd:714
+#: ui/companion_panel.gd:334 ui/companion_panel.gd:774
 msgid "You"
 msgstr ""
 
-#: ui/companion_row.gd:54
+#: ui/companion_row.gd:57
 msgid "Companion (experimental)"
 msgstr ""
 
-#: ui/companion_row.gd:59
+#: ui/companion_row.gd:62
 msgid "Watches with you and remarks in small notes beside the screen, from the subtitles. Hold B to talk to it."
 msgstr ""
 
-#: ui/companion_row.gd:70
+#: ui/companion_row.gd:73
 msgid "Chattiness"
 msgstr ""
 
-#: ui/companion_row.gd:71
+#: ui/companion_row.gd:74
 msgid "Give it the whole script first"
 msgstr ""
 
-#: ui/companion_row.gd:75
+#: ui/companion_row.gd:78
 msgid "It knows what is coming, as you do. Uses more of your credit."
 msgstr ""
 
 #: ui/companion_row.gd:79
+msgid "Listen to the programme first"
+msgstr ""
+
+#: ui/companion_row.gd:83
+msgid "Before the film starts, its sound and subtitles go to Google Gemini, which works out who says what and what is heard. Once per programme; the film waits until it is ready."
+msgstr ""
+
+#: ui/companion_row.gd:85
+msgid "Wait for Start when ready"
+msgstr ""
+
+#: ui/companion_row.gd:92
 msgid "Shows in"
 msgstr ""
 
-#: ui/companion_row.gd:80
+#: ui/companion_row.gd:93
 msgid "Show the panel"
 msgstr ""
 
-#: ui/companion_row.gd:88
+#: ui/companion_row.gd:101
 msgid "API keys are set from the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: ui/companion_row.gd:95
+#: ui/companion_row.gd:108
 #, c-format
 msgid "Monthly credit, %s"
 msgstr ""
 
-#: ui/companion_row.gd:96
+#: ui/companion_row.gd:109
 msgid "not shown"
 msgstr ""
 
-#: ui/companion_row.gd:102
+#: ui/companion_row.gd:115
 msgid "Notes"
 msgstr ""
 
-#: ui/companion_row.gd:111
+#: ui/companion_row.gd:124
 msgid "Notes can hold personal things you asked the companion to remember."
 msgstr ""
 
-#: ui/companion_row.gd:112
+#: ui/companion_row.gd:125
 msgid "They are kept in plain files on this headset, with logs of what you said to it."
 msgstr ""
 
-#: ui/companion_row.gd:113
+#: ui/companion_row.gd:126
 msgid "Your notes, the subtitles and your questions go to the model provider you chose."
 msgstr ""
 
-#: ui/companion_row.gd:114
+#: ui/companion_row.gd:127
+msgid "With Listen to the programme first on, the programme's sound and subtitles go to Google before it plays. Google says uploaded files are deleted after 48 hours at most; the app deletes them as soon as it has the script."
+msgstr ""
+
+#: ui/companion_row.gd:130
 msgid "Deleting here does not recall what was already sent."
 msgstr ""
 
-#: ui/companion_row.gd:151
+#: ui/companion_row.gd:170
 msgid "Waiting for a programme with subtitles."
 msgstr ""
 
-#: ui/companion_row.gd:151
+#: ui/companion_row.gd:170
 msgid "Reading the subtitles..."
 msgstr ""
 
-#: ui/companion_row.gd:152
+#: ui/companion_row.gd:171
 msgid "Watching with you."
 msgstr ""
 
-#: ui/companion_row.gd:152
+#: ui/companion_row.gd:171
 msgid "No subtitles it can read for this file."
 msgstr ""
 
-#: ui/companion_row.gd:153
+#: ui/companion_row.gd:172
 msgid "No API key for the chosen provider."
 msgstr ""
 
-#: ui/companion_row.gd:153
+#: ui/companion_row.gd:172
 msgid "The API key was refused."
 msgstr ""
 
-#: ui/companion_row.gd:154
+#: ui/companion_row.gd:173
 msgid "The chosen provider isn't in this version."
 msgstr ""
 
-#: ui/companion_row.gd:154
+#: ui/companion_row.gd:173
 msgid "Stopped for this programme."
 msgstr ""
 
-#: ui/companion_row.gd:157
+#: ui/companion_row.gd:179
 msgid "It gets the whole script from the next programme."
 msgstr ""
 
-#: ui/companion_row.gd:158
+#: ui/companion_row.gd:180
 msgid "It stops getting the whole script from the next programme."
 msgstr ""
 
-#: ui/companion_row.gd:188
+#: ui/companion_row.gd:211
 msgid "Provider"
 msgstr ""
 
-#: ui/companion_row.gd:190
+#: ui/companion_row.gd:213
 msgid "Unavailable: this version has no code for this provider here."
 msgstr ""
 
-#: ui/companion_row.gd:194
+#: ui/companion_row.gd:217
 msgid "Default"
 msgstr ""
 
-#: ui/companion_row.gd:198
+#: ui/companion_row.gd:221
 msgid "Model"
 msgstr ""
 
-#: ui/companion_row.gd:203
+#: ui/companion_row.gd:226
 msgid "Thinking"
 msgstr ""
 
-#: ui/companion_row.gd:213 environments/m1_grand_tour.env.json environments/reclaimed.env.json
+#: ui/companion_row.gd:236 environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json environments/reclaimed.env.json
 msgid "Clear"
 msgstr ""
 
-#: ui/companion_row.gd:227
+#: ui/companion_row.gd:250
 #, c-format
 msgid "%s this month: %d calls, %d lookups, %d tokens, about $%.2f"
 msgstr ""
 
-#: ui/companion_row.gd:230
+#: ui/companion_row.gd:253
 #, c-format
 msgid "%d %% of $%d"
 msgstr ""
 
-#: ui/companion_row.gd:232
+#: ui/companion_row.gd:255
 msgid "estimate incomplete (a model without prices)"
 msgstr ""
 
-#: ui/companion_row.gd:242
+#: ui/companion_row.gd:265
 msgid "No notes yet."
 msgstr ""
 
-#: ui/companion_row.gd:248
+#: ui/companion_row.gd:271
 msgid "Delete file"
 msgstr ""
 
-#: ui/companion_row.gd:257 ui/mixed_reality_tab.gd:104 ui/object_section.gd:133 ui/object_section.gd:396
+#: ui/companion_row.gd:280 ui/mixed_reality_tab.gd:104 ui/object_section.gd:133 ui/object_section.gd:396
 #: ui/picture_panel.gd:70 ui/picture_panel.gd:199 ui/surface_panel.gd:119 ui/surface_panel.gd:468
 msgid "Delete"
 msgstr ""
 
-#: ui/companion_row.gd:260
+#: ui/companion_row.gd:283
 msgid "Delete every note and session log?"
 msgstr ""
 
-#: ui/companion_row.gd:260 ui/companion_row.gd:266
+#: ui/companion_row.gd:283 ui/companion_row.gd:289
 msgid "Delete everything"
 msgstr ""
 
@@ -1652,6 +1752,10 @@ msgstr ""
 
 #: ui/companion_row.gd:23
 msgid "Looking things up"
+msgstr ""
+
+#: ui/companion_row.gd:24
+msgid "Getting ready: listening first"
 msgstr ""
 
 #: ui/fab_panel.gd:72
@@ -3699,11 +3803,11 @@ msgstr ""
 msgid "Reaction"
 msgstr ""
 
-#: ui/room_tab.gd:280 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:280 environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Time of day"
 msgstr ""
 
-#: ui/room_tab.gd:281 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:281 environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Night"
 msgstr ""
 
@@ -3711,7 +3815,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: ui/room_tab.gd:281 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:281 environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Dusk"
 msgstr ""
 
@@ -4985,6 +5089,10 @@ msgstr ""
 msgid "M1 Grand Tour"
 msgstr ""
 
+#: environments/m1_grand_tour_next.env.json
+msgid "M1 Grand Tour rebuild"
+msgstr ""
+
 #: environments/mars_train.env.json
 msgid "Mars train"
 msgstr ""
@@ -5211,6 +5319,10 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "A 2004 British grand tourer cruising the real M1 motorway from London J1 to Leeds J48: twin-wing burr walnut, live synced screens, UK road signs, real terrain and British weather."
+msgstr ""
+
+#: environments/m1_grand_tour_next.env.json
+msgid "The M1 Grand Tour rebuilt as a real road in world space: true-scale bends and hills, 2.5 km of road ahead, junctions, bridges, fields and traffic. Work in progress."
 msgstr ""
 
 #: environments/mars_train.env.json
@@ -5526,27 +5638,27 @@ msgstr ""
 msgid "Cove lights"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Join motorway at"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Direction"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Cabin"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Cabin trim"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json environments/reclaimed.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json environments/reclaimed.env.json
 msgid "Weather"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Traffic"
 msgstr ""
 
@@ -5927,31 +6039,31 @@ msgstr ""
 msgid "The proscenium coves' colour before the film. During the film they soften towards the picture."
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Which real M1 junction or landmark stretch to join the drive from."
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Cruise northbound from London towards Yorkshire, or southbound back towards London."
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Fixed lighting from crisp British morning to late night, or smooth progression across the drive."
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Density of slower Lane 1 lorries and cars plus oncoming motorway traffic."
 msgstr ""
 
@@ -6220,7 +6332,8 @@ msgid "Moonlight silver"
 msgstr ""
 
 #: environments/back_seat_2004.env.json environments/bookshop_loft.env.json environments/coach_trip_1988.env.json environments/giants_study.env.json
-#: environments/lighthouse_watchroom.env.json environments/m1_grand_tour.env.json environments/night_greenhouse.env.json environments/rainy_treehouse.env.json
+#: environments/lighthouse_watchroom.env.json environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json environments/night_greenhouse.env.json
+#: environments/rainy_treehouse.env.json
 msgid "Steady rain"
 msgstr ""
 
@@ -6516,95 +6629,95 @@ msgstr ""
 msgid "Silver blue"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "London (J1)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Chilterns (J10)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Watford Gap (J16)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Leicester (J21)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Ratcliffe (J24)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Sheffield (J33)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Leeds (J47)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Northbound (towards Leeds)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Southbound (towards London)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "2004 grand tourer"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Modern saloon"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Saddle & Burr Walnut"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Charcoal & Dark Walnut"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Oxblood & Dark Walnut"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Linen & Dark Walnut"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Morning"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Afternoon"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json environments/orbital_ring.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json environments/orbital_ring.env.json
 msgid "Golden hour"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Progress with drive"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Mixed (British drive)"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Overcast"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Valley mist & fog"
 msgstr ""
 
-#: environments/m1_grand_tour.env.json
+#: environments/m1_grand_tour.env.json environments/m1_grand_tour_next.env.json
 msgid "Thunderstorm"
 msgstr ""
 

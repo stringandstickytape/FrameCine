@@ -337,6 +337,48 @@ msgstr "声音和房间在一分钟内渐弱，影片暂停并记住位置，然
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr "声音和房间在一分钟内渐弱，然后影片暂停并记住位置；房间保持昏暗，直到你再次播放。"
 
+msgid "Ready: press Start, or play."
+msgstr "准备好了：按“开始”，或按播放。"
+
+msgid "Ready."
+msgstr "准备好了。"
+
+msgid "(part %d of %d)"
+msgstr "（第 %d 部分，共 %d 部分）"
+
+msgid "Getting ready: %s"
+msgstr "正在准备：%s"
+
+msgid "Getting ready: %s, %d %%"
+msgstr "正在准备：%s，%d %%"
+
+msgid "Part of the programme was refused by the provider: those lines are as the subtitles have them."
+msgstr "服务商拒绝了节目的一部分：这些台词保持字幕原样。"
+
+msgid "Getting ready failed: the Google Gemini API key was refused. Using the plain subtitles."
+msgstr "准备失败：Google Gemini 的 API 密钥被拒绝。改用原字幕。"
+
+msgid "Getting ready failed: the Google account has no credit left. Using the plain subtitles."
+msgstr "准备失败：Google 账户额度已用完。改用原字幕。"
+
+msgid "Getting ready failed: Google could not be reached. Using the plain subtitles."
+msgstr "准备失败：无法连接 Google。改用原字幕。"
+
+msgid "Getting ready failed: the sound could not be taken from this file. Using the plain subtitles."
+msgstr "准备失败：无法从此文件取出声音。改用原字幕。"
+
+msgid "Getting ready failed: the provider refused this programme. Using the plain subtitles."
+msgstr "准备失败：服务商拒绝了这个节目。改用原字幕。"
+
+msgid "Getting ready failed. Using the plain subtitles."
+msgstr "准备失败。改用原字幕。"
+
+msgid "Getting ready needs a Google Gemini API key: set one in the PC companion app, in its \"API keys\" group. Using the plain subtitles."
+msgstr "准备需要 Google Gemini 的 API 密钥：请在电脑端伴侣应用的“API 密钥”一栏中设置。改用原字幕。"
+
+msgid "Getting ready can't use this provider in this version of the app. Using the plain subtitles."
+msgstr "此版本的应用中，准备无法使用该服务商。改用原字幕。"
+
 msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
 msgstr "观影伙伴需要 %s 的 API 密钥。请在电脑端伴侣应用的“API 密钥”一栏中设置。"
 
@@ -361,6 +403,21 @@ msgstr "头显上的语音转文字无法工作，观影伙伴没有听到内容
 msgid "The companion couldn't make out what you said."
 msgstr "观影伙伴没有听清你说的话。"
 
+msgid "reading the subtitles"
+msgstr "读取字幕"
+
+msgid "taking the sound from the film"
+msgstr "从影片中取出声音"
+
+msgid "sending the sound"
+msgstr "发送声音"
+
+msgid "listening to the programme"
+msgstr "收听节目"
+
+msgid "checking the script"
+msgstr "检查剧本"
+
 msgid "not set"
 msgstr "未设置"
 
@@ -384,6 +441,9 @@ msgstr "无法在头显上写入密钥"
 
 msgid "About you"
 msgstr "关于你"
+
+msgid "Prepared script: %s"
+msgstr "已准备的剧本：%s"
 
 msgid "Couldn't find that out."
 msgstr "没能查到。"
@@ -1124,6 +1184,15 @@ msgstr "先把完整剧本给它"
 msgid "It knows what is coming, as you do. Uses more of your credit."
 msgstr "它和你一样知道接下来的内容。会多用一些额度。"
 
+msgid "Listen to the programme first"
+msgstr "先收听节目"
+
+msgid "Before the film starts, its sound and subtitles go to Google Gemini, which works out who says what and what is heard. Once per programme; the film waits until it is ready."
+msgstr "影片开始前，它的声音和字幕会发送给 Google Gemini，由它判断谁说了什么、听到了什么。每个节目一次；影片会等到准备好。"
+
+msgid "Wait for Start when ready"
+msgstr "准备好后等待“开始”"
+
 msgid "Shows in"
 msgstr "显示方式"
 
@@ -1150,6 +1219,9 @@ msgstr "它们以普通文件保存在这台头显上，同时保存你对它说
 
 msgid "Your notes, the subtitles and your questions go to the model provider you chose."
 msgstr "你的笔记、字幕和你的问题会发送给你选择的模型服务商。"
+
+msgid "With Listen to the programme first on, the programme's sound and subtitles go to Google before it plays. Google says uploaded files are deleted after 48 hours at most; the app deletes them as soon as it has the script."
+msgstr "开启“先收听节目”后，节目的声音和字幕会在播放前发送给 Google。Google 表示上传的文件最多 48 小时后删除；应用拿到剧本后会立即删除它们。"
 
 msgid "Deleting here does not recall what was already sent."
 msgstr "在这里删除不会收回已经发送的内容。"
@@ -1249,6 +1321,9 @@ msgstr "节目后的笔记"
 
 msgid "Looking things up"
 msgstr "查找资料"
+
+msgid "Getting ready: listening first"
+msgstr "准备：先收听"
 
 # --- Fab in the app (ui/fab_panel.gd) ---
 msgid "Fab"
@@ -3651,6 +3726,9 @@ msgstr "邮轮 1936"
 msgid "M1 Grand Tour"
 msgstr "M1 高速公路壮游"
 
+msgid "M1 Grand Tour rebuild"
+msgstr "M1 公路之旅（重建版）"
+
 msgid "Mars train"
 msgstr "火星列车"
 
@@ -3831,6 +3909,9 @@ msgstr "夜航远洋邮轮的摩登休息厅：船身平稳不晃，高大的天
 
 msgid "A 2004 British grand tourer cruising the real M1 motorway from London J1 to Leeds J48: twin-wing burr walnut, live synced screens, UK road signs, real terrain and British weather."
 msgstr "2004 年英伦豪华轿跑驰骋真实英国 M1 高速（伦敦 J1 至利兹 J48）：双翼胡桃木仪表、双屏同步、真实英国路牌、实景地形与英伦天气。"
+
+msgid "The M1 Grand Tour rebuilt as a real road in world space: true-scale bends and hills, 2.5 km of road ahead, junctions, bridges, fields and traffic. Work in progress."
+msgstr "重建的 M1 公路之旅：一条真实的道路，弯道和坡度按真实比例，前方可见 2.5 公里，有立交、桥梁、田野和车流。仍在制作中。"
 
 msgid "A pressurised Martian rover-train crossing a rust-ochre plain under a real blue Martian sunset: dust devils fade as starlight takes the sky, arriving at a glowing domed night colony."
 msgstr "在真实火星蓝色日落下穿越铁锈色平原的加压漫游列车：尘风渐歇、星光满天，最终抵达夜晚亮灯的圆顶基地。"
