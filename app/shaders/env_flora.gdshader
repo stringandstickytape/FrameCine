@@ -149,8 +149,9 @@ void fragment() {
 	}
 	ALPHA = tex.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ALPHA_ANTIALIASING_EDGE = 0.25;
-	ALPHA_TEXTURE_COORDINATE = UV * texture_size;
+	// Cut out only, no ALPHA_ANTIALIASING_EDGE: that built-in puts a material in the renderer's blended pass
+	// (no depth written, pools drawn in no order of distance), so a near tree's quad hid or was hidden by the
+	// trees behind it on the headset, and every plant paid for blending (2026-11-28).
 #endif
 	FOG = env_air(VERTEX);
 }

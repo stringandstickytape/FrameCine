@@ -157,8 +157,9 @@ void fragment() {
 	ALBEDO = albedo;
 	ALPHA = alpha;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ALPHA_ANTIALIASING_EDGE = 0.25;
-	ALPHA_TEXTURE_COORDINATE = UV * atlas_pixels / grid;
+	// Cut out only, no ALPHA_ANTIALIASING_EDGE: that built-in puts a material in the renderer's blended pass
+	// (no depth written, pools drawn in no order of distance), so a near tree's quad hid or was hidden by the
+	// trees behind it on the headset, and every plant paid for blending (2026-11-28).
 	ROUGHNESS = mix(0.9, 0.45, flora_wet);
 	SPECULAR = mix(0.12, 0.45, flora_wet);
 	BACKLIGHT = albedo * translucency;
