@@ -18,7 +18,9 @@ struct Provider {
     const char* id;    // as the protocol has it
     const wchar_t* label;
 };
-inline constexpr Provider kProviders[] = {{"anthropic", L"Anthropic"}, {"openai", L"OpenAI"}};
+// "google" is the companion's preparation pass (Gemini: docs/companion-prepare.md).
+inline constexpr Provider kProviders[] = {
+    {"anthropic", L"Anthropic"}, {"openai", L"OpenAI"}, {"google", L"Google Gemini"}};
 inline constexpr size_t kMaxLength = 512;
 
 bool is_provider(std::string_view id);

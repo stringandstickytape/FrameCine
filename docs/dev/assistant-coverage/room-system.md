@@ -114,6 +114,11 @@ The whole tab in one read: `room_settings` (read).
 | Companion panel: Good one, Shush on a remark | `companion_feedback` {kind: good, shush} (control): the newest remark in the panel |
 | Companion panel: scrolling, New | excluded: moving what is on show (as the toast's More) |
 | Companion toast: Good one, Shush, Dismiss, More | `companion_feedback` {kind: good, shush, dismiss} (control); More: excluded (paging what is on show) |
+| Companion: Listen to the programme first; Wait for Start when ready | `companion_settings` {prepare, ask_before_start} (settings); read: `companion_status` prepare, ask_before_start, prepared_script (read) |
+| Companion: the getting-ready job's Provider, Model, Thinking | `companion_settings` {prepare_provider, prepare_model, prepare_effort} (settings); the lists: `companion_status` choices prepare_models, prepare_efforts (read); Google's key: `companion_status` keys_set, `companion_key_clear` {provider: google}; credit: `companion_settings` {credit_google} |
+| Companion: getting ready before the film, its line and progress | `companion_status` gate {state, stage, fraction, lump, lumps, text} (read) |
+| Companion panel or toast: Start, Skip before the film | `companion_start` {action: start, skip} (control); the play button starts it too |
+| Companion: Notes, prepared scripts listed and deleted | `companion_scripts` (read): key, title, counts, model, date, never the text; `companion_script_delete` {script} (settings, destructive); also in `companion_notes` and `companion_notes_file_delete` {kind: script} |
 | Companion: B held, talking to it | excluded: only the viewer's own voice may pass the `<viewer_said>` gate (notes, lookups) |
 | Dev tools: Reload theme, Remote changes, Allow for an hour, Revoke, Undo | excluded: dev only |
 | About: the version | `system_settings` version (read) |

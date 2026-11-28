@@ -31,6 +31,7 @@ const AREA := {
 	"companion_status": "read", "companion_settings": "settings", "companion_key_clear": "settings",
 	"companion_notes": "read", "companion_note_delete": "settings", "companion_notes_file_delete": "settings",
 	"companion_notes_delete_everything": "settings", "companion_feedback": "control",
+	"companion_start": "control", "companion_scripts": "read", "companion_script_delete": "settings",
 }
 ## Words that would mark a command reaching the assistant's own permissions or its pairing.
 const FORBIDDEN_WORDS := ["allow", "pair", "forget", "permission", "token"]

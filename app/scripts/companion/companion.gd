@@ -23,11 +23,16 @@ extends Node
 ## Released: speech to text on the headset (scripts/voice/transcriber.gd), the transcript to the session
 ## (viewer_said(), which shows it as a toast), and the film plays again if it was playing.
 ##
+## The preparation pass (docs/companion-prepare.md; [companion] prepare, off by default): with it on, the film is held
+## when it opens while a model listens to it (or the cached script is found); gate {state, stage, fraction, lump,
+## lumps, prepared, why}, gate_text(), gate_start(), gate_skip(); the play button while getting ready is Skip, while
+## ready Start; session_prepared; script_store(); prepare_wanted(). Off, none of it runs.
+##
 ##   enabled, set_enabled(on), chattiness, set_chattiness(c), setting(key) / set_setting(key, value) ([companion])
 ##   whole_programme_pending() -> bool, fill_prompt(template, parts, info, whole) and
 ##       whole_programme_text(intro, subs) (static)
-##   session (the running one or null), status: "off" | "idle" | "starting" | "running" | "no_subtitles" |
-##       "no_key" | "unavailable" | "refused" | "stopped"
+##   session (the running one or null), status: "off" | "idle" | "starting" | "preparing" | "ready_to_start" |
+##       "running" | "no_subtitles" | "no_key" | "unavailable" | "refused" | "stopped"
 ##   wants_talk() -> bool, on_talk(held) -> bool, toast (ui/companion_toast.gd, made with the first toast)
 ##   panel (ui/companion_panel.gd, made with the first item in panel mode), panel_hidden (the viewer's Hide, until the
 ##       next programme or show_panel()), display() -> "panel" | "toasts" ([companion] display),
@@ -39,7 +44,7 @@ extends Node
 ##   signal changed        settings or state changed (the System tab's section redraws)
 ## Tests: position_source (Callable -> [seconds, playing]), recorder (an object with begin() -> bool and end() ->
 ## seconds, which calls send_event("voice_clip", {wav_b64}) like push_to_talk.gd), memory_root, ledger_dir,
-## sessions_dir.
+## sessions_dir, scripts_dir, tmp_dir.
 
 const DevCommands := preload("res://scripts/dev/dev_commands.gd")
 const WorkerTask := preload("res://scripts/dev/worker_task.gd")
@@ -68,13 +73,23 @@ const WHOLE_PROGRAMME_OFF := "Not given: you see the script only as its subtitle
 const CHATTINESS: Array[String] = ["quiet", "talkative", "chatty"]
 ## Where the companion's words show: the chat panel beside the screen, or the toasts (as before 2026-11-27).
 const DISPLAYS: Array[String] = ["panel", "toasts"]
+## prepare: the preparation pass before a programme (docs/companion-prepare.md); off by default until the owner has
+## read its prompt (2026-11-28). ask_before_start: when ready, wait for Start (off: the film starts by itself).
 const DEFAULTS := {"enabled": false, "chattiness": "talkative", "display": "panel", "whole_programme": false,
 	"companion_provider": "anthropic", "companion_model": "", "companion_effort": "low",
 	"notes_provider": "anthropic", "notes_model": "", "notes_effort": "low",
 	"lookup_provider": "openai", "lookup_model": "", "lookup_effort": "low",
-	"credit_anthropic": 0.0, "credit_openai": 0.0}
+	"prepare": false, "prepare_provider": "google", "prepare_model": "", "prepare_effort": "high",
+	"ask_before_start": true,
+	"credit_anthropic": 0.0, "credit_openai": 0.0, "credit_google": 0.0}
 ## The ledger's provider names (provider_name()) -> the key store's.
-const LEDGER_PROVIDER := {"claude": "anthropic", "anthropic": "anthropic", "openai": "openai"}
+const LEDGER_PROVIDER := {"claude": "anthropic", "anthropic": "anthropic", "openai": "openai", "google": "google"}
+const Store := preload("res://scripts/companion/companion_script_store.gd")
+const Prepare := preload("res://scripts/companion/companion_prepare.gd")
+## The getting-ready stages in plain words (the panel's line and the toasts).
+const STAGE_WORDS := {"reading": "reading the subtitles", "extracting": "taking the sound from the film", # i18n
+	"uploading": "sending the sound", "listening": "listening to the programme", # i18n
+	"checking": "checking the script"} # i18n
 ## main.gd's: a shorter press of B is a tap (the keyboard), not talking.
 const TALK_TAP_MSEC := 300
 ## The film plays again by then even if the speech to text never answers.
@@ -104,6 +119,24 @@ var recorder: Object = null
 var memory_root := Memory.DEFAULT_ROOT
 var sessions_dir := Memory.DEFAULT_SESSIONS
 var ledger_dir := Ledger.DIR
+var scripts_dir := Store.DIR
+var tmp_dir := Prepare.TMP_DIR
+## The getting-ready gate before a programme (docs/companion-prepare.md): {} when none, else {state: "preparing" |
+## "ready", stage, fraction, lump, lumps, prepared (the script is in), why (a failure's line, or "")}.
+var gate := {}
+## The running session was given a prepared script.
+var session_prepared := false
+var _prep: Object = null
+## Preparers replaced while a cancelled pass of theirs still ran (polled until done).
+var _prep_retired: Array = []
+var _prep_id := -1
+var _prep_lumps := {}
+var _prep_meta := {}
+var _prep_key := ""
+var _prep_script := {}
+## Our own pause and play of the held film (not the viewer's): playing_changed from them is ignored.
+var _own_play := false
+var _toast_stage := ""
 
 var _memory: Memory
 var _ledger: Ledger
@@ -141,6 +174,7 @@ func _ready() -> void:
 		main.player.seeked.connect(func(s: float) -> void:
 			if session != null:
 				session.seek(s))
+		main.player.playing_changed.connect(_on_playing_changed)
 	_register_commands()
 	status = "idle" if enabled else "off"
 	if enabled:
@@ -171,13 +205,16 @@ func set_setting(key: String, value: Variant) -> void:
 				return
 			# Choosing the panel shows it again after a Hide.
 			panel_hidden = false
-	if key == "whole_programme":
+	if key in ["whole_programme", "prepare", "ask_before_start"]:
 		value = bool(value)
 	main.settings.set_value("companion", key, null if value == DEFAULTS[key] else value)
 	if key.begins_with("notes_"):
 		_notes = null
 	if key.begins_with("lookup_"):
 		_lookup = null
+	if key == "prepare" and not bool(value) and not gate.is_empty():
+		# Off is off: a preparation under way stops, and the film starts on the plain subtitles.
+		gate_skip()
 	changed.emit()
 
 
@@ -197,6 +234,8 @@ func set_enabled(on: bool) -> void:
 		if str(main.current_path) != "":
 			_on_file_opened(str(main.current_path))
 	else:
+		# A film held while the companion got ready starts as it would have without it.
+		gate_skip()
 		_finish()
 		_cancel_notes_calls()
 		# Logs left unwrapped by switching off are wrapped up when it is next switched on.
@@ -286,6 +325,307 @@ func _on_file_opened(path: String) -> void:
 	_start(path, _open_id)
 
 
+# --- The getting-ready gate (docs/companion-prepare.md) -------------------------------------------------------------
+
+## The preparation pass runs for this programme: the companion and its prepare setting on. Off, nothing below runs.
+func prepare_wanted() -> bool:
+	return enabled and bool(setting("prepare"))
+
+
+func script_store() -> Store:
+	return Store.new(scripts_dir)
+
+
+## Holds the film (paused where it opened: its start or its resume position) while the companion gets ready.
+func _hold() -> void:
+	gate = {"state": "preparing", "stage": "reading", "fraction": 0.0, "lump": 0, "lumps": 0, "prepared": false,
+		"why": ""}
+	_toast_stage = ""
+	_own_play = true
+	main.player.pause()
+	_own_play = false
+	status = "preparing"
+	_show_gate()
+	changed.emit()
+
+
+## The gate's line in plain words.
+func gate_text() -> String:
+	if gate.is_empty():
+		return ""
+	if str(gate["state"]) == "ready":
+		var head := str(gate.get("why", ""))
+		var ready := tr("Ready: press Start, or play.") if bool(setting("ask_before_start")) else tr("Ready.")
+		return (head + " " + ready).strip_edges() if head != "" else ready
+	var words := tr(str(STAGE_WORDS.get(str(gate["stage"]), STAGE_WORDS["reading"])))
+	if int(gate.get("lumps", 0)) > 1:
+		words += " " + tr("(part %d of %d)") % [int(gate["lump"]), int(gate["lumps"])]
+	if str(gate["stage"]) == "reading":
+		return tr("Getting ready: %s") % words
+	return tr("Getting ready: %s, %d %%") % [words, roundi(float(gate["fraction"]) * 100.0)]
+
+
+## The gate on the panel (Start and Skip), else as toasts at each new stage and when ready.
+func _show_gate() -> void:
+	var text := gate_text()
+	if display() == "panel":
+		_ensure_panel()
+		panel.set_gate(text, [] if gate.is_empty() else (["start"] if str(gate["state"]) == "ready" else ["skip"]))
+		if not panel_hidden and panel.can_show():
+			return
+	if gate.is_empty():
+		return
+	var key := "%s|%s|%s" % [gate["state"], gate["stage"], gate.get("lump", 0)]
+	if key != _toast_stage:
+		_toast_stage = key
+		_ensure_toast().show_toast({"id": "gate%d" % Time.get_ticks_msec(), "kind": "notice", "text": text,
+			"seconds": NOTICE_SECONDS})
+
+
+## Start (the panel's button, the command, or play while ready): the film plays.
+func gate_start() -> void:
+	if gate.is_empty():
+		return
+	if str(gate["state"]) != "ready":
+		gate_skip()
+		return
+	_end_gate(true)
+
+
+## Skip: the film starts at once on the plain subtitles; the preparation stops and is not run in the background.
+func gate_skip() -> void:
+	if gate.is_empty():
+		return
+	if _prep != null and _prep_id >= 0:
+		_prep.cancel(_prep_id)
+	_prep_id = -1
+	_prep_script = {}
+	gate["prepared"] = false
+	gate["state"] = "ready"
+	gate["skipped"] = true
+	_end_gate(true)
+
+
+func _end_gate(play: bool) -> void:
+	var was := gate
+	gate = {}
+	_show_gate()
+	if play and main != null and main.player.has_source() and not main.player.is_playing():
+		_own_play = true
+		main.player.play()
+		_own_play = false
+	if status in ["preparing", "ready_to_start"]:
+		status = "starting" if session == null else "running"
+	if not was.is_empty():
+		changed.emit()
+
+
+func _on_playing_changed(playing: bool) -> void:
+	if _own_play or gate.is_empty() or not playing:
+		return
+	# The viewer pressed play: while ready it is Start; while still getting ready it is Skip.
+	if str(gate["state"]) == "ready":
+		_end_gate(false)
+	else:
+		gate_skip()
+
+
+## The preparation's progress, from its signals.
+func _on_prep_progress(id: int, stage: String, fraction: float) -> void:
+	if id != _prep_id or gate.is_empty():
+		return
+	var info: Dictionary = _prep.progress_info(id) if _prep != null else {}
+	gate["stage"] = stage
+	gate["fraction"] = fraction
+	gate["lump"] = int(info.get("lump", 1))
+	gate["lumps"] = int(info.get("lumps", 1))
+	_show_gate()
+	changed.emit()
+
+
+func _on_prep_lump(id: int, lump: Dictionary) -> void:
+	if id != _prep_id:
+		return
+	_prep_lumps[int(lump["index"])] = lump
+	# Cached as each lump finishes, so an interrupted preparation resumes (store.done_lumps).
+	var lines: Array = _prep_meta.get("lines", [])
+	var partial := Prepare.assemble(lines, _prep_meta.get("lumps", []), _prep_lumps, _prep_meta.get("info", {}))
+	script_store().save(_prep_key, partial, _prep_meta.get("store_meta", {}), _prep_lumps)
+
+
+func _on_prep_called(id: int, call: Dictionary) -> void:
+	if id != _prep_id and _prep_id >= 0:
+		return
+	var u: Dictionary = call.get("usage", {})
+	ledger().append({"session": "", "programme": str(_prep_meta.get("store_meta", {}).get("show_title", "")),
+		"provider": "google", "model": str(call.get("model", "")), "effort": str(call.get("effort", "")),
+		"call_type": "prepare", "input": int(u.get("input", 0)), "cache_read": int(u.get("cache_read", 0)),
+		"output": int(u.get("output", 0)), "audio": int(u.get("audio", 0)), "thinking": int(u.get("thinking", 0)),
+		"latency_ms": -1, "total_ms": int(call.get("total_ms", 0)), "ok": bool(call.get("ok", false)),
+		"error": str(call.get("error", ""))})
+
+
+func _on_prep_finished(id: int, result: Dictionary) -> void:
+	if id != _prep_id:
+		return
+	_prep_id = -1
+	var script: Dictionary = result.get("script", {})
+	if not script.is_empty() and not (script.get("lumps", []) as Array).is_empty():
+		script_store().save(_prep_key, script, _prep_meta.get("store_meta", {}),
+				{} if bool(script.get("complete", false)) else _prep_lumps)
+	if gate.is_empty():
+		return
+	if bool(result.get("ok", false)):
+		_prep_script = script
+		gate["prepared"] = true
+		var blocked := (script.get("lumps", []) as Array).filter(func(l: Dictionary) -> bool:
+			return str(l.get("status", "")) == "blocked").size()
+		if blocked > 0:
+			gate["why"] = tr("Part of the programme was refused by the provider: those lines are as the subtitles have "
+					+ "them.")
+	else:
+		_prep_script = {}
+		gate["why"] = _failure_line(str(result.get("error", "")))
+		print("Companion: preparation not done: %s %s" % [result.get("error", ""), result.get("message", "")])
+	_ready_gate()
+
+
+func _failure_line(error: String) -> String:
+	match error:
+		"auth":
+			return tr("Getting ready failed: the Google Gemini API key was refused. Using the plain subtitles.")
+		"credits":
+			return tr("Getting ready failed: the Google account has no credit left. Using the plain subtitles.")
+		"network", "busy":
+			return tr("Getting ready failed: Google could not be reached. Using the plain subtitles.")
+		"no_audio":
+			return tr("Getting ready failed: the sound could not be taken from this file. Using the plain subtitles.")
+		"nothing_prepared":
+			return tr("Getting ready failed: the provider refused this programme. Using the plain subtitles.")
+	return tr("Getting ready failed. Using the plain subtitles.")
+
+
+## Prepared (or not): ready. Asked first: Start waits; else the film starts by itself.
+func _ready_gate() -> void:
+	if gate.is_empty():
+		return
+	gate["state"] = "ready"
+	if bool(setting("ask_before_start")):
+		status = "ready_to_start"
+		_show_gate()
+		changed.emit()
+	else:
+		if str(gate.get("why", "")) != "":
+			notice(str(gate["why"]))
+		_end_gate(true)
+
+
+## The lines for the preparation: [{n, start, end, text, colour}] from the cues (the colour label as a hint).
+static func prepare_lines(subs: Subtitles) -> Array:
+	var out: Array = []
+	for i in subs.cues.size():
+		var c: Dictionary = subs.cues[i]
+		var colour := ""
+		if not subs.labels.is_empty():
+			var segs: Array = c.get("segs", [{"colour": ""}])
+			var names := PackedStringArray()
+			for s: Dictionary in segs:
+				var label := str(subs.labels.get(s["colour"], "white"))
+				if not names.has(label):
+					names.append(label)
+			colour = ", ".join(names)
+		out.append({"n": i + 1, "start": float(c["start"]), "end": float(c["end"]), "text": str(c["text"]),
+			"colour": colour})
+	return out
+
+
+## The audio track the viewer is listening to, as a position among the file's audio tracks (ffmpeg's 0:a:N).
+func _audio_track_position() -> int:
+	var src: Object = main.player.source
+	if src == null or not src.has_method("get_audio_tracks") or not src.has_method("get_audio_track"):
+		return 0
+	var tracks: Array = src.get_audio_tracks()
+	var cur := int(src.get_audio_track())
+	for i in tracks.size():
+		if int((tracks[i] as Dictionary).get("index", i)) == cur:
+			return i
+	return clampi(cur, 0, maxi(tracks.size() - 1, 0))
+
+
+## The cached script when there is one (this file's, or a re-encode's of the same episode: instant), else the
+## preparation pass, resumed from this file's cached lumps when an earlier one was interrupted. -> the script or {}.
+func _prepare_or_cached(path: String, id: int, subs: Subtitles, info: Dictionary, found: Dictionary,
+		own: Dictionary) -> Dictionary:
+	var key := str(info["episode_key"])
+	var meta := {"show_key": str(info.get("show_key", "")), "show_title": str(info.get("show_title", "")),
+		"title": str(info.get("title", "")), "series": int(info.get("series", -1)),
+		"episode": int(info.get("episode", -1))}
+	var cached: Dictionary = found.get("script", {})
+	if not cached.is_empty() and bool(cached.get("complete", false)):
+		if bool(found.get("reencode", false)):
+			# Kept under this file's key too: found at once next time.
+			script_store().save(key, cached, meta)
+		_prep_script = cached
+		gate["prepared"] = true
+		_ready_gate()
+		return cached
+	var why := jobs.why_not("prepare")
+	if why != "":
+		_prep_script = {}
+		gate["why"] = tr("Getting ready needs a Google Gemini API key: set one in the PC companion app, in its \"API "
+				+ "keys\" group. Using the plain subtitles.") if why == "no_key" else tr("Getting ready can't use this "
+				+ "provider in this version of the app. Using the plain subtitles.")
+		_ready_gate()
+		return {}
+	var p: Object = jobs.provider_for("prepare")
+	if p == null or not p.has_method("prepare"):
+		_prep_script = {}
+		gate["why"] = _failure_line("")
+		_ready_gate()
+		return {}
+	if p != _prep:
+		# A cancelled pass's worker may still be running: its object is kept and polled until it is done.
+		if _prep != null and _prep.has_method("busy") and bool(_prep.busy()):
+			_prep_retired.append(_prep)
+		_prep = p
+		_prep.progress.connect(_on_prep_progress)
+		_prep.lump_done.connect(_on_prep_lump)
+		_prep.called.connect(_on_prep_called)
+		_prep.finished.connect(_on_prep_finished)
+	var lines := prepare_lines(subs)
+	var duration := float(main.player.get_duration()) if main.player.has_source() else 0.0
+	var lumps: Array = []
+	var done := {}
+	if not own.is_empty() and not bool(own.get("complete", false)) and Store.matches(own, subs.cues):
+		done = script_store().done_lumps(own)
+		for row: Dictionary in own.get("lumps", []):
+			lumps.append({"index": int(row["index"]), "from": float(row["from"]), "to": float(row["to"]),
+				"first": int(row["first"]), "last": int(row["last"])})
+	if lumps.is_empty():
+		lumps = Prepare.plan_lumps(lines, duration)
+		done = {}
+	var job: Dictionary = jobs.job("prepare")
+	var models: Array = _prep.models()
+	var model_id := str(job["model"]) if str(job["model"]) != "" or models.is_empty() else str(models[0]["id"])
+	_prep_key = key
+	_prep_lumps = done.duplicate()
+	_prep_meta = {"lines": lines, "lumps": lumps, "store_meta": meta,
+		"info": {"model": model_id, "effort": job["effort"], "provider": str(_prep.provider_name())}}
+	_prep_id = _prep.prepare({"lines": lines, "media_path": path, "audio_track": _audio_track_position(),
+		"duration": duration, "programme": str(info.get("programme", "")), "english": "British",
+		"model": job["model"], "effort": job["effort"], "done_lumps": done, "lumps": lumps})
+	print("Companion: preparing %s (%d lines, %d lumps, %d cached)" % [path.get_file(), lines.size(), lumps.size(),
+			done.size()])
+	return await _await_gate(id)
+
+
+## Waits while the gate is getting ready (or until another file opens). -> the prepared script, or {}.
+func _await_gate(id: int) -> Dictionary:
+	while not gate.is_empty() and str(gate["state"]) == "preparing" and id == _open_id:
+		await get_tree().process_frame
+	return _prep_script if id == _open_id else {}
+
+
 func _start(path: String, id: int) -> void:
 	var why := jobs.why_not("companion")
 	var provider_name := str(jobs.job("companion")["provider"])
@@ -309,6 +649,9 @@ func _start(path: String, id: int) -> void:
 		return
 	status = "starting"
 	changed.emit()
+	var preparing := prepare_wanted()
+	if preparing:
+		_hold()
 	await _wait_for_subtitle_files(path, id)
 	if id != _open_id:
 		return
@@ -318,6 +661,9 @@ func _start(path: String, id: int) -> void:
 	var subs := Subtitles.new()
 	subs.parse(lines_to_srt(idx.get("lines", [])))
 	if subs.cues.is_empty():
+		# Nothing to prepare without subtitles: the film starts as it always did.
+		if not gate.is_empty():
+			_end_gate(true)
 		status = "no_subtitles"
 		notice(tr("The companion needs subtitles it can read: none found for this file"))
 		changed.emit()
@@ -325,7 +671,9 @@ func _start(path: String, id: int) -> void:
 	var job: Dictionary = jobs.job("companion")
 	var mem := memory_store()
 	var led := ledger()
+	var store := script_store()
 	var month := Ledger.month_of(Time.get_unix_time_from_system())
+	var cue_texts: Array = subs.cues.map(func(c: Dictionary) -> Dictionary: return {"text": c["text"]})
 	var r: Dictionary = await WorkerTask.run(get_tree(), func() -> Variant:
 		var info := Programme.describe(path)
 		info["episode_key"] = Memory.episode_key(path)
@@ -335,11 +683,24 @@ func _start(path: String, id: int) -> void:
 		for rec: Dictionary in led.read_month(month):
 			if str(LEDGER_PROVIDER.get(str(rec.get("provider", "")), "")) == str(job["provider"]):
 				spent += float(rec.get("cost", 0.0))
-		return {"info": info, "parts": parts, "spent": spent})
+		var found := {}
+		var own := {}
+		if preparing:
+			found = store.find(str(info["episode_key"]), info, cue_texts)
+			own = store.read(str(info["episode_key"]))
+		return {"info": info, "parts": parts, "spent": spent, "found": found, "own": own})
 	if id != _open_id or not (r.get("result") is Dictionary):
 		return
 	var info: Dictionary = r["result"]["info"]
 	var parts: Dictionary = r["result"]["parts"]
+	session_prepared = false
+	if preparing and not gate.is_empty() and str(gate["state"]) == "preparing":
+		var script: Dictionary = await _prepare_or_cached(path, id, subs, info, r["result"]["found"],
+				r["result"]["own"])
+		if id != _open_id:
+			return
+		if not script.is_empty() and subs.apply_script(script):
+			session_prepared = true
 	var provider: Object = jobs.provider_for("companion") if enabled else null
 	if provider == null:
 		status = "unavailable"
@@ -358,7 +719,8 @@ func _start(path: String, id: int) -> void:
 		"ledger": led, "log_dir": sessions_dir,
 		"programme_info": {"show_key": info["show_key"], "show_title": info["show_title"], "title": info["title"],
 			"episode_key": info["episode_key"], "series": info["series"], "episode": info["episode"],
-			"programme": info["programme"], "duration": info["duration"], "whole_programme": _session_whole}})
+			"programme": info["programme"], "duration": info["duration"], "whole_programme": _session_whole,
+			"prepared_script": session_prepared}})
 	session.toast_show.connect(_on_toast_show)
 	# The panel keeps everything: a hide reaches only a toast (the toasts display, or one standing in).
 	session.toast_hide.connect(func(tid: String) -> void:
@@ -369,7 +731,7 @@ func _start(path: String, id: int) -> void:
 	session.lookup_wanted.connect(_on_lookup_wanted)
 	session.memory_op.connect(_on_memory_op)
 	session.off.connect(_on_off)
-	status = "running"
+	status = "running" if gate.is_empty() else ("ready_to_start" if str(gate["state"]) == "ready" else "preparing")
 	print("Companion: started on %s (%d cues, %s)" % [path.get_file(), subs.cues.size(), info["known"]])
 	changed.emit()
 
@@ -446,7 +808,7 @@ static func whole_programme_text(intro: String, subs: Subtitles) -> String:
 func _process(_delta: float) -> void:
 	if panel != null:
 		panel.active = enabled and display() == "panel" and not panel_hidden \
-				and (session != null or not panel.items.is_empty())
+				and (session != null or not panel.items.is_empty() or not gate.is_empty())
 	if session != null and str(main.current_path) != _path:
 		# Another file is opening (file_opened follows and starts the next session), or a gapless change took over
 		# (gapless.gd adopt_next, no file_opened: that file plays without the companion).
@@ -459,12 +821,27 @@ func _process(_delta: float) -> void:
 		_notes.poll()
 	if _lookup != null and not _lookups.is_empty():
 		_lookup.poll()
+	if _prep != null:
+		# Also after a cancel, so that its worker is joined.
+		_prep.poll()
+	for old: Object in _prep_retired.duplicate():
+		old.poll()
+		if not bool(old.busy()):
+			_prep_retired.erase(old)
 	_talk_step()
 
 
 ## Stops the running session (or the one starting) and wraps it up in the background.
 func _finish() -> void:
 	_open_id += 1
+	if _prep != null and _prep_id >= 0:
+		_prep.cancel(_prep_id)
+	_prep_id = -1
+	if not gate.is_empty():
+		# Another file, a stop or the switch: the gate goes, and nothing is played here.
+		gate = {}
+		_show_gate()
+	session_prepared = false
 	for lid: int in _lookups:
 		if _lookup != null:
 			_lookup.cancel(lid)
@@ -509,6 +886,10 @@ func _catch_up() -> void:
 	if _caught_up or not enabled:
 		return
 	_caught_up = true
+	# Temporary audio left by a preparation that never finished (a crash, a quit mid-upload).
+	if DirAccess.dir_exists_absolute(tmp_dir) and _prep_id < 0:
+		for f in DirAccess.get_files_at(tmp_dir):
+			DirAccess.remove_absolute(tmp_dir.path_join(f))
 	_wrapper().catch_up(_complete_for("wrapup", {}), func(r: Dictionary) -> void:
 		if int(r.get("wrapped", 0)) + int(r.get("recorded_only", 0)) + int(r.get("failed", 0)) > 0:
 			print("Companion: catch-up %s" % [r]),
@@ -747,6 +1128,11 @@ func _ensure_panel() -> CompanionPanel:
 		panel.hide_requested.connect(func() -> void:
 			panel_hidden = true
 			changed.emit())
+		panel.gate_pressed.connect(func(action: String) -> void:
+			if action == "start":
+				gate_start()
+			else:
+				gate_skip())
 	return panel
 
 
@@ -910,6 +1296,10 @@ func _talk_end_now() -> void:
 
 
 func _exit_tree() -> void:
+	# A preparation's worker is stopped and joined (an interrupted pass resumes from its cached lumps next time).
+	for p: Object in _prep_retired + ([_prep] if _prep != null else []):
+		if p.has_method("shutdown"):
+			p.shutdown()
 	# Never waits on a model: the session's log is written, the wrap-up waits for the next start's catch-up.
 	if session != null:
 		session.stop()
@@ -929,11 +1319,19 @@ func status_info() -> Dictionary:
 	for p: String in Jobs.PROVIDERS:
 		keys[p] = Keys.has_key(p)
 	# The panel's count only, never its items' text (what the viewer said, lookups: as the notes).
+	var credits := {}
+	for p: String in Jobs.PROVIDERS:
+		credits[p] = credit(p)
+	var g := {}
+	if not gate.is_empty():
+		g = {"state": gate["state"], "stage": gate["stage"], "fraction": gate["fraction"], "lump": gate["lump"],
+			"lumps": gate["lumps"], "prepared": gate["prepared"], "text": gate_text()}
 	return {"enabled": enabled, "chattiness": chattiness, "status": status, "running": session != null,
 		"whole_programme": bool(setting("whole_programme")), "whole_programme_pending": whole_programme_pending(),
 		"display": display(), "display_in_use": display_in_use(), "panel_items": panel.items.size() if panel != null
-		else 0, "jobs": js, "keys_set": keys, "credit": {"anthropic": credit("anthropic"), "openai": credit("openai")},
-		"usage": usage() if enabled else {}}
+		else 0, "jobs": js, "keys_set": keys, "credit": credits,
+		"prepare": bool(setting("prepare")), "ask_before_start": bool(setting("ask_before_start")), "gate": g,
+		"prepared_script": session_prepared, "usage": usage() if enabled else {}}
 
 
 ## Every notes file, without the notes' text (it can be personal; it never leaves the headset by a command).
@@ -952,7 +1350,7 @@ func _register_commands() -> void:
 	var R := DevCommands
 	var job_params: Array = []
 	for j: String in Jobs.JOBS:
-		job_params.append({"name": j + "_provider", "type": "string", "enum": Jobs.PROVIDERS,
+		job_params.append({"name": j + "_provider", "type": "string", "enum": Jobs.providers_for(j),
 			"description": "Which model provider the %s job uses (its API key comes with it)." % j})
 		job_params.append({"name": j + "_model", "type": "string",
 			"description": "The %s job's model: one of companion_status's lists, or empty for the provider's default."
@@ -964,7 +1362,8 @@ func _register_commands() -> void:
 		var lists := {}
 		for p: String in Jobs.PROVIDERS:
 			lists[p] = {"models": Jobs.models(p, "companion"), "efforts": Jobs.efforts(p, "companion"),
-				"lookup_models": Jobs.models(p, "lookup"), "lookup_efforts": Jobs.efforts(p, "lookup")}
+				"lookup_models": Jobs.models(p, "lookup"), "lookup_efforts": Jobs.efforts(p, "lookup"),
+				"prepare_models": Jobs.models(p, "prepare"), "prepare_efforts": Jobs.efforts(p, "prepare")}
 		s["choices"] = lists
 		return s, {
 		"description": "The watch-along companion: on or off, its chattiness, where it shows (display: panel or "
@@ -972,9 +1371,13 @@ func _register_commands() -> void:
 				+ "their text), each job's provider, model and thinking level, whether a key is set per provider "
 				+ "(never the key), and this month's use per provider. whole_programme: it is given the whole script "
 				+ "first; whole_programme_pending: that setting was changed during this programme and applies from "
-				+ "the next.",
+				+ "the next. prepare: the preparation pass that listens to the programme before it starts (sends its "
+				+ "audio and subtitles to the provider); gate: what it is doing before the film starts (state "
+				+ "preparing or ready, stage, fraction, lump n of lumps, and its line); prepared_script: the running "
+				+ "session has the prepared script.",
 		"returns": "{enabled, chattiness, status, running, whole_programme, whole_programme_pending, display, "
-				+ "display_in_use, panel_items, jobs, keys_set, credit, usage, choices}",
+				+ "display_in_use, panel_items, jobs, keys_set, credit, prepare, ask_before_start, gate, "
+				+ "prepared_script, usage, choices}",
 		"assistant": "read"})
 	R.register("companion_settings", _cmd_settings, {
 		"description": "Changes the companion's settings: on or off, chattiness, where it shows (the panel or toasts; "
@@ -995,7 +1398,16 @@ func _register_commands() -> void:
 				{"name": "credit_anthropic", "type": "float",
 				"description": "Monthly credit in dollars for Anthropic, for the usage totals; 0 shows none."},
 				{"name": "credit_openai", "type": "float",
-				"description": "Monthly credit in dollars for OpenAI, for the usage totals; 0 shows none."}],
+				"description": "Monthly credit in dollars for OpenAI, for the usage totals; 0 shows none."},
+				{"name": "credit_google", "type": "float",
+				"description": "Monthly credit in dollars for Google Gemini, for the usage totals; 0 shows none."},
+				{"name": "prepare", "type": "bool",
+				"description": "true: before a programme starts, its audio and subtitles go to the preparation "
+						+ "provider (Google Gemini), which listens and works out who says what; the film waits "
+						+ "until it is ready. false: no preparation (the default)."},
+				{"name": "ask_before_start", "type": "bool",
+				"description": "true: when the preparation is ready the film waits for Start; false: it starts by "
+						+ "itself."}],
 		"level": "change", "returns": "companion_status", "assistant": "settings"})
 	R.register("companion_key_clear", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
 		if not str(a["provider"]) in Jobs.PROVIDERS:
@@ -1007,7 +1419,7 @@ func _register_commands() -> void:
 		"description": "Removes the companion's API key for a provider from the headset (as the settings' Clear). "
 				+ "A key can only be set from the PC companion app; this never takes or returns one.",
 		"params": [{"name": "provider", "type": "string", "required": true, "enum": Jobs.PROVIDERS,
-				"description": "anthropic or openai."}],
+				"description": "anthropic, openai or google."}],
 		"level": "change", "returns": "{provider, set}", "assistant": "settings", "destructive": true})
 	R.register("companion_notes", func(_a: Dictionary, _c: DevCommands.Call) -> Variant:
 		return {"files": notes_overview()}, {
@@ -1035,16 +1447,17 @@ func _register_commands() -> void:
 				{"name": "id", "type": "string", "required": true, "description": "The note's id, e.g. m004."}],
 		"level": "change", "returns": "{deleted}", "assistant": "settings", "destructive": true})
 	R.register("companion_notes_file_delete", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
-		if not str(a["kind"]) in ["viewer", "show", "episode", "broken"]:
-			return ctx.fail("kind must be viewer, show, episode or broken")
+		if not str(a["kind"]) in ["viewer", "show", "episode", "broken", "script"]:
+			return ctx.fail("kind must be viewer, show, episode, broken or script")
 		if not memory_store().delete_file(str(a["kind"]), str(a["file"])):
 			return ctx.fail("no such file (companion_notes lists them)")
 		ctx.summary = "companion: a notes file deleted"
 		changed.emit()
 		return {"deleted": true}, {
 		"description": "Deletes one of the companion's notes files with its backups (as the settings' Delete file).",
-		"params": [{"name": "kind", "type": "string", "required": true, "enum": ["viewer", "show", "episode", "broken"],
-				"description": "The file's kind, as companion_notes gives it."},
+		"params": [{"name": "kind", "type": "string", "required": true,
+				"enum": ["viewer", "show", "episode", "broken", "script"],
+				"description": "The file's kind, as companion_notes gives it (script: a prepared script)."},
 				{"name": "file", "type": "string", "default": "",
 				"description": "The file (its key in companion_notes)."}],
 		"level": "change", "returns": "{deleted}", "assistant": "settings", "destructive": true})
@@ -1055,8 +1468,8 @@ func _register_commands() -> void:
 		ctx.summary = "companion: every note deleted"
 		changed.emit()
 		return {"deleted": true}, {
-		"description": "Deletes all the companion's memory: every note, every episode record and every session log "
-				+ "(as the settings' Delete everything). The usage ledger stays.",
+		"description": "Deletes all the companion's memory: every note, every episode record, every prepared script "
+				+ "and every session log (as the settings' Delete everything). The usage ledger stays.",
 		"params": [{"name": "confirm", "type": "bool", "required": true, "description": "Must be true."}],
 		"level": "change", "returns": "{deleted}", "assistant": "settings", "destructive": true})
 	R.register("companion_feedback", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
@@ -1083,6 +1496,39 @@ func _register_commands() -> void:
 		"params": [{"name": "kind", "type": "string", "required": true, "enum": ["good", "shush", "dismiss"],
 				"description": "good (Good one), shush (it backs off for a while) or dismiss (a toast only)."}],
 		"level": "control", "returns": "{kind}", "assistant": "control"})
+	R.register("companion_start", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
+		if gate.is_empty():
+			return ctx.fail("the companion is not getting ready for a programme")
+		var action := str(a["action"])
+		if action == "start" and str(gate["state"]) != "ready":
+			return ctx.fail("not ready yet (%s): skip starts the film now without the preparation" % gate_text())
+		if action == "start":
+			gate_start()
+		else:
+			gate_skip()
+		ctx.summary = "companion: %s" % action
+		return {"action": action}, {
+		"description": "Before a prepared programme starts: Start (the film plays once the companion is ready) or "
+				+ "Skip (the film plays now on the plain subtitles; the preparation stops), as the panel's buttons.",
+		"params": [{"name": "action", "type": "string", "required": true, "enum": ["start", "skip"],
+				"description": "start (only when ready) or skip."}],
+		"level": "control", "returns": "{action}", "assistant": "control"})
+	R.register("companion_scripts", func(_a: Dictionary, _c: DevCommands.Call) -> Variant:
+		return {"scripts": script_store().list()}, {
+		"description": "The prepared scripts kept on the headset (one per programme file): key, title, how many lines "
+				+ "and speakers, the model and the date, whether complete. Never their text, as the notes.",
+		"returns": "{scripts: [{key, title, lines, speakers, model, date, complete}]}", "assistant": "read"})
+	R.register("companion_script_delete", func(a: Dictionary, ctx: DevCommands.Call) -> Variant:
+		if not script_store().delete(str(a["script"])):
+			return ctx.fail("no prepared script %s (companion_scripts lists them)" % a["script"])
+		ctx.summary = "companion: a prepared script deleted"
+		changed.emit()
+		return {"deleted": a["script"]}, {
+		"description": "Deletes one prepared script (it is made again the next time that programme is played with "
+				+ "the preparation on).",
+		"params": [{"name": "script", "type": "string", "required": true,
+				"description": "The script's episode key, as companion_scripts lists it."}],
+		"level": "change", "returns": "{deleted}", "assistant": "settings", "destructive": true})
 
 
 func _cmd_settings(a: Dictionary, ctx: DevCommands.Call) -> Variant:
@@ -1096,8 +1542,8 @@ func _cmd_settings(a: Dictionary, ctx: DevCommands.Call) -> Variant:
 	if given.has("display") and not str(given["display"]) in DISPLAYS:
 		return ctx.fail("display must be one of %s" % [DISPLAYS])
 	for k: String in given:
-		if k.ends_with("_provider") and not str(given[k]) in Jobs.PROVIDERS:
-			return ctx.fail("%s must be one of %s" % [k, Jobs.PROVIDERS])
+		if k.ends_with("_provider") and not str(given[k]) in Jobs.providers_for(k.trim_suffix("_provider")):
+			return ctx.fail("%s must be one of %s" % [k, Jobs.providers_for(k.trim_suffix("_provider"))])
 	for j: String in Jobs.JOBS:
 		var p := str(given.get(j + "_provider", jobs.job(j)["provider"]))
 		if given.has(j + "_model") and str(given[j + "_model"]) != "":
@@ -1106,7 +1552,7 @@ func _cmd_settings(a: Dictionary, ctx: DevCommands.Call) -> Variant:
 				return ctx.fail("%s: %s offers %s" % [j + "_model", p, ids])
 		if given.has(j + "_effort") and not str(given[j + "_effort"]) in Jobs.efforts(p, j):
 			return ctx.fail("%s: %s offers %s" % [j + "_effort", p, Jobs.efforts(p, j)])
-	for k: String in ["credit_anthropic", "credit_openai"]:
+	for k: String in ["credit_anthropic", "credit_openai", "credit_google"]:
 		if given.has(k):
 			given[k] = clampf(float(given[k]), 0.0, 100000.0)
 	var old := {}

@@ -7,7 +7,7 @@ extends RefCounted
 ## key cannot be typed in VR. A key is never printed, logged, put in an error message or returned by describe().
 ## Static: the companion's provider calls, the PC session and the user interface share one store.
 ##
-## providers() -> Array[String]          "anthropic", "openai"
+## providers() -> Array[String]          "anthropic", "openai", "google" (the preparation pass's Gemini)
 ## has_key(provider) -> bool
 ## get_key(provider) -> String           "" when not set
 ## set_key(provider, key) -> String      "" or why it was refused (unknown provider, empty, over MAX_LENGTH
@@ -22,7 +22,7 @@ extends RefCounted
 
 const FILE_NAME := "companion_keys.json"
 const DEFAULT_ROOT := "user://"
-const PROVIDERS: Array[String] = ["anthropic", "openai"]
+const PROVIDERS: Array[String] = ["anthropic", "openai", "google"]
 const MAX_LENGTH := 512
 ## A key shorter than this is only "set": its last four would be too much of it.
 const SHOW_END_FROM := 16

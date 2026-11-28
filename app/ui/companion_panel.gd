@@ -38,8 +38,12 @@ extends Node3D
 ##   panel.press(id, "good" | "shush"), panel.newest(kind := "") -> the newest item of a kind, or {}
 ##   panel.button_point(id, action) / panel.item_point(id) / panel.header_point(action) -> a world point (tests)
 ##   panel.metrics() -> {width_share, text_scale, px_per_degree, chars, distance, size_m, viewport}
+##   panel.set_gate(text, actions)   the getting-ready line under the header (docs/companion-prepare.md): its text and
+##       its buttons ("start" Start, "skip" Skip, in that order; [] for none); set_gate("", []) takes it away.
+##       panel.gate_shown(), panel.gate_point(action) -> a world point (tests); click() returns "start" or "skip"
 ##   signal feedback(id, kind)   "good" | "shush"
 ##   signal hide_requested       the viewer's Hide
+##   signal gate_pressed(action) "start" | "skip"
 ## The text shows as given: the companion's words, or a notice the caller translated (docs/i18n.md).
 
 const PaneStyle := preload("res://ui/pane_style.gd")
@@ -49,6 +53,7 @@ const CompanionToast := preload("res://ui/companion_toast.gd")
 
 signal feedback(id: String, kind: String)
 signal hide_requested
+signal gate_pressed(action: String)
 
 ## The panel's width as a share of the picture's width (the viewer's "maybe 20 %").
 const WIDTH_SHARE := 0.4
@@ -125,6 +130,9 @@ var _empty: Label
 var _listening: Label
 var _new_button: Button
 var _hide_button: Button
+var _gate: VBoxContainer
+var _gate_label: Label
+var _gate_buttons := {}
 var _mesh: MeshInstance3D
 var _mat: ShaderMaterial
 var _opacity := 0.0
@@ -175,6 +183,25 @@ func _ready() -> void:
 	var title := W.caps("Companion")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(W.hbox([title, _new_button, _hide_button]))
+	# The getting-ready line (set_gate): the text, then Start and Skip, ordinary-sized buttons.
+	_gate = VBoxContainer.new()
+	_gate.add_theme_constant_override("separation", 4)
+	_gate_label = _wrapped(W.label("", &""))
+	W.content(_gate_label)
+	_gate.add_child(_gate_label)
+	var gate_row := HFlowContainer.new()
+	gate_row.add_theme_constant_override("h_separation", PaneStyle.constant(&"gap"))
+	for a: String in ["start", "skip"]:
+		var b: Button = W.button("Start" if a == "start" else "Skip", func() -> void: pass)
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.set_meta(&"action", a)
+		b.visible = false
+		gate_row.add_child(b)
+		_gate_buttons[a] = b
+	_gate.add_child(gate_row)
+	_gate.visible = false
+	box.add_child(_gate)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -608,6 +635,10 @@ func _button_at(px: Vector2) -> Button:
 	for b: Button in [_new_button, _hide_button]:
 		if b.visible and b.get_global_rect().grow(4.0).has_point(px):
 			return b
+	if _gate.visible:
+		for b: Button in _gate_buttons.values():
+			if b.visible and b.get_global_rect().grow(4.0).has_point(px):
+				return b
 	var rec := _item_at(px)
 	if rec.has("buttons") and str(rec["id"]) == _hover_id:
 		for b: Button in (rec["buttons"] as Dictionary).values():
@@ -654,6 +685,8 @@ func click(point: Vector3) -> String:
 	match action:
 		"hide":
 			hide_requested.emit()
+		"start", "skip":
+			gate_pressed.emit(action)
 		"bottom":
 			_to_bottom()
 		"good", "shush":
@@ -697,6 +730,32 @@ func item_point(id: String) -> Variant:
 		if str(rec["id"]) == id:
 			return _world((rec["node"] as Control).get_global_rect().get_center())
 	return null
+
+
+## The getting-ready line: its text (the caller translated it) and its buttons, in the order Start, Skip.
+func set_gate(text: String, actions: Array) -> void:
+	var on := text != ""
+	var sig := "%s|%s" % [text, actions]
+	if _gate.get_meta(&"sig", "") == sig:
+		return
+	_gate.set_meta(&"sig", sig)
+	_gate.visible = on
+	_gate_label.text = text
+	for a: String in _gate_buttons:
+		(_gate_buttons[a] as Button).visible = on and a in actions
+	_dirty = 2
+
+
+func gate_shown() -> bool:
+	return _gate.visible
+
+
+## A world point on a getting-ready button ("start", "skip"), or null when it is not shown.
+func gate_point(action: String) -> Variant:
+	var b: Button = _gate_buttons.get(action)
+	if b == null or not b.visible or not _gate.visible:
+		return null
+	return _world(b.get_global_rect().get_center())
 
 
 ## A world point on a header button ("hide", "bottom"), or null when it is not shown.

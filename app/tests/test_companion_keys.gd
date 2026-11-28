@@ -35,7 +35,8 @@ func _run() -> void:
 
 
 func _test_basics() -> void:
-	_check("providers: anthropic and openai", CompanionKeys.providers() == ["anthropic", "openai"])
+	_check("providers: anthropic, openai and google (the preparation pass)", CompanionKeys.providers()
+			== ["anthropic", "openai", "google"])
 	_check("nothing set at first", not CompanionKeys.has_key("anthropic") and CompanionKeys.get_key("openai") == "")
 	_check("describe: not set", CompanionKeys.describe("anthropic", false) == "not set")
 	var r0 := CompanionKeys.revision

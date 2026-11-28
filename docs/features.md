@@ -2831,6 +2831,13 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
   heart, and can set a moment up or enjoy a callback; it still never says a line before it is said. It uses more of
   your credit (the script is sent once and then read from the provider's cache on each call). A change applies from
   the next programme; the status line says so when you change it during one.
+- **Listening first.** System, Companion, **Listen to the programme first** (off by default; a Google Gemini key from
+  the PC companion app): before the film starts, its sound and subtitles go to Google, whose model works out who says
+  each line, what was really said, and what is heard (laughter, applause, music). The film waits at its start (or
+  where it resumes) while the panel says what is happening ("Getting ready: listening to the programme, 40 %"), then
+  **Start** (or play) starts it; **Skip** starts it at once without. Turn off **Wait for Start when ready** and it
+  starts by itself. Once per programme: the result is kept and found again at once, also for another copy of the same
+  episode. If anything fails it says so and uses the plain subtitles. Developer side: `docs/companion-prepare.md`.
 - **Remarks: the panel.** A panel to the left of the screen, as tall as the picture and two fifths of its width, where
   the conversation stacks up: its remarks, what you said, its replies (with a lookup's sources), notices; newest at
   the bottom, each with its film time. Point the laser at it and use the stick to scroll back; **New** takes you to
@@ -2852,10 +2859,14 @@ The developer side is in `docs/companion.md` and `docs/companion-memory.md`.
   file, and **Delete everything** (asked first).
 - **Privacy.** The notes are plain files on the headset, with logs of what you said to it. Your notes, the subtitles
   and your questions go to the provider you chose; deleting on the headset does not recall what was already sent.
-  Speech is written down on the headset; no sound or picture leaves it.
+  Speech is written down on the headset; no sound or picture leaves it, except with **Listen to the programme
+  first** on: then the programme's sound and subtitles go to Google before it plays (Google deletes uploaded files
+  after 48 hours at most; the app deletes them as soon as it has the script).
 - **Commands:** `companion_status`, `companion_notes` (read; the notes' text never leaves the headset this way),
   `companion_settings`, `companion_key_clear`, `companion_note_delete`, `companion_notes_file_delete`,
-  `companion_notes_delete_everything` (settings), `companion_feedback` (control). None takes or gives a key. Talking
+  `companion_notes_delete_everything` (settings), `companion_feedback` (control); for listening first
+  `companion_start` (control), `companion_scripts` (read; never the text), `companion_script_delete` (settings).
+  None takes or gives a key. Talking
   to it has no command, on purpose: only your own voice can ask it to remember something or look something up.
 - **Files:** `scripts/companion/`, `ui/companion_panel.gd`, `ui/companion_toast.gd`, `ui/companion_row.gd`.
 - **Tested:** `tests/test_companion_panel.gd`, `tests/test_companion_feature.gd` against the main scene with a scripted provider, and the core's own

@@ -345,7 +345,10 @@ static void test_samples() {
 static void test_api_keys() {
     using namespace pcw::api_keys;
     CHECK(is_provider("anthropic") && is_provider("openai") && !is_provider("Anthropic") && !is_provider(""));
-    CHECK(std::size(kProviders) == 2 && std::string(kProviders[0].id) == "anthropic");
+    CHECK(is_provider("google") && !is_provider("Google") && !is_provider("gemini"));
+    CHECK(std::size(kProviders) == 3 && std::string(kProviders[0].id) == "anthropic");
+    CHECK(std::string(kProviders[2].id) == "google" && std::wstring(kProviders[2].label) == L"Google Gemini");
+    CHECK(check("google", "AIzaTEST-key_0123") == "");
     // The headset's rules and words (app/scripts/companion/companion_keys.gd).
     CHECK(check("anthropic", "test-key-0123") == "");
     CHECK(check("openai", "  test-key-0123\r\n") == "");

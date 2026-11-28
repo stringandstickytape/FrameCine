@@ -26,6 +26,18 @@ extends RefCounted
 ##   subs.speech_fraction(from_s, to_s)  share of that stretch covered by cues, 0..1 (dense dialogue is near 1)
 ##   subs.last_end()                 end of the last cue (0 with none)
 ##   format_time(s) -> "HH:MM:SS.s", format_clock(s) -> "HH:MM:SS", parse_time(text) -> seconds or -1.0 (static)
+## A prepared script (docs/companion-prepare.md; companion_prepare.gd assemble()):
+##   subs.apply_script(script) -> bool    the script's speakers, corrected words and events onto these cues (its lines
+##                                   are these cues in order: the same count, else false and nothing changes); then
+##                                   chunk() gives "[HH:MM:SS.s] NAME: text" (a split line "NAME: one / NAME2: two"),
+##                                   a line the pass left alone as its original text with no label, a line that is
+##                                   not speech as its event line only, the colour labels never; each event on its own line after its line ("[HH:MM:SS.s] (big laugh)", at
+##                                   the line's end, or its start for one heard with it); and at the first cue of each
+##                                   lump after the first, LUMP_NOTE. Times, cues_between(), speech_fraction() as
+##                                   before; gaps() also keeps the first LAUGH_HOLD seconds after a line with a big
+##                                   laugh or applause out of the gap that follows it.
+##   subs.prepared                   a script was applied
+##   static from_script(script)      new subtitles built from the script's own lines (times and original texts)
 
 ## A repeat of the same text starting this soon after the previous one ends is merged into it.
 const MERGE_TOLERANCE := 0.25
@@ -36,8 +48,21 @@ const Colours := preload("res://scripts/director/subtitle_colours.gd")
 const COLOUR_LABELS := {"#ffffff": "white", "#ffff00": "yellow", "#00ffff": "cyan", "#00ff00": "green",
 		"#ff00ff": "magenta", "#ff0000": "red", "#0000ff": "blue"}
 
+## A big laugh or applause: this much of the silence after its line is not free for a remark.
+const LAUGH_HOLD := 4.0
+## The line at the first cue of each lump after the first (the speakers were worked out afresh from there).
+const LUMP_NOTE := "(new section of the listening pass: a speaker's name may not match the one used before)"
+const Check := preload("res://scripts/companion/companion_prepare_check.gd")
+
 var cues: Array[Dictionary] = []
 var labels := {}
+var prepared := false
+## Prepared: cue index -> [{at: seconds, text, with}] (the events of that cue's line, in order).
+var _events := {}
+## Prepared: cue indices that start a lump after the first.
+var _lump_starts := {}
+## Prepared: cue indices followed by a big laugh or applause.
+var _holds := {}
 
 static var _tag_re: RegEx
 static var _brace_re: RegEx
@@ -69,10 +94,96 @@ func parse(text: String) -> bool:
 
 
 func chunk(from_s: float, to_s: float) -> String:
+	if prepared:
+		return _prepared_chunk(from_s, to_s)
 	var out := PackedStringArray()
 	for c in cues_between(from_s, to_s):
 		out.append("[%s] %s" % [format_time(c["start"]), _labelled(c)])
 	return "\n".join(out)
+
+
+func _prepared_chunk(from_s: float, to_s: float) -> String:
+	var out := PackedStringArray()
+	for i in cues.size():
+		var c: Dictionary = cues[i]
+		var s: float = c["start"]
+		if s >= to_s:
+			break
+		if s < from_s:
+			continue
+		if _lump_starts.has(i):
+			out.append("[%s] %s" % [format_time(s), LUMP_NOTE])
+		var said := PackedStringArray()
+		for p: Dictionary in c.get("named", []):
+			said.append("%s: %s" % [p["name"], p["text"]])
+		# A line that is not speech ([LAUGHTER], on-screen text) shows as its event line only.
+		if not (said.is_empty() and bool(c.get("not_speech", false)) and _events.has(i)):
+			out.append("[%s] %s" % [format_time(s), " / ".join(said) if not said.is_empty() else str(c["text"])])
+		for e: Dictionary in _events.get(i, []):
+			out.append("[%s] %s" % [format_time(float(e["at"])), e["text"]])
+	return "\n".join(out)
+
+
+func apply_script(script: Dictionary) -> bool:
+	var lines: Array = script.get("lines", [])
+	if lines.size() != cues.size() or lines.is_empty():
+		return false
+	var names := {}
+	for sp: Variant in script.get("speakers", []):
+		if sp is Dictionary:
+			names[str(sp.get("id", ""))] = Check.speaker_label(sp)
+	_events.clear()
+	_lump_starts.clear()
+	_holds.clear()
+	var last_lump := 0
+	for i in lines.size():
+		var l: Dictionary = lines[i]
+		var named: Array = []
+		for p: Variant in l.get("parts", []):
+			if p is Dictionary and str(p.get("text", "")).strip_edges() != "":
+				named.append({"name": str(names.get(str(p.get("speaker", "")), "someone")),
+					"text": str(p["text"]).strip_edges()})
+		cues[i]["named"] = named
+		cues[i]["not_speech"] = named.is_empty() and bool(l.get("labelled", false))
+		var lump := int(l.get("lump", 0))
+		if lump != last_lump and i > 0:
+			_lump_starts[i] = true
+		last_lump = lump
+	for e: Variant in script.get("events", []):
+		if not (e is Dictionary):
+			continue
+		var i := int(e.get("line", 0)) - 1
+		if i < 0 or i >= cues.size():
+			continue
+		var with_line := str(e.get("at", "after")) == "with"
+		if not _events.has(i):
+			_events[i] = []
+		var entry := {"at": float(cues[i]["start"]) if with_line else float(cues[i]["end"]),
+			"text": Check.event_text(e), "with": with_line}
+		var list: Array = _events[i]
+		if with_line:
+			# Heard with the line: before the ones heard after it.
+			var k := 0
+			while k < list.size() and bool(list[k]["with"]):
+				k += 1
+			list.insert(k, entry)
+		else:
+			list.append(entry)
+		var type := str(e.get("type", ""))
+		if type == "applause" or (type == "laughter" and str(e.get("size", "")) == "big"):
+			_holds[i] = true
+	prepared = true
+	return true
+
+
+static func from_script(script: Dictionary) -> RefCounted:
+	var subs: RefCounted = load("res://scripts/companion/companion_subtitles.gd").new()
+	for l: Variant in script.get("lines", []):
+		if l is Dictionary:
+			subs.cues.append({"start": float(l.get("start", 0.0)), "end": float(l.get("end", 0.0)),
+				"text": str(l.get("original", ""))})
+	subs.apply_script(script)
+	return subs
 
 
 func _labelled(c: Dictionary) -> String:
@@ -98,11 +209,16 @@ func cues_between(from_s: float, to_s: float) -> Array[Dictionary]:
 func gaps(min_seconds: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var t := 0.0
-	for c in cues:
-		if float(c["start"]) - t >= min_seconds:
-			out.append({"start": t, "end": float(c["start"])})
+	var hold := 0.0
+	for i in cues.size():
+		var c: Dictionary = cues[i]
+		var s := maxf(t, hold)
+		if float(c["start"]) - s >= min_seconds:
+			out.append({"start": s, "end": float(c["start"])})
 		t = maxf(t, c["end"])
-	out.append({"start": t, "end": INF})
+		# Only the silence straight after the laughed line is held.
+		hold = float(c["end"]) + LAUGH_HOLD if prepared and _holds.has(i) else 0.0
+	out.append({"start": maxf(t, hold), "end": INF})
 	return out
 
 

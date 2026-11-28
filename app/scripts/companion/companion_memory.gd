@@ -27,7 +27,7 @@ extends RefCounted
 ## (token counts and cost, no viewer text): that is the ledger's, and the settings clear it separately.
 ##
 ## Public surface:
-##   new(root_dir := DEFAULT_ROOT, sessions := DEFAULT_SESSIONS)
+##   new(root_dir := DEFAULT_ROOT, sessions := DEFAULT_SESSIONS, scripts := "" (beside root))
 ##   set_show(key, title := "")             the current show for apply() without a show key
 ##   apply(op, show_key := "") -> {ok, error, file, id, text}
 ##       op = {op: "add"|"replace"|"remove", file: "viewer"|"show", id?, text?} (extra keys such as type ignored)
@@ -42,7 +42,13 @@ extends RefCounted
 ##       scan_md(text), render_md(doc, marker := true), note_count(doc), notes_of(doc), normal_id(id), digest(rec),
 ##       seconds(v), clock(seconds)
 
+## The prepared scripts (docs/companion-prepare.md) count as memory for seeing and deleting: list_files() lists them
+## (kind "script", no text), delete_file("script", key) removes one, delete_everything() removes their folder
+## (scripts_dir: "scripts" beside the memory root unless given).
+
 signal file_set_aside(path: String, broken_path: String)
+
+const ScriptStore := preload("res://scripts/companion/companion_script_store.gd")
 
 const DEFAULT_ROOT := "user://companion/memory"
 const DEFAULT_SESSIONS := "user://companion/sessions"
@@ -72,6 +78,8 @@ static var _trailing_article_re := RegEx.create_from_string(",\\s*(the|a|an)$")
 
 var root: String
 var sessions_dir: String
+## The prepared scripts (companion_script_store.gd): beside the memory folder ("scripts" next to "memory").
+var scripts_dir: String
 ## The current show's key and title (set_show).
 var show := ""
 ## Problems met reading or writing files (a file set aside, a failed write), newest last.
@@ -82,9 +90,10 @@ var refusals: Array[String] = []
 var _titles := {}
 
 
-func _init(root_dir := DEFAULT_ROOT, sessions := DEFAULT_SESSIONS) -> void:
+func _init(root_dir := DEFAULT_ROOT, sessions := DEFAULT_SESSIONS, scripts := "") -> void:
 	root = root_dir.trim_suffix("/")
 	sessions_dir = sessions.trim_suffix("/")
+	scripts_dir = scripts.trim_suffix("/") if scripts != "" else root.get_base_dir().path_join("scripts")
 
 
 ## The show a programme belongs to: apply() without a show key writes to it.
@@ -625,6 +634,9 @@ func list_files() -> Array:
 		for name in _names(root.path_join(sub) if sub != "" else root, ".broken"):
 			out.append({"kind": "broken", "key": sub.path_join(name) if sub != "" else name, "title": name,
 				"notes": []})
+	for s: Dictionary in ScriptStore.new(scripts_dir).list():
+		out.append({"kind": "script", "key": s["key"], "title": tr("Prepared script: %s") % s["title"], "notes": [],
+			"lines": s["lines"]})
 	return out
 
 
@@ -637,6 +649,8 @@ func delete_note(kind: String, key: String, id: String) -> bool:
 
 ## Removes a whole file with its backups: kind "viewer", "show", "episode", or "broken" (key from list_files).
 func delete_file(kind: String, key := "") -> bool:
+	if kind == "script":
+		return ScriptStore.new(scripts_dir).delete(key)
 	if kind == "broken":
 		if key == "" or key.contains("..") or key.contains("\\") or key.begins_with("/") \
 				or not key.ends_with(".broken"):
@@ -654,6 +668,7 @@ func delete_file(kind: String, key := "") -> bool:
 ## ledger. true when nothing is left.
 func delete_everything() -> bool:
 	var ok := _remove_tree(root)
+	ok = _remove_tree(scripts_dir) and ok
 	return _remove_tree(sessions_dir) and ok
 
 
