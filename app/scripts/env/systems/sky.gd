@@ -100,7 +100,7 @@ static func spec() -> Dictionary:
 			"sun_altitude": {"type": "float", "min": -10.0, "max": 45.0, "default": 5.0, "live": true,
 					"description": "altitude of the Sun disc in degrees above the horizon"},
 			"ground": {"type": "color", "default": "#0a0a0c", "description": "below the horizon"},
-			"far": {"type": "float", "min": 1.0, "max": 20.0, "default": 1.0,
+			"far": {"type": "float", "min": 1.0, "max": 80.0, "default": 1.0,
 					"description": "every layer drawn this many times further than its usual 175 to 190 m, for a room "
 					+ "that draws land out to kilometres and pushes the camera's far plane beyond it (the roadway)"},
 			"stars": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true, "brightness": true,
@@ -424,7 +424,7 @@ func moon_shine() -> Dictionary:
 
 ## How many times further than usual every layer is drawn (`far`).
 func _far() -> float:
-	return clampf(float(params.get("far", 1.0)), 1.0, 20.0)
+	return clampf(float(params.get("far", 1.0)), 1.0, 80.0)
 
 
 func setup() -> void:

@@ -22,8 +22,11 @@ void vertex() {
 
 void fragment() {
 	float across = UV.x * width;
-	vec2 cell = floor(vec2(across, UV.y) * 6.0);
-	vec3 base = vec3(0.21, 0.21, 0.22) * (0.9 + 0.2 * hash(cell));
+	// Worn tarmac: fine grit near the car, soft patches along the road.
+	vec2 p = vec2(across, UV.y);
+	float grit = hash(floor(p * 40.0)) * (1.0 - smoothstep(6.0, 30.0, dist));
+	float patch = sin(p.y * 0.37) * sin(p.y * 0.11 + across * 0.9) * 0.5 + 0.5;
+	vec3 base = vec3(0.20, 0.20, 0.21) * (0.9 + 0.1 * grit + 0.12 * patch);
 	// Edge lines 0.1 m wide 0.2 m in; a centre line 0.1 m wide, 4 m marks and 2 m gaps.
 	float edge = step(abs(across - 0.25), 0.05) + step(abs(across - (width - 0.25)), 0.05);
 	float centre = step(abs(across - width * 0.5), 0.05) * step(fract(UV.y / 6.0), 0.667);

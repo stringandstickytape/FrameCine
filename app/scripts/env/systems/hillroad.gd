@@ -5,8 +5,9 @@ extends "res://scripts/env/systems/env_system.gd"
 ## the A592 down to Ullswater. The route is one baked file (tools/hill_route): the road's line every 5 m, the land
 ## at two grains (10 m near the road, 60 m beyond), the land's colour and the lakes.
 ##
-## What is here: the land, a 5.5 m road with its verges, the lakes as flat water, the car on the left of the road.
-## What is not: plants, walls, buildings, traffic, signs, weather, times of day.
+## What is here: the land to 11 km, a 5.5 m road with its verges, dry-stone walls beside it below the open fell,
+## the lakes as flat water, the car on the left of the road.
+## What is not: plants, buildings, traffic, signs, weather, times of day.
 ##
 ## The viewer's seat stays at the room's origin; the land moves and turns under the car (as roadway.gd). The car
 ## slows for bends (never more than `bend_g` across), its body follows the road's heading with a damped spring, and
@@ -18,6 +19,7 @@ extends "res://scripts/env/systems/env_system.gd"
 const EnvChecks := preload("res://scripts/env/env_checks.gd")
 const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
+const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
 
 const ROUTES := {"kirkstone": "res://environments/routes/kirkstone.hill"}
 const MPH := 0.44704
@@ -30,8 +32,13 @@ const BRAKE := 2.2
 const BODY_YAW_OMEGA := 4.0
 const BODY_PITCH_OMEGA := 2.2
 const REBASE_M := 1200.0
-const CAMERA_FAR := 4200.0
-const HAZE_FAR := 3600.0
+const CAMERA_FAR := 12500.0
+const HAZE_FAR := 11000.0
+## Dry-stone walls either side of the road below this height above the sea (the open fell above has none).
+const WALL_BELOW := 385.0
+const WALL_IN := 3.4
+const WALL_OUT := 3.9
+const WALL_HEIGHT := 1.25
 const FAR_CHUNK := 40
 const STRIP_CHUNK := 80
 const END_MARGIN := 40.0
@@ -43,6 +50,7 @@ var _chunks: Array = []
 var _mat_land: ShaderMaterial
 var _mat_road: ShaderMaterial
 var _mat_water: ShaderMaterial
+var _mat_wall: ShaderMaterial
 var _head := {}
 var _n := 0
 var _step := 5.0
@@ -197,10 +205,16 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	_mat_water.shader = LAND_SHADER
 	_mat_water.set_shader_parameter("flat_colour", Vector3(0.16, 0.26, 0.34))
 	_mat_water.set_shader_parameter("flat_mix", 1.0)
+	_mat_wall = ShaderMaterial.new()
+	_mat_wall.shader = WALL_SHADER
+	_mat_wall.set_shader_parameter("height", WALL_HEIGHT)
 	var haze := Color(0.56, 0.68, 0.80).srgb_to_linear()
-	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_water]:
+	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_water, _mat_wall]:
 		m.set_shader_parameter("haze_colour", Vector3(haze.r, haze.g, haze.b))
 		m.set_shader_parameter("sun_dir", SUN_ABS.normalized())
+		# An afternoon sun and a blue sky's fill: together about 1 on ground that faces the sun.
+		m.set_shader_parameter("sun_colour", Vector3(0.80, 0.74, 0.62))
+		m.set_shader_parameter("sky_colour", Vector3(0.27, 0.32, 0.39))
 		m.set_shader_parameter("haze_far", HAZE_FAR)
 
 
@@ -361,7 +375,8 @@ func _build_strip(edge: PackedFloat32Array) -> void:
 		for k in count:
 			var a := k * 6
 			for r: int in [0, 1, 3, 4]:
-				v_idx.append_array(PackedInt32Array([a + r, a + r + 1, a + 6 + r, a + r + 1, a + 6 + r + 1, a + 6 + r]))
+				# Front faces are clockwise from above: along the road first, then across it.
+				v_idx.append_array(PackedInt32Array([a + r, a + 6 + r, a + r + 1, a + r + 1, a + 6 + r, a + 6 + r + 1]))
 		var v_uvs := uvs.duplicate()
 		for k in count + 1:
 			for r: int in [2, 3]:
@@ -379,13 +394,62 @@ func _build_strip(edge: PackedFloat32Array) -> void:
 		var r_idx := PackedInt32Array()
 		for k in count:
 			var a := k * 6 + 2
-			r_idx.append_array(PackedInt32Array([a, a + 1, a + 6, a + 1, a + 7, a + 6]))
+			r_idx.append_array(PackedInt32Array([a, a + 6, a + 1, a + 1, a + 6, a + 7]))
 		arrays[Mesh.ARRAY_TEX_UV] = uvs
 		arrays[Mesh.ARRAY_INDEX] = r_idx
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(1, _mat_road)
 		triangles += (v_idx.size() + r_idx.size()) / 3
+		triangles += _add_walls(mesh, c0, c1, ox, oz, edge)
 		_add(mesh, ox, oz, "Road_%d" % c0)
+
+
+## Dry-stone walls on both verges for the points c0..c1, as one more surface of the strip's mesh (none where the
+## road is on the open fell). Returns the triangles added.
+func _add_walls(mesh: ArrayMesh, c0: int, c1: int, ox: float, oz: float, edge: PackedFloat32Array) -> int:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for i in range(c0, c1 + 1):
+		var hd := _heading[i]
+		var right := Vector3(cos(hd), 0.0, sin(hd))
+		var road_y := float(_py[i])
+		for sd: float in [-1.0, 1.0]:
+			var land := edge[i * 2] if sd < 0.0 else edge[i * 2 + 1]
+			var outer := land + (road_y - 1.2 - land) * 0.552 - 0.4
+			var y9 := lerpf(road_y, outer, 0.5)
+			var foot_in := lerpf(road_y, y9, (WALL_IN - ROAD_HALF) / (9.0 - ROAD_HALF)) - 0.3
+			var foot_out := lerpf(road_y, y9, (WALL_OUT - ROAD_HALF) / (9.0 - ROAD_HALF)) - 0.3
+			var top := maxf(foot_in, foot_out) + 0.3 + WALL_HEIGHT
+			var p_in := Vector3(_px[i] - ox, 0.0, _pz[i] - oz) + right * (sd * WALL_IN)
+			var p_out := Vector3(_px[i] - ox, 0.0, _pz[i] - oz) + right * (sd * WALL_OUT)
+			var along := i * _step
+			# The face to the road, the cap, the face to the land: two points each.
+			verts.append_array(PackedVector3Array([Vector3(p_in.x, foot_in, p_in.z), Vector3(p_in.x, top, p_in.z),
+					Vector3(p_in.x, top, p_in.z), Vector3(p_out.x, top, p_out.z),
+					Vector3(p_out.x, top, p_out.z), Vector3(p_out.x, foot_out, p_out.z)]))
+			norms.append_array(PackedVector3Array([right * -sd, right * -sd, Vector3.UP, Vector3.UP, right * sd, right * sd]))
+			uvs.append_array(PackedVector2Array([Vector2(along, 0.0), Vector2(along, 1.0), Vector2(along, 1.0),
+					Vector2(along, 1.0), Vector2(along, 1.0), Vector2(along, 0.0)]))
+	for k in c1 - c0:
+		if _py[c0 + k] > WALL_BELOW or _py[c0 + k + 1] > WALL_BELOW:
+			continue
+		for sd in 2:
+			for f in 3:
+				var a := k * 12 + sd * 6 + f * 2
+				idx.append_array(PackedInt32Array([a, a + 1, a + 12, a + 1, a + 13, a + 12]))
+	if idx.is_empty():
+		return 0
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = idx
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(mesh.get_surface_count() - 1, _mat_wall)
+	return idx.size() / 3
 
 
 func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
