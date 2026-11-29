@@ -4195,6 +4195,9 @@ msgstr "季节"
 msgid "Weather"
 msgstr "天气"
 
+msgid "Traffic"
+msgstr "车流密度"
+
 msgid "Starlight ceiling"
 msgstr "星光天花"
 
@@ -4239,9 +4242,6 @@ msgstr "细节"
 
 msgid "Join motorway at"
 msgstr "驶入高速路口"
-
-msgid "Traffic"
-msgstr "车流密度"
 
 msgid "Cabin lighting"
 msgstr "车厢灯光"
@@ -4508,6 +4508,9 @@ msgstr "固定为清晨至深夜的某一英伦光影时段，或随车程自然
 
 msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
 msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨雾、细雨或雷雨。"
+
+msgid "How much comes the other way: cars and vans in the oncoming lane."
+msgstr "对向来车的多少：对向车道上的轿车和厢式货车。"
 
 msgid "Pinholes of light in the ceiling between the baffles."
 msgstr "吸音板之间的天花上点点针孔光。"

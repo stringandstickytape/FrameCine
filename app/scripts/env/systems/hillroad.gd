@@ -15,7 +15,8 @@ extends "res://scripts/env/systems/env_system.gd"
 ## overcast, fog, rain, storm or mixed along the road): the sky, the sun and the sky's light on everything here, the
 ## air's haze, wet ground and tarmac, the car's dipped beams after dark and in murk, rain and wipers through the
 ## room's weather system and the cabin kit, a storm's sheet lightning and thunder. Season: a cast on the cards.
-## What is not: traffic, signs.
+## Oncoming traffic (hillroad_traffic.gd): cars and vans in the other lane.
+## What is not: signs.
 ##
 ## The viewer's seat stays at the room's origin; the land moves and turns under the car (as roadway.gd). The car
 ## slows for bends (never more than `bend_g` across), its body follows the road's heading with a damped spring, and
@@ -28,6 +29,7 @@ extends "res://scripts/env/systems/env_system.gd"
 const EnvChecks := preload("res://scripts/env/env_checks.gd")
 const ProcCache := preload("res://scripts/env/proc_cache.gd")
 const Profiles := preload("res://scripts/env/systems/hillroad_profiles.gd")
+const HillTraffic := preload("res://scripts/env/systems/hillroad_traffic.gd")
 const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
@@ -166,6 +168,8 @@ var ruin_km: Array[float] = []
 var _mat_water: ShaderMaterial
 var _mat_wall: ShaderMaterial
 var _planter: Planter
+var _traffic: Node3D
+var _traffic_density := -1.0
 # The route's profile (PROFILES), Kirkstone's unless the route gives its own.
 var _wall_below := WALL_BELOW
 var _fell: Array = FELL
@@ -323,6 +327,8 @@ static func spec() -> Dictionary:
 					"description": "whether a thunderstorm's sheet lightning shows (a slow swell, never a flash)"},
 			"headlights": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
 					"description": "how bright the car's own beams are when dusk, night, fog or rain calls for them"},
+			"traffic": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "live": true,
+					"description": "how much comes the other way (0: an empty road)"},
 			"season": {"type": "enum", "values": SEASONS, "default": "summer", "live": true,
 					"description": "the time of year: the trees' leaves, a cast on the ground cover"},
 		},
@@ -385,13 +391,27 @@ func setup() -> void:
 	_dir = -1.0 if str(params.get("direction", "north")) == "south" else 1.0
 	_s = _from if _dir > 0.0 else _length - END_MARGIN
 	_rng.seed = 19590101
+	_traffic = HillTraffic.new()
+	_traffic.name = "HillTraffic"
+	_world.add_child(_traffic)
+	_traffic.call("setup", self)
 	_step_weather(0.0)
 	_update_car(0.0)
 	_place()
 	_want_strips()
+	_reset_traffic()
+
+
+func _reset_traffic() -> void:
+	if _traffic == null:
+		return
+	_traffic_density = clampf(float(params.get("traffic", 0.5)), 0.0, 1.0)
+	_traffic.call("reset", _s, _dir, _traffic_density)
 
 
 func _param_changed(param: String, _value: Variant) -> void:
+	if param == "traffic" and _n > 0:
+		_reset_traffic()
 	if param in ["time_mode", "weather_mode", "season", "headlights"]:
 		_look_due = true
 	if param == "direction" and _n > 0:
@@ -409,6 +429,7 @@ func act(action: String, args: Dictionary) -> void:
 		_place()
 		# The stretches to plant, nearest the new place first; those left behind let go.
 		_want_strips()
+		_reset_traffic()
 
 
 # --- The file -----------------------------------------------------------------------------------------------------------
@@ -1751,14 +1772,22 @@ func tick(delta: float) -> void:
 		_speed = move_toward(_speed, want, (BRAKE if want < _speed else ACCEL) * dt)
 	_s += _dir * _speed * dt
 	# At an end the car is turned round (a cut, not a manoeuvre) and drives back.
+	var turned := false
 	if _s > _length - END_MARGIN:
 		_s = _length - END_MARGIN
 		_dir = -1.0
 		_body_reset = true
+		turned = true
 	elif _s < _from:
 		_s = _from
 		_dir = 1.0
 		_body_reset = true
+		turned = true
+	if _traffic != null:
+		if turned:
+			_reset_traffic()
+		# The traffic's time runs with the car's: held by a paused film, slowed by the Motion setting.
+		_traffic.call("step", dt, _s, _dir, 0.0 if state == "paused" else motion)
 	_update_car(dt)
 	_place()
 	if _planter != null:
@@ -1842,6 +1871,10 @@ func _place() -> void:
 		_planter.set_light(_sun_abs, _sun_col, _sun_strength, _fill_col, _fill_e)
 		RenderingServer.global_shader_parameter_set("env_air_fog",
 				Vector4(_fog_lin.r, _fog_lin.g, _fog_lin.b, 3.912 / visibility()))
+	if _traffic != null:
+		_traffic.call("set_look", clampf(1.0 - smoothstep(0.12, 0.55, _day_level), 0.0, 1.0), _headlight_now,
+				clampf((1.0 - _day_level) * 1.1 + _fog_density * 0.9, 0.0, 1.2), _wet_level)
+		_traffic.call("draw", _rebase_x, _rebase_z, _car_xf.origin)
 	# The beams are the car's: the room's frame, whatever the room stands in.
 	var inv := Projection((_root.global_transform if _root.is_inside_tree() else Transform3D()).affine_inverse())
 	for m: ShaderMaterial in _lit:
@@ -2221,4 +2254,22 @@ func car_rates() -> Vector3:
 ## The road's gradient (rise over run) and bend radius (m, signed; huge when straight) at s.
 func road_at(s: float) -> Dictionary:
 	var i := clampi(int(s / _step), 1, _n - 2)
-	return {"grade": (_py[i + 1] - _py[i - 1]) / (2.0 * _step), "radius": 1.0 / (_kappa[i] if absf(_kappa[i]) > 0.00001 else 0.00001)}
+	var f := clampf(s / _step, 0.0, _n - 1.001)
+	var j := int(f)
+	return {"grade": (_py[i + 1] - _py[i - 1]) / (2.0 * _step), "radius": 1.0 / (_kappa[i] if absf(_kappa[i]) > 0.00001 else 0.00001),
+			"position": _at(s), "heading": lerp_angle(_heading[j], _heading[j + 1], f - j)}
+
+
+## The road's curvature at s (1 / metres, signed).
+func curve_at(s: float) -> float:
+	return _kappa[clampi(int(s / _step), 0, _n - 1)]
+
+
+## How far from the road's middle a vehicle drives, to its own left.
+func lane_offset() -> float:
+	return CAR_LEFT + _widen * 0.5
+
+
+## The oncoming traffic (hillroad_traffic.gd), or null.
+func traffic() -> Node:
+	return _traffic

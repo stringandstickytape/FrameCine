@@ -5717,6 +5717,11 @@ msgstr ""
 msgid "Weather"
 msgstr ""
 
+#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
+msgid "Traffic"
+msgstr ""
+
 #: environments/flagship.env.json
 msgid "Starlight ceiling"
 msgstr ""
@@ -5775,10 +5780,6 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Join motorway at"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Traffic"
 msgstr ""
 
 #: environments/mars_train.env.json
@@ -6142,6 +6143,11 @@ msgstr ""
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
 #: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
 msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
+msgstr ""
+
+#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
+msgid "How much comes the other way: cars and vans in the oncoming lane."
 msgstr ""
 
 #: environments/flagship.env.json
