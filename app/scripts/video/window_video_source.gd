@@ -244,7 +244,9 @@ func _start_process() -> Error:
 	for e: Dictionary in win.call("list_windows", true):
 		_known_ids[int(e.get("id", 0))] = true
 	var command := BROWSER_COMMAND
-	var args: Array[String] = ["run", str(BrowserChoice.current()["id"])]
+	# --die-with-parent: the browser goes when the player does, however it ends. A browser left running kept Steam
+	# counting the game as running, and the player could not be started again (the user, 2026-11-29).
+	var args: Array[String] = ["run", "--die-with-parent", str(BrowserChoice.current()["id"])]
 	args.append_array(BROWSER_ARGS)
 	if not browser_command.is_empty():
 		command = browser_command[0]
