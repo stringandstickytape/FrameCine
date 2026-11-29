@@ -6,7 +6,9 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_disabled;
 
 // The carriage's windows: their pitch along it (m), their foot and head over its floor, how bright their light is.
-uniform float bay_pitch = 1.9;
+uniform float bay_pitch = 2.1;
+// A window's middle, metres behind the seat (negative: ahead).
+uniform float bay_at = -0.71;
 uniform float window_foot = 0.8;
 uniform float window_head = 1.8;
 uniform float window_light = 0.5;
@@ -38,7 +40,7 @@ void fragment() {
 	// The windows' light: beside the carriage, at the windows' height, a patch a bay.
 	float side = 1.0 - smoothstep(1.2, 5.5, abs(room_p.x - 1.0));
 	float high = smoothstep(window_foot - 0.9, window_foot + 0.2, room_p.y) * (1.0 - smoothstep(window_head + 0.1, window_head + 1.6, room_p.y));
-	float bay = 0.55 + 0.45 * smoothstep(-0.2, 0.5, cos(room_p.z * 6.28318 / bay_pitch));
+	float bay = 0.55 + 0.45 * smoothstep(-0.2, 0.5, cos((room_p.z - bay_at) * 6.28318 / bay_pitch));
 	float reach = 1.0 - smoothstep(6.0, 16.0, abs(room_p.z));
 	vec3 cabin = vec3(1.0, 0.86, 0.66) * (window_light * high * bay * reach * (0.35 + 0.65 * side));
 	// The day at the mouth.

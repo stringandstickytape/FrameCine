@@ -88,7 +88,7 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
   `ride_height` (the carriage's floor over the rail, 1.25), `cruise_mph` to 90. `traffic` and `headlights` are 0 in
   a railway room.
 - **The carriage** is the kit's variant `rail_saloon` (`tools/gt_blender/rail_saloon.py`,
-  `environments/m1_grand_tour/rail_saloon_interior.glb`): a first-class open saloon, 2.7 m by 16 m, the viewer in a
+  `environments/m1_grand_tour/rail_saloon_interior.glb`): a first-class open saloon, 2.7 m by 16 m, seven bays of 2.1 m with a 1.8 m window each, the viewer in a
   single window seat on the left with a table and a lamp, the screen 1.3 m wide hung 2.35 m ahead. The room's `cabin`
   has `centre_x` and `screen_shift` for a body that is not about the seat.
 
