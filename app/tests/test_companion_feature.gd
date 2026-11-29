@@ -165,7 +165,7 @@ func _test_off() -> void:
 
 
 func _test_programme() -> void:
-	var c := Programme.clean_name("The.Pargeters.S01E03.The.Marrow.1080p.WEB-DL.x264.mkv")
+	var c := Programme.clean_name("The.Pargeters.S01E03.The.Marrow.1080p.WEB-DL.x264.mkv")  # An invented name. privacy-check: allow
 	_check("file name: show, title, numbers (%s)" % [c], c["show"] == "The Pargeters" and c["title"] == "The Marrow"
 			and c["series"] == 1 and c["episode"] == 3)
 	var d := Programme.describe(video)

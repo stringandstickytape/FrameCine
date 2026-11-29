@@ -2,12 +2,11 @@
 
 Part of the environments engine: [`docs/environments.md`](../environments.md) has the design and says where each part is.
 
-`app/scripts/env/systems/roadway.gd`, kind `journey` (`moves_viewer: false`): the rebuild of the M1 Grand Tour's
-world (the old one, [`motorway.md`](motorway.md), stays as it is until the owner has judged this one). The room
-`app/environments/m1_grand_tour_next.env.json` is the old room's document with this system in place of `motorway`
-(its id stays `motorway`: the cabin kit asks for that id for the speed, the rain and the wipers). The room is
-`hidden` (its document's `room.hidden`): it is not in the viewer's list of rooms, and the dev and assistant
-commands open it by its id, `m1_grand_tour_next`.
+`app/scripts/env/systems/roadway.gd`, kind `journey` (`moves_viewer: false`): the M1 Grand Tour's world. It took
+the place of the first `motorway` system on 2026-11-29 (a road drawn round a car that stood still; removed). In the
+room `app/environments/m1_grand_tour.env.json` the system's id is still `motorway`: the cabin kit asks for that id
+for the speed, the rain and the wipers. Where this page says "the first system's rule", the rule came from that
+system and lives here now.
 
 ## The idea
 
@@ -68,7 +67,7 @@ road and the room's build stays short; the workers build them again with their p
   **Studs** every 18 m: white on lane lines, red at the nearside edge, amber at the offside edge, green across a slip
   road's mouth. They are retroreflective.
 - **Slip roads** (both carriageways): a way off at every junction with one (the sign plan's `no_exit`), a way on
-  650 m past every junction with a way off the other way (motorway.gd's rule), and both at every service area. A
+  650 m past every junction with a way off the other way (the first system's rule), and both at every service area. A
   parallel diverge or merge as UK practice has it: an auxiliary lane beside lane 1 for 200 m (developed over a 75 m
   taper), the slip lane parting from it over the last 80 m (a hatched gore 3.5 m wide at the nose), then the slip
   road curving away (radius 600 m on top of the gore's slope) and rising 6 m over 220 m to its give-way line 260 m
@@ -78,10 +77,10 @@ road and the room's build stays short; the workers build them again with their p
 - **Barriers**: the reserve's from the route's flags: concrete step barrier, a double-sided steel beam, or a planted
   reserve with a steel beam each side; verge barriers where the road is on a viaduct, on a bank over 3.5 m, or near
   a bridge.
-- **Furniture**: lamp columns where the route is lit (motorway.gd `lamp_plan()`: twin-arm central columns every 42 or
+- **Furniture**: lamp columns where the route is lit (`chunk_builder.gd` `lamp_plan()`: twin-arm central columns every 42 or
   63 m, single-arm verge columns every 36 m), marker posts every 100 m, an emergency telephone every kilometre on
   roads with a hard shoulder, the boundary fence (posts every 3 m, two wires), timber noise barriers by towns.
-- **Signs** from the plan as motorway.gd reads it (route_data.gd `_plan_signs()` is the same rules): verge signs
+- **Signs** from the plan as route_data.gd `_plan_signs()` reads it: verge signs
   1.6 m behind the paving's edge, 1.5 m up, their posts and backs; ADS gantries are portals over their carriageway,
   signal gantries cantilevers on three-lane roads and portals on wider ones, a lane signal over each lane (blank, or
   the amber 50 in fog and storms).
@@ -155,8 +154,8 @@ planted. The wind (from the south-west, stronger in rain), the wet and the fog g
 
 **The planter** (`planter.gd`) pools the plants across chunks: one MultiMeshInstance3D per plant and level of detail,
 so a plant costs its few levels' draws however many chunks it grows in. An instance's level goes by its distance
-from the car, from the library's own distances: trees at their last mesh level (two at detail high) to 70 % of its
-reach, then their impostor to the view's end; a wood's trees give way to their impostor by 60 m; hedges at two mesh
+from the car, from the library's own distances: a tree is its octahedral impostor from the first metre to the
+view's end, at every detail (the library holds no tree meshes); hedges at two mesh
 levels (three at high); shrubs and scrub two; grasses, herbs, flowers and crops two (three at high) and their
 impostor to the library's end for low plants (scaled by the detail), then the land's colour. Across a level's far end
 an instance is drawn in both levels, cross-faded by the library's dithered fade over 12 % of the distance. The pools
@@ -256,7 +255,7 @@ second build is the chunks round the car without their plants.
 
 ## Comfort
 
-As motorway.gd: faster and nearer than the limits for scenery that goes by, and `comfort_for()` reports nothing.
+Faster and nearer than the limits for scenery that goes by, and `comfort_for()` reports nothing.
 The car's body follows the road's heading, gradient and crossfall through a critically damped spring (2.2 rad/s);
 the room's test holds its rates under 3 deg/s yaw, 1 deg/s pitch and roll over 20 km. It rolls 1.4 degrees with
 the crossfall (the nearside is lower), as a car does.

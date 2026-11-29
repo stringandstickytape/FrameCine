@@ -39,7 +39,7 @@ const FILL := 2.0
 ## Headroom under a bridge (UK: 5.03 m, new ones 5.3) to the deck's soffit.
 const HEADROOM := 5.3
 const STUD_EVERY := 18.0
-## Street lighting (motorway.gd lamp_plan(), the same rules): lengths of LAMP_BLOCK lit or dark as one.
+## Street lighting (lamp_plan()): lengths of LAMP_BLOCK lit or dark as one.
 const LAMP_BLOCK := 600.0
 const LAMP_DARK := 0.2
 ## Lamps' light baked into the vertices: how far a lamp reaches (m).
@@ -979,7 +979,7 @@ func _build_verges(st: MeshKit, s0: float, s1: float, lod: int) -> void:
 
 # --- Lamps -------------------------------------------------------------------------------------------------------------
 
-## The street lighting at s: Vector2i(style, metres between columns), 0 where it is dark (motorway.gd lamp_plan()):
+## The street lighting at s: Vector2i(style, metres between columns), 0 where it is dark:
 ##   1 low-pressure sodium, twin arms on a central column every 42 m; 2 high-pressure sodium, the same;
 ##   3 white LED on single-arm columns on both verges every 36 m; 4 high-pressure sodium centrally every 63 m.
 func lamp_plan(s: float) -> Vector2i:

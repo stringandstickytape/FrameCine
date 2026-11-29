@@ -10,12 +10,12 @@ extends "res://scripts/env/systems/env_system.gd"
 ## (shaders/env_roadway_light.gdshaderinc; the plants and vehicles, lit by the engine, get the same sun, sky and air
 ## through the planter's two outdoor lights and shaders/env_air.gdshaderinc).
 ##
-## Speed and settings as motorway.gd has them (the same parameters, so a room's options work unchanged): 70 mph while
+## Speed and settings (the first motorway system's parameters, so the room's options kept working): 70 mph while
 ## the film plays, PRESHOW_FACTOR of it before and after, none while it is paused, scaled by Motion, eased at ACCEL.
-## Like motorway.gd it goes faster and nearer than the limits env_checks.gd sets for scenery that goes by:
+## It goes faster and nearer than the limits env_checks.gd sets for scenery that goes by:
 ## comfort_for() reports nothing (the note is there and in the docs).
 ##
-## Signals and calls the room's other systems use, as motorway.gd gives them: journey.speed, journey.progress,
+## Signals and calls the room's other systems use: journey.speed, journey.progress,
 ## weather.rain and weather.wet (through the weather system it leads); the rain beds' external_gain under a bridge,
 ## bridge_whoosh and thunder_roll played; for the cabin kit (it asks for the system "motorway"): speed_mph(),
 ## rain_level(), wet_level(), wiper_phase(), day_level(). Also current_km(), under_bridge(), bridge_shelter(),
@@ -133,7 +133,7 @@ static func spec() -> Dictionary:
 	}
 
 
-## As motorway.gd: this system is a windscreen at 70 mph and keeps none of the limits for scenery that goes by but
+## This system is a windscreen at 70 mph and keeps none of the limits for scenery that goes by but
 ## the Motion setting; nothing is reported here (docs/environments/roadway.md, "Comfort").
 static func comfort_for(_p: Dictionary) -> Array:
 	return []
@@ -187,7 +187,7 @@ var _roll_v := 0.0
 var _rates := Vector3.ZERO
 var _body_reset := true
 var _car_xf := Transform3D()
-# Light and weather (as motorway.gd's).
+# Light and weather.
 var _day_level := 0.65
 var _wet_level := 0.0
 var _rain_level := 0.0
@@ -740,7 +740,7 @@ func _rebuild_halos() -> void:
 	_halo_mmi.set_meta("instances", i)
 
 
-# --- Time of day, weather, the look (as motorway.gd's, with this system's own light) --------------------------------------
+# --- Time of day, weather, the look --------------------------------------
 
 func _step_weather(dt: float) -> void:
 	var tm := str(params.get("time_mode", "golden"))
@@ -1016,7 +1016,7 @@ func _follow_sky() -> void:
 		sky_sys.call("set_param", "glow_bearing", b)
 
 
-# --- Bridges overhead: the sound (as motorway.gd's) -----------------------------------------------------------------------
+# --- Bridges overhead: the sound -----------------------------------------------------------------------
 
 func _step_bridges(dt: float) -> void:
 	var hit := -1
@@ -1126,7 +1126,7 @@ func sign_schedule(direction: String) -> Array:
 	return _route.signs["southbound" if direction == "southbound" else "northbound"]
 
 
-## The verges beside the cabin, as motorway.gd gives them (env_checks.gd flow_clear()).
+## The verges beside the cabin (env_checks.gd flow_clear()).
 func flow_volumes() -> Array:
 	return [
 		AABB(Vector3(-52.0, -0.5, -12.0), Vector3(42.0, 14.0, 26.0)),

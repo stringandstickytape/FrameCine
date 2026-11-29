@@ -86,7 +86,6 @@ func bands(key: String) -> Array:
 
 
 func _bands_for(key: String) -> Array:
-	var wood := key.ends_with("@wood")
 	var id := key.trim_suffix("@wood")
 	if not FloraLibrary.has(id):
 		return []
@@ -98,15 +97,9 @@ func _bands_for(key: String) -> Array:
 	var lods: Array = []
 	match kind:
 		"tree":
-			# Low and medium: the library's octahedral impostor from the first metre (the owner, 2026-11-28: a tree
-			# is near for a second at motorway speed, and its meshes were most of the room's triangles). High keeps
-			# the meshes near, for comparison on the headset.
-			if detail != "high":
-				lods = []
-			elif wood:
-				lods = [[3, minf(d[3] * 0.5, 60.0)]]
-			else:
-				lods = [[2, d[2]], [3, d[3] * 0.8]]
+			# A tree is the library's octahedral impostor from the first metre, at every detail: the library holds
+			# no tree meshes (the owner, 2026-11-29: the impostors are more than good enough in the headset).
+			lods = []
 		"hedge":
 			lods = [[1, d[1]], [2, d[2]], [3, d[3]]] if detail == "high" else [[2, d[2]], [3, d[3]]]
 		"shrub", "scrub":

@@ -5,10 +5,10 @@ using SkiaSharp;
 
 namespace M1Signs;
 
-// The M1's sign faces, baked into app/environments/routes/m1_signs_atlas.png and .json (docs/environments/motorway.md).
+// The M1's sign faces, baked into app/environments/routes/m1_signs_atlas.png and .json (docs/environments/roadway.md).
 // First written by Gemini 4 Neon Extra High outside the repository (2026-11-25); brought in on 2026-11-26, when the
 // route confirmatory signs became one for each junction with its own miles, "Tiredness can kill" was added, and the
-// sheet grew to 2048 x 4096. Where each face stands is m1_sign_plan.json's and motorway.gd's business, not this
+// sheet grew to 2048 x 4096. Where each face stands is m1_sign_plan.json's and route_data.gd's business, not this
 // file's; but a face says where it is (a junction's number, miles), so the two must agree: see CONFIRM_AFTER_M.
 
 public sealed record AtlasEntry(
@@ -171,7 +171,7 @@ public static class SignAtlasBaker
             Style: PlateStyle.WhiteOnBlue), 300, 200);
 
         // A river's or a canal's name where the road crosses it: a face for each name in the plan's "rivers" list
-        // (m1_sign_plan.json, beside the atlas; where each stands is the plan's and motorway.gd's business).
+        // (m1_sign_plan.json, beside the atlas; where each stands is the plan's and route_data.gd's business).
         using (var signPlan = JsonDocument.Parse(File.ReadAllText(Path.Combine(outDir, "m1_sign_plan.json"))))
         {
             if (signPlan.RootElement.TryGetProperty("rivers", out var rivers)

@@ -13,7 +13,8 @@ For each entry of the set (an app id, the library species and variant, a kind an
   1. checks where every texture the plant uses came from (the library's own records: generator sidecars, prompts,
      source records) and leaves the plant out when a record names a licence other than the owner's own or public
      domain (some library trees use bark or leaves from an asset store; they are not ours to publish);
-  2. reads its four mesh LODs (plant-meshbin-v2), merges surfaces that share a texture and a cut-out mode (leaf and
+  2. for every plant but a tree (a tree is its impostor alone in the app: no meshes or mesh textures are written for
+     it), reads its four mesh LODs (plant-meshbin-v2), merges surfaces that share a texture and a cut-out mode (leaf and
      dead-leaf cards become one surface, a per-vertex flag telling them apart), and writes each LOD as a .fmesh;
   3. writes each texture as a .mtex (ASTC 4 x 4 for cut-outs, whose alpha needs the precision; ASTC 8 x 8 for opaque
      bark), its mip levels made here: colour bled into the transparent texels so edges do not darken, alpha remapped so
@@ -560,7 +561,9 @@ def export_entry(lib, entry, out_dir, packer, textures_done, decoded, report):
         report["excluded"].append({"id": entry["id"], "species": entry["species"], "why": bad})
         print("  left out: %s" % bad)
         return None
-    mats = sp["renderMaterials"]
+    # A tree is its impostor alone (the app draws no tree meshes): no slots, no textures, no LODs for it.
+    meshes = entry["kind"] != "tree"
+    mats = sp["renderMaterials"] if meshes else []
     # Slots: one material each in the app.
     slots, slot_of = [], {}
     for m in mats:
@@ -602,7 +605,7 @@ def export_entry(lib, entry, out_dir, packer, textures_done, decoded, report):
         out_slots.append(slot)
     # LODs.
     lods = []
-    for lod in variant["lods"]:
+    for lod in (variant["lods"] if meshes else []):
         surfaces, polys = read_meshbin(os.path.join(lib.lib, "species", sp["speciesId"],
                                                     lod["meshFile"].replace("/", os.sep)))
         merged = {}
@@ -641,6 +644,8 @@ def export_entry(lib, entry, out_dir, packer, textures_done, decoded, report):
     size = [round(float(b["size"][k]), 3) for k in "xyz"]
     imp = find_impostor(lib, variant, entry["kind"])
     impostor = export_impostor(lib, imp, out_dir, entry["id"], packer, decoded) if imp else None
+    if not meshes and not impostor:
+        fail("%s: a tree needs an impostor in the library" % entry["id"])
     # Distances: the impostor where its frame's texels meet the headset's pixels; mesh LODs at shares of that.
     if impostor:
         d_imp = impostor["size"] * PIXELS_PER_RADIAN / float(impostor["frame_pixels"])
@@ -648,7 +653,7 @@ def export_entry(lib, entry, out_dir, packer, textures_done, decoded, report):
         d_imp = max(size) * PIXELS_PER_RADIAN / 96.0
     if entry["kind"] == "tree":
         d_imp = max(d_imp, 60.0)
-    leaf0 = lods[0].pop("_leaf")
+    leaf0 = lods[0].pop("_leaf") if lods else 0
     for i, l in enumerate(lods):
         l["max_distance"] = round(d_imp * LOD_SHARE[i], 1)
         leaf = l.pop("_leaf", leaf0)

@@ -44,7 +44,6 @@ reads in one go). A text that says "below" or "above" of a section that is not i
 | The seats system | `docs/environments/seats.md` |
 | The motion system | `docs/environments/motion.md` |
 | The passing system (scenery that goes by; a journey as long as the film) | `docs/environments/passing.md` |
-| The motorway system (real-world streaming British motorway corridors for Real drives) | `docs/environments/motorway.md` |
 | The roadway system (the motorway rebuilt as true geometry in world space, streamed in chunks) | `docs/environments/roadway.md` |
 | Atmosphere and weather | `docs/environments/atmosphere.md` |
 | The audio buses, sound beds, acoustics, music | `docs/environments/sound.md` |
@@ -196,7 +195,6 @@ system's node by either name. Tested in `test_env_kit.gd` (two kits in one room)
 | `presentation` | screen | the chain of stages from source to display: source (film, tape, broadcast), transmission (aerial noise, ghosting), display (CRT, mask, curvature, a telly's glass), the sound through a small speaker. TV-era presets | built |
 | `seats` | seats | seat models outside the builders (folding chairs, plush tip-up seats, multiplex seats and a broken one, pews, club chairs, director's chairs, a bench seat, cushions, hides, a bean bag), drawn in the builders' seat slots, in rows of its own, or as broken seats over a builder's own | built |
 | `motion` | motion | slow moves of the room's things (a curtain's sway, an organ rising, a painting sliding up, a festoon rising in swags, Earth turning), held to the comfort limits. Never the viewer | built |
-| `motorway` | journey | streaming real-world British motorway corridor driven by offline open geographic route data (`m1_route.bin`, `m1_route_meta.json`), pixel-exact baked UK TSRGD road signs, real-DEM rolling terrain, alpha-cutout trees/hedgerows, traffic, landmarks, British weather and live overbridge rain-occlusion audio (`docs/environments/motorway.md`) | built |
 | `roadway` | journey | the motorway rebuilt as a real road in world space: the route built in chunks on worker threads (2.5 km ahead, three levels of detail), lanes, slip roads, bridges, gantries, earthworks and fields, traffic agents, one lighting model; the world moves past the car (`docs/environments/roadway.md`) | building |
 
 ## Bindings and film signals

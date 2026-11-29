@@ -47,7 +47,7 @@ const SKY_PYLON := 0
 const SKY_MAST := 1
 const SKY_TURBINE := 2
 const SKY_CHIMNEY := 3
-## Slip roads (as motorway.gd placed them): a way on joins this far past its junction.
+## Slip roads: a way on joins this far past its junction.
 const SLIP_ON_AFTER := 650.0
 
 static var _cache := {}
@@ -305,8 +305,7 @@ func _read_atlas(path: String) -> void:
 				"kind": str(e.get("Kind", "ads"))}
 
 
-## The signs of both directions, by chainage: where and which face as motorway.gd _plan_signs() has them (the same
-## plan, the same rules), without its frame: a sign here is a chainage, a face and whether it hangs on a gantry;
+## The signs of both directions, by chainage: where and which face, from the sign plan: a sign here is a chainage, a face and whether it hangs on a gantry;
 ## the chunk builder stands it by the road.
 func _plan_signs(path: String) -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))

@@ -3750,9 +3750,6 @@ msgstr "邮轮 1936"
 msgid "M1 Grand Tour"
 msgstr "M1 高速公路壮游"
 
-msgid "M1 Grand Tour rebuild"
-msgstr "M1 公路之旅（重建版）"
-
 msgid "Mars train"
 msgstr "火星列车"
 
@@ -3933,9 +3930,6 @@ msgstr "夜航远洋邮轮的摩登休息厅：船身平稳不晃，高大的天
 
 msgid "A 2004 British grand tourer cruising the real M1 motorway from London J1 to Leeds J48: twin-wing burr walnut, live synced screens, UK road signs, real terrain and British weather."
 msgstr "2004 年英伦豪华轿跑驰骋真实英国 M1 高速（伦敦 J1 至利兹 J48）：双翼胡桃木仪表、双屏同步、真实英国路牌、实景地形与英伦天气。"
-
-msgid "The M1 Grand Tour rebuilt as a real road in world space: true-scale bends and hills, 2.5 km of road ahead, junctions, bridges, fields and traffic. Work in progress."
-msgstr "重建的 M1 公路之旅：一条真实的道路，弯道和坡度按真实比例，前方可见 2.5 公里，有立交、桥梁、田野和车流。仍在制作中。"
 
 msgid "A pressurised Martian rover-train crossing a rust-ochre plain under a real blue Martian sunset: dust devils fade as starlight takes the sky, arriving at a glowing domed night colony."
 msgstr "在真实火星蓝色日落下穿越铁锈色平原的加压漫游列车：尘风渐歇、星光满天，最终抵达夜晚亮灯的圆顶基地。"
@@ -4174,6 +4168,9 @@ msgstr "雾号"
 msgid "Cove lights"
 msgstr "灯槽灯光"
 
+msgid "Detail"
+msgstr "细节"
+
 msgid "Join motorway at"
 msgstr "驶入高速路口"
 
@@ -4191,9 +4188,6 @@ msgstr "天气"
 
 msgid "Traffic"
 msgstr "车流密度"
-
-msgid "Detail"
-msgstr "细节"
 
 msgid "Cabin lighting"
 msgstr "车厢灯光"
@@ -4479,6 +4473,12 @@ msgstr "下方海角远处雾号在夜海上传来的响度与频率。"
 msgid "The proscenium coves' colour before the film. During the film they soften towards the picture."
 msgstr "影片开始前台口灯槽的颜色。放映时会柔化并趋近画面色彩。"
 
+msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
+msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。"
+
+msgid "How much of the landscape is drawn: plants, how far their detail reaches, and the view's depth."
+msgstr "绘制多少景观：植物、细节延伸的距离，以及视野的深度。"
+
 msgid "Which real M1 junction or landmark stretch to join the drive from."
 msgstr "选择从哪一处真实的 M1 高速路口或地标路段开始行驶。"
 
@@ -4499,12 +4499,6 @@ msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨
 
 msgid "Density of slower Lane 1 lorries and cars plus oncoming motorway traffic."
 msgstr "外侧慢车道货车与轿车以及对向高速公路车流的密度。"
-
-msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
-msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。"
-
-msgid "How much of the landscape is drawn: plants, how far their detail reaches, and the view's depth."
-msgstr "绘制多少景观：植物、细节延伸的距离，以及视野的深度。"
 
 msgid "Indirect expedition cove strips along the overhead raceways, screen surround and aisle floor guides."
 msgstr "头顶线槽、银幕边框与过道地面的柔和间接灯带。"
@@ -4925,6 +4919,27 @@ msgstr "玉绿色"
 msgid "Silver blue"
 msgstr "银蓝色"
 
+msgid "Spring"
+msgstr "春"
+
+msgid "Summer"
+msgstr "夏"
+
+msgid "Autumn"
+msgstr "秋"
+
+msgid "Winter"
+msgstr "冬"
+
+msgid "Low"
+msgstr "低"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "High"
+msgstr "高"
+
 msgid "London (J1)"
 msgstr "伦敦（J1）"
 
@@ -4993,27 +5008,6 @@ msgstr "河谷薄雾与浓雾"
 
 msgid "Thunderstorm"
 msgstr "雷雨"
-
-msgid "Spring"
-msgstr "春"
-
-msgid "Summer"
-msgstr "夏"
-
-msgid "Autumn"
-msgstr "秋"
-
-msgid "Winter"
-msgstr "冬"
-
-msgid "Low"
-msgstr "低"
-
-msgid "Medium"
-msgstr "中"
-
-msgid "High"
-msgstr "高"
 
 msgid "Habitat amber"
 msgstr "基地琥珀色"
@@ -5216,6 +5210,12 @@ msgstr "风暴流金"
 
 msgid "Distant glow"
 msgstr "远云微闪"
+
+#~ msgid "M1 Grand Tour rebuild"
+#~ msgstr "M1 公路之旅（重建版）"
+
+#~ msgid "The M1 Grand Tour rebuilt as a real road in world space: true-scale bends and hills, 2.5 km of road ahead, junctions, bridges, fields and traffic. Work in progress."
+#~ msgstr "重建的 M1 公路之旅：一条真实的道路，弯道和坡度按真实比例，前方可见 2.5 公里，有立交、桥梁、田野和车流。仍在制作中。"
 
 #~ msgid "Delete every note and session log?"
 #~ msgstr "删除所有笔记和会话记录？"

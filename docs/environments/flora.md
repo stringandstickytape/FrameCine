@@ -2,9 +2,8 @@
 
 `app/environments/flora/` holds 45 plants for the rebuilt M1 Grand Tour's world (and any room that wants a
 hedge, a wood or a verge): about a dozen trees, hedge shrubs, scrub, verge grass and tall herbs, a dozen verge
-flowers, bracken, the arable set and a woodland floor. They come from the owner's own plant library (their game's
-plant assets, published here by them; `app/environments/CREDITS.md`, "Flora"). The old cut-out sheet
-(`routes/uk_trees_impostors.png`) and the system that uses it are untouched.
+flowers and the arable set. They come from the owner's own plant library (their game's
+plant assets, published here by them; `app/environments/CREDITS.md`, "Flora").
 
 ## The set
 
@@ -51,7 +50,10 @@ brightness offset for variety.
   they are. A GPU without ASTC (a PC, the software renderer) gets the top level decompressed and mipmaps made.
   Flag 4 says alpha is used.
 
-About 109 MB in all; the biggest file is the beech's LOD0 mesh (2.5 MB). On the headset the whole set's
+A tree has no mesh LODs and no slots: it is its impostor alone (`lods` and `slots` empty; the owner, 2026-11-29:
+the impostors are more than good enough in the headset), so `lod_count(id)` is 0 and `mesh(id, 0)` is its quad.
+
+About 62 MB in all. On the headset the whole set's
 textures take about 70 MB of GPU memory when every plant is loaded.
 
 ## The exporter

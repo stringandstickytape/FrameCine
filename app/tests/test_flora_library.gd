@@ -1,7 +1,8 @@
 extends SceneTree
 
 ## The flora library (scripts/env/flora/flora_library.gd; docs/environments/flora.md): every plant in
-## environments/flora/flora.json loads; every mesh LOD has the manifest's triangles, its surfaces carry materials and
+## environments/flora/flora.json loads; a tree is its impostor alone (no mesh LODs, no slots), every other plant has
+## four mesh LODs; every mesh LOD has the manifest's triangles, its surfaces carry materials and
 ## its bounds are the manifest's; LODs get cheaper and further; every impostor and texture loads; species(kind)
 ## covers every plant; make_multimesh() draws the transforms with custom data and a culling box around them; the
 ## global uniforms exist; the folder keeps to the repository's budget (150 MB in all, no file over 50 MB). No main
@@ -44,20 +45,20 @@ func _run() -> void:
 			and FloraLibrary.mesh("no_such_plant", 0) == null)
 	for id in all:
 		_check_plant(id)
-	# A MultiMesh of three oaks with custom data, and one of impostors.
+	# A MultiMesh of three hedges with custom data, and one of oak impostors.
 	var ts: Array[Transform3D] = [Transform3D(Basis(), Vector3(0, 0, 0)),
 			Transform3D(Basis(Vector3.UP, 1.0).scaled(Vector3.ONE * 0.8), Vector3(30, 0, 5)),
 			Transform3D(Basis(Vector3.UP, 2.0), Vector3(-20, 0, 40))]
 	var custom := PackedColorArray([Color(0.1, 0.0, 0.0, 0.0), Color(0.5, 0.1, 0.02, 0.0), Color(0.9, -0.1, 0.0, 0.5)])
-	var mmi := FloraLibrary.make_multimesh("oak_a", 1, ts, custom)
+	var mmi := FloraLibrary.make_multimesh("hedge_hawthorn_a", 1, ts, custom)
 	check("make_multimesh gives an instance", mmi != null and mmi.multimesh.instance_count == 3)
 	if mmi != null:
 		check("custom data is on", mmi.multimesh.use_custom_data)
 		if DisplayServer.get_name() != "headless":
 			check("custom data is kept", mmi.multimesh.get_instance_custom_data(1).is_equal_approx(custom[1]))
 		var box := mmi.multimesh.custom_aabb
-		check("the culling box holds every plant", box.has_point(Vector3(30, 5, 5)) and box.has_point(Vector3(-20, 5, 40))
-				and box.has_point(Vector3(0, 15, 0)))
+		check("the culling box holds every plant", box.has_point(Vector3(30, 1, 5)) and box.has_point(Vector3(-20, 1, 40))
+				and box.has_point(Vector3(0, 1, 0)))
 		mmi.free()
 	var imp := FloraLibrary.make_multimesh("oak_a", FloraLibrary.lod_count("oak_a"), ts)
 	check("an impostor MultiMesh", imp != null and imp.multimesh.mesh is QuadMesh)
@@ -69,10 +70,13 @@ func _run() -> void:
 	FloraLibrary.set_season(1.25)
 	FloraLibrary.set_wet(2.0)
 	check("the global uniforms were made", FloraLibrary.globals_made)
-	check("lod_for_distance walks the chain", FloraLibrary.lod_for_distance("oak_a", 1.0) == 0
-			and FloraLibrary.lod_for_distance("oak_a", 150.0) == 3
-			and FloraLibrary.lod_for_distance("oak_a", 500.0) == 4
-			and FloraLibrary.lod_for_distance("oak_a", 5000.0) == 5)
+	check("lod_for_distance walks the chain", FloraLibrary.lod_for_distance("hedge_hawthorn_a", 1.0) == 0
+			and FloraLibrary.lod_for_distance("hedge_hawthorn_a", 30.0) == 3
+			and FloraLibrary.lod_for_distance("hedge_hawthorn_a", 500.0) == 4
+			and FloraLibrary.lod_for_distance("hedge_hawthorn_a", 5000.0) == 5)
+	check("a tree is its impostor at any distance in its reach", FloraLibrary.lod_for_distance("oak_a", 1.0) == 0
+			and FloraLibrary.lod_for_distance("oak_a", 500.0) == 0 and FloraLibrary.lod_for_distance("oak_a", 5000.0) == 1
+			and FloraLibrary.mesh("oak_a", 0) is QuadMesh)
 	var mem := FloraLibrary.memory()
 	check("textures were loaded", int(mem["textures"]) > 40 and int(mem["texture_bytes"]) > 1000000)
 	_check_budget()
@@ -92,7 +96,11 @@ func _check_plant(id: String) -> void:
 	var size: Array = rec.get("size", [])
 	check(id + " has a size", size.size() == 3 and float(size[1]) > 0.0)
 	var lods: Array = rec.get("lods", [])
-	check(id + " has four LODs", lods.size() == 4 and FloraLibrary.lod_count(id) == 4)
+	if str(rec.get("kind", "")) == "tree":
+		check(id + " is its impostor alone", lods.is_empty() and FloraLibrary.lod_count(id) == 0
+				and (rec.get("slots", []) as Array).is_empty() and rec.get("impostor", null) is Dictionary)
+	else:
+		check(id + " has four LODs", lods.size() == 4 and FloraLibrary.lod_count(id) == 4)
 	var last_tris := 1 << 30
 	var last_far := 0.0
 	for i in lods.size():
@@ -133,7 +141,8 @@ func _check_plant(id: String) -> void:
 		check(id + " impostor has its normals", mat != null and mat.get_shader_parameter("normal_atlas") is Texture2D)
 		check(id + " impostor is the last LOD", FloraLibrary.mesh(id, lods.size()) == imp["mesh"])
 		check(id + " impostor size covers the plant", float(imp["size"]) >= float(size[1]) * 0.99)
-		check(id + " impostor reaches past the meshes", d.size() == 5 and d[4] > d[3])
+		check(id + " impostor reaches past the meshes", d.size() == lods.size() + 1
+				and (lods.is_empty() or d[lods.size()] > d[lods.size() - 1]))
 
 
 func _check_budget() -> void:

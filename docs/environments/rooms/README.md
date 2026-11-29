@@ -54,7 +54,7 @@ and a film of known length arrives as it ends (`cabin`, `passing`). The Room tab
 
 ## Real drives
 
-Real-world road corridors baked offline from open geographic data (`category` `drive`, listed under **Real drives** in the Room tab) using the streaming `motorway` system (`docs/environments/motorway.md`).
+Real-world road corridors baked offline from open geographic data (`category` `drive`, listed under **Real drives** in the Room tab) using the `roadway` system (`docs/environments/roadway.md`).
 
 | # | Room | Builders and kits | Light, sky, atmosphere | Life, sound, music | Timeline and cues | Screen | Settings |
 |---|---|---|---|---|---|---|---|

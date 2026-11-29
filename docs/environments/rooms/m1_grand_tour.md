@@ -4,7 +4,7 @@ Flagship room of the **Real drives** category (`category: "drive"`), built by **
 
 - **Document:** `app/environments/m1_grand_tour.env.json`
 - **Kit pieces:** `gt_2004_cabin`, `gt_2004_dash` (`app/scripts/env/systems/kit/m1_grand_tour.gd`)
-- **Corridor system:** `motorway` (`app/scripts/env/systems/motorway.gd`, `docs/environments/motorway.md`)
+- **Corridor system:** `roadway` (`app/scripts/env/systems/roadway.gd`, `docs/environments/roadway.md`), under the id `motorway`; plants from `docs/environments/flora.md`, traffic from `docs/environments/vehicles.md`
 - **Tests:** `app/tests/test_room_m1_grand_tour.gd`
 
 ## Design
@@ -19,7 +19,7 @@ Sculpted in Blender (`app/environments/m1_grand_tour/gt_2004_interior.glb`, CC0 
 - **Wipers & wet glass:** Animated twin physical front wiper arms synchronised with `env_gt_windscreen.gdshader`'s live swept clear-arc rain mask. Static tinted exterior & interior mirrors only.
 
 ### Real 310 km M1 corridor (London J1 ↔ Leeds J48)
-Driven by pre-baked open geographic extracts (`app/environments/routes/m1_route.bin`, `m1_route_meta.json`, `m1_signs_atlas.png` + `.json`, `uk_trees_impostors.png` — fully credited in `app/environments/CREDITS.md` under ODbL 1.0, CC-BY 4.0, OGL 3.0 and CC0 1.0):
+Driven by pre-baked open geographic extracts (`app/environments/routes/m1_route.bin`, `m1_route_meta.json`, `m1_signs_atlas.png` + `.json`, `m1_sign_plan.json` — fully credited in `app/environments/CREDITS.md` under ODbL 1.0, CC-BY 4.0, OGL 3.0 and CC0 1.0):
 
 - **Route selector:** `Join motorway at` (`London (J1)`, `Chilterns (J10)`, `Watford Gap (J16)`, `Leicester (J21)`, `Ratcliffe (J24)`, `Sheffield (J33)`, `Leeds (J47)`) and `Direction` (`Northbound` / `Southbound`).
 - **Pixel-exact UK TSRGD road signs:** 48 offline-rendered UK motorway signs (Diagrams 823/824/825 countdown markers, Diagrams 2904/2905 1-mile & ½-mile fork ADS with black junction-number patches, Diagram 2906 exits, 3-lane overhead gantries with downward TSRGD lane arrows, Motorway Services signs, Ch.7 §10.4 route confirmatory signs, and steady amber dot-matrix `50` signals activating automatically in fog and thunderstorms).
