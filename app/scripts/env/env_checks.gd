@@ -29,12 +29,15 @@ const SYSTEM_ALLOWANCE := {
 				+ "measured.",
 	},
 	"hillroad": {
-		"draws": 1300, "triangles": 6000000, "lights": 0, "texture_mb": 200.0,
+		"draws": 1800, "triangles": 6000000, "lights": 0, "texture_mb": 200.0,
 		"reason": "a trial (2026-11-29): the whole of a 15 by 25 km piece of land as plain grids round a hill road, "
 				+ "with no levels of detail yet (frustum culling is all that thins it), and the flora library's plants "
 				+ "by the roadway's planter. The counts are every plant of the whole 15 km at once (and a draw for each kind of card in each 400 m stretch) (about 600 000 ground-cover cards of four triangles): "
 				+ "a stretch's cards are drawn only within 620 m of the car, one quad each beyond 30 m and thinned to a "
-				+ "fifth by 380 m, so a frame draws a small part of it. Frame rate with the cards not yet measured.",
+				+ "fifth by 380 m, so a frame draws a small part of it. Frame rate with the cards not yet measured. "
+				+ "Draws raised from 1300 with Snake Pass (2026-11-29): the count is every stretch of a 21.6 km road "
+				+ "at once (1521), and a stretch is in reach for under a kilometre of it; trees are cards as well, "
+				+ "every kind in one draw a stretch.",
 	},
 }
 ## Eyes over a seat's floor point.

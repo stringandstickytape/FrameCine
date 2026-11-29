@@ -30,6 +30,7 @@ const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
 const CARD_SHADER := preload("res://shaders/env_hillroad_card.gdshader")
+const TREE_SHADER := preload("res://shaders/env_hillroad_tree.gdshader")
 const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
 const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 
@@ -46,8 +47,14 @@ const PROFILES := {
 				["gorse", 0.03]],
 		"pasture": [["grass_drift", 0.4], ["rushes", 0.2], ["bracken", 0.12], ["thistle", 0.1], ["nettle", 0.08],
 				["dock", 0.05], ["bramble", 0.05]],
-		"trees_high": [["scots_pine", 0.7], ["birch_a", 0.15], ["birch_b", 0.1], ["hawthorn", 0.05]],
-		"trees_low": [["scots_pine", 0.3], ["oak_b", 0.2], ["birch_a", 0.15], ["sycamore", 0.15], ["ash", 0.1], ["alder", 0.1]],
+		# The plantations of the Woodlands valley and the Snake: spruce and larch, a few pines; birch and rowan at
+		# their edges. Below, the valley's own oak, sycamore and alder.
+		"trees_high": [["tree_sitka", 0.48], ["tree_larch", 0.2], ["tree_pine", 0.12], ["tree_birch", 0.12],
+				["tree_rowan", 0.08]],
+		"trees_low": [["tree_sitka", 0.2], ["tree_larch", 0.1], ["tree_oak", 0.2], ["tree_birch", 0.14],
+				["tree_sycamore", 0.14], ["tree_ash", 0.1], ["tree_alder", 0.12]],
+		"trees_roadside": [["tree_hawthorn", 0.3], ["tree_rowan", 0.2], ["tree_birch", 0.2], ["tree_sycamore", 0.15],
+				["tree_oak", 0.15]],
 		"fell_above": 260.0,
 	},
 }
@@ -103,15 +110,28 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		"foxglove": [1.6, 1.6], "cow_parsley": [1.25, 1.25], "nettle": [1.15, 1.15], "dock": [1.15, 1.15],
 		"thistle": [1.25, 1.25], "meadowsweet": [1.35, 1.35], "gorse": [1.7, 1.7], "bramble": [2.8, 1.85],
 		"heather_drift": [2.4, 0.86], "grass_drift": [2.6, 1.1]}
+## The trees are cards too (the owner, 2026-11-29: the cards are better than the library's impostors): [the card's
+## side, metres]. A tree's picture is square, the tree standing in its middle from the bottom edge to its top.
+## Each is whole to TREE_REACH, never thinned, and is one quad from further off than a small plant is.
+const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, "tree_birch": 13.0,
+		"tree_rowan": 7.5, "tree_oak": 15.0, "tree_hawthorn": 6.0, "tree_ash": 17.0, "tree_sycamore": 17.0,
+		"tree_alder": 14.0}
+const TREE_LOD := [70.0, 130.0]
+## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
+## TREE_PIXELS a side; which layer and how large ride with each tree.
+const TREES_KEY := "trees"
+const TREE_PIXELS := 1536
 ## A chunk's cards are drawn while the car is within this of its middle.
 const CARD_REACH := 760.0
 ## Ground cover is planted out to this far from the road, in this many tries a road point and side.
 const FIELD_TO := 340.0
 const FIELD_SLOTS := 340
-const TREES_LOW := [["oak_a", 0.2], ["oak_b", 0.2], ["ash", 0.18], ["sycamore", 0.14], ["birch_a", 0.1], ["alder", 0.1],
-		["wild_cherry", 0.08]]
-const TREES_HIGH := [["birch_a", 0.25], ["birch_b", 0.2], ["oak_b", 0.2], ["hawthorn", 0.15], ["scots_pine", 0.2]]
-const TREES_ROADSIDE := [["hawthorn", 0.35], ["ash", 0.2], ["sycamore", 0.2], ["oak_b", 0.15], ["birch_a", 0.1]]
+const TREES_LOW := [["tree_oak", 0.34], ["tree_ash", 0.2], ["tree_sycamore", 0.16], ["tree_birch", 0.12],
+		["tree_alder", 0.12], ["tree_rowan", 0.06]]
+const TREES_HIGH := [["tree_birch", 0.3], ["tree_oak", 0.18], ["tree_rowan", 0.14], ["tree_hawthorn", 0.12],
+		["tree_pine", 0.14], ["tree_larch", 0.12]]
+const TREES_ROADSIDE := [["tree_hawthorn", 0.35], ["tree_ash", 0.2], ["tree_sycamore", 0.2], ["tree_oak", 0.15],
+		["tree_birch", 0.1]]
 ## Ground cover (every one a card, CARDS): on the verge, on the fell, in pasture.
 const VERGE := [["cow_parsley", 0.22], ["nettle", 0.16], ["dock", 0.14], ["foxglove", 0.14], ["thistle", 0.12],
 		["meadowsweet", 0.12], ["bracken_b", 0.1]]
@@ -166,6 +186,10 @@ var looks_sent := 0
 var _card_mats := {}
 var _card_mesh := {}
 var card_count := 0
+var _tree_pictures: Array[Image] = []
+var _tree_loaded := false
+var _tree_mutex := Mutex.new()
+var tree_count := 0
 var _strip_queue: Array = []
 # The land's corner and size, for its colour's coordinates (read once from the file's head).
 var _uv_from := Vector2.ZERO
@@ -766,16 +790,22 @@ static func _pick(table: Array, r: float) -> String:
 ## One plant into a chunk's plan (plan: key -> [buffer, lowest corner, highest corner]; places are metres from the
 ## chunk's origin), with a yaw, a size and the library's per-plant data from its seed.
 func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: float, size_from := 0.8, size_to := 1.2) -> void:
+	var sc := lerpf(size_from, size_to, fposmod(seed * 13.7, 1.0))
+	var layer := 0.0
+	if TREE_CARDS.has(key):
+		# A tree: its size in its scale (the card is a metre square), its picture's layer with it.
+		layer = float(TREE_CARDS.keys().find(key))
+		sc *= float(TREE_CARDS[key])
+		key = TREES_KEY
 	if not plan.has(key):
 		plan[key] = [PackedFloat32Array(), Vector3.INF, -Vector3.INF]
 	var e: Array = plan[key]
 	var a := seed * TAU * 7.0
-	var sc := lerpf(size_from, size_to, fposmod(seed * 13.7, 1.0))
 	var c := cos(a) * sc
 	var sn := sin(a) * sc
 	var buf: PackedFloat32Array = e[0]
 	buf.append_array(PackedFloat32Array([c, 0.0, sn, x, 0.0, sc, 0.0, y, -sn, 0.0, c, z,
-			seed, (fposmod(seed * 31.3, 1.0) - 0.5) * 0.3, (fposmod(seed * 57.1, 1.0) - 0.5) * 0.06, 0.0]))
+			seed, (fposmod(seed * 31.3, 1.0) - 0.5) * 0.3, (fposmod(seed * 57.1, 1.0) - 0.5) * 0.06, layer]))
 	e[0] = buf
 	var p := Vector3(x, y, z)
 	e[1] = (e[1] as Vector3).min(p)
@@ -783,25 +813,66 @@ func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: flo
 	plant_count += 1
 
 
+## The trees' pictures, read once: by the worker that plans the plants (so the drive does not stop for it), or here.
+func _load_tree_pictures() -> void:
+	_tree_mutex.lock()
+	if not _tree_loaded:
+		_tree_loaded = true
+		var out: Array[Image] = []
+		for key: String in TREE_CARDS:
+			var img := Image.new()
+			if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
+				push_warning("hillroad: the card %s did not load" % key)
+				img = Image.create_empty(TREE_PIXELS, TREE_PIXELS, false, Image.FORMAT_RGBA8)
+			img.convert(Image.FORMAT_RGBA8)
+			if img.get_width() != TREE_PIXELS or img.get_height() != TREE_PIXELS:
+				img.resize(TREE_PIXELS, TREE_PIXELS, Image.INTERPOLATE_CUBIC)
+			img.generate_mipmaps()
+			out.append(img)
+		_tree_pictures = out
+	_tree_mutex.unlock()
+
+
 ## A card plant's material and mesh (two quads crossed at its foot), made once.
 func _card(key: String) -> ArrayMesh:
 	if _card_mesh.has(key):
 		return _card_mesh[key]
-	var img := Image.new()
-	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
-		push_warning("hillroad: the card %s did not load" % key)
-		_card_mesh[key] = null
-		return null
-	img.generate_mipmaps()
+	var tree := key == TREES_KEY
 	var mat := ShaderMaterial.new()
-	mat.shader = CARD_SHADER
-	mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
-	mat.set_shader_parameter("width", float(CARDS[key][0]))
-	mat.set_shader_parameter("height", float(CARDS[key][1]))
+	var wd := 1.0
+	var h := 1.0
+	if tree:
+		_load_tree_pictures()
+		if _tree_pictures.is_empty():
+			_card_mesh[key] = null
+			return null
+		var arr := Texture2DArray.new()
+		arr.create_from_images(_tree_pictures)
+		_tree_pictures = []
+		mat.shader = TREE_SHADER
+		mat.set_shader_parameter("cards", arr)
+		mat.set_shader_parameter("lod_near", TREE_LOD[0])
+		mat.set_shader_parameter("lod_far", TREE_LOD[1])
+		# Never thinned, and no larger for being far.
+		mat.set_shader_parameter("thin_near", 1.0e6)
+		mat.set_shader_parameter("thin_far", 2.0e6)
+		mat.set_shader_parameter("sway", 0.12)
+		mat.set_shader_parameter("foot_shade", 0.82)
+	else:
+		var img := Image.new()
+		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
+			push_warning("hillroad: the card %s did not load" % key)
+			_card_mesh[key] = null
+			return null
+		img.generate_mipmaps()
+		mat.shader = CARD_SHADER
+		mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
+		wd = float(CARDS[key][0])
+		h = float(CARDS[key][1])
+	mat.set_shader_parameter("width", wd)
+	mat.set_shader_parameter("height", h)
 	_light_material(mat)
 	_card_mats[key] = mat
-	var wd := float(CARDS[key][0])
-	var h := float(CARDS[key][1])
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var uv2s := PackedVector2Array()
@@ -857,7 +928,7 @@ func _add_cards(key: String, e: Array, ox: float, oz: float) -> void:
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	mmi.visibility_range_end = CARD_REACH
+	mmi.visibility_range_end = TREE_REACH if key == TREES_KEY else CARD_REACH
 	# Scenery outside the car that goes by: no ray check reads it (env_checks.gd OUTSIDE).
 	mmi.add_to_group("env_outside")
 	_world.add_child(mmi)
@@ -865,12 +936,14 @@ func _add_cards(key: String, e: Array, ox: float, oz: float) -> void:
 	mmi.position = Vector3(ox - _rebase_x, 0.0, oz - _rebase_z)
 	_chunks.append([mmi, ox, oz])
 	card_count += mm.instance_count
+	if key == TREES_KEY:
+		tree_count += mm.instance_count
 	triangles += mm.instance_count * 4
 
 
 func _keep(plan: Dictionary, k: int, ox: float, oz: float, cx: float, cz: float, reach: float) -> void:
-	for key: String in CARDS:
-		if plan.has(key):
+	for key: String in plan.keys():
+		if CARDS.has(key) or key == TREES_KEY:
 			_add_cards(key, plan[key], ox, oz)
 			plan.erase(key)
 	if plan.is_empty():
@@ -1055,6 +1128,7 @@ func _keep_strip(r: Array) -> void:
 
 
 func _strip_task(c0: int) -> void:
+	_load_tree_pictures()
 	var r := _plan_woods() if c0 == WOODS else _plan_strip(c0)
 	_strip_mutex.lock()
 	_strip_done = r

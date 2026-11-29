@@ -23,6 +23,15 @@ PROMPT = (
 )
 
 
+TREE_PROMPT = (
+    "A single {what}, the whole tree photographed straight from the side in soft overcast daylight, from the base "
+    "of its trunk at the very bottom edge of the picture to its topmost twig, centred, natural colours as it grows "
+    "in the hills of northern England in summer, sharp detail in the leaves and bark, sky visible through the gaps "
+    "in the crown as transparency, no ground, no grass, no shadow, no other trees, nothing behind it. Fully "
+    "transparent background."
+)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
@@ -30,12 +39,13 @@ def main():
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
     ap.add_argument("--size", default="1024x1024")
     ap.add_argument("--quality", default="high")
+    ap.add_argument("--tree", action="store_true", help="the picture is of a whole tree, not a clump of ground cover")
     ap.add_argument("--out", default=os.path.join("app", "environments", "flora", "cards", "raw"))
     args = ap.parse_args()
     key = os.environ.get("OPENAI_API_KEY", "")
     if not key:
         sys.exit("OPENAI_API_KEY is not set")
-    body = {"model": args.model, "prompt": PROMPT.format(what=args.what), "size": args.size, "n": 1,
+    body = {"model": args.model, "prompt": (TREE_PROMPT if args.tree else PROMPT).format(what=args.what), "size": args.size, "n": 1,
             "background": "transparent", "output_format": "png", "quality": args.quality}
     req = urllib.request.Request("https://api.openai.com/v1/images/generations", json.dumps(body).encode("utf-8"),
                                  {"Authorization": "Bearer " + key, "Content-Type": "application/json",

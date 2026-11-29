@@ -87,7 +87,7 @@ func run_tests() -> void:
 			t / 60.0, slowest, max_yaw, yaw_over[10], yaw_over[20], yaw_over[30], max_pitch, max_pitch_rate, max_lat, top])
 	var pl: Node = hr.get("_planter")
 	print("  plants drawn at the far end: %d in %d draws, %d triangles" % [pl.instances(), pl.draws(), pl.triangles()])
-	check("the planter draws trees (%d)" % int(pl.instances()), int(pl.instances()) > 100)
+	check("trees stand as cards (%d)" % int(hr.tree_count), int(hr.tree_count) > 1000)
 	check("no plant stands on the road (the road's line is found: %.1f m at its own point)" % float(hr.road_distance(
 			float(hr.get("_px")[400]), float(hr.get("_pz")[400]))), float(hr.road_distance(float(hr.get("_px")[400]),
 			float(hr.get("_pz")[400]))) < 0.01)
