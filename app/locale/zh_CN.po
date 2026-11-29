@@ -3820,6 +3820,9 @@ msgstr "演艺船 1927"
 msgid "Sky lift"
 msgstr "太空电梯"
 
+msgid "Snake Pass trial"
+msgstr "斯内克山口（试验）"
+
 msgid "Snowed-in cabin"
 msgstr "雪夜木屋"
 
@@ -3996,6 +3999,9 @@ msgstr "一座顺着宽阔大河漂流的水上剧场：黄昏时，杨树和堤
 
 msgid "An orbital elevator climber car ascending from an equatorial ocean tether platform through the cloud deck into black star-filled orbit, with Earth's glowing curved limb opening out beneath you."
 msgstr "从赤道海洋基座升空的轨道电梯轿厢：穿过云层进入漆黑星空轨道，脚下逐渐展开地球明亮的蓝色弧边。"
+
+msgid "A trial of the A57 Snake Pass from Glossop over the moor to Ladybower: land, road, woods, heather and weather."
+msgstr "A57 斯内克山口的试验：从格洛索普翻过荒原到莱迪鲍尔水库，有地形、道路、树林、石楠和天气。"
 
 msgid "A steep alpine timber A-frame chalet snowed in on a moonlit winter night: roaring river-stone hearth, woven Nordic rug, steaming cocoa, sleeping loft, and snow-laden spruces outside."
 msgstr "冬夜大雪封门的陡顶高山木屋：熊熊燃烧的河石壁炉、编织地毯、热气腾腾的可可、木质睡阁与窗外积雪松林。"
@@ -5168,6 +5174,12 @@ msgstr "海松石绿"
 
 msgid "Amber night"
 msgstr "琥珀夜色"
+
+msgid "East (to Ladybower)"
+msgstr "向东（去莱迪鲍尔水库）"
+
+msgid "West (to Glossop)"
+msgstr "向西（去格洛索普）"
 
 msgid "Alpine blizzard"
 msgstr "高山暴雪"

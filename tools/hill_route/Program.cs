@@ -10,7 +10,7 @@ using OsmSharp.Streams;
 // colour, the land's cover from the map (woods, heath, meadow, rock, scrub, built ground), and the lakes. A trial for judging comfort on a steep, twisting road: Kirkstone Pass, from Ambleside
 // up Kirkstone Road to the top, then the A592 down to Ullswater.
 //
-//   dotnet run --project tools/hill_route -c Release -- <data folder> <output file>
+//   dotnet run --project tools/hill_route -c Release -- <data folder> <output file> [kirkstone | snake]
 //
 // The data folder holds (read only, none of it is in this repository):
 //   great-britain-260322.osm.pbf        OpenStreetMap, Great Britain extract (ODbL 1.0)
@@ -23,15 +23,32 @@ using OsmSharp.Streams;
 
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("usage: hill_route <data folder> <output file>");
+    Console.Error.WriteLine("usage: hill_route <data folder> <output file> [kirkstone | snake]");
     return 2;
 }
-string dataDir = args[0], outPath = args[1];
+string dataDir = args[0], outPath = args[1], routeName = args.Length > 2 ? args[2] : "kirkstone";
 
-// The road: start, the top of the pass, the lake's head (places from memory; each snaps to the nearest road).
-(double Lat, double Lon)[] via = [(54.4338, -2.9612), (54.4645, -2.9258), (54.5442, -2.9493)];
-// Nodes are kept over a box wide enough for the whole of the lakes the land reaches (Ullswater, Windermere).
-const double MinLat = 54.24, MaxLat = 54.68, MinLon = -3.10, MaxLon = -2.74;
+// The road goes the shortest way through a route's places (written from memory; each snaps to the nearest road, and
+// the roads' names along the way are printed to check). Nodes are kept over a box wide enough for the whole of the
+// lakes the land reaches.
+(double Lat, double Lon)[] via;
+double MinLat, MaxLat, MinLon, MaxLon;
+switch (routeName)
+{
+    case "kirkstone":
+        // Ambleside, the top of Kirkstone Pass, the head of Ullswater (Ullswater and Windermere whole).
+        via = [(54.4338, -2.9612), (54.4645, -2.9258), (54.5442, -2.9493)];
+        (MinLat, MaxLat, MinLon, MaxLon) = (54.24, 54.68, -3.10, -2.74);
+        break;
+    case "snake":
+        // The A57 Snake Pass: Glossop, the summit, the Ashopton viaduct on Ladybower (the Derwent reservoirs whole).
+        via = [(53.4437, -1.9488), (53.4330, -1.8694), (53.3745, -1.7045)];
+        (MinLat, MaxLat, MinLon, MaxLon) = (53.27, 53.56, -2.08, -1.58);
+        break;
+    default:
+        Console.Error.WriteLine("no such route: " + routeName);
+        return 2;
+}
 const double Step = 5.0;          // the road's line
 const double Fine = 10.0;         // the land near the road
 const int TileCells = 30;         // a near tile: 30 x 30 fine cells, 5 x 5 far cells

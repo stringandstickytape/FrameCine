@@ -25,6 +25,7 @@ extends "res://scripts/env/systems/env_system.gd"
 ## day_level(). Signals: journey.speed, journey.progress. Also car_pose(), car_rates(), current_km(), road_length().
 
 const EnvChecks := preload("res://scripts/env/env_checks.gd")
+const ProcCache := preload("res://scripts/env/proc_cache.gd")
 const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
@@ -32,7 +33,24 @@ const CARD_SHADER := preload("res://shaders/env_hillroad_card.gdshader")
 const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
 const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 
-const ROUTES := {"kirkstone": "res://environments/routes/kirkstone.hill"}
+const ROUTES := {"kirkstone": "res://environments/routes/kirkstone.hill", "snake": "res://environments/routes/snake.hill"}
+## What differs by route (anything not given is Kirkstone's, the constants below): the height dry-stone walls stop
+## at, and what grows. Snake Pass is peat moor: heather and moor grass, little bracken, conifer plantations in the
+## valleys either side.
+const PROFILES := {
+	"snake": {
+		"wall_below": 300.0,
+		# Past the junction in Glossop the line begins at (a right-angle turn).
+		"from": 150.0,
+		"fell": [["heather_drift", 0.42], ["grass_drift", 0.3], ["rushes", 0.12], ["bracken_c", 0.08], ["bracken_b", 0.05],
+				["gorse", 0.03]],
+		"pasture": [["grass_drift", 0.4], ["rushes", 0.2], ["bracken", 0.12], ["thistle", 0.1], ["nettle", 0.08],
+				["dock", 0.05], ["bramble", 0.05]],
+		"trees_high": [["scots_pine", 0.7], ["birch_a", 0.15], ["birch_b", 0.1], ["hawthorn", 0.05]],
+		"trees_low": [["scots_pine", 0.3], ["oak_b", 0.2], ["birch_a", 0.15], ["sycamore", 0.15], ["ash", 0.1], ["alder", 0.1]],
+		"fell_above": 260.0,
+	},
+}
 const MPH := 0.44704
 const ROAD_HALF := 2.75
 ## The car keeps left: its middle this far left of the road's.
@@ -110,6 +128,17 @@ var _mat_road: ShaderMaterial
 var _mat_water: ShaderMaterial
 var _mat_wall: ShaderMaterial
 var _planter: Planter
+# The route's profile (PROFILES), Kirkstone's unless the route gives its own.
+var _wall_below := WALL_BELOW
+var _fell: Array = FELL
+var _pasture: Array = PASTURE
+var _verge: Array = VERGE
+var _trees_low: Array = TREES_LOW
+var _trees_high: Array = TREES_HIGH
+var _trees_roadside: Array = TREES_ROADSIDE
+var _fell_above := 250.0
+# Where the drive begins and turns round at the low end, metres along the line.
+var _from := END_MARGIN
 ## Every material of this system that takes the light (shaders/env_hillroad_light.gdshaderinc).
 var _lit: Array[ShaderMaterial] = []
 var _look := {}
@@ -138,6 +167,11 @@ var _card_mats := {}
 var _card_mesh := {}
 var card_count := 0
 var _strip_queue: Array = []
+# The land's corner and size, for its colour's coordinates (read once from the file's head).
+var _uv_from := Vector2.ZERO
+var _uv_span := Vector2.ZERO
+## In the queue of stretches to plant: the woods (one piece of work for the whole route).
+const WOODS := -1
 var _strip_task_id := -1
 var _strip_done: Array = []
 var _strip_mutex := Mutex.new()
@@ -184,9 +218,9 @@ static func spec() -> Dictionary:
 	return {
 		"kind": "journey",
 		"moves_viewer": false,
-		"description": "A hill road in world space, the car travelling along it: Kirkstone Pass from Ambleside to "
-				+ "Ullswater, the bare land, road and lakes from open data. A trial for judging comfort on a steep, "
-				+ "twisting road.",
+		"description": "A hill road in world space, the car travelling along it (Kirkstone Pass from Ambleside to "
+				+ "Ullswater; the A57 Snake Pass from Glossop to Ladybower): the land, road, walls and lakes from open "
+				+ "data, woods where the map has them, thick ground cover as cards, time of day and weather.",
 		"params": {
 			"route": {"type": "enum", "values": ROUTES.keys(), "default": "kirkstone", "description": "which bundled route"},
 			"direction": {"type": "enum", "values": ["north", "south"], "default": "north", "live": true,
@@ -227,12 +261,23 @@ func setup() -> void:
 	_world = Node3D.new()
 	_world.name = "HillWorld"
 	_root.add_child(_world)
-	var path := str(ROUTES.get(str(params.get("route", "kirkstone")), ROUTES["kirkstone"]))
+	var route := str(params.get("route", "kirkstone"))
+	var path := str(ROUTES.get(route, ROUTES["kirkstone"]))
+	var prof: Dictionary = PROFILES.get(route, {})
+	_wall_below = float(prof.get("wall_below", WALL_BELOW))
+	_fell = prof.get("fell", FELL)
+	_pasture = prof.get("pasture", PASTURE)
+	_verge = prof.get("verge", VERGE)
+	_trees_low = prof.get("trees_low", TREES_LOW)
+	_trees_high = prof.get("trees_high", TREES_HIGH)
+	_trees_roadside = prof.get("trees_roadside", TREES_ROADSIDE)
+	_fell_above = float(prof.get("fell_above", 250.0))
+	_from = float(prof.get("from", END_MARGIN))
 	if not _load(path):
 		push_warning("hillroad: %s did not load" % path)
 		return
 	_dir = -1.0 if str(params.get("direction", "north")) == "south" else 1.0
-	_s = END_MARGIN if _dir > 0.0 else _length - END_MARGIN
+	_s = _from if _dir > 0.0 else _length - END_MARGIN
 	_rng.seed = 19590101
 	_step_weather(0.0)
 	_update_car(0.0)
@@ -251,11 +296,15 @@ func _param_changed(param: String, _value: Variant) -> void:
 
 func act(action: String, args: Dictionary) -> void:
 	if action == "jump_km" and _n > 0:
-		_s = clampf(float(args.get("km", 0.0)) * 1000.0, END_MARGIN, _length - END_MARGIN)
+		_s = clampf(float(args.get("km", 0.0)) * 1000.0, _from, _length - END_MARGIN)
 		_body_reset = true
 		# The stretches still to plant, nearest the new place first.
 		var here := int(_s / _step)
+		var woods := _strip_queue.has(WOODS)
+		_strip_queue.erase(WOODS)
 		_strip_queue.sort_custom(func(x: int, y: int) -> bool: return absi(x - here) < absi(y - here))
+		if woods:
+			_strip_queue.insert(mini(1, _strip_queue.size()), WOODS)
 		_update_car(0.0)
 		_place()
 
@@ -320,9 +369,13 @@ func _load(path: String) -> bool:
 func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	var cw := int(_head["colour_w"])
 	var ch := int(_head["colour_h"])
-	var img := Image.create_from_data(cw, ch, false, Image.FORMAT_RGB8,
-			_deepen(raw.slice(int(off["colour"]), int(off["colour"]) + cw * ch * 3)))
-	img.generate_mipmaps()
+	# Drawn a texel at a time: kept between runs (the file's own length and the road's tell one route from another).
+	var img: Image = ProcCache.image("hillroad.gd:land:%s:%d:%d" % [str(params.get("route", "kirkstone")), raw.size(), _n],
+			func() -> Image:
+				var im := Image.create_from_data(cw, ch, false, Image.FORMAT_RGB8,
+						_deepen(raw.slice(int(off["colour"]), int(off["colour"]) + cw * ch * 3)))
+				im.generate_mipmaps()
+				return im)
 	var tex := ImageTexture.create_from_image(img)
 	_mat_land = ShaderMaterial.new()
 	_mat_land.shader = LAND_SHADER
@@ -372,8 +425,10 @@ func _add(mesh: ArrayMesh, ox: float, oz: float, name: String) -> void:
 
 
 func _uv(x: float, z: float) -> Vector2:
-	return Vector2((x - float(_head["x0"])) / (float(_head["far_w"]) * float(_head["far_cell"])),
-			(z - float(_head["z0"])) / (float(_head["far_h"]) * float(_head["far_cell"])))
+	if _uv_span == Vector2.ZERO:
+		_uv_from = Vector2(float(_head["x0"]), float(_head["z0"]))
+		_uv_span = Vector2(float(_head["far_w"]), float(_head["far_h"])) * float(_head["far_cell"])
+	return Vector2((x - _uv_from.x) / _uv_span.x, (z - _uv_from.y) / _uv_span.y)
 
 
 ## A square grid of heights as a mesh: `h` holds (nx + 1) rows of (nz + 1)... row-major, `stride` values a row,
@@ -385,6 +440,9 @@ func _grid(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: int, nx: 
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var w := nx + 1
+	_uv(0.0, 0.0)
+	var uv0 := _uv_from
+	var uvk := Vector2(1.0 / _uv_span.x, 1.0 / _uv_span.y)
 	verts.resize(w * (nz + 1))
 	norms.resize(w * (nz + 1))
 	uvs.resize(w * (nz + 1))
@@ -400,7 +458,7 @@ func _grid(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: int, nx: 
 			var k := j * w + i
 			verts[k] = Vector3(i * cell, y, j * cell)
 			norms[k] = Vector3(hl - hr, 2.0 * cell, hu - hd).normalized()
-			uvs[k] = _uv(ox + i * cell, oz + j * cell)
+			uvs[k] = Vector2((ox + i * cell - uv0.x) * uvk.x, (oz + j * cell - uv0.y) * uvk.y)
 	for j in nz:
 		for i in nx:
 			if per_tile > 0 and skip.has(Vector2i((i0 + i) / per_tile, (j0 + j) / per_tile)):
@@ -577,7 +635,7 @@ func _add_walls(mesh: ArrayMesh, c0: int, c1: int, ox: float, oz: float, edge: P
 			uvs.append_array(PackedVector2Array([Vector2(along, 0.0), Vector2(along, 1.0), Vector2(along, 1.0),
 					Vector2(along, 1.0), Vector2(along, 1.0), Vector2(along, 0.0)]))
 	for k in c1 - c0:
-		if _py[c0 + k] > WALL_BELOW or _py[c0 + k + 1] > WALL_BELOW:
+		if _py[c0 + k] > _wall_below or _py[c0 + k + 1] > _wall_below:
 			continue
 		for sd in 2:
 			for f in 3:
@@ -800,6 +858,8 @@ func _add_cards(key: String, e: Array, ox: float, oz: float) -> void:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	mmi.visibility_range_end = CARD_REACH
+	# Scenery outside the car that goes by: no ray check reads it (env_checks.gd OUTSIDE).
+	mmi.add_to_group("env_outside")
 	_world.add_child(mmi)
 	# Put where it stands now: a stretch planted later comes after the land's origin has moved.
 	mmi.position = Vector3(ox - _rebase_x, 0.0, oz - _rebase_z)
@@ -844,20 +904,26 @@ func _build_plants() -> void:
 	_planter.impostor_only = true
 	_planter.setup("medium")
 	var keys: Array = []
-	for table: Array in [TREES_LOW, TREES_HIGH, TREES_ROADSIDE, VERGE, FELL, PASTURE]:
+	for table: Array in [_trees_low, _trees_high, _trees_roadside, _verge, _fell, _pasture]:
 		for e: Array in table:
 			if FloraLibrary.has(str(e[0])) and not keys.has(str(e[0])):
 				keys.append(str(e[0]))
 	_planter.preload_plants(keys)
 	# By the road (the verge, the bank beyond the wall, the ground out to FIELD_TO, a tree here and there): planned
 	# a stretch at a time on a worker thread, nearest the car first; the stretch the car stands on, now.
+	# Nothing is planned while the room is built (the viewer waits for that): the stretch the car stands on is the
+	# first the worker does, the woods the second.
 	var first := int(_s / _step) / STRIP_CHUNK * STRIP_CHUNK
-	_keep_strip(_plan_strip(first))
 	for c0 in range(0, _n - 1, STRIP_CHUNK):
-		if c0 != first:
-			_strip_queue.append(c0)
+		_strip_queue.append(c0)
 	_strip_queue.sort_custom(func(x: int, y: int) -> bool: return absi(x - first) < absi(y - first))
-	# The map's woods within WOOD_FROM_ROAD of the road, and a tree here and there in the fields: 300 m tiles.
+	_strip_queue.insert(1, WOODS)
+
+
+## The map's woods within WOOD_FROM_ROAD of the road, and a tree here and there in the fields, in 300 m tiles:
+## [WOODS, [[plan, ox, oz], ...], the tile's side]. Reads only what setup made, so it may run on a worker thread.
+func _plan_woods() -> Array:
+	var out: Array = []
 	var tile := 300.0
 	var tiles := {}
 	var span := int(ceilf(WOOD_FROM_ROAD / tile))
@@ -887,9 +953,11 @@ func _build_plants() -> void:
 				var y := ground(x, z)
 				if not wood and y > 300.0:
 					continue
-				_put(plan, _pick(TREES_HIGH if y > 220.0 else TREES_LOW, _rand(gx, gz, 203)), x - ox, y - 0.2, z - oz,
+				_put(plan, _pick(_trees_high if y > 220.0 else _trees_low, _rand(gx, gz, 203)), x - ox, y - 0.2, z - oz,
 						_rand(gx, gz, 204), 0.75, 1.2)
-		_keep(plan, 20000 + _plant_chunks.size(), ox, oz, ox + tile * 0.5, oz + tile * 0.5, TREE_REACH)
+		if not plan.is_empty():
+			out.append([plan, ox, oz])
+	return [WOODS, out, tile]
 
 
 ## One stretch of road's plants (the points c0 to c0 + STRIP_CHUNK): [c0, low plants' plan, trees' plan]. Reads
@@ -908,7 +976,7 @@ func _plan_strip(c0: int) -> Array:
 		var alt := float(_py[i])
 		for side in 2:
 			var sd := -1.0 if side == 0 else 1.0
-			var walled := alt <= WALL_BELOW
+			var walled := alt <= _wall_below
 			# The verge between the paving and the wall (or the open fell's edge).
 			for n in 5:
 				if _rand(i, side, 1 + n * 200) > 0.9:
@@ -918,7 +986,7 @@ func _plan_strip(c0: int) -> Array:
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
 				if road_distance(x, z, i, 14) > 5.0:
-					_put(low, _pick(VERGE, _rand(i, side, 4 + n * 200)), x - ox, _verge_y(i, sd, o), z - oz,
+					_put(low, _pick(_verge, _rand(i, side, 4 + n * 200)), x - ox, _verge_y(i, sd, o), z - oz,
 							_rand(i, side, 5 + n * 200), 0.6, 1.0)
 			# Beyond the wall, on the verge's bank: thick.
 			for n in 16:
@@ -930,7 +998,7 @@ func _plan_strip(c0: int) -> Array:
 				var z := _pz[i] + right.z * sd * o + right.x * along
 				if road_distance(x, z, i, 14) < 9.0:
 					continue
-				var table: Array = FELL if (alt > 230.0 or cover_at(x, z) == HEATH) else PASTURE
+				var table: Array = _fell if (alt > 230.0 or cover_at(x, z) == HEATH) else _pasture
 				_put(low, _pick(table, _rand(i, side, 6300 + n)), x - ox, _verge_y(i, sd, o), z - oz, _rand(i, side, 6400 + n))
 			# A tree by the road, more of them through a wood.
 			var o_tree := lerpf(5.6, 8.6, _rand(i, side, 50))
@@ -938,7 +1006,7 @@ func _plan_strip(c0: int) -> Array:
 			var tz := _pz[i] + right.z * sd * o_tree
 			var chance := 0.3 if cover_at(tx, tz) == WOOD else (0.035 if alt < 300.0 else 0.0)
 			if _rand(i, side, 51) < chance and road_distance(tx, tz, i, 14) > 10.0:
-				_put(trees, _pick(TREES_ROADSIDE if alt > 200.0 else TREES_LOW, _rand(i, side, 52)), tx - ox,
+				_put(trees, _pick(_trees_roadside if alt > 200.0 else _trees_low, _rand(i, side, 52)), tx - ox,
 						_verge_y(i, sd, o_tree) - 0.15, tz - oz, _rand(i, side, 53), 0.7, 1.05)
 			# The ground from the bank to FIELD_TO with no gap, thickest near the road: bracken, moor grass,
 			# rushes and heather on the fell; tufts, rushes and weeds in pasture. Out to 16 m the road's own strip
@@ -955,7 +1023,7 @@ func _plan_strip(c0: int) -> Array:
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
 				var cov := cover_at(x, z)
-				var fell := cov == HEATH or cov == SCRUB or (cov == 0 and alt > 250.0)
+				var fell := cov == HEATH or cov == SCRUB or (cov == 0 and alt > _fell_above)
 				if cov == WOOD or cov == BUILT or cov == ROCK or _rand(i, side, 3000 + n) > (0.6 if fell else 0.3):
 					continue
 				# No nearer any stretch of the road than it is to its own (a bend's other leg).
@@ -966,13 +1034,20 @@ func _plan_strip(c0: int) -> Array:
 					y = maxf(y, _verge_y(i, sd, o))
 				# Further out the plants are fewer and each stands for more: larger.
 				var big := 1.0 + o / 260.0
-				_put(low, _pick(FELL if fell else PASTURE, _rand(i, side, 4000 + n)), x - ox, y - 0.05, z - oz,
+				_put(low, _pick(_fell if fell else _pasture, _rand(i, side, 4000 + n)), x - ox, y - 0.05, z - oz,
 						_rand(i, side, 5000 + n), 0.8 * big, 1.2 * big)
 	return [c0, low, trees]
 
 
 func _keep_strip(r: Array) -> void:
 	var c0 := int(r[0])
+	if c0 == WOODS:
+		var tile := float(r[2])
+		var k := 20000
+		for w: Array in r[1]:
+			_keep(w[0], k, float(w[1]), float(w[2]), float(w[1]) + tile * 0.5, float(w[2]) + tile * 0.5, TREE_REACH)
+			k += 1
+		return
 	var mid := mini(c0 + STRIP_CHUNK / 2, _n - 1)
 	_keep(r[1], c0 / STRIP_CHUNK, _px[c0], _pz[c0], _px[mid], _pz[mid], LOW_REACH)
 	_keep(r[2], 10000 + c0 / STRIP_CHUNK, _px[c0], _pz[c0], _px[mid], _pz[mid], TREE_REACH)
@@ -980,7 +1055,7 @@ func _keep_strip(r: Array) -> void:
 
 
 func _strip_task(c0: int) -> void:
-	var r := _plan_strip(c0)
+	var r := _plan_woods() if c0 == WOODS else _plan_strip(c0)
 	_strip_mutex.lock()
 	_strip_done = r
 	_strip_mutex.unlock()
@@ -1013,7 +1088,8 @@ func plant_all_now() -> void:
 			_keep_strip(_strip_done)
 			_strip_done = []
 	while not _strip_queue.is_empty():
-		_keep_strip(_plan_strip(int(_strip_queue.pop_front())))
+		var c0 := int(_strip_queue.pop_front())
+		_keep_strip(_plan_woods() if c0 == WOODS else _plan_strip(c0))
 
 
 ## Chunks of plants come to the planter as the car nears them and go back when it has left.
@@ -1044,13 +1120,16 @@ func tick(delta: float) -> void:
 		state = str(host.timeline.state)
 	var cruise := float(params.get("cruise_mph", 30.0)) * MPH
 	var want := 0.0 if state == "paused" else cruise * motion
-	# Slow for the tightest bend in the next few seconds.
-	var ahead := int(ceilf((_speed * 3.0 + 12.0) / _step))
+	# Slow for the bends ahead, each in time: the speed a bend allows, and what the brakes take off on the way to
+	# it (so a tight bend after a fast straight is met at its own speed, not a little over).
+	var bend := float(params.get("bend_g", 2.0))
+	var ahead := int(ceilf((_speed * _speed / (2.0 * BRAKE) + _speed * 1.0 + 12.0) / _step))
 	var i0 := clampi(int(_s / _step), 0, _n - 1)
-	var k_max := 0.0
 	for k in ahead + 1:
-		k_max = maxf(k_max, absf(_kappa[clampi(i0 + int(_dir) * k, 0, _n - 1)]))
-	want = minf(want, sqrt(float(params.get("bend_g", 2.0)) / maxf(k_max, 0.00001)))
+		var kap := absf(_kappa[clampi(i0 + int(_dir) * k, 0, _n - 1)])
+		if kap > 0.0005:
+			var room := maxf(k * _step - 8.0, 0.0)
+			want = minf(want, sqrt(bend / kap + 2.0 * BRAKE * 0.8 * room))
 	if not _started:
 		_speed = want
 		_started = true
@@ -1062,8 +1141,8 @@ func tick(delta: float) -> void:
 		_s = _length - END_MARGIN
 		_dir = -1.0
 		_body_reset = true
-	elif _s < END_MARGIN:
-		_s = END_MARGIN
+	elif _s < _from:
+		_s = _from
 		_dir = 1.0
 		_body_reset = true
 	_update_car(dt)
