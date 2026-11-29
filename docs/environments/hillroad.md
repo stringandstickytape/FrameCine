@@ -89,6 +89,10 @@ of it; it goes where the laser goes, the stick (held) makes it bigger or smaller
 **Put back** beside it returns it to the room's own place. With the UI hidden it has no bar and stays put. Where it
 was left is kept for each room (`[route_map]` in the settings). Moved in front of the film, it is drawn over it.
 
+The trigger on the map itself goes there: the car is set down at the place on the road nearest the laser (the road
+system's `jump_km`), with the UI shown or hidden. A press further from the road than a tenth of the map's width does
+nothing.
+
 A road system serves it with `outline()`, `road_length()`, `current_km()`, `going_forward()`, and, where it has them,
 `places()`, `waters()`, `ground(x, z)` and `land_box()`.
 

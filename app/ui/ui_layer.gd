@@ -964,8 +964,15 @@ func _grab_owns(hand: XRHand) -> bool:
 	var pc: Node = app.features.get("pc_windows") if app.features != null else null
 	# So does an agent's terminal window (scripts/agents/local_agents.gd).
 	var agents: Node = app.get("local_agents")
-	return (grab != null and grab.owns_laser(hand)) or (pc != null and pc.owns_laser(hand)) \
-			or (agents != null and agents.owns_laser(hand))
+	if (grab != null and grab.owns_laser(hand)) or (pc != null and pc.owns_laser(hand)) \
+			or (agents != null and agents.owns_laser(hand)):
+		return true
+	# So does a room's own window (the route map: scripts/env/systems/route_map.gd).
+	if app.is_inside_tree():
+		for s: Node in app.get_tree().get_nodes_in_group(&"room_surfaces"):
+			if s.has_method("owns_laser") and bool(s.call("owns_laser", hand)):
+				return true
+	return false
 
 
 ## Whether this hand's laser is the menu's (or Place's, seat picking's, marking's) now: object physics' grab

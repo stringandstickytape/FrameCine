@@ -18,7 +18,9 @@ extends "res://scripts/env/systems/env_system.gd"
 ## where the laser goes and turns with the hand; the stick, held, makes it bigger or smaller (left and right) and
 ## brings it nearer or further (down and up). "Put back" beside it returns it to the room's own place. With the UI
 ## hidden it has no bar and stays where it is. Where it was left is kept for each room ([route_map] in the settings).
-## It takes no typing, so it is never the selected surface. The map itself answers no ray.
+## It takes no typing, so it is never the selected surface.
+## The trigger on the map itself goes there: the car is set down at the place on the road nearest the laser (the
+## road system's `jump_km`), with the UI shown or hidden.
 
 const ProcCache := preload("res://scripts/env/proc_cache.gd")
 const MAP_SHADER := preload("res://shaders/env_route_map.gdshader")
@@ -262,11 +264,31 @@ func _update(now: bool) -> void:
 # --- The window: its bar, lasers, holding --------------------------------------------------------------------------
 
 func _live() -> bool:
-	return _root != null and is_instance_valid(_root) and _root.visible and _chrome != null and _chrome.shown
+	return _root != null and is_instance_valid(_root) and _root.visible and _chrome != null
 
 
-## For scripts/pointing/pointing.gd: what of the frame this hand's ray is on ({"part": "bar"} or {"part": "button",
-## "id"}, with "distance"), else {}.
+func owns_laser(hand: Object) -> bool:
+	return _holds.has(hand) or _aims.has(hand)
+
+
+## The place on the road nearest a point of the map (its UV), metres along; -1 when the road is not near it (further
+## than a tenth of the map's width).
+func road_near(uv: Vector2) -> float:
+	var p := _origin + Vector2(uv.x, uv.y / _aspect) * _span
+	var best := -1
+	var best_d := INF
+	for k in _points.size():
+		var d := _points[k].distance_squared_to(p)
+		if d < best_d:
+			best_d = d
+			best = k
+	if best < 0 or sqrt(best_d) > _span * 0.1:
+		return -1.0
+	return float(best) / float(_points.size() - 1) * _length
+
+
+## For scripts/pointing/pointing.gd: what this hand's ray is on ({"part": "bar"}, {"part": "button", "id"} or, on the
+## map itself, {"part": "map", "uv"}, with "distance"), else {}.
 func point_hit(hand: Object, origin: Vector3, direction: Vector3) -> Dictionary:
 	if not _live() or not (test_xr or bool(hand.call("get_is_active"))):
 		return {}
@@ -282,7 +304,9 @@ func point_hit(hand: Object, origin: Vector3, direction: Vector3) -> Dictionary:
 	var p := o + d * t
 	var part: Dictionary = _chrome.hit(Vector2(p.x, p.y))
 	if part.is_empty():
-		return {}
+		if absf(p.x) > _size.x * 0.5 or absf(p.y) > _size.y * 0.5:
+			return {}
+		part = {"part": "map", "uv": Vector2(p.x / _size.x + 0.5, 0.5 - p.y / _size.y)}
 	part = part.duplicate()
 	part["distance"] = origin.distance_to(xf * p)
 	return part
@@ -305,7 +329,7 @@ func _step_window() -> void:
 		_chrome.set_shown(shown)
 	if main == null:
 		return
-	if not _live():
+	if not _live() or not _chrome.shown:
 		_holds.clear()
 	var hands: Array = main.get("hands") if main.get("hands") != null else []
 	if not (test_xr or bool(main.get("use_xr"))):
@@ -323,7 +347,8 @@ func _step_window() -> void:
 			_aims.erase(hand)
 		else:
 			_aims[hand] = aim
-			hover = str(aim.get("id", aim.get("part", "")))
+			if str(aim.get("part", "")) != "map":
+				hover = str(aim.get("id", aim.get("part", "")))
 		var want := not aim.is_empty()
 		if want:
 			hand.call("set_laser", true, float(aim["distance"]), true)
@@ -355,6 +380,13 @@ func on_trigger(hand: Node, pressed: bool) -> bool:
 			_holds[hand] = {"distance": float(aim["distance"]), "rel": rel, "at": at}
 		"button":
 			put_back()
+		"map":
+			# There: the car set down on the road nearest the laser. Off the road, the press is still the map's.
+			var s := road_near(aim["uv"] as Vector2)
+			if s < 0.0:
+				return true
+			_road.call("act", "jump_km", {"km": s / 1000.0})
+			_readout_in = 0.0
 		_:
 			return false
 	if hand.has_method("pulse"):

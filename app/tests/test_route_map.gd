@@ -34,9 +34,21 @@ func _window(id: String, rm: Node, win: Node3D, size: Vector2) -> void:
 	var hit: Dictionary = rm.call("point_hit", hand, hand.get_ray_origin(), hand.get_ray_direction())
 	check("%s: a ray at the bar is on the bar (%s)" % [id, hit], str(hit.get("part", "")) == "bar"
 			and absf(float(hit.get("distance", 0.0)) - eye.distance_to(bar_mid)) < 0.01)
-	hand.look_at_from_position(eye, win.global_transform * Vector3.ZERO, Vector3.UP)
-	check("%s: the map itself answers no ray" % id,
-			(rm.call("point_hit", hand, hand.get_ray_origin(), hand.get_ray_direction()) as Dictionary).is_empty())
+	# The trigger on the map goes there: at the place where the road is three quarters done.
+	var road: Node = rm.get("_road")
+	var line: PackedVector2Array = rm.get("_points")
+	var want: Vector2 = rm.call("_to_uv", line[int(line.size() * 0.75)])
+	hand.look_at_from_position(eye, win.global_transform * Vector3((want.x - 0.5) * size.x, (0.5 - want.y) * size.y, 0.0), Vector3.UP)
+	var on_map: Dictionary = rm.call("point_hit", hand, hand.get_ray_origin(), hand.get_ray_direction())
+	check("%s: a ray at the map is on the map (%s)" % [id, on_map], str(on_map.get("part", "")) == "map"
+			and (on_map.get("uv", Vector2.ZERO) as Vector2).distance_to(want) < 0.02)
+	rm.get("_aims")[hand] = on_map
+	var total := float(road.call("road_length")) / 1000.0
+	var used := bool(rm.call("on_trigger", hand, true))
+	var km := float(road.call("current_km"))
+	check("%s: the trigger on the map goes there (%.1f of %.1f km)" % [id, km, total], used and absf(km / total - 0.75) < 0.06)
+	rm.call("on_trigger", hand, false)
+	rm.get("_aims").erase(hand)
 	hand.look_at_from_position(eye, bar_mid, Vector3.UP)
 	rm.get("_aims")[hand] = hit
 	var home := win.global_transform
@@ -51,6 +63,7 @@ func _window(id: String, rm: Node, win: Node3D, size: Vector2) -> void:
 	check("%s: the trigger up lets go" % id, bool(rm.call("on_trigger", hand, false)) and not bool(rm.call("holding", hand))
 			and not bool(rm.call("on_stick", hand, Vector2(1.0, 0.0), 0.5)))
 	frame.call("set_shown", false)
+	hand.look_at_from_position(eye, bar_mid, Vector3.UP)
 	check("%s: with the UI hidden there is no bar to take" % id,
 			(rm.call("point_hit", hand, hand.get_ray_origin(), hand.get_ray_direction()) as Dictionary).is_empty())
 	frame.call("set_shown", true)
