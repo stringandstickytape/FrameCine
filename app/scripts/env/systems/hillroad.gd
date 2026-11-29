@@ -1,21 +1,21 @@
 extends "res://scripts/env/systems/env_system.gd"
 
-## A hill road in world space, the car travelling along it: a trial for judging comfort on a steep, twisting road
-## before anything else is built for one (2026-11-29). Kirkstone Pass: Ambleside up Kirkstone Road to the top, then
-## the A592 down to Ullswater. The route is one baked file (tools/hill_route): the road's line every 5 m, the land
-## at two grains (10 m near the road, 60 m beyond), the land's colour and the lakes.
+## A real road over real land, the car travelling along it (docs/environments/hillroad.md): seven routes, each one
+## baked file (tools/hill_route): the road's line every 5 m, the land at two grains (10 m near the road, 60 m
+## beyond), the land's colour and cover, the lakes, the places along the way and the map's buildings by the road.
+## What differs from road to road is in hillroad_profiles.gd.
 ##
-## What is here: the land to 11 km, a 5.5 m road with its verges, dry-stone walls beside it below the open fell,
-## the lakes as flat water, the car on the left of the road; plants of the flora library (docs/environments/flora.md)
-## drawn by the roadway's planter: trees in the map's woods and here and there by the road and in the fields,
-## bracken, rough grass, gorse and bramble near the road, grasses and flowers on the verge. The land's colour is
-## the baked one, deepened by the map's land cover (woods dark, fell brown-green, meadow green, rock grey).
+## What is here: the land to 6 km either side, the road with its verges, dry-stone walls where the profile has them,
+## lakes and a sea as flat water, a causeway where the road crosses water, the map's buildings as houses (and a
+## garden's ruins), the car on the left of the road. Everything that grows is a card: one picture on two crossed
+## quads that become one quad facing the eye with distance; ground cover on the verge, the bank and the open ground
+## to 340 m, trees by the road, in the fields and in the map's woods. A stretch of road is planted as the car nears
+## it and let go behind it, on a worker thread.
 ## Time of day and weather as roadway.gd has them (the same settings: morning to night or with the film; clear,
 ## overcast, fog, rain, storm or mixed along the road): the sky, the sun and the sky's light on everything here, the
 ## air's haze, wet ground and tarmac, the car's dipped beams after dark and in murk, rain and wipers through the
-## room's weather system and the cabin kit, a storm's sheet lightning and thunder. Season: the trees' leaves (the
-## flora library) and a cast on the ground cover.
-## What is not: buildings, traffic, signs.
+## room's weather system and the cabin kit, a storm's sheet lightning and thunder. Season: a cast on the cards.
+## What is not: traffic, signs.
 ##
 ## The viewer's seat stays at the room's origin; the land moves and turns under the car (as roadway.gd). The car
 ## slows for bends (never more than `bend_g` across), its body follows the road's heading with a damped spring, and
@@ -23,6 +23,7 @@ extends "res://scripts/env/systems/env_system.gd"
 ##
 ## For the cabin kit (it asks for the system "motorway"): speed_mph(), rain_level(), wet_level(), wiper_phase(),
 ## day_level(). Signals: journey.speed, journey.progress. Also car_pose(), car_rates(), current_km(), road_length().
+## For the route map (route_map.gd): outline(), places(), waters(), ground(), land_box(), going_forward().
 
 const EnvChecks := preload("res://scripts/env/env_checks.gd")
 const ProcCache := preload("res://scripts/env/proc_cache.gd")
@@ -298,9 +299,10 @@ static func spec() -> Dictionary:
 	return {
 		"kind": "journey",
 		"moves_viewer": false,
-		"description": "A hill road in world space, the car travelling along it (Kirkstone Pass from Ambleside to "
-				+ "Ullswater; the A57 Snake Pass from Glossop to Ladybower): the land, road, walls and lakes from open "
-				+ "data, woods where the map has them, thick ground cover as cards, time of day and weather.",
+		"description": "A real road over real land, the car travelling along it (seven bundled routes: Kirkstone "
+				+ "Pass, Snake Pass, the Fosse Way as a garden, the Exmoor coast, the North York Moors, Llanberis Pass, "
+				+ "the New Forest): the land, road, walls, lakes and sea from open data, the map's buildings as houses, "
+				+ "woods where the map has them, plants and trees as picture cards, time of day and weather.",
 		"params": {
 			"route": {"type": "enum", "values": ROUTES, "default": "kirkstone", "description": "which bundled route"},
 			"direction": {"type": "enum", "values": ["north", "south"], "default": "north", "live": true,

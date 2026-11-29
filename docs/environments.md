@@ -45,6 +45,7 @@ reads in one go). A text that says "below" or "above" of a section that is not i
 | The motion system | `docs/environments/motion.md` |
 | The passing system (scenery that goes by; a journey as long as the film) | `docs/environments/passing.md` |
 | The roadway system (the motorway rebuilt as true geometry in world space, streamed in chunks) | `docs/environments/roadway.md` |
+| The hill road system (seven real roads over real land, everything that grows a card) and the route map | `docs/environments/hillroad.md` |
 | Atmosphere and weather | `docs/environments/atmosphere.md` |
 | The audio buses, sound beds, acoustics, music | `docs/environments/sound.md` |
 | Ambient life | `docs/environments/life.md` |
@@ -196,6 +197,8 @@ system's node by either name. Tested in `test_env_kit.gd` (two kits in one room)
 | `seats` | seats | seat models outside the builders (folding chairs, plush tip-up seats, multiplex seats and a broken one, pews, club chairs, director's chairs, a bench seat, cushions, hides, a bean bag), drawn in the builders' seat slots, in rows of its own, or as broken seats over a builder's own | built |
 | `motion` | motion | slow moves of the room's things (a curtain's sway, an organ rising, a painting sliding up, a festoon rising in swags, Earth turning), held to the comfort limits. Never the viewer | built |
 | `roadway` | journey | the motorway rebuilt as a real road in world space: the route built in chunks on worker threads (2.5 km ahead, three levels of detail), lanes, slip roads, bridges, gantries, earthworks and fields, traffic agents, one lighting model; the world moves past the car (`docs/environments/roadway.md`) | building |
+| `hillroad` | journey | a real road over real land from one baked file a route (seven routes: two passes in the Lakes and the Peak, a garden on the Fosse Way's line, a coast, a heather moor, a mountain pass, a forest): land, road, walls, lakes and a sea, the map's buildings as houses, plants and trees as picture cards planted as the car nears and let go behind it, time of day, weather and season (`docs/environments/hillroad.md`) | built |
+| `route_map` | screen | a small lit map of the road in the cabin: relief, lakes, the road driven and ahead, the car's place, the places along the way; for `hillroad` and `roadway` (`docs/environments/hillroad.md`) | built |
 
 ## Bindings and film signals
 

@@ -34,6 +34,7 @@ Part of the environments engine: [`docs/environments.md`](../environments.md) ha
    | System | Draw calls | Triangles | Live lights | Texture memory | Why |
    |---|---|---|---|---|---|
    | `roadway` | 350 | 900 000 | 3 | 128 MB | the lights are directional, unshadowed and reach only the plants and the traffic (a sun and two sky fills: their shaders are lit by the engine); a landscape to 2.5 km round a car at 70 mph: the road's chunks, about forty plants at their levels of detail and the traffic fleet, pooled so each plant and model costs a few draws; the flora's textures and the sign atlas are most of the memory (`docs/environments/roadway.md`, "Cost") |
+   | `hillroad` | 1800 | 6 000 000 | 0 | 260 MB | the whole of a piece of land up to 28 by 34 km as plain grids, the road's stretches within about 1.2 km planted with cards (a draw for each kind in each 400 m stretch) and the whole road's woods and houses; a frame draws a small part of it (cards are one quad each beyond 40 m and thin to a fifth by 380 m). Texture memory is the cards' pictures: the owner's rule is not to trade their quality for memory on this headset |
 
 3. **Clear sight line:** from every seat's eyes (1.2 m over its floor point) to nine points of the default screen
    (its corners, edges and centre, 5 % in), nothing static is hit: the room's meshes and seats as physics shapes, ray
