@@ -2166,6 +2166,17 @@ func current_km() -> float:
 	return _s / 1000.0
 
 
+## The land there is, as a box of (x east, z south) metres.
+func land_box() -> Rect2:
+	return Rect2(float(_head["x0"]), float(_head["z0"]), float(_head["far_w"]) * float(_head["far_cell"]),
+			float(_head["far_h"]) * float(_head["far_cell"]))
+
+
+## Whether the car is driving the line the way it was drawn (the direction "north"), or back along it.
+func going_forward() -> bool:
+	return _dir >= 0.0
+
+
 ## The places along the way, in order: [name, kind (city, town, village, hamlet, peak, saddle), metres along,
 ## metres to the side, x, z] each (tools/hill_route). [] for a file baked before places were kept.
 func places() -> Array:

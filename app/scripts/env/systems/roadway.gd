@@ -1122,6 +1122,35 @@ func junctions() -> Dictionary:
 	return _route.junctions
 
 
+## For the route map (scripts/env/systems/route_map.gd): the road's line (x east, z south, metres), its length,
+## which way the car is going, and the places along it: London and Leeds at its ends, the service areas between.
+func outline(most := 3000) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var every := maxi(_route.nf / maxi(most, 2), 1)
+	for i in range(0, _route.nf, every):
+		out.append(Vector2(_route.fx[i], _route.fz[i]))
+	if _route.nf > 0:
+		out.append(Vector2(_route.fx[_route.nf - 1], _route.fz[_route.nf - 1]))
+	return out
+
+
+func road_length() -> float:
+	return _route.length
+
+
+func going_forward() -> bool:
+	return _dir >= 0.0
+
+
+func places() -> Array:
+	var out: Array = [["London", "city", 0.0, 0.0], ["Leeds", "city", _route.length, 0.0]]
+	for sv: Dictionary in _route.services:
+		var nm := str(sv.get("name", "")).trim_suffix(" Services")
+		if nm != "":
+			out.append([nm, "village", float(sv.get("s", 0.0)), 0.0])
+	return out
+
+
 ## The signs of a direction, by chainage: [{s, key, w, h, gantry, kind}].
 func sign_schedule(direction: String) -> Array:
 	return _route.signs["southbound" if direction == "southbound" else "northbound"]

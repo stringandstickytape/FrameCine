@@ -5692,6 +5692,11 @@ msgstr ""
 
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
 #: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
+msgid "Route map"
+msgstr ""
+
+#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
 msgid "Cabin"
 msgstr ""
 
@@ -6107,6 +6112,11 @@ msgstr ""
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
 #: environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
 msgid "How much the car tilts with the slope: at zero the cabin stays level."
+msgstr ""
+
+#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
+msgid "A small map of the road in the cabin, with the car's place on it."
 msgstr ""
 
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json

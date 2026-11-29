@@ -4180,6 +4180,9 @@ msgstr "过弯速度"
 msgid "Follow the hill"
 msgstr "随坡倾斜"
 
+msgid "Route map"
+msgstr "路线图"
+
 msgid "Cabin"
 msgstr "车厢"
 
@@ -4487,6 +4490,9 @@ msgstr "过弯的速度：数值越低越慢、越平缓。"
 
 msgid "How much the car tilts with the slope: at zero the cabin stays level."
 msgstr "车身随坡度倾斜的程度：为零时车厢保持水平。"
+
+msgid "A small map of the road in the cabin, with the car's place on it."
+msgstr "车厢里的一张小地图，显示这条路和汽车所在的位置。"
 
 msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
 msgstr "你乘坐的车：2004 年的豪华旅行车，或座椅更新式的现代轿车。"

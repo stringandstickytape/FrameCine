@@ -36,6 +36,7 @@ const SYSTEMS := {
 	"passing": "res://scripts/env/systems/passing.gd",
 	"roadway": "res://scripts/env/systems/roadway.gd",
 	"hillroad": "res://scripts/env/systems/hillroad.gd",
+	"route_map": "res://scripts/env/systems/route_map.gd",
 	"sound_bed": "res://scripts/env/systems/sound_bed.gd",
 	"acoustics": "res://scripts/env/systems/acoustics.gd",
 	"music": "res://scripts/env/systems/music.gd",
