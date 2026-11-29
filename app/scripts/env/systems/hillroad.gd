@@ -10,7 +10,12 @@ extends "res://scripts/env/systems/env_system.gd"
 ## drawn by the roadway's planter: trees in the map's woods and here and there by the road and in the fields,
 ## bracken, rough grass, gorse and bramble near the road, grasses and flowers on the verge. The land's colour is
 ## the baked one, deepened by the map's land cover (woods dark, fell brown-green, meadow green, rock grey).
-## What is not: buildings, traffic, signs, weather, times of day.
+## Time of day and weather as roadway.gd has them (the same settings: morning to night or with the film; clear,
+## overcast, fog, rain, storm or mixed along the road): the sky, the sun and the sky's light on everything here, the
+## air's haze, wet ground and tarmac, the car's dipped beams after dark and in murk, rain and wipers through the
+## room's weather system and the cabin kit, a storm's sheet lightning and thunder. Season: the trees' leaves (the
+## flora library) and a cast on the ground cover.
+## What is not: buildings, traffic, signs.
 ##
 ## The viewer's seat stays at the room's origin; the land moves and turns under the car (as roadway.gd). The car
 ## slows for bends (never more than `bend_g` across), its body follows the road's heading with a damped spring, and
@@ -48,7 +53,13 @@ const WALL_HEIGHT := 1.25
 const FAR_CHUNK := 40
 const STRIP_CHUNK := 80
 const END_MARGIN := 40.0
-const SUN_ABS := Vector3(-0.55, 0.62, 0.56)
+const TIME_MODES: Array[String] = ["morning", "afternoon", "golden", "dusk", "night", "progress"]
+const WEATHER_MODES: Array[String] = ["mixed", "clear", "overcast", "fog", "rain", "storm"]
+const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
+const SEASON_PHASE := {"spring": 0.31, "summer": 0.55, "autumn": 0.785, "winter": 0.04}
+## The ground cover's cast by the season (the cards are summer's pictures).
+const SEASON_TINT := {"spring": Vector3(0.95, 1.04, 0.88), "summer": Vector3(1.0, 1.0, 1.0),
+		"autumn": Vector3(1.16, 0.9, 0.62), "winter": Vector3(0.9, 0.76, 0.56)}
 ## Land cover classes (tools/hill_route Cover).
 const MEADOW := 1
 const HEATH := 2
@@ -99,6 +110,30 @@ var _mat_road: ShaderMaterial
 var _mat_water: ShaderMaterial
 var _mat_wall: ShaderMaterial
 var _planter: Planter
+## Every material of this system that takes the light (shaders/env_hillroad_light.gdshaderinc).
+var _lit: Array[ShaderMaterial] = []
+var _look := {}
+var _sun_abs := Vector3(-0.55, 0.62, 0.56)
+var _sun_col := Color(1.0, 0.95, 0.86)
+var _sun_strength := 1.5
+var _fill_col := Color(0.72, 0.82, 1.0)
+var _fill_e := 0.85
+var _fog_lin := Color(0.27, 0.42, 0.6)
+var _drive_time := 0.0
+var _day_level := 0.75
+var _wet_level := 0.0
+var _rain_level := 0.0
+var _fog_density := 0.03
+var _headlight_now := 0.0
+var _wiper_phase := 0.0
+var _lightning := 0.0
+var _lightning_timer := 2.0
+var _next_lightning := 9.0
+var _thunder_delay := -1.0
+var _rng := RandomNumberGenerator.new()
+var _sent := {"rain": -1.0, "wet": -1.0, "fog": -1.0, "lightning": -1.0, "dusk": -1.0, "age": 0.0}
+var _look_due := true
+var looks_sent := 0
 var _card_mats := {}
 var _card_mesh := {}
 var card_count := 0
@@ -164,6 +199,16 @@ static func spec() -> Dictionary:
 					"description": "how much of the road's slope the car takes: 1 all of it, 0 the cabin stays level"},
 			"speed_scale": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
 					"description": "the speed's part of the cruise (bind it to comfort.motion)"},
+			"time_mode": {"type": "enum", "values": TIME_MODES, "default": "afternoon", "live": true,
+					"description": "a fixed time of day, or progress: golden hour to night across the film"},
+			"weather_mode": {"type": "enum", "values": WEATHER_MODES, "default": "clear", "live": true,
+					"description": "a fixed weather, or mixed: it changes along the road"},
+			"flicker_allowed": {"type": "bool", "default": true, "live": true,
+					"description": "whether a thunderstorm's sheet lightning shows (a slow swell, never a flash)"},
+			"headlights": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
+					"description": "how bright the car's own beams are when dusk, night, fog or rain calls for them"},
+			"season": {"type": "enum", "values": SEASONS, "default": "summer", "live": true,
+					"description": "the time of year: the trees' leaves, a cast on the ground cover"},
 		},
 		"actions": {"jump_km": "goes to a place on the route (args: km)"},
 		"cost": {"draws": 260, "triangles": 700000, "lights": 0, "particles": 0, "texture_mb": 4},
@@ -188,11 +233,15 @@ func setup() -> void:
 		return
 	_dir = -1.0 if str(params.get("direction", "north")) == "south" else 1.0
 	_s = END_MARGIN if _dir > 0.0 else _length - END_MARGIN
+	_rng.seed = 19590101
+	_step_weather(0.0)
 	_update_car(0.0)
 	_place()
 
 
 func _param_changed(param: String, _value: Variant) -> void:
+	if param in ["time_mode", "weather_mode", "season", "headlights"]:
+		_look_due = true
 	if param == "direction" and _n > 0:
 		var d := -1.0 if str(params.get("direction", "north")) == "south" else 1.0
 		if d != _dir:
@@ -287,14 +336,8 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	_mat_wall = ShaderMaterial.new()
 	_mat_wall.shader = WALL_SHADER
 	_mat_wall.set_shader_parameter("height", WALL_HEIGHT)
-	var haze := Color(0.56, 0.68, 0.80).srgb_to_linear()
 	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_water, _mat_wall]:
-		m.set_shader_parameter("haze_colour", Vector3(haze.r, haze.g, haze.b))
-		m.set_shader_parameter("sun_dir", SUN_ABS.normalized())
-		# An afternoon sun and a blue sky's fill: together about 1 on ground that faces the sun.
-		m.set_shader_parameter("sun_colour", Vector3(0.80, 0.74, 0.62))
-		m.set_shader_parameter("sky_colour", Vector3(0.27, 0.32, 0.39))
-		m.set_shader_parameter("haze_far", HAZE_FAR)
+		_light_material(m)
 
 
 ## The baked colour is a pale grey-green everywhere: more of its own colour, and the map's land cover over it.
@@ -729,14 +772,11 @@ func _card(key: String) -> ArrayMesh:
 	return mesh
 
 
-## The sun, sky and haze every material of this system is lit by.
+## A material that takes this system's light: kept, and given the light as it is now.
 func _light_material(m: ShaderMaterial) -> void:
-	var haze := Color(0.56, 0.68, 0.80).srgb_to_linear()
-	m.set_shader_parameter("haze_colour", Vector3(haze.r, haze.g, haze.b))
-	m.set_shader_parameter("sun_dir", SUN_ABS.normalized())
-	m.set_shader_parameter("sun_colour", Vector3(0.80, 0.74, 0.62))
-	m.set_shader_parameter("sky_colour", Vector3(0.27, 0.32, 0.39))
-	m.set_shader_parameter("haze_far", HAZE_FAR)
+	_lit.append(m)
+	for k: String in _look:
+		m.set_shader_parameter(k, _look[k])
 
 
 ## A chunk's plants of one card kind as one MultiMesh, drawn while the car is near.
@@ -809,8 +849,6 @@ func _build_plants() -> void:
 			if FloraLibrary.has(str(e[0])) and not keys.has(str(e[0])):
 				keys.append(str(e[0]))
 	_planter.preload_plants(keys)
-	FloraLibrary.set_season(0.55)
-	FloraLibrary.set_wet(0.0)
 	# By the road (the verge, the bank beyond the wall, the ground out to FIELD_TO, a tree here and there): planned
 	# a stretch at a time on a worker thread, nearest the car first; the stretch the car stands on, now.
 	var first := int(_s / _step) / STRIP_CHUNK * STRIP_CHUNK
@@ -996,6 +1034,8 @@ func tick(delta: float) -> void:
 	if _n == 0:
 		return
 	var dt := clampf(delta, 0.0, 0.2)
+	_drive_time += dt
+	_step_weather(dt)
 	var motion := clampf(float(params.get("speed_scale", 1.0)), 0.0, 1.0)
 	if motion < EnvChecks.FLOW_MOTION_FLOOR:
 		motion = 0.0
@@ -1035,14 +1075,14 @@ func tick(delta: float) -> void:
 			_stream_in = 0.5
 			_stream_plants(_car_xf.origin.x + _rebase_x, _car_xf.origin.z + _rebase_z)
 		var wg := _world.global_transform.basis * WIND_ABS if _world.is_inside_tree() else WIND_ABS
-		FloraLibrary.set_wind(Vector2(wg.x, wg.z), 0.3, dt)
+		FloraLibrary.set_wind(Vector2(wg.x, wg.z), clampf(0.3 + _rain_level * 0.5, 0.0, 1.0), dt)
 	if host != null and host.signals != null:
 		var vals: Dictionary = host.signals.values
 		vals["journey.speed"] = clampf(_speed / maxf(cruise, 0.1), 0.0, 1.0)
 		vals["journey.progress"] = clampf(_s / maxf(_length, 1.0), 0.0, 1.0)
 		if host.system("weather") == null:
-			vals["weather.rain"] = 0.0
-			vals["weather.wet"] = 0.0
+			vals["weather.rain"] = _rain_level
+			vals["weather.wet"] = _wet_level
 
 
 func _at(s: float) -> Vector3:
@@ -1105,9 +1145,13 @@ func _place() -> void:
 		_planter.update(_car_xf.origin, rebase)
 		# The plants' own light (their shaders take it from global uniforms, in the scene's frame: every frame, for
 		# the land turns under the car), and the same haze as the land's.
-		_planter.set_light(SUN_ABS, Color(1.0, 0.95, 0.86), 1.5, Color(0.72, 0.82, 1.0), 0.85)
-		var haze := Color(0.56, 0.68, 0.80).srgb_to_linear()
-		RenderingServer.global_shader_parameter_set("env_air_fog", Vector4(haze.r, haze.g, haze.b, 3.912 / 16000.0))
+		_planter.set_light(_sun_abs, _sun_col, _sun_strength, _fill_col, _fill_e)
+		RenderingServer.global_shader_parameter_set("env_air_fog",
+				Vector4(_fog_lin.r, _fog_lin.g, _fog_lin.b, 3.912 / visibility()))
+	# The beams are the car's: the room's frame, whatever the room stands in.
+	var inv := Projection((_root.global_transform if _root.is_inside_tree() else Transform3D()).affine_inverse())
+	for m: ShaderMaterial in _lit:
+		m.set_shader_parameter("room_inv", inv)
 
 
 func _ensure_far() -> void:
@@ -1143,10 +1187,261 @@ func _follow_sky() -> void:
 	# The sky's own frame has the room's front facing `facing`; turned to the compass, then by the car, the whole
 	# sky (clouds and stars too) stays where it is in the world while the car turns under it.
 	sky_sys.call("set_turn", _car_xf.basis.inverse() * Basis(Vector3.UP, -deg_to_rad(facing)))
-	var b := fposmod(rad_to_deg(atan2(SUN_ABS.x, -SUN_ABS.z)), 360.0)
+	var b := fposmod(rad_to_deg(atan2(_sun_abs.x, -_sun_abs.z)), 360.0)
 	if absf(wrapf(b - _glow_bearing_sent, -180.0, 180.0)) > 0.5:
 		_glow_bearing_sent = b
 		sky_sys.call("set_param", "glow_bearing", b)
+
+
+# --- Time of day, weather, the look (as roadway.gd's) --------------------------------------------------------------------
+
+func _step_weather(dt: float) -> void:
+	var tm := str(params.get("time_mode", "afternoon"))
+	var film_prog := 0.0
+	if host != null and host.signals != null:
+		film_prog = float(host.signals.values.get("film.progress", 0.0))
+	var hour := 14.2
+	var dusk := 0.0
+	var sun_hour := 14.2
+	match tm:
+		"morning":
+			hour = 8.4
+			dusk = 0.04
+			sun_hour = 8.4
+		"golden":
+			hour = 18.7
+			dusk = 0.36
+			sun_hour = 17.45
+		"dusk":
+			hour = 20.6
+			dusk = 0.84
+			sun_hour = 18.4
+		"night":
+			hour = 22.8
+			dusk = 1.0
+			sun_hour = 23.0
+		"progress":
+			var p := film_prog
+			if p <= 0.005:
+				p = pingpong(_drive_time / 1200.0, 1.0)
+			hour = lerpf(17.8, 22.8, p)
+			dusk = smoothstep(0.08, 0.78, p)
+			sun_hour = lerpf(17.0, 19.0, p)
+	var wm := str(params.get("weather_mode", "clear"))
+	var target_rain := 0.0
+	var target_wet := 0.0
+	var target_fog := 0.04
+	var clouds := 0.48
+	var is_storm := false
+	match wm:
+		"clear":
+			target_fog = 0.025
+			clouds = 0.24
+		"overcast":
+			target_wet = 0.18
+			target_fog = 0.085
+			clouds = 0.78
+		"fog":
+			target_rain = 0.05
+			target_wet = 0.35
+			target_fog = 0.48
+			clouds = 0.86
+		"rain":
+			target_rain = 0.72
+			target_wet = 0.92
+			target_fog = 0.19
+			clouds = 0.88
+		"storm":
+			target_rain = 1.0
+			target_wet = 1.0
+			target_fog = 0.28
+			clouds = 0.96
+			is_storm = true
+		"mixed":
+			# It changes along the road, and the pass's top is in the cloud more often than the valleys.
+			var w_phase := sin(_s * 0.0011 + 3.4) * 0.5 + 0.5
+			var high := smoothstep(300.0, 450.0, _at(_s).y) if _n > 0 else 0.0
+			target_rain = smoothstep(0.58, 0.92, w_phase) * 0.78
+			target_wet = smoothstep(0.45, 0.82, w_phase) * 0.88
+			target_fog = 0.04 + high * 0.1 + target_rain * 0.12
+			clouds = 0.36 + w_phase * 0.52
+	if dt > 0.0:
+		_rain_level = move_toward(_rain_level, target_rain, dt * 0.35)
+		_wet_level = move_toward(_wet_level, target_wet, dt * 0.25)
+		_fog_density = move_toward(_fog_density, target_fog, dt * 0.25)
+	else:
+		_rain_level = target_rain
+		_wet_level = target_wet
+		_fog_density = target_fog
+	if _rain_level > 0.08 and dt > 0.0:
+		_wiper_phase = fposmod(_wiper_phase + dt * lerpf(0.55, 0.95, _rain_level), 1.0)
+	elif _rain_level <= 0.08:
+		_wiper_phase = move_toward(_wiper_phase, 0.0, dt * 0.8)
+	if is_storm and bool(params.get("flicker_allowed", true)) and dt > 0.0:
+		_lightning_timer += dt
+		if _lightning_timer >= _next_lightning:
+			_lightning_timer = 0.0
+			_next_lightning = _rng.randf_range(11.0, 18.0)
+			_thunder_delay = _rng.randf_range(2.2, 3.8)
+		_lightning = 0.0
+		if _lightning_timer < 1.15:
+			_lightning = smoothstep(0.0, 0.25, _lightning_timer) * (1.0 - smoothstep(0.28, 1.15, _lightning_timer))
+		if _thunder_delay > 0.0:
+			_thunder_delay -= dt
+			if _thunder_delay <= 0.0:
+				var sb: Node = host.system("thunder_roll") if host != null else null
+				if sb != null:
+					sb.call("act", "play", {})
+	else:
+		_lightning = move_toward(_lightning, 0.0, dt * 2.5) if dt > 0.0 else 0.0
+	var storm_dim := 1.0 - (0.42 if is_storm else _rain_level * 0.26)
+	_day_level = clampf((1.0 - dusk * 0.92) * storm_dim, 0.06, 1.0)
+	_headlight_now = float(params.get("headlights", 1.0)) * clampf(
+			smoothstep(0.55, 0.14, _day_level) + _fog_density * 1.4 + _rain_level * 0.65, 0.0, 1.0)
+	var w_sys: Node = host.system("weather") if host != null else null
+	if w_sys != null and w_sys.has_method("lead"):
+		w_sys.call("lead", _rain_level, _wet_level)
+	_sent["age"] = float(_sent["age"]) + dt
+	if _look_due or absf(_rain_level - float(_sent["rain"])) > 0.004 or absf(_wet_level - float(_sent["wet"])) > 0.004 \
+			or absf(_fog_density - float(_sent["fog"])) > 0.003 or absf(_lightning - float(_sent["lightning"])) > 0.002 \
+			or absf(dusk - float(_sent["dusk"])) > 0.002 or float(_sent["age"]) > 0.5:
+		_sent = {"rain": _rain_level, "wet": _wet_level, "fog": _fog_density, "lightning": _lightning, "dusk": dusk,
+				"age": 0.0}
+		_look_due = false
+		_send_look(tm, hour, dusk, clouds, storm_dim, sun_hour)
+
+
+## How far one sees (m), from the weather's haze: 25 km clear, 150 m in fog (roadway.gd's table).
+func visibility() -> float:
+	var table: Array = [[0.025, 25000.0], [0.085, 8000.0], [0.19, 1800.0], [0.28, 900.0], [0.48, 150.0]]
+	var f := _fog_density
+	if f <= table[0][0]:
+		return table[0][1]
+	for i in table.size() - 1:
+		var a: Array = table[i]
+		var b: Array = table[i + 1]
+		if f <= float(b[0]):
+			var t := (f - float(a[0])) / (float(b[0]) - float(a[0]))
+			return exp(lerpf(log(float(a[1])), log(float(b[1])), t))
+	return table[table.size() - 1][1]
+
+
+## The sun's direction in the land's frame (x east, y up, z south) at a solar hour, at the pass in midsummer.
+static func sun_direction(sun_hour: float) -> Vector3:
+	var lat := deg_to_rad(54.5)
+	var decl := deg_to_rad(21.0)
+	var ha := deg_to_rad(15.0 * (sun_hour - 12.0))
+	var alt := asin(sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(ha))
+	var az := atan2(sin(ha), cos(ha) * sin(lat) - tan(decl) * cos(lat)) + PI
+	return Vector3(sin(az) * cos(alt), sin(alt), -cos(az) * cos(alt)).normalized()
+
+
+static func _rgb(c: Color) -> Array:
+	return [c.r, c.g, c.b]
+
+
+## The sky's colours to the sky system, and this system's own light to its materials and the plants.
+func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: float, sun_hour: float) -> void:
+	looks_sent += 1
+	var sky_top := Color(0.14, 0.34, 0.64).lerp(Color(0.05, 0.07, 0.13), dusk)
+	var sky_low := Color(0.56, 0.68, 0.80).lerp(Color(0.12, 0.13, 0.17), dusk)
+	var sun_col := Color(1.0, 0.95, 0.86)
+	if tm == "golden" or (tm == "progress" and dusk > 0.15 and dusk < 0.72):
+		sky_top = Color(0.14, 0.24, 0.48).lerp(Color(0.07, 0.09, 0.18), dusk)
+		sky_low = Color(0.92, 0.56, 0.30).lerp(Color(0.22, 0.16, 0.18), dusk)
+		sun_col = Color(1.0, 0.68, 0.36)
+	elif tm == "dusk":
+		sky_top = Color(0.06, 0.09, 0.20)
+		sky_low = Color(0.32, 0.22, 0.24)
+		sun_col = Color(0.86, 0.44, 0.24)
+	elif tm == "night":
+		sky_top = Color(0.03, 0.04, 0.09)
+		sky_low = Color(0.09, 0.095, 0.13)
+		sun_col = Color(0.24, 0.28, 0.42)
+	elif tm == "morning":
+		sun_col = Color(1.0, 0.90, 0.76)
+	var grey_sky := Color(0.46, 0.50, 0.54).lerp(Color(0.10, 0.11, 0.14), dusk) * storm_dim
+	var overcast := clampf(clouds * 0.55 + _fog_density * 0.85 + _rain_level * 0.35, 0.0, 0.85)
+	sky_top = sky_top.lerp(grey_sky * 0.72, overcast)
+	sky_low = sky_low.lerp(grey_sky * 1.05, overcast)
+	var night_dim := lerpf(0.3, 1.0, smoothstep(0.06, 0.5, _day_level))
+	night_dim *= lerpf(1.0, lerpf(0.5, 1.0, smoothstep(0.06, 0.5, _day_level)), overcast)
+	sky_top *= night_dim
+	sky_low *= night_dim
+	if _lightning > 0.01:
+		sky_top = sky_top.lerp(Color(0.55, 0.64, 0.84), _lightning * 0.65)
+		sky_low = sky_low.lerp(Color(0.62, 0.68, 0.80), _lightning * 0.55)
+	var fog_col := sky_low.lerp(Color(0.56, 0.59, 0.62) * (0.20 + 0.80 * _day_level) * night_dim, _fog_density * 0.65)
+	var sky_sys: Node = host.system("sky") if host != null else null
+	if sky_sys != null:
+		var open_sky := clampf(1.0 - overcast * 1.25, 0.0, 1.0)
+		var dark := smoothstep(0.55, 0.95, dusk)
+		var glow_level := (0.04 if tm == "night" else lerpf(0.0, 0.55, smoothstep(0.1, 0.6, dusk))) * (1.0 - overcast * 0.8)
+		var cloud_glow := Color(1.0, 0.62, 0.32).lerp(Color(0.72, 0.80, 1.0), clampf(_lightning * 2.0, 0.0, 1.0))
+		var sets := {
+			"hour": hour, "dusk": dusk, "clouds": clouds,
+			"stars": dark * open_sky, "milky_way": 0.08 * dark * open_sky, "moon": 0.38 * open_sky * dark,
+			"afterglow": 0.30 if tm in ["golden", "dusk"] else (0.2 * smoothstep(0.1, 0.5, dusk) if tm == "progress" else 0.0),
+			"glow": [0.92, 0.54, 0.28] if tm in ["golden", "dusk", "progress"] else _rgb(sky_low),
+			"twilight_zenith": _rgb(sky_top), "twilight_horizon": _rgb(sky_low),
+			"night_zenith": _rgb(sky_top * 0.72), "night_horizon": _rgb(sky_low * 0.82),
+			"cloud_colour": _rgb(grey_sky * 0.88 if overcast > 0.3 else Color(0.74, 0.76, 0.8).lerp(grey_sky, dusk)),
+			"cloud_glow": _rgb(cloud_glow),
+			"cloud_glow_level": clampf(glow_level + _lightning * 0.85, 0.0, 1.0),
+			"ground": _rgb(fog_col * 0.9),
+		}
+		if sky_sys.has_method("set_params"):
+			sky_sys.call("set_params", sets)
+		else:
+			for k: String in sets:
+				sky_sys.call("set_param", k, sets[k])
+	# This system's own light: the sun where the hour puts it (none below the horizon), the sky's fill, the air.
+	_sun_abs = sun_direction(sun_hour)
+	var sun_up := smoothstep(-0.02, 0.12, _sun_abs.y)
+	var sun_power := sun_up * (1.0 - overcast * 0.92) * storm_dim * (0.8 if tm == "golden" else 1.0)
+	var sun_lin := sun_col.srgb_to_linear()
+	var top_lin := sky_top.srgb_to_linear()
+	var low_lin := sky_low.srgb_to_linear()
+	var day := smoothstep(0.06, 0.9, _day_level)
+	# A blue sky lights the land at about a third of the sun's strength; a grey one is most of the light; after
+	# dark a faint moonlit grey.
+	var amb := lerpf(0.75, 1.7, overcast) * day
+	var sky_fill := Vector3(top_lin.r * 0.45 + low_lin.r * 0.55, top_lin.g * 0.45 + low_lin.g * 0.55,
+			top_lin.b * 0.45 + low_lin.b * 0.55) * amb + Vector3(0.012, 0.014, 0.02)
+	_fog_lin = fog_col.srgb_to_linear()
+	var vis := visibility()
+	_look = {
+		"sun_dir": _sun_abs,
+		"sun_colour": Vector3(sun_lin.r, sun_lin.g, sun_lin.b) * (0.86 * sun_power),
+		"sky_colour": sky_fill,
+		"haze_colour": Vector3(_fog_lin.r, _fog_lin.g, _fog_lin.b),
+		# The land's own haze curve reaches its full by about 1.4 times this.
+		"haze_far": clampf(vis * 0.9, 120.0, HAZE_FAR),
+		"wet": _wet_level,
+		"head": _headlight_now,
+		"lightning": _lightning,
+	}
+	for m: ShaderMaterial in _lit:
+		for k: String in _look:
+			m.set_shader_parameter(k, _look[k])
+	var season := str(params.get("season", "summer"))
+	if not SEASON_PHASE.has(season):
+		season = "summer"
+	for key: String in _card_mats:
+		(_card_mats[key] as ShaderMaterial).set_shader_parameter("tint", SEASON_TINT[season])
+	# Still water takes the sky's colour.
+	if _mat_water != null:
+		_mat_water.set_shader_parameter("flat_colour", Vector3(low_lin.r * 0.45 + top_lin.r * 0.2 + 0.01,
+				low_lin.g * 0.45 + top_lin.g * 0.2 + 0.012, low_lin.b * 0.45 + top_lin.b * 0.2 + 0.015) * (0.5 + 0.5 * day) / maxf(amb, 0.3))
+	# The trees (the flora library's shaders, lit from global uniforms): the same sun, sky and air.
+	_sun_col = sun_col
+	_sun_strength = 1.75 * sun_power
+	var fill_e := maxf(maxf(sky_fill.x, sky_fill.y), maxf(sky_fill.z, 0.0001))
+	_fill_col = Color(sky_fill.x / fill_e, sky_fill.y / fill_e, sky_fill.z / fill_e).linear_to_srgb()
+	_fill_e = fill_e * 1.3
+	RenderingServer.global_shader_parameter_set("env_wet", _wet_level)
+	FloraLibrary.set_wet(_wet_level)
+	FloraLibrary.set_season(float(SEASON_PHASE[season]))
 
 
 # --- For the cabin kit, the tests and the dev link ---------------------------------------------------------------------
@@ -1156,19 +1451,23 @@ func speed_mph() -> float:
 
 
 func rain_level() -> float:
-	return 0.0
+	return _rain_level
 
 
 func wet_level() -> float:
-	return 0.0
+	return _wet_level
 
 
 func wiper_phase() -> float:
-	return 0.0
+	return _wiper_phase
 
 
 func day_level() -> float:
-	return 0.75
+	return _day_level
+
+
+func lightning_glow() -> float:
+	return _lightning
 
 
 func current_km() -> float:

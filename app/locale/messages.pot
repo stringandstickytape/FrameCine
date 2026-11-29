@@ -1711,7 +1711,7 @@ msgstr ""
 msgid "Thinking"
 msgstr ""
 
-#: ui/companion_row.gd:268 environments/m1_grand_tour.env.json environments/reclaimed.env.json
+#: ui/companion_row.gd:268 environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json environments/reclaimed.env.json
 msgid "Clear"
 msgstr ""
 
@@ -3835,11 +3835,11 @@ msgstr ""
 msgid "Reaction"
 msgstr ""
 
-#: ui/room_tab.gd:280 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:280 environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
 msgid "Time of day"
 msgstr ""
 
-#: ui/room_tab.gd:281 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:281 environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
 msgid "Night"
 msgstr ""
 
@@ -3847,7 +3847,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: ui/room_tab.gd:281 environments/m1_grand_tour.env.json
+#: ui/room_tab.gd:281 environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
 msgid "Dusk"
 msgstr ""
 
@@ -5666,8 +5666,12 @@ msgstr ""
 msgid "Cabin trim"
 msgstr ""
 
-#: environments/kyoto_pavilion.env.json environments/m1_grand_tour.env.json
+#: environments/kirkstone_pass.env.json environments/kyoto_pavilion.env.json environments/m1_grand_tour.env.json
 msgid "Season"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json environments/reclaimed.env.json
+msgid "Weather"
 msgstr ""
 
 #: environments/kyoto_pavilion.env.json environments/sunken_rotunda.env.json
@@ -5700,10 +5704,6 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Join motorway at"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json environments/reclaimed.env.json
-msgid "Weather"
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
@@ -6083,6 +6083,18 @@ msgstr ""
 msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
 msgstr ""
 
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Fixed lighting from crisp British morning to late night, or smooth progression across the drive."
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
+msgstr ""
+
 #: environments/kyoto_pavilion.env.json
 msgid "Shifts the overhanging Kyoto cherry and maple trees between spring sakura blossoms, autumn crimson-gold maple foliage, and moonlit summer emerald with fireflies."
 msgstr ""
@@ -6112,10 +6124,6 @@ msgid "The proscenium coves' colour before the film. During the film they soften
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
-msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
 msgid "How much of the landscape is drawn: plants, how far their detail reaches, and the view's depth."
 msgstr ""
 
@@ -6125,14 +6133,6 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Cruise northbound from London towards Yorkshire, or southbound back towards London."
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Fixed lighting from crisp British morning to late night, or smooth progression across the drive."
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
@@ -6404,7 +6404,8 @@ msgid "Moonlight silver"
 msgstr ""
 
 #: environments/back_seat_2004.env.json environments/bookshop_loft.env.json environments/coach_trip_1988.env.json environments/giants_study.env.json
-#: environments/lighthouse_watchroom.env.json environments/m1_grand_tour.env.json environments/night_greenhouse.env.json environments/rainy_treehouse.env.json
+#: environments/kirkstone_pass.env.json environments/lighthouse_watchroom.env.json environments/m1_grand_tour.env.json environments/night_greenhouse.env.json
+#: environments/rainy_treehouse.env.json
 msgid "Steady rain"
 msgstr ""
 
@@ -6660,6 +6661,54 @@ msgstr ""
 msgid "Linen & Dark Walnut"
 msgstr ""
 
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Spring"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Summer"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Autumn"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Winter"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Morning"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Afternoon"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json environments/orbital_ring.env.json
+msgid "Golden hour"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Progress with drive"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Mixed (British drive)"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Overcast"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Valley mist & fog"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Thunderstorm"
+msgstr ""
+
 #: environments/kyoto_pavilion.env.json
 msgid "Spring sakura"
 msgstr ""
@@ -6733,22 +6782,6 @@ msgid "Silver blue"
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
-msgid "Spring"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Summer"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Autumn"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Winter"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
 msgid "Low"
 msgstr ""
 
@@ -6794,38 +6827,6 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Southbound (towards London)"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Morning"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Afternoon"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json environments/orbital_ring.env.json
-msgid "Golden hour"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Progress with drive"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Mixed (British drive)"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Overcast"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Valley mist & fog"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Thunderstorm"
 msgstr ""
 
 #: environments/mars_train.env.json

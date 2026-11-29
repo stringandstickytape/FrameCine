@@ -3,14 +3,11 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled, specular_disabled, fog_disabled;
 
-uniform vec3 sun_dir = vec3(0.3, 0.6, 0.7);
-uniform vec3 sun_colour = vec3(1.25, 1.15, 0.98);
-uniform vec3 sky_colour = vec3(0.42, 0.5, 0.6);
-uniform vec3 haze_colour = vec3(0.66, 0.73, 0.8);
-uniform float haze_far = 3600.0;
 uniform float width = 5.5;
+#include "res://shaders/env_hillroad_light.gdshaderinc"
 
 varying float dist;
+varying vec3 room_p;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -18,6 +15,7 @@ float hash(vec2 p) {
 
 void vertex() {
 	dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	room_p = (room_inv * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
@@ -31,7 +29,8 @@ void fragment() {
 	float edge = step(abs(across - 0.25), 0.05) + step(abs(across - (width - 0.25)), 0.05);
 	float centre = step(abs(across - width * 0.5), 0.05) * step(fract(UV.y / 6.0), 0.667);
 	base = mix(base, vec3(0.78), clamp(edge + centre, 0.0, 1.0) * 0.85);
-	vec3 lit = base * (sky_colour + sun_colour * max(sun_dir.y, 0.0));
-	float haze = 1.0 - exp(-3.2 * pow(dist / haze_far, 1.5));
-	ALBEDO = mix(lit, haze_colour, clamp(haze, 0.0, 1.0));
+	// Wet tarmac is darker and takes a little of the sky.
+	base *= 1.0 - 0.45 * wet;
+	vec3 lit = hill_lit(base, vec3(0.0, 1.0, 0.0), max(sun_dir.y, 0.0), room_p) + sky_colour * (0.12 * wet);
+	ALBEDO = hill_haze(lit, dist);
 }
