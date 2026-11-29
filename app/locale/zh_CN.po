@@ -3725,9 +3725,15 @@ msgstr "玻璃顶观景车 1955"
 msgid "Drive-in - 1958"
 msgstr "汽车影院 - 1958"
 
+msgid "Exmoor Coast"
+msgstr "埃克斯穆尔海岸"
+
 #. A room: a large modern cinema with a steep rake and a huge curved screen.
 msgid "Flagship"
 msgstr "旗舰影院"
+
+msgid "Garden Drive"
+msgstr "花园大道"
 
 msgid "Giants study"
 msgstr "巨人书房"
@@ -3738,8 +3744,8 @@ msgstr "冰雪影院"
 msgid "Jet 1964"
 msgstr "喷气客机 1964"
 
-msgid "Kirkstone Pass trial"
-msgstr "柯克斯通山口（试验）"
+msgid "Kirkstone Pass"
+msgstr "柯克斯通山口"
 
 msgid "Kyoto garden pavilion"
 msgstr "京都庭院凉亭"
@@ -3749,6 +3755,9 @@ msgstr "灯塔守望室"
 
 msgid "Liner 1936"
 msgstr "邮轮 1936"
+
+msgid "Llanberis Pass"
+msgstr "兰贝里斯山口"
 
 msgid "M1 Grand Tour"
 msgstr "M1 高速公路壮游"
@@ -3765,6 +3774,9 @@ msgstr "运河窄船"
 msgid "Nave"
 msgstr "中殿"
 
+msgid "New Forest Drives"
+msgstr "新森林林荫道"
+
 msgid "Night ferry 1994"
 msgstr "夜航渡轮 1994"
 
@@ -3773,6 +3785,9 @@ msgstr "午夜玻璃花房"
 
 msgid "Night sleeper 1929"
 msgstr "夜行卧铺 1929"
+
+msgid "North York Moors"
+msgstr "北约克荒原"
 
 msgid "Orbital ring"
 msgstr "轨道环城"
@@ -3820,8 +3835,8 @@ msgstr "演艺船 1927"
 msgid "Sky lift"
 msgstr "太空电梯"
 
-msgid "Snake Pass trial"
-msgstr "斯内克山口（试验）"
+msgid "Snake Pass"
+msgstr "斯内克山口"
 
 msgid "Snowed-in cabin"
 msgstr "雪夜木屋"
@@ -3913,8 +3928,14 @@ msgstr "穿越月色大峡谷荒漠的上层不锈钢观景车厢：沙漠暮色
 msgid "A drive-in lot at dusk, seen from a convertible's bench seat: the stars come out over the film, moths in the beam, mesas on the horizon."
 msgstr "黄昏时的汽车影院，从敞篷车的长椅上观看：星星在影片上方出现，光束里有飞蛾，地平线上是平顶山。"
 
+msgid "The A39 from the top of Porlock Hill along the edge of Exmoor, the sea below, and down Countisbury Hill to Lynmouth."
+msgstr "从波洛克山顶出发，沿埃克斯穆尔高地的边缘行驶，脚下是大海，再沿康蒂斯伯里山下到林茅斯的 A39 公路。"
+
 msgid "A big modern cinema: a steep rake, folded acoustic walls washed in amber, recliners, a starlit ceiling of baffles and a huge curved screen in velvet."
 msgstr "大型现代影院：陡峭的阶梯、暖黄灯光洗亮的折板吸音墙、躺椅、星光点点的吸音板天花，以及镶在丝绒中的巨大弧形银幕。"
+
+msgid "A long, easy road through a garden that never was: the line of the Fosse Way over the Cotswolds, between ivy-hung walls, flower borders, roses, lavender, blossom trees and old ruins."
+msgstr "一条漫长而平缓的路，穿过一座从未存在过的花园：沿着科茨沃尔德丘陵上的福斯古道，两旁是爬满常春藤的石墙、花境、玫瑰、薰衣草、花树和古老的废墟。"
 
 msgid "Ten centimetres tall on a giant mahogany desk in a rainy late-night study: leather-bound books, steaming porcelain teacup, ticking brass pocket watch, banker's lamp, and a propped pocket display."
 msgstr "化作十厘米小人坐在雨夜巨人红木书桌上：巨型皮面精装书、冒热气的瓷茶杯、滴答作响的黄铜怀表、台灯与立起的掌上银幕。"
@@ -3925,8 +3946,8 @@ msgstr "冰酒店里的影院，由切割的冰块和冰雕砌成，顶上也是
 msgid "A 1964 first-class transpolar jet cabin: oval windows over a moonlit cloud sea, a ceiling 16 mm twin-reel projector onto a pull-down screen, air-tube audio, and polar aurora in quiet scenes."
 msgstr "1964 年跨极地头等舱喷气客机客舱：望向月色云海的椭圆机窗、向拉下式银幕投映的顶置 16 毫米双盘放映机、气管耳机音效，以及安静场景中浮现的极光。"
 
-msgid "A trial of a steep, twisting hill road: Kirkstone Pass from Ambleside to Ullswater, bare land, road and lakes only, for judging comfort."
-msgstr "陡峭蜿蜒山路的试验：从安布尔赛德到阿尔斯沃特湖的柯克斯通山口，只有地形、道路和湖泊，用于判断舒适度。"
+msgid "The Struggle out of Ambleside to the top of Kirkstone Pass and down the A592 to Ullswater: fells, bracken, dry-stone walls and the lake."
+msgstr "从安布尔赛德沿“挣扎坡”爬上柯克斯通山口，再沿 A592 下到阿尔斯沃特湖：山岭、蕨丛、干砌石墙和湖水。"
 
 msgid "A tranquil hinoki-cypress engawa pavilion opening onto a lantern-lit Kyoto night garden with animated koi pond, red footbridge, raked Zen gravel, stone lanterns, and seasonal trees."
 msgstr "三面通透的柏木长廊凉亭，面向灯火柔和的京都夜庭：锦鲤池塘、朱红拱桥、枯山水白砂、石灯笼与四季庭树。"
@@ -3936,6 +3957,9 @@ msgstr "矗立于风暴海角高处的圆形白石铸铁灯塔守望室，头顶
 
 msgid "An ocean liner's moderne lounge crossing at night: the ship never rolls while the tall velvet drapes sway gently, the Moon lays a road across open sea, and harbour lights rise with the credits."
 msgstr "夜航远洋邮轮的摩登休息厅：船身平稳不晃，高大的天鹅绒窗帘轻轻摆动，月光在海面上铺出银路，片尾字幕出现时港口灯光渐亮。"
+
+msgid "The A4086 from Capel Curig up to Pen-y-Pass and down between the crags of the Glyderau and Snowdon to the lakes at Llanberis."
+msgstr "从卡佩尔基里格沿 A4086 上到佩尼山口，再从格莱德劳群峰与斯诺登山的峭壁之间下到兰贝里斯的湖边。"
 
 msgid "A 2004 British grand tourer cruising the real M1 motorway from London J1 to Leeds J48: twin-wing burr walnut, live synced screens, UK road signs, real terrain and British weather."
 msgstr "2004 年英伦豪华轿跑驰骋真实英国 M1 高速（伦敦 J1 至利兹 J48）：双翼胡桃木仪表、双屏同步、真实英国路牌、实景地形与英伦天气。"
@@ -3952,6 +3976,9 @@ msgstr "以步行速度前行的运河船舱：暮色降临，芦苇、柳树和
 msgid "A Gothic nave at night, the screen in the chancel: piers rising into rib vaults, candles on iron stands and coronae, coloured glass and a rose window in the moonlight."
 msgstr "夜晚的哥特式中殿，银幕在圣坛里：束柱升入肋拱，铁架与吊冠上的烛光，月光下的彩色玻璃与玫瑰窗。"
 
+msgid "The ornamental drives of the New Forest: old beeches and oaks at Bolderwood, the tall redwoods and rhododendrons of Rhinefield, bluebells under the trees and open heath between."
+msgstr "新森林的观赏林荫道：博尔德伍德的老山毛榉和橡树，莱茵菲尔德高大的红杉和杜鹃，树下的蓝铃花，其间是开阔的石楠荒地。"
+
 msgid "A cross-Channel ferry's video lounge in 1994: reclining seats under a bracketed CRT telly, salt-streaked storm windows, a sweeping lighthouse beam and a floodlit ferry port with the credits."
 msgstr "1994 年跨海峡夜航渡轮的录像厅：高架显像管电视下方排列着可调靠背座椅，船窗沾着盐霜与雨痕，灯塔光束缓缓扫过夜海，片尾字幕时灯火通明的渡轮码头迎面而来。"
 
@@ -3960,6 +3987,9 @@ msgstr "午夜细雨中的铁艺玻璃花房：拱形玻璃屋顶、红砖陶瓦
 
 msgid "A 1929 Art Deco marquetry sleeping compartment crossing a snowy alpine night: flakes drift past the window under the Moon, a tabletop 16 mm projector hums, and rosy dawn rises with the credits."
 msgstr "穿越高山雪夜的 1929 年装饰艺术拼花卧铺包厢：月色下雪花掠过车窗，桌上 16 毫米放映机轻声作响，玫瑰色晨光随片尾字幕升起。"
+
+msgid "The A169 from Pickering past the Hole of Horcum and over Fylingdales Moor in August, the heather in flower, down Blue Bank to Sleights."
+msgstr "八月石楠花开时节的 A169 公路：从皮克灵出发，经霍库姆洼地，越过法伊林代尔斯荒原，沿蓝坡下到斯莱茨。"
 
 msgid "A cantilevered travertine and titanium observation terrace inside a rotating space habitat cylinder: upside-down valleys, silver rivers and night cities curve overhead between Milky Way windows."
 msgstr "旋转太空圆筒生态城内的悬挑石材与合金观景露台：倒悬的山谷、银色河流与夜色灯火城邦在银河天窗间环绕头顶。"
@@ -4000,8 +4030,8 @@ msgstr "一座顺着宽阔大河漂流的水上剧场：黄昏时，杨树和堤
 msgid "An orbital elevator climber car ascending from an equatorial ocean tether platform through the cloud deck into black star-filled orbit, with Earth's glowing curved limb opening out beneath you."
 msgstr "从赤道海洋基座升空的轨道电梯轿厢：穿过云层进入漆黑星空轨道，脚下逐渐展开地球明亮的蓝色弧边。"
 
-msgid "A trial of the A57 Snake Pass from Glossop over the moor to Ladybower: land, road, woods, heather and weather."
-msgstr "A57 斯内克山口的试验：从格洛索普翻过荒原到莱迪鲍尔水库，有地形、道路、树林、石楠和天气。"
+msgid "The A57 from Glossop over the peat moor and down through the plantations to the Ladybower causeway."
+msgstr "从格洛索普出发的 A57 公路，翻过泥炭荒原，穿过人工林，下到莱迪鲍尔水库的堤道。"
 
 msgid "A steep alpine timber A-frame chalet snowed in on a moonlit winter night: roaring river-stone hearth, woven Nordic rug, steaming cocoa, sleeping loft, and snow-laden spruces outside."
 msgstr "冬夜大雪封门的陡顶高山木屋：熊熊燃烧的河石壁炉、编织地毯、热气腾腾的可可、木质睡阁与窗外积雪松林。"
@@ -4138,27 +4168,6 @@ msgstr "星光"
 msgid "Window speaker"
 msgstr "车窗扬声器"
 
-msgid "Starlight ceiling"
-msgstr "星光天花"
-
-msgid "Desk lamp"
-msgstr "书桌台灯"
-
-msgid "Pocket watch"
-msgstr "黄铜怀表"
-
-msgid "Aurora"
-msgstr "极光"
-
-msgid "Film print"
-msgstr "胶片画面"
-
-msgid "Air-tube headset"
-msgstr "气管耳机"
-
-msgid "Cabin mood"
-msgstr "客舱氛围灯"
-
 msgid "Direction"
 msgstr "行驶方向"
 
@@ -4182,6 +4191,27 @@ msgstr "季节"
 
 msgid "Weather"
 msgstr "天气"
+
+msgid "Starlight ceiling"
+msgstr "星光天花"
+
+msgid "Desk lamp"
+msgstr "书桌台灯"
+
+msgid "Pocket watch"
+msgstr "黄铜怀表"
+
+msgid "Aurora"
+msgstr "极光"
+
+msgid "Film print"
+msgstr "胶片画面"
+
+msgid "Air-tube headset"
+msgstr "气管耳机"
+
+msgid "Cabin mood"
+msgstr "客舱氛围灯"
 
 msgid "Lanterns"
 msgstr "石台灯笼"
@@ -4446,6 +4476,33 @@ msgstr "头顶完整的沙漠银河与流星、安静星光，或淡淡的星座
 msgid "The film's sound from the little speaker hung on the car's window: tinny, mono, a little rattle."
 msgstr "影片声音来自挂在车窗上的小扬声器：单薄、单声道，略带杂音。"
 
+msgid "Which way to drive the road."
+msgstr "沿这条路朝哪个方向行驶。"
+
+msgid "The speed on the straights; the car slows for bends."
+msgstr "直道上的速度；过弯时车会减速。"
+
+msgid "How fast the car takes a bend: lower is slower and gentler."
+msgstr "过弯的速度：数值越低越慢、越平缓。"
+
+msgid "How much the car tilts with the slope: at zero the cabin stays level."
+msgstr "车身随坡度倾斜的程度：为零时车厢保持水平。"
+
+msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
+msgstr "你乘坐的车：2004 年的豪华旅行车，或座椅更新式的现代轿车。"
+
+msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
+msgstr "豪华轿跑座舱的手工缝线真皮与对称纹胡桃木饰面风格。"
+
+msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
+msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。"
+
+msgid "Fixed lighting from crisp British morning to late night, or smooth progression across the drive."
+msgstr "固定为清晨至深夜的某一英伦光影时段，或随车程自然过渡。"
+
+msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
+msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨雾、细雨或雷雨。"
+
 msgid "Pinholes of light in the ceiling between the baffles."
 msgstr "吸音板之间的天花上点点针孔光。"
 
@@ -4472,33 +4529,6 @@ msgstr "将影片声音改为 1964 年单薄发闷的机舱气管耳机听感。
 
 msgid "Soft indirect cove light along the overhead hat-racks and aisle carpet guide strips."
 msgstr "头顶行李架与过道地毯引导灯带的柔和间接光。"
-
-msgid "Which way to drive the pass."
-msgstr "沿哪个方向驶过山口。"
-
-msgid "The speed on the straights; the car slows for bends."
-msgstr "直道上的速度；过弯时车会减速。"
-
-msgid "How fast the car takes a bend: lower is slower and gentler."
-msgstr "过弯的速度：数值越低越慢、越平缓。"
-
-msgid "How much the car tilts with the slope: at zero the cabin stays level."
-msgstr "车身随坡度倾斜的程度：为零时车厢保持水平。"
-
-msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
-msgstr "你乘坐的车：2004 年的豪华旅行车，或座椅更新式的现代轿车。"
-
-msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
-msgstr "豪华轿跑座舱的手工缝线真皮与对称纹胡桃木饰面风格。"
-
-msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
-msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。"
-
-msgid "Fixed lighting from crisp British morning to late night, or smooth progression across the drive."
-msgstr "固定为清晨至深夜的某一英伦光影时段，或随车程自然过渡。"
-
-msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
-msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨雾、细雨或雷雨。"
 
 msgid "Shifts the overhanging Kyoto cherry and maple trees between spring sakura blossoms, autumn crimson-gold maple foliage, and moonlit summer emerald with fireflies."
 msgstr "将庭院垂枝樱树与枫树在春日粉樱、秋日红金枫叶与月夜翠绿萤火之间切换。"
@@ -4871,38 +4901,11 @@ msgstr "安静星空"
 msgid "Constellations"
 msgstr "星座连线"
 
-msgid "Before the film"
-msgstr "影片开始前"
+msgid "West (to Lynmouth)"
+msgstr "向西（去林茅斯）"
 
-msgid "Always (faint in the film)"
-msgstr "始终（放映时微弱）"
-
-msgid "Warm brass"
-msgstr "暖黄铜光"
-
-msgid "Green banker's glow"
-msgstr "翠绿台灯光"
-
-msgid "In quiet scenes"
-msgstr "安静场景中"
-
-msgid "Always"
-msgstr "始终"
-
-msgid "16 mm print"
-msgstr "16 毫米胶片"
-
-msgid "Warm ivory"
-msgstr "暖象牙白"
-
-msgid "Polar blue"
-msgstr "极地蓝"
-
-msgid "North (to Ullswater)"
-msgstr "向北（去阿尔斯沃特湖）"
-
-msgid "South (to Ambleside)"
-msgstr "向南（去安布尔赛德）"
+msgid "East (to Porlock)"
+msgstr "向东（去波洛克）"
 
 msgid "2004 grand tourer"
 msgstr "2004 年豪华旅行车"
@@ -4958,6 +4961,45 @@ msgstr "河谷薄雾与浓雾"
 msgid "Thunderstorm"
 msgstr "雷雨"
 
+msgid "Before the film"
+msgstr "影片开始前"
+
+msgid "Always (faint in the film)"
+msgstr "始终（放映时微弱）"
+
+msgid "South (to Cirencester)"
+msgstr "向南（去赛伦塞斯特）"
+
+msgid "North (to Stow-on-the-Wold)"
+msgstr "向北（去斯托昂泽沃尔德）"
+
+msgid "Warm brass"
+msgstr "暖黄铜光"
+
+msgid "Green banker's glow"
+msgstr "翠绿台灯光"
+
+msgid "In quiet scenes"
+msgstr "安静场景中"
+
+msgid "Always"
+msgstr "始终"
+
+msgid "16 mm print"
+msgstr "16 毫米胶片"
+
+msgid "Warm ivory"
+msgstr "暖象牙白"
+
+msgid "Polar blue"
+msgstr "极地蓝"
+
+msgid "North (to Ullswater)"
+msgstr "向北（去阿尔斯沃特湖）"
+
+msgid "South (to Ambleside)"
+msgstr "向南（去安布尔赛德）"
+
 msgid "Spring sakura"
 msgstr "春日樱花"
 
@@ -5011,6 +5053,12 @@ msgstr "玉绿色"
 
 msgid "Silver blue"
 msgstr "银蓝色"
+
+msgid "West (to Llanberis)"
+msgstr "向西（去兰贝里斯）"
+
+msgid "East (to Capel Curig)"
+msgstr "向东（去卡佩尔基里格）"
 
 msgid "Low"
 msgstr "低"
@@ -5075,6 +5123,12 @@ msgstr "少量"
 msgid "Many"
 msgstr "大量"
 
+msgid "South (to Brockenhurst)"
+msgstr "向南（去布罗肯赫斯特）"
+
+msgid "North (to Bolderwood)"
+msgstr "向北（去博尔德伍德）"
+
 msgid "Squalls"
 msgstr "阵风阵雨"
 
@@ -5122,6 +5176,12 @@ msgstr "大雪"
 
 msgid "1929 home print"
 msgstr "1929 家用胶片"
+
+msgid "North (to Sleights)"
+msgstr "向北（去斯莱茨）"
+
+msgid "South (to Pickering)"
+msgstr "向南（去皮克灵）"
 
 msgid "Night city lights"
 msgstr "灯火夜城"
@@ -5255,6 +5315,21 @@ msgstr "风暴流金"
 
 msgid "Distant glow"
 msgstr "远云微闪"
+
+#~ msgid "Kirkstone Pass trial"
+#~ msgstr "柯克斯通山口（试验）"
+
+#~ msgid "Snake Pass trial"
+#~ msgstr "斯内克山口（试验）"
+
+#~ msgid "A trial of a steep, twisting hill road: Kirkstone Pass from Ambleside to Ullswater, bare land, road and lakes only, for judging comfort."
+#~ msgstr "陡峭蜿蜒山路的试验：从安布尔赛德到阿尔斯沃特湖的柯克斯通山口，只有地形、道路和湖泊，用于判断舒适度。"
+
+#~ msgid "A trial of the A57 Snake Pass from Glossop over the moor to Ladybower: land, road, woods, heather and weather."
+#~ msgstr "A57 斯内克山口的试验：从格洛索普翻过荒原到莱迪鲍尔水库，有地形、道路、树林、石楠和天气。"
+
+#~ msgid "Which way to drive the pass."
+#~ msgstr "沿哪个方向驶过山口。"
 
 #~ msgid "Cornering"
 #~ msgstr "过弯"

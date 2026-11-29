@@ -26,40 +26,31 @@ extends "res://scripts/env/systems/env_system.gd"
 
 const EnvChecks := preload("res://scripts/env/env_checks.gd")
 const ProcCache := preload("res://scripts/env/proc_cache.gd")
+const Profiles := preload("res://scripts/env/systems/hillroad_profiles.gd")
 const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
+const HOUSE_SHADER := preload("res://shaders/env_hillroad_house.gdshader")
 const CARD_SHADER := preload("res://shaders/env_hillroad_card.gdshader")
 const TREE_SHADER := preload("res://shaders/env_hillroad_tree.gdshader")
 const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
 const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 
-const ROUTES := {"kirkstone": "res://environments/routes/kirkstone.hill", "snake": "res://environments/routes/snake.hill"}
+const ROUTE_DIR := "res://environments/routes/"
+const ROUTES: Array[String] = ["kirkstone", "snake", "fosse", "exmoor", "moors", "llanberis", "newforest"]
 ## What differs by route (anything not given is Kirkstone's, the constants below): the height dry-stone walls stop
 ## at, and what grows. Snake Pass is peat moor: heather and moor grass, little bracken, conifer plantations in the
 ## valleys either side.
-const PROFILES := {
-	"snake": {
-		"wall_below": 300.0,
-		# Past the junction in Glossop the line begins at (a right-angle turn).
-		"from": 150.0,
-		"fell": [["heather_drift", 0.42], ["grass_drift", 0.3], ["rushes", 0.12], ["bracken_c", 0.08], ["bracken_b", 0.05],
-				["gorse", 0.03]],
-		"pasture": [["grass_drift", 0.4], ["rushes", 0.2], ["bracken", 0.12], ["thistle", 0.1], ["nettle", 0.08],
-				["dock", 0.05], ["bramble", 0.05]],
-		# The plantations of the Woodlands valley and the Snake: spruce and larch, a few pines; birch and rowan at
-		# their edges. Below, the valley's own oak, sycamore and alder.
-		"trees_high": [["tree_sitka", 0.48], ["tree_larch", 0.2], ["tree_pine", 0.12], ["tree_birch", 0.12],
-				["tree_rowan", 0.08]],
-		"trees_low": [["tree_sitka", 0.2], ["tree_larch", 0.1], ["tree_oak", 0.2], ["tree_birch", 0.14],
-				["tree_sycamore", 0.14], ["tree_ash", 0.1], ["tree_alder", 0.12]],
-		"trees_roadside": [["tree_hawthorn", 0.3], ["tree_rowan", 0.2], ["tree_birch", 0.2], ["tree_sycamore", 0.15],
-				["tree_oak", 0.15]],
-		"fell_above": 260.0,
-	},
-}
+const PROFILES := Profiles.ALL
 const MPH := 0.44704
 const ROAD_HALF := 2.75
+## Houses (the map's buildings within a few hundred metres of the road, tools/hill_route): a box with a pitched
+## roof each, its walls and roof one of these (a route's profile may give its own): the Lake District's grey stone
+## and whitewash under slate.
+const HOUSE_WALLS := [[0.44, 0.44, 0.42, 1.0], [0.36, 0.37, 0.38, 1.0], [0.80, 0.78, 0.72, 0.0], [0.50, 0.47, 0.42, 1.0]]
+const HOUSE_ROOFS := [[0.25, 0.27, 0.30], [0.21, 0.22, 0.25], [0.30, 0.29, 0.30]]
+const HOUSE_REACH := 2600.0
+const HOUSE_CELL := 400.0
 ## The car keeps left: its middle this far left of the road's.
 const CAR_LEFT := 1.3
 const SEAT_OVER_ROAD := 0.32
@@ -109,13 +100,31 @@ const CARD_DIR := "res://environments/flora/cards/"
 const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.45, 1.45], "rushes": [1.0, 1.0],
 		"foxglove": [1.6, 1.6], "cow_parsley": [1.25, 1.25], "nettle": [1.15, 1.15], "dock": [1.15, 1.15],
 		"thistle": [1.25, 1.25], "meadowsweet": [1.35, 1.35], "gorse": [1.7, 1.7], "bramble": [2.8, 1.85],
-		"heather_drift": [2.4, 0.86], "grass_drift": [2.6, 1.1]}
+		"heather_drift": [2.4, 0.86], "grass_drift": [2.6, 1.1],
+		# A garden's borders.
+		"lupin": [1.3, 1.3], "delphinium": [1.8, 1.8], "hollyhock": [2.1, 2.1], "rose_pink": [1.6, 1.6],
+		"rose_red": [1.5, 1.5], "rose_white": [1.8, 1.8], "peony": [1.1, 1.1], "iris": [1.0, 1.0], "allium": [1.2, 1.2],
+		"hydrangea": [1.6, 1.6], "poppy_oriental": [1.0, 1.0], "lavender_row": [3.0, 0.8], "catmint_row": [3.0, 0.7],
+		"box_ball": [1.1, 1.1], "wisteria": [2.6, 2.6], "ivy_mound": [2.6, 1.5],
+		# Meadow, wood, coast and moor.
+		"poppy_drift": [3.0, 0.8], "daisy_drift": [3.0, 0.8], "cornflower_drift": [3.0, 0.8], "buttercup_drift": [3.0, 0.6],
+		"bluebell_drift": [3.0, 0.5], "fern_wood": [1.2, 1.2], "rhododendron": [4.2, 3.0], "holly": [3.0, 3.0],
+		"thrift_drift": [3.0, 0.4], "campion": [0.8, 0.8], "heather_bloom": [3.0, 0.6], "cotton_grass": [3.0, 0.6],
+		"bilberry": [1.5, 0.6],
+		# Things that stand about.
+		"boulder": [2.6, 1.7], "boulder_b": [2.1, 1.1], "urn": [1.7, 1.7], "sundial": [1.2, 1.2],
+		"column": [3.6, 3.6]}
+## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
+const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column"]
 ## The trees are cards too (the owner, 2026-11-29: the cards are better than the library's impostors): [the card's
 ## side, metres]. A tree's picture is square, the tree standing in its middle from the bottom edge to its top.
 ## Each is whole to TREE_REACH, never thinned, and is one quad from further off than a small plant is.
 const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, "tree_birch": 13.0,
 		"tree_rowan": 7.5, "tree_oak": 15.0, "tree_hawthorn": 6.0, "tree_ash": 17.0, "tree_sycamore": 17.0,
-		"tree_alder": 14.0}
+		"tree_alder": 14.0,
+		"tree_cherry": 7.5, "tree_magnolia": 6.5, "tree_laburnum": 7.5, "tree_willow": 13.0, "tree_cedar": 21.0,
+		"tree_yew": 4.5, "tree_copper_beech": 19.0, "tree_cypress": 12.0, "tree_beech": 21.0, "tree_redwood": 40.0,
+		"tree_douglas": 35.0, "tree_holly": 8.5, "tree_apple": 5.5, "tree_lime": 23.0, "tree_chestnut": 19.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.
@@ -145,6 +154,14 @@ var _world: Node3D
 var _chunks: Array = []
 var _mat_land: ShaderMaterial
 var _mat_road: ShaderMaterial
+var _mat_house: ShaderMaterial
+# The houses: [x, z, half length, half depth, bearing, the land's height] each, and which stand in each 20 m cell
+# (in_house()).
+var _houses: Array = []
+var _house_cells := {}
+var house_count := 0
+## Where the ruins stand, kilometres along the road (a test's, a picture's).
+var ruin_km: Array[float] = []
 var _mat_water: ShaderMaterial
 var _mat_wall: ShaderMaterial
 var _planter: Planter
@@ -157,8 +174,27 @@ var _trees_low: Array = TREES_LOW
 var _trees_high: Array = TREES_HIGH
 var _trees_roadside: Array = TREES_ROADSIDE
 var _fell_above := 250.0
+var _bank: Array = []
+var _wood_floor: Array = []
+var _field_share: Array = [0.6, 0.3, 0.0]
+var _tree_high_above := 220.0
+var _roadside_trees := 0.035
+var _specimens: Array = []
+var _ruins := 0.0
+var _land_mix: Array = []
+# The trees this route grows, each a layer of the trees' pictures: name -> layer.
+var _tree_layer := {}
 # Where the drive begins and turns round at the low end, metres along the line.
 var _from := END_MARGIN
+# Half the paving's width, and how much wider that is than ROAD_HALF (walls, verge plants and the car's place in
+# its lane move out with it).
+var _road_half := ROAD_HALF
+var _widen := 0.0
+# The sea's level (a route on a coast), or -1000: none.
+var _sea := -1000.0
+# How the houses look here: walls [r, g, b, how much coursed stone shows] and roofs [r, g, b].
+var _house_walls: Array = HOUSE_WALLS
+var _house_roofs: Array = HOUSE_ROOFS
 ## Every material of this system that takes the light (shaders/env_hillroad_light.gdshaderinc).
 var _lit: Array[ShaderMaterial] = []
 var _look := {}
@@ -191,11 +227,31 @@ var _tree_loaded := false
 var _tree_mutex := Mutex.new()
 var tree_count := 0
 var _strip_queue: Array = []
+# A stretch (its first point) -> 1 in the queue or being planned, 2 planted; and what a planted one holds:
+# [its nodes, cards, trees, triangles].
+var _strip_state := {}
+var _strip_nodes := {}
+# The lakes, for in_water(): [box, ring, the water's level] each.
+var _waters: Array = []
+const WATER_SHORE := 40.0
 # The land's corner and size, for its colour's coordinates (read once from the file's head).
 var _uv_from := Vector2.ZERO
+# The far land's chunks the worker makes ([ci, cj, nx, nz, ox, oz] each), and what _grid_arrays() needs for them.
+var _far_later: Array = []
+var _far_skip := {}
+var _far_per_tile := 0
 var _uv_span := Vector2.ZERO
 ## In the queue of stretches to plant: the woods (one piece of work for the whole route).
 const WOODS := -1
+## A stretch is planted when the car comes within STRIP_PLANT of its middle and let go beyond STRIP_DROP (its cards
+## are drawn to CARD_REACH).
+const STRIP_PLANT := 1150.0
+const STRIP_DROP := 1500.0
+## And the houses' meshes.
+const HOUSES := -2
+## And the far land beyond FAR_NOW of the start (the first thing the worker does).
+const FAR := -3
+const FAR_NOW := 4500.0
 var _strip_task_id := -1
 var _strip_done: Array = []
 var _strip_mutex := Mutex.new()
@@ -246,7 +302,7 @@ static func spec() -> Dictionary:
 				+ "Ullswater; the A57 Snake Pass from Glossop to Ladybower): the land, road, walls and lakes from open "
 				+ "data, woods where the map has them, thick ground cover as cards, time of day and weather.",
 		"params": {
-			"route": {"type": "enum", "values": ROUTES.keys(), "default": "kirkstone", "description": "which bundled route"},
+			"route": {"type": "enum", "values": ROUTES, "default": "kirkstone", "description": "which bundled route"},
 			"direction": {"type": "enum", "values": ["north", "south"], "default": "north", "live": true,
 					"description": "which way along the route"},
 			"cruise_mph": {"type": "float", "min": 5.0, "max": 60.0, "default": 30.0, "live": true,
@@ -286,7 +342,9 @@ func setup() -> void:
 	_world.name = "HillWorld"
 	_root.add_child(_world)
 	var route := str(params.get("route", "kirkstone"))
-	var path := str(ROUTES.get(route, ROUTES["kirkstone"]))
+	if not ROUTES.has(route):
+		route = "kirkstone"
+	var path := ROUTE_DIR + route + ".hill"
 	var prof: Dictionary = PROFILES.get(route, {})
 	_wall_below = float(prof.get("wall_below", WALL_BELOW))
 	_fell = prof.get("fell", FELL)
@@ -296,7 +354,29 @@ func setup() -> void:
 	_trees_high = prof.get("trees_high", TREES_HIGH)
 	_trees_roadside = prof.get("trees_roadside", TREES_ROADSIDE)
 	_fell_above = float(prof.get("fell_above", 250.0))
+	_bank = prof.get("bank", [])
+	_wood_floor = prof.get("wood_floor", [])
+	_field_share = prof.get("field_share", [0.6, 0.3, 0.3])
+	_tree_high_above = float(prof.get("tree_high_above", 220.0))
+	_roadside_trees = float(prof.get("roadside_trees", 0.035))
+	_specimens = prof.get("specimens", [])
+	_ruins = float(prof.get("ruins", 0.0))
+	_land_mix = prof.get("land_mix", [])
+	_tree_layer = {}
+	var grown: Array = [_trees_low, _trees_high, _trees_roadside]
+	for table: Array in grown:
+		for e: Array in table:
+			if TREE_CARDS.has(str(e[0])) and not _tree_layer.has(str(e[0])):
+				_tree_layer[str(e[0])] = _tree_layer.size()
+	for e: Array in _specimens:
+		if TREE_CARDS.has(str(e[0])) and not _tree_layer.has(str(e[0])):
+			_tree_layer[str(e[0])] = _tree_layer.size()
 	_from = float(prof.get("from", END_MARGIN))
+	_road_half = float(prof.get("road_half", ROAD_HALF))
+	_widen = _road_half - ROAD_HALF
+	_sea = float(prof.get("sea", -1000.0))
+	_house_walls = prof.get("house_walls", HOUSE_WALLS)
+	_house_roofs = prof.get("house_roofs", HOUSE_ROOFS)
 	if not _load(path):
 		push_warning("hillroad: %s did not load" % path)
 		return
@@ -306,6 +386,7 @@ func setup() -> void:
 	_step_weather(0.0)
 	_update_car(0.0)
 	_place()
+	_want_strips()
 
 
 func _param_changed(param: String, _value: Variant) -> void:
@@ -322,15 +403,10 @@ func act(action: String, args: Dictionary) -> void:
 	if action == "jump_km" and _n > 0:
 		_s = clampf(float(args.get("km", 0.0)) * 1000.0, _from, _length - END_MARGIN)
 		_body_reset = true
-		# The stretches still to plant, nearest the new place first.
-		var here := int(_s / _step)
-		var woods := _strip_queue.has(WOODS)
-		_strip_queue.erase(WOODS)
-		_strip_queue.sort_custom(func(x: int, y: int) -> bool: return absi(x - here) < absi(y - here))
-		if woods:
-			_strip_queue.insert(mini(1, _strip_queue.size()), WOODS)
 		_update_car(0.0)
 		_place()
+		# The stretches to plant, nearest the new place first; those left behind let go.
+		_want_strips()
 
 
 # --- The file -----------------------------------------------------------------------------------------------------------
@@ -386,6 +462,9 @@ func _load(path: String) -> bool:
 	_build_near(raw, off)
 	_build_strip(edge)
 	_build_lakes(raw, off)
+	_build_sea()
+	_read_houses(raw, off)
+	_place_ruins()
 	_build_plants()
 	return true
 
@@ -406,6 +485,9 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	_mat_land.set_shader_parameter("land_tex", tex)
 	_mat_road = ShaderMaterial.new()
 	_mat_road.shader = ROAD_SHADER
+	_mat_road.set_shader_parameter("width", _road_half * 2.0)
+	_mat_house = ShaderMaterial.new()
+	_mat_house.shader = HOUSE_SHADER
 	_mat_water = ShaderMaterial.new()
 	_mat_water.shader = LAND_SHADER
 	_mat_water.set_shader_parameter("flat_colour", Vector3(0.16, 0.26, 0.34))
@@ -413,7 +495,13 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	_mat_wall = ShaderMaterial.new()
 	_mat_wall.shader = WALL_SHADER
 	_mat_wall.set_shader_parameter("height", WALL_HEIGHT)
-	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_water, _mat_wall]:
+	var prof: Dictionary = PROFILES.get(str(params.get("route", "kirkstone")), {})
+	if prof.has("wall_stone"):
+		var ws: Array = prof["wall_stone"]
+		_mat_wall.set_shader_parameter("stone_dark", Vector3(float(ws[0]), float(ws[1]), float(ws[2])))
+		_mat_wall.set_shader_parameter("stone_light", Vector3(float(ws[3]), float(ws[4]), float(ws[5])))
+	_mat_wall.set_shader_parameter("ivy", float(prof.get("wall_ivy", 0.0)))
+	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_water, _mat_wall, _mat_house]:
 		_light_material(m)
 
 
@@ -423,13 +511,20 @@ func _deepen(rgb: PackedByteArray) -> PackedByteArray:
 			ROCK: [Vector3(0.42, 0.42, 0.41), 0.6], SCRUB: [Vector3(0.24, 0.30, 0.15), 0.6],
 			BUILT: [Vector3(0.40, 0.38, 0.35), 0.5], WOOD: [Vector3(0.13, 0.21, 0.10), 0.8]}
 	var has_cover := _cover.size() * 3 == rgb.size()
+	var mix_to := Vector3.ZERO
+	var mix_amount := 0.0
+	if _land_mix.size() == 4:
+		mix_to = Vector3(float(_land_mix[0]), float(_land_mix[1]), float(_land_mix[2]))
+		mix_amount = float(_land_mix[3])
 	for i in rgb.size() / 3:
 		var c := Vector3(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]) / 255.0
 		var luma := c.x * 0.3 + c.y * 0.59 + c.z * 0.11
 		c = (Vector3(luma, luma, luma) + (c - Vector3(luma, luma, luma)) * 1.8) * 0.85
+		if mix_amount > 0.0 and (not has_cover or _cover[i] != BUILT):
+			c = c.lerp(mix_to * (0.75 + 0.5 * luma / 0.5), mix_amount)
 		if has_cover and _cover[i] != 0:
 			var t: Array = tints[int(_cover[i])]
-			c = c.lerp(t[0], float(t[1]))
+			c = c.lerp(t[0], float(t[1]) * (1.0 - mix_amount * 0.5))
 		rgb[i * 3] = int(clampf(c.x, 0.0, 1.0) * 255.0)
 		rgb[i * 3 + 1] = int(clampf(c.y, 0.0, 1.0) * 255.0)
 		rgb[i * 3 + 2] = int(clampf(c.z, 0.0, 1.0) * 255.0)
@@ -459,12 +554,25 @@ func _uv(x: float, z: float) -> Vector2:
 ## from (i0, j0); cells for which skip[cell] is set are left out. Vertices are metres from (ox, oz).
 func _grid(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: int, nx: int, nz: int, cell: float, ox: float,
 		oz: float, skip: Dictionary, per_tile: int) -> ArrayMesh:
+	var arrays := _grid_arrays(h, stride, rows, i0, j0, nx, nz, cell, ox, oz, skip, per_tile)
+	if arrays.is_empty():
+		return null
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _mat_land)
+	triangles += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	return mesh
+
+
+## _grid()'s arrays ([] when every cell is left out). Reads only its arguments and the land's corner, so it may run
+## on a worker thread.
+func _grid_arrays(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: int, nx: int, nz: int, cell: float,
+		ox: float, oz: float, skip: Dictionary, per_tile: int) -> Array:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var w := nx + 1
-	_uv(0.0, 0.0)
 	var uv0 := _uv_from
 	var uvk := Vector2(1.0 / _uv_span.x, 1.0 / _uv_span.y)
 	verts.resize(w * (nz + 1))
@@ -490,18 +598,14 @@ func _grid(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: int, nx: 
 			var a := j * w + i
 			idx.append_array(PackedInt32Array([a, a + 1, a + w, a + 1, a + w + 1, a + w]))
 	if idx.is_empty():
-		return null
+		return []
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = norms
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, _mat_land)
-	triangles += idx.size() / 3
-	return mesh
+	return arrays
 
 
 func _heights(raw: PackedByteArray, at: int, count: int) -> PackedFloat32Array:
@@ -532,15 +636,26 @@ func _build_far(raw: PackedByteArray, off: Dictionary) -> void:
 		skip[t] = true
 	var x0 := float(_head["x0"])
 	var z0 := float(_head["z0"])
+	_uv(0.0, 0.0)
+	var at := clampi(int((_from if str(params.get("direction", "north")) != "south" else _length - END_MARGIN) / _step),
+			0, _n - 1)
+	var start := Vector2(_px[at], _pz[at])
 	for cj in range(0, fh, FAR_CHUNK):
 		for ci in range(0, fw, FAR_CHUNK):
 			var nx := mini(FAR_CHUNK, fw - ci)
 			var nz := mini(FAR_CHUNK, fh - cj)
 			var ox := x0 + ci * cell
 			var oz := z0 + cj * cell
+			# The land within FAR_NOW of where the drive begins is made now; the rest by the worker, at once after.
+			var mid := Vector2(ox + nx * cell * 0.5, oz + nz * cell * 0.5)
+			if mid.distance_to(start) > FAR_NOW:
+				_far_later.append([ci, cj, nx, nz, ox, oz])
+				continue
 			var mesh := _grid(h, fw + 1, fh + 1, ci, cj, nx, nz, cell, ox, oz, skip, per_tile)
 			if mesh != null:
 				_add(mesh, ox, oz, "Far_%d_%d" % [ci, cj])
+	_far_skip = skip
+	_far_per_tile = per_tile
 
 
 func _build_near(raw: PackedByteArray, off: Dictionary) -> void:
@@ -564,7 +679,7 @@ func _build_near(raw: PackedByteArray, off: Dictionary) -> void:
 ## The road's own strip: the paving, and a verge either side down (or up) to the land 16 m out. Inside a tight bend
 ## the verge is drawn in so its rows never cross.
 func _build_strip(edge: PackedFloat32Array) -> void:
-	var offs := [-16.0, -9.0, -ROAD_HALF, ROAD_HALF, 9.0, 16.0]
+	var offs := [-16.0, -9.0, -_road_half, _road_half, 9.0, 16.0]
 	for c0 in range(0, _n - 1, STRIP_CHUNK):
 		var c1 := mini(c0 + STRIP_CHUNK, _n - 1)
 		var ox := float(_px[c0])
@@ -581,7 +696,7 @@ func _build_strip(edge: PackedFloat32Array) -> void:
 				var o: float = offs[r]
 				# The inside of the bend is the side the heading turns towards.
 				if signf(o) == signf(_kappa[i]):
-					o = signf(o) * minf(absf(o), maxf(radius, ROAD_HALF))
+					o = signf(o) * minf(absf(o), maxf(radius, _road_half))
 				var y := road_y
 				if r == 0 or r == 1 or r == 4 or r == 5:
 					var land := edge[i * 2] if r < 2 else edge[i * 2 + 1]
@@ -645,11 +760,11 @@ func _add_walls(mesh: ArrayMesh, c0: int, c1: int, ox: float, oz: float, edge: P
 			var land := edge[i * 2] if sd < 0.0 else edge[i * 2 + 1]
 			var outer := land + (road_y - 1.2 - land) * 0.552 - 0.4
 			var y9 := lerpf(road_y, outer, 0.5)
-			var foot_in := lerpf(road_y, y9, (WALL_IN - ROAD_HALF) / (9.0 - ROAD_HALF)) - 0.3
-			var foot_out := lerpf(road_y, y9, (WALL_OUT - ROAD_HALF) / (9.0 - ROAD_HALF)) - 0.3
+			var foot_in := lerpf(road_y, y9, (WALL_IN - ROAD_HALF) / (9.0 - _road_half)) - 0.3
+			var foot_out := lerpf(road_y, y9, (WALL_OUT - ROAD_HALF) / (9.0 - _road_half)) - 0.3
 			var top := maxf(foot_in, foot_out) + 0.3 + WALL_HEIGHT
-			var p_in := Vector3(_px[i] - ox, 0.0, _pz[i] - oz) + right * (sd * WALL_IN)
-			var p_out := Vector3(_px[i] - ox, 0.0, _pz[i] - oz) + right * (sd * WALL_OUT)
+			var p_in := Vector3(_px[i] - ox, 0.0, _pz[i] - oz) + right * (sd * (WALL_IN + _widen))
+			var p_out := Vector3(_px[i] - ox, 0.0, _pz[i] - oz) + right * (sd * (WALL_OUT + _widen))
 			var along := i * _step
 			# The face to the road, the cap, the face to the land: two points each.
 			verts.append_array(PackedVector3Array([Vector3(p_in.x, foot_in, p_in.z), Vector3(p_in.x, top, p_in.z),
@@ -693,6 +808,13 @@ func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
 		var tri := Geometry2D.triangulate_polygon(ring)
 		if tri.is_empty():
 			continue
+		# Kept for in_water(): the ring where it lies, its box, its level.
+		var whole := PackedVector2Array()
+		var box := Rect2(ox, oz, 0.0, 0.0)
+		for q: Vector2 in ring:
+			whole.append(q + Vector2(ox, oz))
+			box = box.expand(q + Vector2(ox, oz))
+		_waters.append([box.grow(WATER_SHORE), whole, level + 0.5])
 		var verts := PackedVector3Array()
 		var norms := PackedVector3Array()
 		var uvs := PackedVector2Array()
@@ -711,6 +833,289 @@ func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
 		mesh.surface_set_material(0, _mat_water)
 		triangles += tri.size() / 3
 		_add(mesh, ox, oz, "Water_%d" % l)
+
+
+## A coast's sea: one sheet over the whole of the land at the sea's level (the land stands through it).
+func _build_sea() -> void:
+	if _sea < -500.0:
+		return
+	var x0 := float(_head["x0"])
+	var z0 := float(_head["z0"])
+	var w := float(_head["far_w"]) * float(_head["far_cell"])
+	var h := float(_head["far_h"]) * float(_head["far_cell"])
+	# Well past the land's edge: the sea goes to the horizon.
+	var out := 14000.0
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-out, _sea, -out), Vector3(w + out, _sea, -out),
+			Vector3(w + out, _sea, h + out), Vector3(-out, _sea, h + out)])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _mat_water)
+	triangles += 2
+	_add(mesh, x0, z0, "Sea")
+	# Nothing grows at or under the sea's level anywhere.
+	_waters.append([Rect2(-1.0e7, -1.0e7, 2.0e7, 2.0e7), PackedVector2Array(), _sea])
+
+
+## The houses' places from the file (their meshes are made by the worker, _plan_houses()).
+func _read_houses(raw: PackedByteArray, off: Dictionary) -> void:
+	var count := int(_head.get("buildings", 0))
+	if count == 0 or not off.has("buildings"):
+		return
+	var f := raw.slice(int(off["buildings"]), int(off["buildings"]) + count * 24).to_float32_array()
+	for b in count:
+		_add_house([f[b * 6], f[b * 6 + 1], f[b * 6 + 2], f[b * 6 + 3], f[b * 6 + 4], f[b * 6 + 5]])
+
+
+## A garden's ruins (the profile's "ruins" a kilometre): roofless shells set back from the road, a long nave and a
+## tower by it, or a cottage's four walls; into the houses' list as kind 1, with their walls' height.
+func _place_ruins() -> void:
+	if _ruins <= 0.0:
+		return
+	var every := maxi(int(1000.0 / _ruins / _step), 20)
+	for i in range(every, _n - every, every):
+		var k := i + int((_rand(i, 1, 9100) - 0.5) * every * 0.6)
+		var sd := -1.0 if _rand(i, 2, 9100) < 0.5 else 1.0
+		var hd := _heading[k]
+		var right := Vector3(cos(hd), 0.0, sin(hd))
+		var o := lerpf(34.0, 130.0, _rand(i, 3, 9100))
+		var x := _px[k] + right.x * sd * o
+		var z := _pz[k] + right.z * sd * o
+		if road_distance(x, z) < 26.0 or in_house(x, z, 30.0) or in_water(x, z, ground(x, z)):
+			continue
+		var ang := hd + (_rand(i, 4, 9100) - 0.5) * 1.2
+		var big := _rand(i, 5, 9100) < 0.6
+		var hu := lerpf(11.0, 17.0, _rand(i, 6, 9100)) if big else lerpf(4.0, 6.5, _rand(i, 6, 9100))
+		var hv := lerpf(4.2, 5.6, _rand(i, 7, 9100)) if big else lerpf(2.8, 3.6, _rand(i, 7, 9100))
+		var high := lerpf(8.5, 12.0, _rand(i, 8, 9100)) if big else lerpf(3.6, 5.2, _rand(i, 8, 9100))
+		_add_house([x, z, hu, hv, ang, ground(x, z), 1.0, high])
+		ruin_km.append(k * _step / 1000.0)
+		if big:
+			# A tower at one end, a little to the side.
+			var u := Vector2(cos(ang), sin(ang))
+			var tx := x + u.x * (hu + 3.2)
+			var tz := z + u.y * (hu + 3.2)
+			if road_distance(tx, tz) > 20.0:
+				_add_house([tx, tz, 3.2, 3.2, ang, ground(tx, tz), 1.0, high * lerpf(1.3, 1.7, _rand(i, 9, 9100))])
+
+
+func _add_house(h: Array) -> void:
+	var b := _houses.size()
+	_houses.append(h)
+	var r := maxf(float(h[2]), float(h[3])) + 1.5
+	for cx in range(floori((float(h[0]) - r) / 20.0), floori((float(h[0]) + r) / 20.0) + 1):
+		for cz in range(floori((float(h[1]) - r) / 20.0), floori((float(h[1]) + r) / 20.0) + 1):
+			var key := Vector2i(cx, cz)
+			var cell: PackedInt32Array = _house_cells.get(key, PackedInt32Array())
+			cell.append(b)
+			_house_cells[key] = cell
+	house_count = _houses.size()
+
+
+## Whether a place is inside a house or within `margin` of its walls.
+func in_house(x: float, z: float, margin := 1.5) -> bool:
+	var cell: Variant = _house_cells.get(Vector2i(floori(x / 20.0), floori(z / 20.0)))
+	if cell == null:
+		return false
+	for b: int in cell:
+		var h: Array = _houses[b]
+		var dx := x - float(h[0])
+		var dz := z - float(h[1])
+		var ca := cos(float(h[4]))
+		var sa := sin(float(h[4]))
+		if absf(dx * ca + dz * sa) < float(h[2]) + margin and absf(-dx * sa + dz * ca) < float(h[3]) + margin:
+			return true
+	return false
+
+
+## The far land left for the worker (_build_far()): [FAR, [[arrays, ox, oz, name], ...]].
+func _plan_far() -> Array:
+	var fw := int(_head["far_w"])
+	var fh := int(_head["far_h"])
+	var cell := float(_head["far_cell"])
+	var out: Array = []
+	for e: Array in _far_later:
+		var arrays := _grid_arrays(_far_h, fw + 1, fh + 1, int(e[0]), int(e[1]), int(e[2]), int(e[3]), cell, float(e[4]),
+				float(e[5]), _far_skip, _far_per_tile)
+		if not arrays.is_empty():
+			out.append([arrays, float(e[4]), float(e[5]), "Far_%d_%d" % [int(e[0]), int(e[1])]])
+	return [FAR, out]
+
+
+## The houses' meshes, a HOUSE_CELL square at a time: [HOUSES, [[arrays, ox, oz, triangles], ...]]. Reads only what
+## setup made, so it may run on a worker thread.
+func _plan_houses() -> Array:
+	var cells := {}
+	for b in _houses.size():
+		var h: Array = _houses[b]
+		var key := Vector2i(floori(float(h[0]) / HOUSE_CELL), floori(float(h[1]) / HOUSE_CELL))
+		if not cells.has(key):
+			cells[key] = []
+		(cells[key] as Array).append(b)
+	var out: Array = []
+	for key: Vector2i in cells:
+		var ox := (key.x + 0.5) * HOUSE_CELL
+		var oz := (key.y + 0.5) * HOUSE_CELL
+		var verts := PackedVector3Array()
+		var norms := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var uv2s := PackedVector2Array()
+		var cols := PackedColorArray()
+		var idx := PackedInt32Array()
+		for b: int in cells[key]:
+			_house(b, ox, oz, verts, norms, uvs, uv2s, cols, idx)
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_NORMAL] = norms
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+		arrays[Mesh.ARRAY_COLOR] = cols
+		arrays[Mesh.ARRAY_INDEX] = idx
+		out.append([arrays, ox, oz, idx.size() / 3])
+	return [HOUSES, out]
+
+
+## One flat piece of a house: four corners (a, b along the foot; c above b, d above a), or three (d == c).
+## u0, u1: UV.x at a and b; v0, v1: metres over the floor at the foot and the top. part: 0 wall, 1 roof.
+static func _house_quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, u0: float, u1: float, v0: float, v1: float,
+		part: float, seed: float, col: Color, verts: PackedVector3Array, norms: PackedVector3Array,
+		uvs: PackedVector2Array, uv2s: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
+	var n := (b - a).cross(c - a).normalized()
+	if n.y < -0.01:
+		n = -n
+	var k := verts.size()
+	verts.append_array(PackedVector3Array([a, b, c, d]))
+	norms.append_array(PackedVector3Array([n, n, n, n]))
+	uvs.append_array(PackedVector2Array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)]))
+	uv2s.append_array(PackedVector2Array([Vector2(part, seed), Vector2(part, seed), Vector2(part, seed), Vector2(part, seed)]))
+	cols.append_array(PackedColorArray([col, col, col, col]))
+	idx.append_array(PackedInt32Array([k, k + 1, k + 2, k, k + 2, k + 3]))
+
+
+## House b into a cell's arrays (places are metres from the cell's middle): four walls from under the lowest ground
+## to the eaves, two gables, a roof of two slopes with a little overhang, a chimney on a dwelling.
+func _house(b: int, ox: float, oz: float, verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array,
+		uv2s: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
+	var h: Array = _houses[b]
+	var hu := float(h[2])
+	var hv := float(h[3])
+	var ang := float(h[4])
+	# The long side is u.
+	if hv > hu:
+		var t := hu
+		hu = hv
+		hv = t
+		ang += PI * 0.5
+	var u := Vector3(cos(ang), 0.0, sin(ang))
+	var v := Vector3(-sin(ang), 0.0, cos(ang))
+	var cx := float(h[0])
+	var cz := float(h[1])
+	var lo := INF
+	var hi := -INF
+	for su: float in [-1.0, 1.0]:
+		for sv: float in [-1.0, 1.0]:
+			var g := ground(cx + u.x * hu * su + v.x * hv * sv, cz + u.z * hu * su + v.z * hv * sv)
+			lo = minf(lo, g)
+			hi = maxf(hi, g)
+	var seed := _rand(b, 11, 900)
+	var bay_of := 2.7
+	# The floor is at the higher ground (a house on a slope is cut into it a little).
+	var floor_y := lerpf(lo, hi, 0.7)
+	var ruin := h.size() > 7 and float(h[6]) > 0.5
+	var shed := (hv < 2.4 or hu < 3.0) and not ruin
+	var big := hu * hv > 130.0
+	var eaves := 2.3 if shed else (lerpf(5.6, 7.4, seed) if big else (2.9 if _rand(b, 12, 900) < 0.22 else 5.3))
+	var ridge := minf(hv * (0.32 if big else 0.72), 4.6)
+	# A wall's part: 0 a house's; a ruin's is 2 and its height in hundredths (the shader breaks its top).
+	var wall_part := 0.0
+	if ruin:
+		eaves = float(h[7])
+		ridge = minf(hv * 0.9, 5.0) if hu > 8.0 else 0.0
+		wall_part = 2.0 + eaves / 100.0
+		bay_of = 3.6
+	var wall: Array = _house_walls[int(_rand(b, 13, 900) * _house_walls.size()) % _house_walls.size()]
+	var roof: Array = _house_roofs[int(_rand(b, 14, 900) * _house_roofs.size()) % _house_roofs.size()]
+	var tone := lerpf(0.88, 1.08, _rand(b, 15, 900))
+	var wc := Color(float(wall[0]) * tone, float(wall[1]) * tone, float(wall[2]) * tone, float(wall[3]))
+	var rc := Color(float(roof[0]) * tone, float(roof[1]) * tone, float(roof[2]) * tone, 0.0)
+	var c := Vector3(cx - ox, 0.0, cz - oz)
+	var foot := lo - 0.6
+	var y0 := foot
+	var y1 := floor_y + eaves
+	# Windows: UV.x counts them along a wall (whole numbers at the piers between), none on a shed.
+	var bay := bay_of
+	for side in 4:
+		var along := u if side % 2 == 0 else v
+		var out := (v if side == 0 else (-v if side == 2 else (u if side == 1 else -u)))
+		var half := hu if side % 2 == 0 else hv
+		var depth := hv if side % 2 == 0 else hu
+		# Seen from outside, a runs to b left to right.
+		var dir := along if (side == 0 or side == 3) else -along
+		if side == 1:
+			dir = v
+		elif side == 3:
+			dir = -v
+		elif side == 0:
+			dir = -u
+		else:
+			dir = u
+		var a := c + out * depth - dir * half
+		var bb := c + out * depth + dir * half
+		var bays := 0.0 if shed else floorf(2.0 * half / bay)
+		_house_quad(Vector3(a.x, y0, a.z), Vector3(bb.x, y0, bb.z), Vector3(bb.x, y1, bb.z), Vector3(a.x, y1, a.z),
+				0.0, bays, y0 - floor_y, eaves, wall_part, seed, wc, verts, norms, uvs, uv2s, cols, idx)
+		if side % 2 == 1 and ridge > 0.0:
+			# A gable over a short wall.
+			var top := c + out * depth + Vector3(0.0, y1 + ridge, 0.0)
+			_house_quad(Vector3(a.x, y1, a.z), Vector3(bb.x, y1, bb.z), Vector3(top.x, top.y, top.z),
+					Vector3(top.x, top.y, top.z), 0.0, 0.0, eaves, eaves + ridge, 0.0 if not ruin else 3.0, seed, wc,
+					verts, norms, uvs, uv2s, cols, idx)
+	if ruin:
+		return
+	# The roof: two slopes from the eaves (a little out past the walls) to the ridge.
+	var over := 0.3
+	for sv: float in [-1.0, 1.0]:
+		var e0 := c + v * (sv * (hv + over)) - u * (hu + over)
+		var e1 := c + v * (sv * (hv + over)) + u * (hu + over)
+		var r0 := c - u * (hu + over)
+		var r1 := c + u * (hu + over)
+		var drop := ridge * over / maxf(hv, 0.5)
+		var slope := Vector2(hv + over, ridge + drop).length()
+		_house_quad(Vector3(e0.x, y1 - drop, e0.z), Vector3(e1.x, y1 - drop, e1.z), Vector3(r1.x, y1 + ridge, r1.z),
+				Vector3(r0.x, y1 + ridge, r0.z), 0.0, 2.0 * hu, 0.0, slope, 1.0, seed, rc, verts, norms, uvs, uv2s, cols, idx)
+	if not shed and not big:
+		# A chimney at one end of the ridge.
+		var end := -1.0 if _rand(b, 16, 900) < 0.5 else 1.0
+		var m := c + u * (end * (hu - 0.55))
+		var q := 0.32
+		var cy0 := y1 + ridge - 0.5
+		var cy1 := y1 + ridge + 0.95
+		for side in 4:
+			var out2 := [v, u, -v, -u][side] as Vector3
+			var dir2 := [-u, v, u, -v][side] as Vector3
+			var a2 := m + out2 * q - dir2 * q
+			var b2 := m + out2 * q + dir2 * q
+			_house_quad(Vector3(a2.x, cy0, a2.z), Vector3(b2.x, cy0, b2.z), Vector3(b2.x, cy1, b2.z),
+					Vector3(a2.x, cy1, a2.z), 0.0, 0.0, 20.0, 21.0, 0.0, seed, wc, verts, norms, uvs, uv2s, cols, idx)
+
+
+## Whether a place is water, or shore within a hand of the water's level (nothing is planted there): inside a
+## lake's ring, or within WATER_SHORE of one and no higher than the water. y: the land's height there.
+func in_water(x: float, z: float, y: float) -> bool:
+	var p := Vector2(x, z)
+	for w: Array in _waters:
+		if not (w[0] as Rect2).has_point(p):
+			continue
+		if Geometry2D.is_point_in_polygon(p, w[1]):
+			return true
+		if y < float(w[2]) + 0.25:
+			return true
+	return false
 
 
 # --- Plants -------------------------------------------------------------------------------------------------------------
@@ -794,7 +1199,7 @@ func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: flo
 	var layer := 0.0
 	if TREE_CARDS.has(key):
 		# A tree: its size in its scale (the card is a metre square), its picture's layer with it.
-		layer = float(TREE_CARDS.keys().find(key))
+		layer = float(_tree_layer.get(key, 0))
 		sc *= float(TREE_CARDS[key])
 		key = TREES_KEY
 	if not plan.has(key):
@@ -819,7 +1224,7 @@ func _load_tree_pictures() -> void:
 	if not _tree_loaded:
 		_tree_loaded = true
 		var out: Array[Image] = []
-		for key: String in TREE_CARDS:
+		for key: String in _tree_layer:
 			var img := Image.new()
 			if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
 				push_warning("hillroad: the card %s did not load" % key)
@@ -869,6 +1274,11 @@ func _card(key: String) -> ArrayMesh:
 		mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
 		wd = float(CARDS[key][0])
 		h = float(CARDS[key][1])
+		if SOLID.has(key):
+			mat.set_shader_parameter("sway", 0.0)
+			mat.set_shader_parameter("thin_near", 1.0e6)
+			mat.set_shader_parameter("thin_far", 2.0e6)
+			mat.set_shader_parameter("foot_shade", 0.8)
 	mat.set_shader_parameter("width", wd)
 	mat.set_shader_parameter("height", h)
 	_light_material(mat)
@@ -964,7 +1374,7 @@ func _verge_y(i: int, sd: float, o: float) -> float:
 	var y9 := lerpf(road_y, outer, 0.5)
 	if o > 9.0:
 		return lerpf(y9, outer, clampf((o - 9.0) / 7.0, 0.0, 1.0))
-	return lerpf(road_y, y9, clampf((o - ROAD_HALF) / (9.0 - ROAD_HALF), 0.0, 1.0))
+	return lerpf(road_y, y9, clampf((o - _road_half) / (9.0 - _road_half), 0.0, 1.0))
 
 
 func _build_plants() -> void:
@@ -983,14 +1393,14 @@ func _build_plants() -> void:
 				keys.append(str(e[0]))
 	_planter.preload_plants(keys)
 	# By the road (the verge, the bank beyond the wall, the ground out to FIELD_TO, a tree here and there): planned
-	# a stretch at a time on a worker thread, nearest the car first; the stretch the car stands on, now.
-	# Nothing is planned while the room is built (the viewer waits for that): the stretch the car stands on is the
-	# first the worker does, the woods the second.
-	var first := int(_s / _step) / STRIP_CHUNK * STRIP_CHUNK
-	for c0 in range(0, _n - 1, STRIP_CHUNK):
-		_strip_queue.append(c0)
-	_strip_queue.sort_custom(func(x: int, y: int) -> bool: return absi(x - first) < absi(y - first))
-	_strip_queue.insert(1, WOODS)
+	# a stretch at a time on a worker thread, nearest the car first, as the car comes within STRIP_PLANT of each,
+	# and let go once it is STRIP_DROP behind (_want_strips()). Nothing is planned while the room is built (the
+	# viewer waits for that). The woods and the houses are one piece of work each for the whole road.
+	if not _far_later.is_empty():
+		_strip_queue.append(FAR)
+	_strip_queue.append(WOODS)
+	if not _houses.is_empty():
+		_strip_queue.append(HOUSES)
 
 
 ## The map's woods within WOOD_FROM_ROAD of the road, and a tree here and there in the fields, in 300 m tiles:
@@ -1024,9 +1434,9 @@ func _plan_woods() -> Array:
 				if road_distance(x, z) < 26.0:
 					continue
 				var y := ground(x, z)
-				if not wood and y > 300.0:
+				if (not wood and y > 300.0) or in_water(x, z, y) or in_house(x, z, 3.0):
 					continue
-				_put(plan, _pick(_trees_high if y > 220.0 else _trees_low, _rand(gx, gz, 203)), x - ox, y - 0.2, z - oz,
+				_put(plan, _pick(_trees_high if y > _tree_high_above else _trees_low, _rand(gx, gz, 203)), x - ox, y - 0.2, z - oz,
 						_rand(gx, gz, 204), 0.75, 1.2)
 		if not plan.is_empty():
 			out.append([plan, ox, oz])
@@ -1047,6 +1457,9 @@ func _plan_strip(c0: int) -> Array:
 		var hd := _heading[i]
 		var right := Vector3(cos(hd), 0.0, sin(hd))
 		var alt := float(_py[i])
+		# Over water (a causeway): nothing grows beside the road.
+		if in_water(_px[i], _pz[i], 1.0e9):
+			continue
 		for side in 2:
 			var sd := -1.0 if side == 0 else 1.0
 			var walled := alt <= _wall_below
@@ -1054,7 +1467,7 @@ func _plan_strip(c0: int) -> Array:
 			for n in 5:
 				if _rand(i, side, 1 + n * 200) > 0.9:
 					continue
-				var o := lerpf(2.95, 3.25, _rand(i, side, 2 + n * 200)) if walled else lerpf(3.0, 4.4, _rand(i, side, 2 + n * 200))
+				var o := _widen + (lerpf(2.95, 3.25, _rand(i, side, 2 + n * 200)) if walled else lerpf(3.0, 4.4, _rand(i, side, 2 + n * 200)))
 				var along := (_rand(i, side, 3 + n * 200) - 0.5) * _step
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
@@ -1065,21 +1478,43 @@ func _plan_strip(c0: int) -> Array:
 			for n in 16:
 				if _rand(i, side, 6000 + n) > 0.85:
 					continue
-				var o := lerpf(4.4, 9.0, _rand(i, side, 6100 + n))
+				var o := lerpf(4.4 + _widen, 9.0, _rand(i, side, 6100 + n))
 				var along := (_rand(i, side, 6200 + n) - 0.5) * _step
+				var cov_b := cover_at(_px[i] + right.x * sd * o, _pz[i] + right.z * sd * o)
+				var table: Array = _bank
+				if table.is_empty():
+					table = _fell if (alt > _fell_above - 20.0 or cov_b == HEATH) else _pasture
+				var what := _pick(table, _rand(i, side, 6300 + n))
+				# A wide card stands clear of the wall whichever way it is turned.
+				if CARDS.has(what) and float(CARDS[what][0]) > 2.0:
+					o = maxf(o, WALL_OUT + _widen + float(CARDS[what][0]) * 0.5 + 0.2)
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
-				if road_distance(x, z, i, 14) < 9.0:
+				if road_distance(x, z, i, 14) < minf(o, 9.0) - 0.5 or in_house(x, z):
 					continue
-				var table: Array = _fell if (alt > 230.0 or cover_at(x, z) == HEATH) else _pasture
-				_put(low, _pick(table, _rand(i, side, 6300 + n)), x - ox, _verge_y(i, sd, o), z - oz, _rand(i, side, 6400 + n))
+				_put(low, what, x - ox, _verge_y(i, sd, minf(o, 15.9)), z - oz, _rand(i, side, 6400 + n))
+			# The things that stand about (a garden's urns and statues): one in so many points each.
+			for k in _specimens.size():
+				var sp: Array = _specimens[k]
+				if _rand(i, side, 8000 + k) * float(sp[1]) > 1.0:
+					continue
+				var o_s := lerpf(float(sp[2]) + _widen, float(sp[3]) + _widen, _rand(i, side, 8100 + k))
+				var sx := _px[i] + right.x * sd * o_s
+				var sz := _pz[i] + right.z * sd * o_s
+				if road_distance(sx, sz, i, 14) < o_s - 1.0 or in_house(sx, sz, 2.0):
+					continue
+				var sy := _verge_y(i, sd, o_s) if o_s < 16.0 else ground(sx, sz)
+				if in_water(sx, sz, 1.0e9):
+					continue
+				_put(trees if TREE_CARDS.has(str(sp[0])) else low, str(sp[0]), sx - ox, sy - 0.05, sz - oz,
+						_rand(i, side, 8200 + k), 0.92, 1.08)
 			# A tree by the road, more of them through a wood.
-			var o_tree := lerpf(5.6, 8.6, _rand(i, side, 50))
+			var o_tree := lerpf(5.6 + _widen, 8.6, _rand(i, side, 50))
 			var tx := _px[i] + right.x * sd * o_tree
 			var tz := _pz[i] + right.z * sd * o_tree
-			var chance := 0.3 if cover_at(tx, tz) == WOOD else (0.035 if alt < 300.0 else 0.0)
-			if _rand(i, side, 51) < chance and road_distance(tx, tz, i, 14) > 10.0:
-				_put(trees, _pick(_trees_roadside if alt > 200.0 else _trees_low, _rand(i, side, 52)), tx - ox,
+			var chance := 0.3 if cover_at(tx, tz) == WOOD else (_roadside_trees if alt < 300.0 else 0.0)
+			if _rand(i, side, 51) < chance and road_distance(tx, tz, i, 14) > 10.0 and not in_house(tx, tz, 3.0):
+				_put(trees, _pick(_trees_roadside, _rand(i, side, 52)), tx - ox,
 						_verge_y(i, sd, o_tree) - 0.15, tz - oz, _rand(i, side, 53), 0.7, 1.05)
 			# The ground from the bank to FIELD_TO with no gap, thickest near the road: bracken, moor grass,
 			# rushes and heather on the fell; tufts, rushes and weeds in pasture. Out to 16 m the road's own strip
@@ -1097,23 +1532,47 @@ func _plan_strip(c0: int) -> Array:
 				var z := _pz[i] + right.z * sd * o + right.x * along
 				var cov := cover_at(x, z)
 				var fell := cov == HEATH or cov == SCRUB or (cov == 0 and alt > _fell_above)
-				if cov == WOOD or cov == BUILT or cov == ROCK or _rand(i, side, 3000 + n) > (0.6 if fell else 0.3):
+				var wooded := cov == WOOD
+				if wooded and _wood_floor.is_empty():
+					continue
+				var share := float(_field_share[2]) if wooded else (float(_field_share[0]) if fell else float(_field_share[1]))
+				if cov == BUILT or cov == ROCK or _rand(i, side, 3000 + n) > share:
 					continue
 				# No nearer any stretch of the road than it is to its own (a bend's other leg).
 				if road_distance(x, z) < minf(o, 24.0) - 1.5:
 					continue
 				var y := ground(x, z)
+				if in_water(x, z, y if o >= 16.0 else 1.0e9) or in_house(x, z):
+					continue
 				if o < 16.0:
 					y = maxf(y, _verge_y(i, sd, o))
 				# Further out the plants are fewer and each stands for more: larger.
 				var big := 1.0 + o / 260.0
-				_put(low, _pick(_fell if fell else _pasture, _rand(i, side, 4000 + n)), x - ox, y - 0.05, z - oz,
+				_put(low, _pick(_wood_floor if wooded else (_fell if fell else _pasture), _rand(i, side, 4000 + n)), x - ox, y - 0.05, z - oz,
 						_rand(i, side, 5000 + n), 0.8 * big, 1.2 * big)
 	return [c0, low, trees]
 
 
 func _keep_strip(r: Array) -> void:
 	var c0 := int(r[0])
+	if c0 == FAR:
+		for e: Array in r[1]:
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, e[0])
+			mesh.surface_set_material(0, _mat_land)
+			triangles += ((e[0] as Array)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			_add(mesh, float(e[1]), float(e[2]), str(e[3]))
+		_far_later.clear()
+		return
+	if c0 == HOUSES:
+		for e: Array in r[1]:
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, e[0])
+			mesh.surface_set_material(0, _mat_house)
+			triangles += int(e[3])
+			_add(mesh, float(e[1]), float(e[2]), "Houses_%d" % _chunks.size())
+			((_chunks[_chunks.size() - 1] as Array)[0] as MeshInstance3D).visibility_range_end = HOUSE_REACH
+		return
 	if c0 == WOODS:
 		var tile := float(r[2])
 		var k := 20000
@@ -1121,15 +1580,78 @@ func _keep_strip(r: Array) -> void:
 			_keep(w[0], k, float(w[1]), float(w[2]), float(w[1]) + tile * 0.5, float(w[2]) + tile * 0.5, TREE_REACH)
 			k += 1
 		return
+	if int(_strip_state.get(c0, 0)) != 1:
+		# Let go while it was being planned (the car jumped away).
+		return
 	var mid := mini(c0 + STRIP_CHUNK / 2, _n - 1)
+	var before := _chunks.size()
+	var counts := [card_count, tree_count, triangles, plant_count]
 	_keep(r[1], c0 / STRIP_CHUNK, _px[c0], _pz[c0], _px[mid], _pz[mid], LOW_REACH)
 	_keep(r[2], 10000 + c0 / STRIP_CHUNK, _px[c0], _pz[c0], _px[mid], _pz[mid], TREE_REACH)
+	var nodes: Array = []
+	for k in range(before, _chunks.size()):
+		nodes.append((_chunks[k] as Array)[0])
+	_strip_nodes[c0] = [nodes, card_count - int(counts[0]), tree_count - int(counts[1]), triangles - int(counts[2])]
+	_strip_state[c0] = 2
 	strips_planted += 1
+
+
+## Which stretches of the road should be planted now: those within STRIP_PLANT of the car join the queue (nearest
+## first, the woods and houses after the nearest), those beyond STRIP_DROP are let go.
+func _want_strips() -> void:
+	if _planter == null:
+		return
+	var car := Vector2(_car_xf.origin.x + _rebase_x, _car_xf.origin.z + _rebase_z)
+	var dist := {}
+	for c0 in range(0, _n - 1, STRIP_CHUNK):
+		var mid := mini(c0 + STRIP_CHUNK / 2, _n - 1)
+		var d := Vector2(_px[mid], _pz[mid]).distance_to(car)
+		dist[c0] = d
+		var state := int(_strip_state.get(c0, 0))
+		if d < STRIP_PLANT and state == 0:
+			_strip_state[c0] = 1
+			_strip_queue.append(c0)
+		elif d > STRIP_DROP and state != 0:
+			_drop_strip(c0)
+	# The stretch the car is on first, then the whole road's woods and houses, then the rest by distance.
+	dist[FAR] = -1.0
+	_strip_queue.sort_custom(func(x: int, y: int) -> bool:
+		return float(dist.get(x, 300.0)) < float(dist.get(y, 300.0)))
+
+
+## A stretch's plants let go (the car has left it behind), or taken off the queue.
+func _drop_strip(c0: int) -> void:
+	_strip_queue.erase(c0)
+	_strip_state.erase(c0)
+	if not _strip_nodes.has(c0):
+		return
+	var e: Array = _strip_nodes[c0]
+	_strip_nodes.erase(c0)
+	for nd: Node in e[0]:
+		for k in range(_chunks.size() - 1, -1, -1):
+			if (_chunks[k] as Array)[0] == nd:
+				_chunks.remove_at(k)
+				break
+		nd.queue_free()
+	card_count -= int(e[1])
+	tree_count -= int(e[2])
+	triangles -= int(e[3])
+	strips_planted -= 1
+
+
+func _plan(c0: int) -> Array:
+	if c0 == WOODS:
+		return _plan_woods()
+	if c0 == HOUSES:
+		return _plan_houses()
+	if c0 == FAR:
+		return _plan_far()
+	return _plan_strip(c0)
 
 
 func _strip_task(c0: int) -> void:
 	_load_tree_pictures()
-	var r := _plan_woods() if c0 == WOODS else _plan_strip(c0)
+	var r := _plan(c0)
 	_strip_mutex.lock()
 	_strip_done = r
 	_strip_mutex.unlock()
@@ -1153,7 +1675,22 @@ func _plant_more() -> void:
 		_strip_task_id = WorkerThreadPool.add_task(_strip_task.bind(c0), false, "hill road plants")
 
 
-## Every stretch planted now, on this thread (tests).
+## The nearest `count` pieces of the queue planted now, on this thread (a picture taken off the headset).
+func plant_near_now(count := 9) -> void:
+	if _strip_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(_strip_task_id)
+		_strip_task_id = -1
+		if not _strip_done.is_empty():
+			_keep_strip(_strip_done)
+			_strip_done = []
+	_want_strips()
+	for k in count:
+		if _strip_queue.is_empty():
+			return
+		_keep_strip(_plan(int(_strip_queue.pop_front())))
+
+
+## Everything that should be planted where the car is planted now, on this thread (tests).
 func plant_all_now() -> void:
 	if _strip_task_id >= 0:
 		WorkerThreadPool.wait_for_task_completion(_strip_task_id)
@@ -1161,9 +1698,10 @@ func plant_all_now() -> void:
 		if not _strip_done.is_empty():
 			_keep_strip(_strip_done)
 			_strip_done = []
+	_want_strips()
 	while not _strip_queue.is_empty():
 		var c0 := int(_strip_queue.pop_front())
-		_keep_strip(_plan_woods() if c0 == WOODS else _plan_strip(c0))
+		_keep_strip(_plan(c0))
 
 
 ## Chunks of plants come to the planter as the car nears them and go back when it has left.
@@ -1227,6 +1765,7 @@ func tick(delta: float) -> void:
 		if _stream_in <= 0.0:
 			_stream_in = 0.5
 			_stream_plants(_car_xf.origin.x + _rebase_x, _car_xf.origin.z + _rebase_z)
+			_want_strips()
 		var wg := _world.global_transform.basis * WIND_ABS if _world.is_inside_tree() else WIND_ABS
 		FloraLibrary.set_wind(Vector2(wg.x, wg.z), clampf(0.3 + _rain_level * 0.5, 0.0, 1.0), dt)
 	if host != null and host.signals != null:
@@ -1273,8 +1812,8 @@ func _update_car(dt: float) -> void:
 	var p := _at(_s)
 	# Left of the road's middle, looking along the way the car goes.
 	var left := -Vector3(cos(h), 0.0, sin(h))
-	var x := p.x + left.x * CAR_LEFT
-	var z := p.z + left.z * CAR_LEFT
+	var x := p.x + left.x * (CAR_LEFT + _widen * 0.5)
+	var z := p.z + left.z * (CAR_LEFT + _widen * 0.5)
 	if absf(x - _rebase_x) > REBASE_M or absf(z - _rebase_z) > REBASE_M:
 		_rebase_x = x
 		_rebase_z = z
@@ -1625,6 +2164,31 @@ func lightning_glow() -> float:
 
 func current_km() -> float:
 	return _s / 1000.0
+
+
+## The places along the way, in order: [name, kind (city, town, village, hamlet, peak, saddle), metres along,
+## metres to the side, x, z] each (tools/hill_route). [] for a file baked before places were kept.
+func places() -> Array:
+	return _head.get("places", [])
+
+
+## The road's line as the map draws it: every `every`-th point, (x east, z south) in metres.
+func outline(every := 8) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in range(0, _n, maxi(every, 1)):
+		out.append(Vector2(_px[i], _pz[i]))
+	if _n > 0:
+		out.append(Vector2(_px[_n - 1], _pz[_n - 1]))
+	return out
+
+
+## The lakes' shores as the map draws them: a ring of (x, z) each.
+func waters() -> Array:
+	var out: Array = []
+	for w: Array in _waters:
+		if not (w[1] as PackedVector2Array).is_empty():
+			out.append(w[1])
+	return out
 
 
 func road_length() -> float:

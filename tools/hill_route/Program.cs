@@ -7,10 +7,13 @@ using OsmSharp.Streams;
 
 // A hill road baked from open map data into one file the app's hill road system reads
 // (app/scripts/env/systems/hillroad.gd): the road's line every 5 m, the land round it at two grains, the land's
-// colour, the land's cover from the map (woods, heath, meadow, rock, scrub, built ground), and the lakes. A trial for judging comfort on a steep, twisting road: Kirkstone Pass, from Ambleside
-// up Kirkstone Road to the top, then the A592 down to Ullswater.
+// colour, the land's cover from the map (woods, heath, meadow, rock, scrub, built ground), the lakes, the places
+// along the way (the header's "places") and the buildings beside the road. Where the line crosses water the road
+// is lifted onto a causeway.
 //
-//   dotnet run --project tools/hill_route -c Release -- <data folder> <output file> [kirkstone | snake]
+//   dotnet run --project tools/hill_route -c Release -- <data folder> <output file> <route> [dry]
+//
+// Routes: see the switch below. "dry" stops once the road is found and printed (to check a new route's places).
 //
 // The data folder holds (read only, none of it is in this repository):
 //   great-britain-260322.osm.pbf        OpenStreetMap, Great Britain extract (ODbL 1.0)
@@ -23,15 +26,21 @@ using OsmSharp.Streams;
 
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("usage: hill_route <data folder> <output file> [kirkstone | snake]");
+    Console.Error.WriteLine("usage: hill_route <data folder> <output file> <route> [dry]");
     return 2;
 }
 string dataDir = args[0], outPath = args[1], routeName = args.Length > 2 ? args[2] : "kirkstone";
+bool dry = args.Length > 3 && args[3] == "dry";
 
 // The road goes the shortest way through a route's places (written from memory; each snaps to the nearest road, and
 // the roads' names along the way are printed to check). Nodes are kept over a box wide enough for the whole of the
 // lakes the land reaches.
 (double Lat, double Lon)[] via;
+// A place snaps to this road where it has a point within 400 m (its number, as the map's "ref" has it), else to
+// the nearest road of any kind.
+string snapRef = "";
+// A route round a lake: its places are taken from the shore of the largest water in the box, this many of them.
+int roundWater = 0;
 double MinLat, MaxLat, MinLon, MaxLon;
 switch (routeName)
 {
@@ -44,6 +53,42 @@ switch (routeName)
         // The A57 Snake Pass: Glossop, the summit, the Ashopton viaduct on Ladybower (the Derwent reservoirs whole).
         via = [(53.4437, -1.9488), (53.4330, -1.8694), (53.3745, -1.7045)];
         (MinLat, MaxLat, MinLon, MaxLon) = (53.27, 53.56, -2.08, -1.58);
+        break;
+    case "fosse":
+        // The Fosse Way (A429), the Roman road over the Cotswolds: Stow-on-the-Wold, Northleach, Cirencester.
+        via = [(51.9265, -1.7245), (51.7350, -1.9480)];
+        snapRef = "A429";
+        (MinLat, MaxLat, MinLon, MaxLon) = (51.65, 52.01, -2.07, -1.60);
+        break;
+    case "exmoor":
+        // The A39 along the Exmoor coast: Porlock, County Gate, Countisbury, Lynmouth.
+        via = [(51.2085, -3.5960), (51.2255, -3.7300), (51.2300, -3.8290)];
+        snapRef = "A39";
+        (MinLat, MaxLat, MinLon, MaxLon) = (51.12, 51.32, -3.95, -3.47);
+        break;
+    case "moors":
+        // The A169 over the North York Moors: Pickering, Saltergate and the Hole of Horcum, Sleights.
+        via = [(54.2560, -0.7730), (54.3330, -0.6905), (54.4480, -0.6660)];
+        snapRef = "A169";
+        (MinLat, MaxLat, MinLon, MaxLon) = (54.21, 54.54, -0.85, -0.53);
+        break;
+    case "llanberis":
+        // The A4086: Capel Curig, Pen-y-Gwryd, Pen-y-Pass, down the Pass of Llanberis to the lakes.
+        via = [(53.1040, -3.9150), (53.0820, -4.0020), (53.0805, -4.0210), (53.1190, -4.1250)];
+        snapRef = "A4086";
+        (MinLat, MaxLat, MinLon, MaxLon) = (53.01, 53.20, -4.25, -3.79);
+        break;
+    case "newforest":
+        // The New Forest's ornamental drives: Bolderwood, across the A35, Rhinefield, Brockenhurst.
+        via = [(50.8905, -1.6780), (50.8475, -1.6270), (50.8255, -1.6190), (50.8195, -1.5790)];
+        (MinLat, MaxLat, MinLon, MaxLon) = (50.74, 50.97, -1.80, -1.45);
+        break;
+    case "vyrnwy":
+        // Round Lake Vyrnwy by its shore road (B4393): the dam, the north shore, the head of the lake, the south
+        // shore, the dam again.
+        via = [];
+        roundWater = 8;
+        (MinLat, MaxLat, MinLon, MaxLon) = (52.68, 52.88, -3.70, -3.34);
         break;
     default:
         Console.Error.WriteLine("no such route: " + routeName);
@@ -67,6 +112,8 @@ var waterRels = new List<long[]>();
 // Land cover from the map: what a way's or a relation's tags say grows or lies there.
 var coverWays = new List<(long Id, byte Cover)>();
 var coverRels = new List<(long[] Ways, byte Cover)>();
+var buildingWays = new List<long>();
+var placeNodes = new List<(double Lat, double Lon, string Name, string Kind)>();
 Console.WriteLine("reading the map...");
 using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pbf")))
 {
@@ -76,7 +123,18 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
         {
             var nd = (Node)e;
             if (nd.Latitude is double la && nd.Longitude is double lo && la >= MinLat && la <= MaxLat && lo >= MinLon && lo <= MaxLon)
+            {
                 nodes[nd.Id!.Value] = (la, lo);
+                if (nd.Tags is not null && nd.Tags.TryGetValue("name", out string? pn) && pn.Length > 0)
+                {
+                    if (nd.Tags.TryGetValue("place", out string? pk) && pk is "city" or "town" or "village" or "hamlet")
+                        placeNodes.Add((la, lo, pn, pk!));
+                    else if (nd.Tags.TryGetValue("natural", out string? nk) && nk is "peak" or "saddle")
+                        placeNodes.Add((la, lo, pn, nk!));
+                    else if (nd.Tags.TryGetValue("mountain_pass", out string? mp) && mp == "yes")
+                        placeNodes.Add((la, lo, pn, "saddle"));
+                }
+            }
         }
         else if (e.Type == OsmGeoType.Way)
         {
@@ -93,6 +151,8 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
             }
             if (hw is not null && drivable.Contains(hw)) roads.Add((w.Id.Value, ((rf ?? "") + " " + (name ?? "")).Trim()));
             if (nat == "water") waterWays.Add(w.Id.Value);
+            if (w.Tags is not null && w.Tags.ContainsKey("building") && w.Nodes[0] == w.Nodes[^1] && w.Nodes.Length >= 4)
+                buildingWays.Add(w.Id.Value);
             byte cover = Cover.Of(w.Tags);
             if (cover != 0) coverWays.Add((w.Id.Value, cover));
         }
@@ -130,7 +190,53 @@ for (int i = 0; i < roads.Count; i++)
         Link(ns[k + 1], ns[k], m, i);
     }
 }
-long Nearest((double Lat, double Lon) p) => adj.Keys.MinBy(id => Geo.Metres(nodes[id], p));
+if (roundWater > 0)
+{
+    // The largest water's shore, walked once: a place every so far along it, the last the first again.
+    var shores = new List<List<long>>();
+    foreach (long id in waterWays)
+        if (wayNodes[id][0] == wayNodes[id][^1]) shores.Add(wayNodes[id].ToList());
+    foreach (long[] rel in waterRels) shores.AddRange(Geo.Join(rel.Select(id => wayNodes[id]).ToList()));
+    double Area(List<long> ring)
+    {
+        double a = 0.0;
+        for (int i = 0; i + 1 < ring.Count; i++)
+            a += nodes[ring[i]].Lon * nodes[ring[i + 1]].Lat - nodes[ring[i + 1]].Lon * nodes[ring[i]].Lat;
+        return Math.Abs(a);
+    }
+    var shore = shores.MaxBy(Area)!;
+    var cum = new double[shore.Count];
+    for (int i = 1; i < shore.Count; i++) cum[i] = cum[i - 1] + Geo.Metres(nodes[shore[i - 1]], nodes[shore[i]]);
+    var pts = new List<(double Lat, double Lon)>();
+    for (int k = 0; k < roundWater; k++)
+    {
+        double at = cum[^1] * k / roundWater;
+        int i = Array.FindIndex(cum, c => c >= at);
+        var sp = nodes[shore[Math.Max(i, 0)]];
+        // A place with no road by it (the shore road leaves the water there) is left out.
+        if (Geo.Metres(nodes[adj.Keys.MinBy(id => Geo.Metres(nodes[id], sp))], sp) < 150.0) pts.Add(sp);
+    }
+    pts.Add(pts[0]);
+    via = pts.ToArray();
+    Console.WriteLine("round the water: shore " + (cum[^1] / 1000.0).ToString("F1") + " km, " + roundWater + " places");
+}
+var onRef = new HashSet<long>();
+if (snapRef.Length > 0)
+    foreach (var (id, name) in roads)
+        if (name == snapRef || name.StartsWith(snapRef + " "))
+            foreach (long nid in wayNodes[id]) onRef.Add(nid);
+long Nearest((double Lat, double Lon) p)
+{
+    long any = adj.Keys.MinBy(id => Geo.Metres(nodes[id], p));
+    long pick = any;
+    if (onRef.Count > 0)
+    {
+        long r = onRef.MinBy(id => Geo.Metres(nodes[id], p));
+        if (Geo.Metres(nodes[r], p) < 400.0) pick = r;
+    }
+    Console.WriteLine("  place snapped " + Geo.Metres(nodes[pick], p).ToString("F0") + " m" + (pick == any ? "" : " (to " + snapRef + ")"));
+    return pick;
+}
 var path = new List<long>();
 var names = new List<string>();
 for (int leg = 0; leg + 1 < via.Length; leg++)
@@ -202,12 +308,104 @@ double Land(double x, double z)
     var w = World(x, z);
     return dem.Sample(w.Lat, w.Lon);
 }
+// --- Lakes -------------------------------------------------------------------------------------------------------------
+var rings = new List<List<long>>();
+foreach (long id in waterWays)
+    if (wayNodes[id][0] == wayNodes[id][^1]) rings.Add(wayNodes[id].ToList());
+foreach (long[] rel in waterRels) rings.AddRange(Geo.Join(rel.Select(id => wayNodes[id]).ToList()));
+var lakes = new List<(float Level, List<(double X, double Z)> Ring)>();
+foreach (var ring in rings)
+{
+    var pts = ring.Select(id => Local(nodes[id])).ToList();
+    pts.RemoveAt(pts.Count - 1);
+    double area = 0.0;
+    for (int i = 0; i < pts.Count; i++)
+    {
+        var p = pts[i];
+        var q = pts[(i + 1) % pts.Count];
+        area += p.X * q.Z - q.X * p.Z;
+    }
+    if (Math.Abs(area) * 0.5 < 15000.0) continue;
+    // The water's level: the middle value of the land along its shore (the model is flat across a lake, and a
+    // shore point is as often a little inside the flat as outside it).
+    var shore = pts.Select(p => Land(p.X, p.Z)).OrderBy(v => v).ToList();
+    double lvl = shore[shore.Count / 2];
+    lakes.Add(((float)lvl, pts));
+}
+
+// --- The road's level -------------------------------------------------------------------------------------------------
 double[] level = Smooth.Values(line.Select(p => Land(p.X, p.Z)).ToArray(), 7.0);
 int n = line.Count;
+// Over water (the model is flat across a lake, so the land's level there is the water's): the road on a causeway
+// CausewayOver the water, with ramps no steeper than CausewayRamp either side.
+const double CausewayOver = 4.5, CausewayRamp = 0.04;
+var lift = new double[n];
+int wetPoints = 0;
+for (int i = 0; i < n; i++)
+{
+    lift[i] = double.NegativeInfinity;
+    foreach (var (lvl, ring) in lakes)
+        if (Geo.Inside(ring, line[i].X, line[i].Z))
+        {
+            lift[i] = Math.Max(lift[i], lvl + CausewayOver);
+            wetPoints++;
+        }
+}
+if (wetPoints > 0)
+{
+    // Each wet point's level spreads along the road, falling by the ramp: forward, then back.
+    var need = (double[])lift.Clone();
+    for (int i = 1; i < n; i++) need[i] = Math.Max(need[i], need[i - 1] - CausewayRamp * Step);
+    for (int i = n - 2; i >= 0; i--) need[i] = Math.Max(need[i], need[i + 1] - CausewayRamp * Step);
+    for (int i = 0; i < n; i++) level[i] = Math.Max(level[i], need[i]);
+    level = Smooth.Values(level, 4.0);
+    Console.WriteLine("causeway: " + (wetPoints * Step).ToString("F0") + " m of the road is over water");
+}
 double steepest = 0.0;
 for (int i = 0; i + 4 < n; i++) steepest = Math.Max(steepest, Math.Abs(level[i + 4] - level[i]) / (4 * Step));
 Console.WriteLine("road: " + (n * Step / 1000.0).ToString("F2") + " km, " + level.Min().ToString("F0") + " to "
     + level.Max().ToString("F0") + " m, steepest " + (steepest * 100.0).ToString("F0") + " %");
+// The bends: the tightest, and how much of the road is tighter than 60 m.
+{
+    double tight = 1e9;
+    int under60 = 0;
+    for (int i = 2; i + 2 < n; i++)
+    {
+        double h0 = Math.Atan2(line[i].X - line[i - 2].X, line[i].Z - line[i - 2].Z), h1 = Math.Atan2(line[i + 2].X - line[i].X, line[i + 2].Z - line[i].Z);
+        double dh = Math.Abs(Math.IEEERemainder(h1 - h0, 2.0 * Math.PI));
+        double r = dh < 1e-6 ? 1e9 : 2.0 * Step / dh;
+        if (i * Step > 150.0 && (n - i) * Step > 150.0) tight = Math.Min(tight, r);
+        if (r < 60.0) under60++;
+    }
+    Console.WriteLine("bends: tightest " + tight.ToString("F0") + " m (ends aside), " + (under60 * Step).ToString("F0") + " m tighter than 60 m");
+}
+// --- Places along the way: [name, kind, metres along, metres to the side] --------------------------------------------------
+var places = new List<object[]>();
+{
+    var seen = new HashSet<string>();
+    foreach (var pl in placeNodes)
+    {
+        var q = Local((pl.Lat, pl.Lon));
+        double best = 1e18;
+        int bi = 0;
+        for (int i = 0; i < n; i += 4)
+        {
+            double d = (line[i].X - q.X) * (line[i].X - q.X) + (line[i].Z - q.Z) * (line[i].Z - q.Z);
+            if (d < best)
+            {
+                best = d;
+                bi = i;
+            }
+        }
+        double reach = pl.Kind is "peak" ? 4000.0 : pl.Kind is "saddle" ? 600.0 : pl.Kind is "hamlet" ? 500.0 : pl.Kind is "village" ? 1200.0 : 2500.0;
+        if (Math.Sqrt(best) > reach || !seen.Add(pl.Name)) continue;
+        places.Add([pl.Name, pl.Kind, Math.Round(bi * Step), Math.Round(Math.Sqrt(best)), Math.Round(q.X), Math.Round(q.Z)]);
+    }
+    places = places.OrderBy(o => (double)o[2]).ToList();
+    Console.WriteLine("places: " + string.Join(", ", places.Where(o => (string)o[1] != "peak").Select(o => o[0] + " (" + o[1] + ", " + ((double)o[2] / 1000.0).ToString("F1") + " km)")));
+    Console.WriteLine("peaks: " + places.Count(o => (string)o[1] == "peak"));
+}
+if (dry) return 0;
 
 // --- The land ----------------------------------------------------------------------------------------------------------
 double tile = Fine * TileCells;
@@ -224,13 +422,13 @@ for (int i = 0; i < n; i++)
     if (!hash.TryGetValue(key, out var l)) hash[key] = l = [];
     l.Add(i);
 }
-(double D, int I) NearRoad(double x, double z)
+(double D, int I) NearRoad(double x, double z, int cells = 1)
 {
     int cx = (int)Math.Floor(x / 50.0), cz = (int)Math.Floor(z / 50.0);
     double best = 1e18;
     int bi = -1;
-    for (int a = cx - 1; a <= cx + 1; a++)
-        for (int b = cz - 1; b <= cz + 1; b++)
+    for (int a = cx - cells; a <= cx + cells; a++)
+        for (int b = cz - cells; b <= cz + cells; b++)
             if (hash.TryGetValue((a, b), out var l))
                 foreach (int i in l)
                 {
@@ -355,32 +553,50 @@ var coverCount = new int[8];
 foreach (byte c in coverGrid) coverCount[c]++;
 Console.WriteLine("cover (none, meadow, heath, rock, scrub, built, wood): " + string.Join(", ", coverCount.Take(7).Select(c => (100.0 * c / coverGrid.Length).ToString("F1") + " %")));
 
-// --- Lakes -------------------------------------------------------------------------------------------------------------
-var rings = new List<List<long>>();
-foreach (long id in waterWays)
-    if (wayNodes[id][0] == wayNodes[id][^1]) rings.Add(wayNodes[id].ToList());
-foreach (long[] rel in waterRels) rings.AddRange(Geo.Join(rel.Select(id => wayNodes[id]).ToList()));
-var lakes = new List<(float Level, List<(double X, double Z)> Ring)>();
-foreach (var ring in rings)
+lakes.RemoveAll(l => l.Ring.All(p => p.X < x0 || p.Z < z0 || p.X > x0 + farW * Far || p.Z > z0 + farH * Far));
+Console.WriteLine("waters on the land: " + lakes.Count);
+
+// --- Buildings within BuildingReach of the road: a box each (middle, half length, half depth, the long side's bearing) -----
+const double BuildingReach = 260.0;
+var buildings = new List<float[]>();
+foreach (long id in buildingWays)
 {
-    var pts = ring.Select(id => Local(nodes[id])).ToList();
+    var pts = wayNodes[id].Select(nid => Local(nodes[nid])).ToList();
     pts.RemoveAt(pts.Count - 1);
-    double area = 0.0;
-    for (int i = 0; i < pts.Count; i++)
+    double cx = pts.Average(q => q.X), cz = pts.Average(q => q.Z);
+    var (dRoad, iRoad) = NearRoad(cx, cz, 6);
+    if (iRoad < 0 || dRoad > BuildingReach) continue;
+    // The longest wall gives the bearing; the box is the footprint's extent along and across it.
+    double bestLen = 0.0, ang = 0.0;
+    for (int k = 0; k < pts.Count; k++)
     {
-        var p = pts[i];
-        var q = pts[(i + 1) % pts.Count];
-        area += p.X * q.Z - q.X * p.Z;
+        var a = pts[k];
+        var b = pts[(k + 1) % pts.Count];
+        double len = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Z - a.Z) * (b.Z - a.Z));
+        if (len > bestLen)
+        {
+            bestLen = len;
+            ang = Math.Atan2(b.Z - a.Z, b.X - a.X);
+        }
     }
-    if (Math.Abs(area) * 0.5 < 15000.0) continue;
-    if (pts.All(p => p.X < x0 || p.Z < z0 || p.X > x0 + farW * Far || p.Z > z0 + farH * Far)) continue;
-    // The water's level: the middle value of the land along its shore (the model is flat across a lake, and a
-    // shore point is as often a little inside the flat as outside it).
-    var shore = pts.Select(p => Land(p.X, p.Z)).OrderBy(v => v).ToList();
-    double lvl = shore[shore.Count / 2];
-    lakes.Add(((float)lvl, pts));
-    Console.WriteLine("water: " + (Math.Abs(area) * 0.5 / 1e6).ToString("F2") + " km2 at " + lvl.ToString("F0") + " m, " + pts.Count + " points");
+    double ca = Math.Cos(ang), sa = Math.Sin(ang), u0 = 1e18, u1 = -1e18, v0 = 1e18, v1 = -1e18;
+    foreach (var q in pts)
+    {
+        double u = (q.X - cx) * ca + (q.Z - cz) * sa, v = -(q.X - cx) * sa + (q.Z - cz) * ca;
+        u0 = Math.Min(u0, u);
+        u1 = Math.Max(u1, u);
+        v0 = Math.Min(v0, v);
+        v1 = Math.Max(v1, v);
+    }
+    double hu = (u1 - u0) * 0.5, hv = (v1 - v0) * 0.5;
+    if (hu < 1.5 || hv < 1.5 || hu > 60.0 || hv > 60.0) continue;
+    double mu = (u0 + u1) * 0.5, mv = (v0 + v1) * 0.5;
+    double bx = cx + mu * ca - mv * sa, bz = cz + mu * sa + mv * ca;
+    // Not on the road itself (a mapped bridge, a toll house drawn across the carriageway).
+    if (NearRoad(bx, bz).D < Math.Min(hu, hv) + 4.0) continue;
+    buildings.Add([(float)bx, (float)bz, (float)hu, (float)hv, (float)ang, (float)Land(bx, bz)]);
 }
+Console.WriteLine("buildings: " + buildings.Count);
 
 // --- The file ----------------------------------------------------------------------------------------------------------
 using var payload = new MemoryStream();
@@ -428,8 +644,13 @@ foreach (var (lvl, ring) in lakes)
     }
 }
 bw.Flush();
+offsets["buildings"] = payload.Position;
+foreach (float[] bd in buildings)
+    foreach (float f in bd) bw.Write(f);
+bw.Flush();
 var header = new Dictionary<string, object>
 {
+    ["route"] = routeName, ["buildings"] = buildings.Count, ["places"] = places, ["along"] = names,
     ["origin_lat"] = Math.Round(origin.Lat, 6), ["origin_lon"] = Math.Round(origin.Lon, 6),
     ["points"] = n, ["step"] = Step, ["x0"] = x0, ["z0"] = z0,
     ["far_w"] = farW, ["far_h"] = farH, ["far_cell"] = Far,
@@ -489,6 +710,19 @@ static class Geo
         double la = (a.Lat + b.Lat) * 0.5 * Math.PI / 180.0;
         double dx = (b.Lon - a.Lon) * Math.PI / 180.0 * Math.Cos(la) * R, dy = (b.Lat - a.Lat) * Math.PI / 180.0 * R;
         return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    /// <summary>Whether a point is inside a ring (even-odd).</summary>
+    public static bool Inside(List<(double X, double Z)> ring, double x, double z)
+    {
+        bool inside = false;
+        for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
+        {
+            var a = ring[i];
+            var b = ring[j];
+            if ((a.Z > z) != (b.Z > z) && x < (b.X - a.X) * (z - a.Z) / (b.Z - a.Z) + a.X) inside = !inside;
+        }
+        return inside;
     }
 
     /// <summary>Ways joined end to end into closed rings.</summary>

@@ -5,6 +5,10 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_disabled;
 
 uniform float height = 1.25;
+// The stones' colours, darkest and lightest (a route's own stone), and how much of the wall ivy covers.
+uniform vec3 stone_dark = vec3(0.17, 0.18, 0.19);
+uniform vec3 stone_light = vec3(0.40, 0.40, 0.38);
+uniform float ivy = 0.0;
 #include "res://shaders/env_hillroad_light.gdshaderinc"
 
 varying vec3 n_land;
@@ -30,13 +34,29 @@ void fragment() {
 	vec2 stone = vec2(floor(along), row);
 	vec2 f = vec2(fract(along), fract(UV.y * height / 0.16));
 	float tone = hash(stone);
-	vec3 base = mix(vec3(0.17, 0.18, 0.19), vec3(0.40, 0.40, 0.38), tone * tone);
+	vec3 base = mix(stone_dark, stone_light, tone * tone);
 	base = mix(base, vec3(0.24, 0.30, 0.18), step(0.8, hash(stone + 17.0)) * 0.7);
 	// The joints, lost with distance so the wall does not shimmer.
 	float joint = 1.0 - smoothstep(0.0, 0.08, min(min(f.x, 1.0 - f.x) * 2.4, min(f.y, 1.0 - f.y)));
 	float near = 1.0 - smoothstep(25.0, 90.0, dist);
 	base *= 1.0 - 0.6 * joint * near;
-	base = mix(vec3(0.27, 0.28, 0.27), base, 0.35 + 0.65 * near);
+	base = mix(mix(stone_dark, stone_light, 0.42), base, 0.35 + 0.65 * near);
+	// Ivy: in patches along the wall, hanging from the top, leaves drawn near.
+	if (ivy > 0.0) {
+		float patch = sin(UV.x * 0.21) * 0.5 + sin(UV.x * 0.057 + 1.7) * 0.5 + (hash(vec2(floor(UV.x / 1.3), 4.0)) - 0.5) * 0.5;
+		float hang = UV.y + 0.35 * sin(UV.x * 3.1) + 0.25 * sin(UV.x * 7.3 + 1.0);
+		float cover = smoothstep(1.0 - ivy * 1.6, 1.25 - ivy * 1.6, patch * 0.5 + 0.5 + (hang - 0.8) * 0.5);
+		// Leaves 6 cm across in offset rows, each its own green, round-edged; one plain green from far off.
+		vec2 lp = vec2(UV.x / 0.06, UV.y * height / 0.05);
+		lp.x += 0.5 * mod(floor(lp.y), 2.0);
+		float lt = hash(floor(lp));
+		vec2 lf = fract(lp) - 0.5;
+		float edge = smoothstep(0.5, 0.25, length(lf * vec2(1.0, 1.25)));
+		vec3 green = mix(vec3(0.07, 0.15, 0.06), vec3(0.13, 0.25, 0.09), lt) * mix(0.72, 1.0, edge);
+		green = mix(vec3(0.10, 0.20, 0.075), green, near);
+		// Less of it lies on the cap than hangs down the faces.
+		base = mix(base, green, cover * (normalize(n_land).y > 0.5 ? 0.45 * step(0.4, lt) : 1.0));
+	}
 	vec3 n = normalize(n_land);
 	base *= 1.0 - 0.3 * wet;
 	ALBEDO = hill_haze(hill_lit(base, n, max(dot(n, sun_dir), 0.0), room_p), dist);

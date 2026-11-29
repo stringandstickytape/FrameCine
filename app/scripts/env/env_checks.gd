@@ -29,7 +29,7 @@ const SYSTEM_ALLOWANCE := {
 				+ "measured.",
 	},
 	"hillroad": {
-		"draws": 1800, "triangles": 6000000, "lights": 0, "texture_mb": 200.0,
+		"draws": 1800, "triangles": 6000000, "lights": 0, "texture_mb": 260.0,
 		"reason": "a trial (2026-11-29): the whole of a 15 by 25 km piece of land as plain grids round a hill road, "
 				+ "with no levels of detail yet (frustum culling is all that thins it), and the flora library's plants "
 				+ "by the roadway's planter. The counts are every plant of the whole 15 km at once (and a draw for each kind of card in each 400 m stretch) (about 600 000 ground-cover cards of four triangles): "
@@ -37,7 +37,12 @@ const SYSTEM_ALLOWANCE := {
 				+ "fifth by 380 m, so a frame draws a small part of it. Frame rate with the cards not yet measured. "
 				+ "Draws raised from 1300 with Snake Pass (2026-11-29): the count is every stretch of a 21.6 km road "
 				+ "at once (1521), and a stretch is in reach for under a kilometre of it; trees are cards as well, "
-				+ "every kind in one draw a stretch.",
+				+ "every kind in one draw a stretch. Since then the road's stretches are planted as the car "
+				+ "nears them and let go behind it, so the counts are of about 2.5 km of road and the whole road's "
+				+ "woods and houses (the Garden Drive, the heaviest: 1713 draws, 1.5 million triangles). Texture "
+				+ "memory raised from 200 MB for the Garden Drive's 228 (thirteen kinds of tree at 1536 a side, "
+				+ "some thirty kinds of flower): the owner's rule is not to trade the pictures' quality for "
+				+ "memory on this headset (2026-11-27).",
 	},
 }
 ## Eyes over a seat's floor point.
