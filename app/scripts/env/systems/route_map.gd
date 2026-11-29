@@ -22,6 +22,7 @@ const MARGIN := 0.09
 const FOOT := 0.17
 const MILE := 1609.344
 
+static var _pictures := {}
 var _root: Node3D
 var _mat: ShaderMaterial
 var _road: Node
@@ -91,7 +92,10 @@ func setup() -> void:
 	_root.rotation = Vector3(-deg_to_rad(float(params.get("tilt", 0.0))), deg_to_rad(float(params.get("turn", 0.0))), 0.0)
 	var key := "route_map.gd:map:%s:%d:%d:%.3f" % [str(_road.get("params").get("route", "")) if _road.get("params") is Dictionary
 			else "", _points.size(), int(_length), _aspect]
-	var pics: Array[Image] = ProcCache.images(key, _draw)
+	# In memory for this run under the disk's copy, as every generator keeps its pictures.
+	if not _pictures.has(key):
+		_pictures[key] = ProcCache.images(key, _draw)
+	var pics: Array = _pictures[key]
 	_mat = ShaderMaterial.new()
 	_mat.shader = MAP_SHADER
 	_mat.set_shader_parameter("land", ImageTexture.create_from_image(pics[0]))

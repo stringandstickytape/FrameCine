@@ -167,6 +167,7 @@ var house_count := 0
 var ruin_km: Array[float] = []
 var _mat_water: ShaderMaterial
 var _mat_wall: ShaderMaterial
+static var _land_pictures := {}
 var _planter: Planter
 var _traffic: Node3D
 var _traffic_density := -1.0
@@ -228,6 +229,9 @@ var _card_mats := {}
 var _card_mesh := {}
 var card_count := 0
 var _tree_pictures: Array[Image] = []
+# Card pictures the worker has read and no material has taken yet (under _tree_mutex), and whether it has read them.
+var _card_pictures := {}
+var _cards_loaded := false
 var _tree_loaded := false
 var _tree_mutex := Mutex.new()
 var tree_count := 0
@@ -496,12 +500,15 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	var cw := int(_head["colour_w"])
 	var ch := int(_head["colour_h"])
 	# Drawn a texel at a time: kept between runs (the file's own length and the road's tell one route from another).
-	var img: Image = ProcCache.image("hillroad.gd:land:%s:%d:%d" % [str(params.get("route", "kirkstone")), raw.size(), _n],
-			func() -> Image:
+	# (And in memory for this run, _land_pictures: the disk is asked once a picture, as every generator does.)
+	var key := "hillroad.gd:land:%s:%d:%d" % [str(params.get("route", "kirkstone")), raw.size(), _n]
+	if not _land_pictures.has(key):
+		_land_pictures[key] = ProcCache.image(key, func() -> Image:
 				var im := Image.create_from_data(cw, ch, false, Image.FORMAT_RGB8,
 						_deepen(raw.slice(int(off["colour"]), int(off["colour"]) + cw * ch * 3)))
 				im.generate_mipmaps()
 				return im)
+	var img: Image = _land_pictures[key]
 	var tex := ImageTexture.create_from_image(img)
 	_mat_land = ShaderMaterial.new()
 	_mat_land.shader = LAND_SHADER
@@ -1241,6 +1248,34 @@ func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: flo
 	plant_count += 1
 
 
+## A card's picture from its file, with its smaller copies (null if it does not load).
+static func _read_card(key: String) -> Image:
+	var img := Image.new()
+	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
+		return null
+	img.generate_mipmaps()
+	return img
+
+
+## The pictures of every card this road's tables name, read once by the worker (so the drive does not stop each
+## time a new kind of plant comes up): kept until its material is made (_card()).
+func _load_card_pictures() -> void:
+	if _cards_loaded:
+		return
+	_cards_loaded = true
+	var keys := {}
+	for table: Array in [_verge, _bank, _fell, _pasture, _wood_floor, _specimens]:
+		for e: Array in table:
+			if CARDS.has(str(e[0])):
+				keys[str(e[0])] = true
+	for key: String in keys:
+		var img := _read_card(key)
+		if img != null:
+			_tree_mutex.lock()
+			_card_pictures[key] = img
+			_tree_mutex.unlock()
+
+
 ## The trees' pictures, read once: by the worker that plans the plants (so the drive does not stop for it), or here.
 func _load_tree_pictures() -> void:
 	_tree_mutex.lock()
@@ -1287,12 +1322,17 @@ func _card(key: String) -> ArrayMesh:
 		mat.set_shader_parameter("sway", 0.12)
 		mat.set_shader_parameter("foot_shade", 0.82)
 	else:
-		var img := Image.new()
-		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
+		# Read by the worker before it planned anything (_load_card_pictures()); here if it was not.
+		_tree_mutex.lock()
+		var img: Image = _card_pictures.get(key)
+		_card_pictures.erase(key)
+		_tree_mutex.unlock()
+		if img == null:
+			img = _read_card(key)
+		if img == null:
 			push_warning("hillroad: the card %s did not load" % key)
 			_card_mesh[key] = null
 			return null
-		img.generate_mipmaps()
 		mat.shader = CARD_SHADER
 		mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
 		wd = float(CARDS[key][0])
@@ -1673,7 +1713,10 @@ func _plan(c0: int) -> Array:
 
 
 func _strip_task(c0: int) -> void:
-	_load_tree_pictures()
+	# The far land first, with nothing before it; the pictures before the first plants.
+	if c0 != FAR:
+		_load_tree_pictures()
+		_load_card_pictures()
 	var r := _plan(c0)
 	_strip_mutex.lock()
 	_strip_done = r

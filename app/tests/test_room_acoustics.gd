@@ -51,6 +51,7 @@ func _run() -> void:
 	var measured := {}
 	var categories := {}
 	var previous := {}
+	var previous_category := ""
 	var changes := 0
 	for e: Array in entries:
 		var id := str(e[0])
@@ -69,12 +70,16 @@ func _run() -> void:
 				and (own.has("late") or not document))
 		_check("%s: spatial audio hands the renderer its walls, reverb and levels" % id, given.has("min")
 				and given.has("max") and given.has("late") and float(given["rt60"]) > 0.05 and given["enabled"])
-		# A hidden room is a rebuild of the room before it (room.hidden) and may keep its cabin's acoustics.
-		if not previous.is_empty() and (given != previous or EnvLibrary.is_hidden(id)):
+		# A hidden room is a rebuild of the room before it (room.hidden) and may keep its cabin's acoustics; the real
+		# drives are one car on different roads (the M1, the hill roads) and sound alike by design.
+		var same_car: bool = str(categories[id]) == "drive" and previous_category == "drive"
+		if not previous.is_empty() and (given != previous or EnvLibrary.is_hidden(id) or same_car):
 			if given == previous:
-				print("  %s: a hidden rebuild with the acoustics of the room before it" % id)
+				print("  %s: the acoustics of the room before it (%s)" % [id, "the same car" if same_car
+						else "a hidden rebuild"])
 			changes += 1
 		previous = given
+		previous_category = str(categories[id])
 		var screen: Vector3 = room.get_screen_anchor().origin if room.has_method("get_screen_anchor") else Vector3(0, 1.2, -3)
 		measured[id] = _measure(given, screen)
 		var box := AABB(given["min"], given["max"] - given["min"])
@@ -101,8 +106,14 @@ func _compare(rooms: Dictionary, measured: Dictionary, categories: Dictionary) -
 		tuples[[snappedf(r["rt60"], 0.01), snappedf(r["wet"], 0.01), snappedf(r["late"], 0.01), r["reflect"]]] = true
 		if categories[id] == "cinema":
 			cinemas.append(id)
-	_check("the rooms do not all sound alike (%d different of %d)" % [tuples.size(), rooms.size()],
-			tuples.size() >= rooms.size() - 6)
+	# The real drives count as one room here: one car's cabin on every road.
+	var drives := 0
+	for id: String in rooms:
+		if categories[id] == "drive":
+			drives += 1
+	var distinct_rooms := rooms.size() - maxi(drives - 1, 0)
+	_check("the rooms do not all sound alike (%d different of %d, the %d real drives as one)" % [tuples.size(),
+			distinct_rooms, drives], tuples.size() >= distinct_rooms - 6)
 	var c80: Array = cinemas.map(func(id: String) -> float: return measured[id]["c80"])
 	var lo: float = c80.min()
 	var hi: float = c80.max()
