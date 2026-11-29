@@ -83,6 +83,24 @@ switch (routeName)
         via = [(50.8905, -1.6780), (50.8475, -1.6270), (50.8255, -1.6190), (50.8195, -1.5790)];
         (MinLat, MaxLat, MinLon, MaxLon) = (50.74, 50.97, -1.80, -1.45);
         break;
+    case "hartside":
+        // The A686 over Hartside in the North Pennines: Melmerby, the summit, Alston.
+        via = [(54.7290, -2.5990), (54.7705, -2.5500), (54.8115, -2.4400)];
+        snapRef = "A686";
+        (MinLat, MaxLat, MinLon, MaxLon) = (54.66, 54.88, -2.72, -2.33);
+        break;
+    case "norfolk":
+        // The A149 along the North Norfolk coast: Brancaster, Burnham Overy, Wells, Stiffkey, Blakeney, Cley.
+        via = [(52.9625, 0.6385), (52.9530, 0.8490), (52.9535, 1.0440)];
+        snapRef = "A149";
+        (MinLat, MaxLat, MinLon, MaxLon) = (52.86, 53.03, 0.54, 1.14);
+        break;
+    case "wye":
+        // The A466 up the Wye Valley: St Arvans, Tintern, Llandogo, Redbrook, Monmouth.
+        via = [(51.6665, -2.6950), (51.6970, -2.6800), (51.7330, -2.6880), (51.8050, -2.7100)];
+        snapRef = "A466";
+        (MinLat, MaxLat, MinLon, MaxLon) = (51.60, 51.87, -2.84, -2.55);
+        break;
     case "vyrnwy":
         // Round Lake Vyrnwy by its shore road (B4393): the dam, the north shore, the head of the lake, the south
         // shore, the dam again.

@@ -58,6 +58,9 @@ void fragment() {
 		base = mix(base, green, cover * (normalize(n_land).y > 0.5 ? 0.45 * step(0.4, lt) : 1.0));
 	}
 	vec3 n = normalize(n_land);
-	base *= 1.0 - 0.3 * wet;
+	// Snow on the cap and blown against the top courses.
+	float capped = snow * max(step(0.5, n.y), smoothstep(0.86, 0.97, UV.y + 0.04 * sin(UV.x * 5.0)) * 0.9);
+	base = mix(base, SNOW_WHITE, capped);
+	base *= 1.0 - 0.3 * wet * (1.0 - capped);
 	ALBEDO = hill_haze(hill_lit(base, n, max(dot(n, sun_dir), 0.0), room_p), dist);
 }

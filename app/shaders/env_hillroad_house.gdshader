@@ -61,6 +61,8 @@ void fragment() {
 		float tone = hash(vec2(floor(along), row));
 		base *= mix(1.0, 0.82 + 0.3 * tone, near);
 		base *= 1.0 - 0.25 * near * (1.0 - smoothstep(0.0, 0.12, fract(UV.y / 0.3)));
+		// Snow on the roof, thin at the eaves.
+		base = mix(base, SNOW_WHITE, snow * smoothstep(0.1, 0.5, UV.y + 0.15 * sin(UV.x * 2.3)));
 	} else {
 		// Coursed stone where the wall shows it.
 		float row = floor(UV.y / 0.22);

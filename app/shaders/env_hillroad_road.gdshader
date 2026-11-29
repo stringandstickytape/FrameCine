@@ -29,6 +29,11 @@ void fragment() {
 	float edge = step(abs(across - 0.25), 0.05) + step(abs(across - (width - 0.25)), 0.05);
 	float centre = step(abs(across - width * 0.5), 0.05) * step(fract(UV.y / 6.0), 0.667);
 	base = mix(base, vec3(0.78), clamp(edge + centre, 0.0, 1.0) * 0.85);
+	// Snow: ploughed to the sides, a ridge of slush down the middle, the wheel tracks clear and wet.
+	float side = min(across, width - across);
+	float slush = snow * max(1.0 - smoothstep(0.35, 0.95 + 0.25 * sin(UV.y * 0.9), side),
+			0.55 * (1.0 - smoothstep(0.1, 0.4 + 0.12 * sin(UV.y * 1.7), abs(across - width * 0.5))));
+	base = mix(base * (1.0 - 0.3 * snow), SNOW_WHITE * (0.82 + 0.1 * grit), slush);
 	// Wet tarmac is darker and takes a little of the sky.
 	base *= 1.0 - 0.45 * wet;
 	vec3 lit = hill_lit(base, vec3(0.0, 1.0, 0.0), max(sun_dir.y, 0.0), room_p) + sky_colour * (0.12 * wet);

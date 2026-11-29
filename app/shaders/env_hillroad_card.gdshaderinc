@@ -23,6 +23,9 @@ uniform float lod_far = 40.0;
 // all of them to thin_near, one in five from thin_far.
 uniform float thin_near = 90.0;
 uniform float thin_far = 380.0;
+// How strongly the picture's bright parts shine with their own light after dark (a tree's rides with it).
+uniform float glow = 0.0;
+varying float own_glow;
 
 varying float dist;
 varying float tone;
@@ -53,11 +56,16 @@ void vertex() {
 	float rise = 1.0 - UV.y;
 	vec3 world = foot + across * ((UV.x - 0.5) * width * scale * narrow) + up * (rise * height * scale);
 	// The tips move in the wind, the foot stays.
-	world += across * (sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sway * rise * rise);
-	tone = INSTANCE_CUSTOM.g;
 #ifdef CARD_ARRAY
+	// A tree's third number: its glow, or below zero a thing that does not sway (a windmill).
 	layer = INSTANCE_CUSTOM.a;
+	own_glow = max(INSTANCE_CUSTOM.b, 0.0);
+	world += across * (sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sway * rise * rise * step(-0.5, INSTANCE_CUSTOM.b));
+#else
+	own_glow = glow;
+	world += across * (sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sway * rise * rise);
 #endif
+	tone = INSTANCE_CUSTOM.g;
 	room_p = (room_inv * vec4(world, 1.0)).xyz;
 	vec4 view = VIEW_MATRIX * vec4(world, 1.0);
 	dist = length(view.xyz);
@@ -75,7 +83,11 @@ void fragment() {
 	vec3 base = t.rgb * (1.0 + tone) * mix(foot_shade, 1.0, smoothstep(0.0, 0.7, 1.0 - UV.y));
 	base *= tint * (1.0 - 0.15 * wet);
 	// A plant takes the sun from every side: most of it whatever the card faces.
-	ALBEDO = hill_haze(hill_lit(base, vec3(0.0, 0.9, 0.0), 0.35 + 0.65 * max(sun_dir.y, 0.0), room_p), dist);
+	vec3 lit = hill_lit(base, vec3(0.0, 0.9, 0.0), 0.35 + 0.65 * max(sun_dir.y, 0.0), room_p);
+	// Its own light: the picture's bright and coloured parts, breathing slowly.
+	float bright = max(t.r, max(t.g, t.b));
+	lit += t.rgb * (own_glow * shine * smoothstep(0.3, 0.75, bright) * 1.15);
+	ALBEDO = hill_haze(lit, dist);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 }

@@ -3,7 +3,7 @@
 Part of the environments engine: [`docs/environments.md`](../environments.md) has the design and says where each part is.
 
 `app/scripts/env/systems/hillroad.gd`, kind `journey` (`moves_viewer: false`): a real road over real land, the car
-driving along it. Seven rooms use it, each a different road (below). In a room the system's id is `motorway`, as the
+driving along it. Ten rooms use it, each a different road (below). In a room the system's id is `motorway`, as the
 M1's is: the cabin kit asks for that id for the speed, the rain and the wipers.
 
 `app/scripts/env/systems/route_map.gd`, kind `screen`: a small lit map of the road in the cabin with the car's place
@@ -34,12 +34,21 @@ pictures, so a wood of many kinds is one draw.
 | `exmoor` | Exmoor Coast | the A39 from the top of Porlock Hill to Lynmouth, 15 km | gorse and heather above sea cliffs; the sea |
 | `moors` | North York Moors | the A169 from Pickering to Sleights, 25.5 km | open moor, the heather in flower |
 | `llanberis` | Llanberis Pass | the A4086 from Capel Curig to Llanberis, 17 km | rock, scree and boulders, slate walls, the lakes |
+| `hartside` | Hartside in Snow | the A686 from Melmerby over Hartside to Alston, 17 km | deep winter: snow lying on the land, the walls and the roofs, the road ploughed, bare and snow-laden trees, snow poles, falling snow for rain |
+| `norfolk` | North Norfolk Coast | the A149 from Brancaster to Cley, 30 km | flat land and a great sky: salt marsh and reed beds to seaward, barley and poppies inland, flint villages, pines, a windmill now and then |
+| `wye` | Enchanted Forest | the A466 up the Wye Valley from St Arvans to Monmouth, 21 km | a real road's line and heights through an invented forest at an endless dusk: immense old trees, mushrooms as tall as trees, plants that shine with their own light, standing stones, ruins |
 | `newforest` | New Forest Drives | the Bolderwood and Rhinefield ornamental drives to Brockenhurst, 12.5 km | old beeches and oaks, tall redwoods and Douglas firs, rhododendrons, bluebells, heath; no walls |
 
 What differs from road to road is one table, `app/scripts/env/systems/hillroad_profiles.gd` (its header lists the
 keys): where the drive begins, the paving's width, a sea, where walls stand and their stone and ivy, what grows on the
 verge, the bank, the open ground and under trees, which trees, the houses' stone and roofs, and the things that stand
-about (urns, a sundial, a broken column, ruins).
+about (urns, a sundial, a broken column, ruins). Three keys make a whole look: `snow` (snow lying on the land but
+its steepest slopes, on the walls' caps and the roofs, ploughed to the road's edges; the room's weather system then
+drops snow for rain), `marsh_below` with `marsh` (low ground by the sea grows its own table), and `fill` with
+`twilight` (a light the land always has and the sky's own colours at dusk, for a forest that is never black).
+
+A card named in `GLOW` (`hillroad.gd`) shines with its own light after dark: the bright parts of its picture are
+added to what the sun and sky give it, not by day. A tree's glow rides with it in the tree array.
 
 ## What is drawn
 

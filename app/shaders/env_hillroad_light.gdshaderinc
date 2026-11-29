@@ -10,6 +10,10 @@ uniform float haze_far = 11000.0;
 uniform float wet = 0.0;
 uniform float head = 0.0;
 uniform float lightning = 0.0;
+// Snow lying on the land (0..1), and how much a card with its own light shines (none by day).
+uniform float snow = 0.0;
+uniform float shine = 0.0;
+const vec3 SNOW_WHITE = vec3(0.80, 0.84, 0.90);
 // World to the room (the car): the beams are the car's.
 uniform mat4 room_inv;
 

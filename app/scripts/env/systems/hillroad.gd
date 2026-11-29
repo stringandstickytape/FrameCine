@@ -40,7 +40,8 @@ const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
 const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 
 const ROUTE_DIR := "res://environments/routes/"
-const ROUTES: Array[String] = ["kirkstone", "snake", "fosse", "exmoor", "moors", "llanberis", "newforest"]
+const ROUTES: Array[String] = ["kirkstone", "snake", "fosse", "exmoor", "moors", "llanberis", "newforest", "hartside",
+		"norfolk", "wye"]
 ## What differs by route (anything not given is Kirkstone's, the constants below): the height dry-stone walls stop
 ## at, and what grows. Snake Pass is peat moor: heather and moor grass, little bracken, conifer plantations in the
 ## valleys either side.
@@ -116,9 +117,26 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		"bilberry": [1.5, 0.6],
 		# Things that stand about.
 		"boulder": [2.6, 1.7], "boulder_b": [2.1, 1.1], "urn": [1.7, 1.7], "sundial": [1.2, 1.2],
-		"column": [3.6, 3.6]}
+		"column": [3.6, 3.6],
+		# A winter fell.
+		"snow_tussock": [1.3, 1.3], "bracken_snow": [1.3, 1.3], "rushes_snow": [1.3, 1.3], "heather_snow": [1.4, 1.0],
+		"boulder_snow": [2.2, 2.2], "snow_pole": [3.0, 3.0],
+		# A salt-marsh coast.
+		"reed_bed": [2.4, 2.4], "sea_lavender_drift": [1.6, 0.7], "marsh_grass_drift": [2.0, 1.0],
+		"barley_drift": [2.0, 1.0], "alexanders": [1.3, 1.3], "mallow": [1.1, 1.1], "hedge_row": [2.4, 2.0],
+		"boat": [6.0, 4.6],
+		# An enchanted forest.
+		"mushroom_cluster": [1.3, 1.3], "mushroom_blue": [0.9, 0.9], "lantern_flower": [1.3, 1.3], "glow_fern": [1.1, 1.1],
+		"moon_lily": [1.3, 1.3], "star_moss_drift": [3.0, 0.7], "crystal": [1.8, 1.8], "standing_stone": [3.0, 3.0],
+		"stone_arch": [5.0, 5.0]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
-const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column"]
+const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
+		"crystal", "standing_stone", "stone_arch", "windmill"]
+## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
+## picture are what shine.
+const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
+		"star_moss_drift": 0.9, "crystal": 1.0, "standing_stone": 0.7, "stone_arch": 0.8, "tree_ancient": 0.9,
+		"tree_silver": 0.8, "tree_mushroom": 1.0, "tree_willow_glow": 0.8, "tree_blossom_glow": 0.6}
 ## The trees are cards too (the owner, 2026-11-29: the cards are better than the library's impostors): [the card's
 ## side, metres]. A tree's picture is square, the tree standing in its middle from the bottom edge to its top.
 ## Each is whole to TREE_REACH, never thinned, and is one quad from further off than a small plant is.
@@ -127,7 +145,12 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"tree_alder": 14.0,
 		"tree_cherry": 7.5, "tree_magnolia": 6.5, "tree_laburnum": 7.5, "tree_willow": 13.0, "tree_cedar": 21.0,
 		"tree_yew": 4.5, "tree_copper_beech": 19.0, "tree_cypress": 12.0, "tree_beech": 21.0, "tree_redwood": 40.0,
-		"tree_douglas": 35.0, "tree_holly": 8.5, "tree_apple": 5.5, "tree_lime": 23.0, "tree_chestnut": 19.0}
+		"tree_douglas": 35.0, "tree_holly": 8.5, "tree_apple": 5.5, "tree_lime": 23.0, "tree_chestnut": 19.0,
+		"tree_spruce_snow": 22.0, "tree_pine_snow": 16.0, "tree_bare_snow": 16.0, "tree_birch_snow": 12.0,
+		"tree_hawthorn_snow": 5.5, "tree_larch_snow": 18.0,
+		"tree_corsican_pine": 22.0, "tree_poplar": 22.0, "windmill": 18.0,
+		"tree_ancient": 30.0, "tree_silver": 18.0, "tree_mushroom": 10.0, "tree_willow_glow": 14.0,
+		"tree_blossom_glow": 8.0, "tree_dark_fir": 26.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.
@@ -187,6 +210,13 @@ var _tree_high_above := 220.0
 var _roadside_trees := 0.035
 # How much room a low plant keeps: no two stand nearer than this share of their cards' widths added (0: none kept).
 var _spacing := 0.0
+# Snow lying (0..1); the ground below this height is marsh and grows that table; a fill light the land always has
+# (an enchanted forest is never black); a twilight sky of the profile's own colours.
+var _snow := 0.0
+var _marsh_below := -1000.0
+var _marsh: Array = []
+var _fill := Vector3.ZERO
+var _twilight: Array = []
 var _specimens: Array = []
 var _ruins := 0.0
 var _land_mix: Array = []
@@ -309,9 +339,9 @@ static func spec() -> Dictionary:
 	return {
 		"kind": "journey",
 		"moves_viewer": false,
-		"description": "A real road over real land, the car travelling along it (seven bundled routes: Kirkstone "
+		"description": "A real road over real land, the car travelling along it (ten bundled routes: Kirkstone "
 				+ "Pass, Snake Pass, the Fosse Way as a garden, the Exmoor coast, the North York Moors, Llanberis Pass, "
-				+ "the New Forest): the land, road, walls, lakes and sea from open data, the map's buildings as houses, "
+				+ "the New Forest, Hartside in snow, the North Norfolk coast, the Wye Valley as an enchanted forest): the land, road, walls, lakes and sea from open data, the map's buildings as houses, "
 				+ "woods where the map has them, plants and trees as picture cards, time of day and weather.",
 		"params": {
 			"route": {"type": "enum", "values": ROUTES, "default": "kirkstone", "description": "which bundled route"},
@@ -374,6 +404,12 @@ func setup() -> void:
 	_tree_high_above = float(prof.get("tree_high_above", 220.0))
 	_roadside_trees = float(prof.get("roadside_trees", 0.035))
 	_spacing = float(prof.get("spacing", 0.0))
+	_snow = float(prof.get("snow", 0.0))
+	_marsh_below = float(prof.get("marsh_below", -1000.0))
+	_marsh = prof.get("marsh", [])
+	var fill: Array = prof.get("fill", [])
+	_fill = Vector3(float(fill[0]), float(fill[1]), float(fill[2])) if fill.size() >= 3 else Vector3.ZERO
+	_twilight = prof.get("twilight", [])
 	_specimens = prof.get("specimens", [])
 	_ruins = float(prof.get("ruins", 0.0))
 	_land_mix = prof.get("land_mix", [])
@@ -1230,7 +1266,9 @@ static func _pick(table: Array, r: float) -> String:
 func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: float, size_from := 0.8, size_to := 1.2) -> void:
 	var sc := lerpf(size_from, size_to, fposmod(seed * 13.7, 1.0))
 	var layer := 0.0
+	var extra := (fposmod(seed * 57.1, 1.0) - 0.5) * 0.06
 	if TREE_CARDS.has(key):
+		extra = -1.0 if SOLID.has(key) else float(GLOW.get(key, 0.0))
 		# A tree: its size in its scale (the card is a metre square), its picture's layer with it.
 		layer = float(_tree_layer.get(key, 0))
 		sc *= float(TREE_CARDS[key])
@@ -1243,7 +1281,7 @@ func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: flo
 	var sn := sin(a) * sc
 	var buf: PackedFloat32Array = e[0]
 	buf.append_array(PackedFloat32Array([c, 0.0, sn, x, 0.0, sc, 0.0, y, -sn, 0.0, c, z,
-			seed, (fposmod(seed * 31.3, 1.0) - 0.5) * 0.3, (fposmod(seed * 57.1, 1.0) - 0.5) * 0.06, layer]))
+			seed, (fposmod(seed * 31.3, 1.0) - 0.5) * 0.3, extra, layer]))
 	e[0] = buf
 	var p := Vector3(x, y, z)
 	e[1] = (e[1] as Vector3).min(p)
@@ -1340,6 +1378,7 @@ func _card(key: String) -> ArrayMesh:
 		mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
 		wd = float(CARDS[key][0])
 		h = float(CARDS[key][1])
+		mat.set_shader_parameter("glow", float(GLOW.get(key, 0.0)))
 		if SOLID.has(key):
 			mat.set_shader_parameter("sway", 0.0)
 			mat.set_shader_parameter("thin_near", 1.0e6)
@@ -1509,8 +1548,6 @@ func _plan_woods() -> Array:
 	return [WOODS, out, tile]
 
 
-## One stretch of road's plants (the points c0 to c0 + STRIP_CHUNK): [c0, low plants' plan, trees' plan]. Reads
-## only what setup made, so it may run on a worker thread.
 ## Whether a low plant of this kind and size has room at (x, z) among those already placed in this stretch (`taken`:
 ## a 6 m cell -> [x, z, reach, ...]), and its place taken if so. Plants set by chance alone stand in stacks: the same
 ## pixels drawn many times over for nothing seen (the owner, in the headset, 2026-11-29).
@@ -1541,6 +1578,8 @@ func _room(taken: Dictionary, key: String, x: float, z: float, size: float) -> b
 	return true
 
 
+## One stretch of road's plants (the points c0 to c0 + STRIP_CHUNK): [c0, low plants' plan, trees' plan]. Reads
+## only what setup made, so it may run on a worker thread.
 func _plan_strip(c0: int) -> Array:
 	var c1 := mini(c0 + STRIP_CHUNK, _n - 1)
 	var ox := float(_px[c0])
@@ -1634,7 +1673,13 @@ func _plan_strip(c0: int) -> Array:
 				if wooded and _wood_floor.is_empty():
 					continue
 				var share := float(_field_share[2]) if wooded else (float(_field_share[0]) if fell else float(_field_share[1]))
-				if cov == BUILT or cov == ROCK or _rand(i, side, 3000 + n) > share:
+				# Low ground by the sea is marsh where the profile has one.
+				var marsh := false
+				if not _marsh.is_empty() and not wooded and cov != BUILT:
+					marsh = ground(x, z) < _marsh_below
+					if marsh:
+						share = float(_field_share[0])
+				if cov == BUILT or (cov == ROCK and not marsh) or _rand(i, side, 3000 + n) > share:
 					continue
 				# No nearer any stretch of the road than it is to its own (a bend's other leg).
 				if road_distance(x, z) < minf(o, 24.0) - 1.5:
@@ -1646,7 +1691,7 @@ func _plan_strip(c0: int) -> Array:
 					y = maxf(y, _verge_y(i, sd, o))
 				# Further out the plants are fewer and each stands for more: larger.
 				var big := 1.0 + o / 260.0
-				var what_f := _pick(_wood_floor if wooded else (_fell if fell else _pasture), _rand(i, side, 4000 + n))
+				var what_f := _pick(_marsh if marsh else (_wood_floor if wooded else (_fell if fell else _pasture)), _rand(i, side, 4000 + n))
 				if not _room(taken, what_f, x, z, big):
 					continue
 				_put(low, what_f, x - ox, y - 0.05, z - oz,
@@ -2168,6 +2213,12 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		sun_col = Color(0.24, 0.28, 0.42)
 	elif tm == "morning":
 		sun_col = Color(1.0, 0.90, 0.76)
+	# A profile's own twilight (an enchanted forest's violet and teal), by how dark it is.
+	if _twilight.size() >= 2:
+		var tw := smoothstep(0.3, 0.8, dusk)
+		var dim := 0.55 if tm == "night" else 1.0
+		sky_top = sky_top.lerp(Color(float(_twilight[0][0]), float(_twilight[0][1]), float(_twilight[0][2])) * dim, tw)
+		sky_low = sky_low.lerp(Color(float(_twilight[1][0]), float(_twilight[1][1]), float(_twilight[1][2])) * dim, tw)
 	var grey_sky := Color(0.46, 0.50, 0.54).lerp(Color(0.10, 0.11, 0.14), dusk) * storm_dim
 	var overcast := clampf(clouds * 0.55 + _fog_density * 0.85 + _rain_level * 0.35, 0.0, 0.85)
 	sky_top = sky_top.lerp(grey_sky * 0.72, overcast)
@@ -2215,7 +2266,7 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	# dark a faint moonlit grey.
 	var amb := lerpf(0.75, 1.7, overcast) * day
 	var sky_fill := Vector3(top_lin.r * 0.45 + low_lin.r * 0.55, top_lin.g * 0.45 + low_lin.g * 0.55,
-			top_lin.b * 0.45 + low_lin.b * 0.55) * amb + Vector3(0.012, 0.014, 0.02)
+			top_lin.b * 0.45 + low_lin.b * 0.55) * amb + Vector3(0.012, 0.014, 0.02) + _fill
 	_fog_lin = fog_col.srgb_to_linear()
 	var vis := visibility()
 	_look = {
@@ -2228,6 +2279,9 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		"wet": _wet_level,
 		"head": _headlight_now,
 		"lightning": _lightning,
+		"snow": _snow,
+		# How much a glowing card shines: not by day.
+		"shine": 1.0 - smoothstep(0.25, 0.8, _day_level),
 	}
 	for m: ShaderMaterial in _lit:
 		for k: String in _look:

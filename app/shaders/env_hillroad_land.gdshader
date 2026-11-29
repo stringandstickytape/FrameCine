@@ -38,7 +38,12 @@ void fragment() {
 	// Rough ground near the car (tussocks at 0.6 m, patches at 5 m), gone by 250 m.
 	float g = grain(near_xz / 0.6) * 0.6 + grain(near_xz / 5.0) * 0.4;
 	base *= mix(1.0, 0.72 + 0.56 * g, (1.0 - flat_mix) * (1.0 - smoothstep(60.0, 250.0, dist)));
+	// Snow lies on all but the steepest ground, a little of the land showing through in patches near the car;
+	// it is blue in its own shade.
+	float lying = snow * (1.0 - flat_mix) * smoothstep(0.62, 0.82, n.y + 0.08 * (g - 0.5));
+	lying *= mix(1.0, smoothstep(0.08, 0.3, g), 0.35 * (1.0 - smoothstep(20.0, 120.0, dist)));
+	base = mix(base, SNOW_WHITE * (0.94 + 0.06 * grain(near_xz / 0.25)), lying);
 	// Wet ground is darker.
-	base *= 1.0 - 0.22 * wet * (1.0 - flat_mix);
+	base *= 1.0 - 0.22 * wet * (1.0 - flat_mix) * (1.0 - lying);
 	ALBEDO = hill_haze(hill_lit(base, n, max(dot(n, sun_dir), 0.0), room_p), dist);
 }

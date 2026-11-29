@@ -9,7 +9,7 @@ extends "res://tests/env_builder_harness.gd"
 const HillRoad := preload("res://scripts/env/systems/hillroad.gd")
 const Profiles := preload("res://scripts/env/systems/hillroad_profiles.gd")
 const TABLES: Array[String] = ["verge", "bank", "fell", "pasture", "wood_floor", "trees_low", "trees_high", "trees_roadside",
-		"specimens"]
+		"specimens", "marsh"]
 
 
 func run_tests() -> void:

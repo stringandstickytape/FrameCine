@@ -25,6 +25,10 @@ extends RefCounted
 ##   ruins             roofless shells a kilometre, 30 to 150 m from the road
 ##   house_walls       [[r, g, b, how much coursed stone shows], ...]; house_roofs [[r, g, b], ...]
 ##   land_mix          [r, g, b, amount]: the land's colour drawn towards this
+##   snow              0..1: snow lying on the land, the walls' caps, the roofs and the road's edges
+##   marsh_below, marsh   ground lower than this (metres) is marsh and grows this table (a salt-marsh coast)
+##   fill              [r, g, b]: light the land has at any hour (an enchanted forest is never black)
+##   twilight          [[r, g, b] overhead, [r, g, b] at the horizon]: the sky's own colours at dusk and night
 const ALL := {
 	"snake": {
 		"wall_below": 300.0,
@@ -180,5 +184,98 @@ const ALL := {
 		# Red brick and white render under clay tile and slate.
 		"house_walls": [[0.60, 0.36, 0.28, 1.0], [0.85, 0.83, 0.79, 0.0], [0.55, 0.34, 0.27, 1.0]],
 		"house_roofs": [[0.50, 0.28, 0.20], [0.27, 0.27, 0.29]],
+	},
+	# The A686 over Hartside in the North Pennines in deep winter: Melmerby in the Eden valley, the hairpins up the
+	# scarp to the summit at 580 m, the long fall over the fell to Alston. Snow lying, the road ploughed.
+	"hartside": {
+		"from": 250.0,
+		"road_half": 3.2,
+		"snow": 1.0,
+		"wall_below": 420.0,
+		"fell_above": 330.0,
+		"wall_stone": [0.20, 0.19, 0.19, 0.44, 0.42, 0.40],
+		"verge": [["snow_tussock", 0.45], ["rushes_snow", 0.3], ["bracken_snow", 0.25]],
+		"bank": [["snow_tussock", 0.4], ["bracken_snow", 0.25], ["rushes_snow", 0.2], ["heather_snow", 0.13], ["boulder_snow", 0.02]],
+		"fell": [["snow_tussock", 0.47], ["heather_snow", 0.32], ["rushes_snow", 0.18], ["boulder_snow", 0.03]],
+		"pasture": [["snow_tussock", 0.5], ["rushes_snow", 0.25], ["bracken_snow", 0.25]],
+		"field_share": [0.16, 0.12, 0.0],
+		"spacing": 0.5,
+		"trees_low": [["tree_bare_snow", 0.4], ["tree_birch_snow", 0.2], ["tree_spruce_snow", 0.15], ["tree_pine_snow", 0.15],
+				["tree_larch_snow", 0.1]],
+		"trees_high": [["tree_spruce_snow", 0.5], ["tree_larch_snow", 0.25], ["tree_pine_snow", 0.25]],
+		"tree_high_above": 300.0,
+		"trees_roadside": [["tree_hawthorn_snow", 0.4], ["tree_bare_snow", 0.3], ["tree_birch_snow", 0.3]],
+		"specimens": [["snow_pole", 14, 4.3, 4.6]],
+		# Red Eden sandstone below, grey Pennine stone above, under slate.
+		"house_walls": [[0.52, 0.34, 0.28, 1.0], [0.44, 0.42, 0.40, 1.0], [0.84, 0.83, 0.80, 0.0]],
+		"house_roofs": [[0.26, 0.27, 0.30], [0.30, 0.30, 0.31]],
+	},
+	# The A149 along the North Norfolk coast in July: Brancaster, the Burnhams, Holkham, Wells, Stiffkey, Blakeney,
+	# Cley. Flat land under a great sky: salt marsh and reed to seaward, barley and poppies inland, flint villages,
+	# pines on the dunes, a windmill now and then.
+	"norfolk": {
+		"from": 200.0,
+		"road_half": 3.1,
+		"sea": 0.9,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"verge": [["alexanders", 0.26], ["cow_parsley", 0.2], ["poppy_oriental", 0.12], ["mallow", 0.18], ["thistle", 0.1],
+				["nettle", 0.14]],
+		"bank": [["hedge_row", 0.5], ["reed_bed", 0.14], ["alexanders", 0.12], ["bramble", 0.12], ["grass_drift", 0.12]],
+		"pasture": [["barley_drift", 0.56], ["poppy_drift", 0.14], ["grass_drift", 0.16], ["daisy_drift", 0.06],
+				["cornflower_drift", 0.04], ["gorse", 0.04]],
+		"fell": [["gorse", 0.3], ["grass_drift", 0.4], ["bramble", 0.15], ["heather_drift", 0.15]],
+		"marsh_below": 3.2,
+		"marsh": [["sea_lavender_drift", 0.36], ["marsh_grass_drift", 0.36], ["reed_bed", 0.24], ["rushes", 0.04]],
+		"wood_floor": [["bracken", 0.4], ["fern_wood", 0.3], ["bramble", 0.3]],
+		"field_share": [0.7, 0.62, 0.2],
+		"spacing": 0.22,
+		"trees_low": [["tree_corsican_pine", 0.3], ["tree_pine", 0.16], ["tree_oak", 0.2], ["tree_ash", 0.1], ["tree_willow", 0.1],
+				["tree_poplar", 0.08], ["tree_sycamore", 0.06]],
+		"trees_high": [["tree_corsican_pine", 0.5], ["tree_pine", 0.3], ["tree_oak", 0.2]],
+		"tree_high_above": 9999.0,
+		"trees_roadside": [["tree_hawthorn", 0.3], ["tree_oak", 0.24], ["tree_poplar", 0.14], ["tree_ash", 0.12],
+				["tree_corsican_pine", 0.2]],
+		"roadside_trees": 0.03,
+		"specimens": [["windmill", 900, 40.0, 160.0], ["boat", 420, 7.0, 16.0]],
+		# Knapped flint with red brick, under orange pantiles.
+		"house_walls": [[0.50, 0.49, 0.47, 1.0], [0.62, 0.38, 0.28, 1.0], [0.58, 0.56, 0.52, 1.0], [0.86, 0.84, 0.78, 0.0]],
+		"house_roofs": [[0.66, 0.33, 0.20], [0.58, 0.30, 0.20], [0.60, 0.36, 0.24]],
+	},
+	# The Enchanted Forest: the A466's line and heights up the Wye Valley's gorge from St Arvans past Tintern to
+	# Monmouth, and on it a forest that never was, at an endless dusk: immense old trees, mushrooms as tall as
+	# trees, plants that shine with their own light, standing stones, ruins. Nothing here is the real valley's but
+	# the road, the river and the hills.
+	"wye": {
+		"from": 150.0,
+		"road_half": 2.9,
+		"wall_below": 9999.0,
+		"fell_above": 9999.0,
+		"wall_stone": [0.14, 0.17, 0.16, 0.34, 0.40, 0.36],
+		"wall_ivy": 0.55,
+		"verge": [["mushroom_cluster", 0.2], ["mushroom_blue", 0.2], ["glow_fern", 0.2], ["lantern_flower", 0.14],
+				["moon_lily", 0.12], ["fern_wood", 0.14]],
+		"bank": [["glow_fern", 0.2], ["fern_wood", 0.18], ["lantern_flower", 0.14], ["moon_lily", 0.12],
+				["mushroom_cluster", 0.12], ["star_moss_drift", 0.14], ["ivy_mound", 0.06], ["crystal", 0.04]],
+		"pasture": [["star_moss_drift", 0.34], ["bluebell_drift", 0.2], ["fern_wood", 0.16], ["moon_lily", 0.1],
+				["glow_fern", 0.1], ["mushroom_blue", 0.06], ["crystal", 0.04]],
+		"wood_floor": [["star_moss_drift", 0.26], ["fern_wood", 0.24], ["glow_fern", 0.16], ["bluebell_drift", 0.16],
+				["mushroom_cluster", 0.1], ["mushroom_blue", 0.08]],
+		"field_share": [0.4, 0.4, 0.4],
+		"spacing": 0.3,
+		"trees_low": [["tree_ancient", 0.2], ["tree_dark_fir", 0.26], ["tree_silver", 0.14], ["tree_mushroom", 0.1],
+				["tree_willow_glow", 0.1], ["tree_blossom_glow", 0.08], ["tree_beech", 0.12]],
+		"trees_high": [["tree_dark_fir", 0.5], ["tree_ancient", 0.2], ["tree_silver", 0.15], ["tree_beech", 0.15]],
+		"tree_high_above": 140.0,
+		"trees_roadside": [["tree_mushroom", 0.24], ["tree_blossom_glow", 0.2], ["tree_willow_glow", 0.18],
+				["tree_silver", 0.2], ["tree_ancient", 0.18]],
+		"roadside_trees": 0.09,
+		"specimens": [["standing_stone", 130, 5.0, 11.0], ["stone_arch", 420, 9.0, 26.0], ["crystal", 150, 4.6, 7.0]],
+		"ruins": 0.8,
+		"house_walls": [[0.36, 0.38, 0.36, 1.0], [0.42, 0.40, 0.36, 1.0]],
+		"house_roofs": [[0.16, 0.20, 0.22], [0.20, 0.18, 0.24]],
+		"land_mix": [0.05, 0.16, 0.13, 0.7],
+		"fill": [0.035, 0.055, 0.08],
+		"twilight": [[0.26, 0.16, 0.56], [0.22, 0.62, 0.70]],
 	},
 }
