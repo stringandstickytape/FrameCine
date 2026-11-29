@@ -201,6 +201,9 @@ func act(action: String, args: Dictionary) -> void:
 	if action == "jump_km" and _n > 0:
 		_s = clampf(float(args.get("km", 0.0)) * 1000.0, END_MARGIN, _length - END_MARGIN)
 		_body_reset = true
+		# The stretches still to plant, nearest the new place first.
+		var here := int(_s / _step)
+		_strip_queue.sort_custom(func(x: int, y: int) -> bool: return absi(x - here) < absi(y - here))
 		_update_car(0.0)
 		_place()
 
@@ -774,11 +777,15 @@ func _keep(plan: Dictionary, k: int, ox: float, oz: float, cx: float, cz: float,
 	_plant_chunks.append([k, PackedFloat64Array([ox, 0.0, oz]), flora, cx, cz, reach, false])
 
 
-## The verge's height `o` metres out from the road's middle at point i on a side (-1 left, 1 right), o up to 9.
+## The road's own strip's height `o` metres out from the road's middle at point i on a side (-1 left, 1 right), o
+## up to 16.
 func _verge_y(i: int, sd: float, o: float) -> float:
 	var road_y := float(_py[i])
 	var land := _edge[i * 2] if sd < 0.0 else _edge[i * 2 + 1]
-	var y9 := lerpf(road_y, land + (road_y - 1.2 - land) * 0.552 - 0.4, 0.5)
+	var outer := land + (road_y - 1.2 - land) * 0.552 - 0.4
+	var y9 := lerpf(road_y, outer, 0.5)
+	if o > 9.0:
+		return lerpf(y9, outer, clampf((o - 9.0) / 7.0, 0.0, 1.0))
 	return lerpf(road_y, y9, clampf((o - ROAD_HALF) / (9.0 - ROAD_HALF), 0.0, 1.0))
 
 
@@ -890,11 +897,12 @@ func _plan_strip(c0: int) -> Array:
 			if _rand(i, side, 51) < chance and road_distance(tx, tz, i, 14) > 10.0:
 				_put(trees, _pick(TREES_ROADSIDE if alt > 200.0 else TREES_LOW, _rand(i, side, 52)), tx - ox,
 						_verge_y(i, sd, o_tree) - 0.15, tz - oz, _rand(i, side, 53), 0.7, 1.05)
-			# The ground from the bench's edge to FIELD_TO, thickest near the road: bracken, moor grass, rushes
-			# and heather on the fell; tufts, rushes and weeds in pasture.
+			# The ground from the bank to FIELD_TO with no gap, thickest near the road: bracken, moor grass,
+			# rushes and heather on the fell; tufts, rushes and weeds in pasture. Out to 16 m the road's own strip
+			# may be what shows, so a plant there stands on the higher of it and the land.
 			for n in FIELD_SLOTS:
 				var r := _rand(i, side, 1000 + n)
-				var o := 26.0 + (FIELD_TO - 26.0) * pow(r, 1.7)
+				var o := 9.0 + (FIELD_TO - 9.0) * pow(r, 1.7)
 				var along := (_rand(i, side, 2000 + n) - 0.5) * _step
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
@@ -902,9 +910,13 @@ func _plan_strip(c0: int) -> Array:
 				var fell := cov == HEATH or cov == SCRUB or (cov == 0 and alt > 250.0)
 				if cov == WOOD or cov == BUILT or cov == ROCK or _rand(i, side, 3000 + n) > (0.6 if fell else 0.3):
 					continue
-				if road_distance(x, z) < 24.0:
+				# No nearer any stretch of the road than it is to its own (a bend's other leg).
+				if road_distance(x, z) < minf(o, 24.0) - 1.5:
 					continue
-				_put(low, _pick(FELL if fell else PASTURE, _rand(i, side, 4000 + n)), x - ox, ground(x, z) - 0.05, z - oz,
+				var y := ground(x, z)
+				if o < 16.0:
+					y = maxf(y, _verge_y(i, sd, o))
+				_put(low, _pick(FELL if fell else PASTURE, _rand(i, side, 4000 + n)), x - ox, y - 0.05, z - oz,
 						_rand(i, side, 5000 + n))
 	return [c0, low, trees]
 
