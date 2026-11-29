@@ -25,6 +25,7 @@
     {"id": "rough_grass", "species": "rough_scrub_grass_patch", "variant": 0, "kind": "grass", "wind": "grass", "name": "Rough grass"},
     {"id": "wildflower_grass", "species": "wildflower_grass_patch", "variant": 0, "kind": "grass", "wind": "grass", "name": "Wildflower grass"},
     {"id": "tall_herb", "species": "field_margin_tall_herb_patch", "variant": 0, "kind": "herb", "wind": "herb", "name": "Tall herbs"},
+    {"id": "bracken", "species": "bracken_patch", "variant": 0, "kind": "herb", "wind": "herb", "name": "Bracken"},
     {"id": "cow_parsley", "species": "cow_parsley_accent_patch", "variant": 0, "kind": "flower", "wind": "herb", "name": "Cow parsley"},
     {"id": "oxeye_daisy", "species": "oxeye_daisy_accent_patch", "variant": 0, "kind": "flower", "wind": "herb", "name": "Ox-eye daisy"},
     {"id": "buttercup", "species": "buttercup_accent_patch", "variant": 0, "kind": "flower", "wind": "herb", "name": "Buttercup"},

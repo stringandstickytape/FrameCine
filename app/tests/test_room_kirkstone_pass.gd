@@ -35,7 +35,8 @@ func run_tests() -> void:
 	room.host.step(0.05)
 	await process_frame
 	var stats := EnvChecks.measure(room)
-	print("  measured (every instance, in view or not): %s; the system's own count %d triangles" % [stats, hr.triangles])
+	print("  measured (every instance, in view or not): %s; the system's own count %d triangles, %d plants" % [stats, hr.triangles, hr.plant_count])
+	check("plants were planted (%d)" % int(hr.plant_count), int(hr.plant_count) > 5000)
 	var over := EnvChecks.budget(stats, EnvChecks.limits_for(doc))
 	check("within the budget with the hill road's allowance %s" % [over], over.is_empty())
 	check("the room is hidden from the viewer's list", EnvLibrary.is_hidden("kirkstone_pass"))
@@ -82,6 +83,12 @@ func run_tests() -> void:
 				yaw_over[k] += dt
 	print("  the drive north at 30 mph: %.1f minutes; slowest %.0f mph; yaw rate at most %.0f deg/s (over 10: %.0f s, over 20: %.0f s, over 30: %.0f s); pitch at most %.1f deg, %.1f deg/s; sideways at most %.1f m/s2; top %.0f m" % [
 			t / 60.0, slowest, max_yaw, yaw_over[10], yaw_over[20], yaw_over[30], max_pitch, max_pitch_rate, max_lat, top])
+	var pl: Node = hr.get("_planter")
+	print("  plants drawn at the far end: %d in %d draws, %d triangles" % [pl.instances(), pl.draws(), pl.triangles()])
+	check("the planter draws plants (%d)" % int(pl.instances()), int(pl.instances()) > 100)
+	check("no plant stands on the road (the road's line is found: %.1f m at its own point)" % float(hr.road_distance(
+			float(hr.get("_px")[400]), float(hr.get("_pz")[400]))), float(hr.road_distance(float(hr.get("_px")[400]),
+			float(hr.get("_pz")[400]))) < 0.01)
 	check("the car reaches the far end and turns round (%.1f minutes)" % (t / 60.0), turned and t > 15.0 * 60.0)
 	check("the top of the pass is over 440 m (%.0f)" % top, top > 440.0)
 	check("the car slows for bends (slowest %.0f mph)" % slowest, slowest < 22.0 and slowest > 3.0)

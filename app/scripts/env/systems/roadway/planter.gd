@@ -44,6 +44,9 @@ const LAMP_REF := 0.55
 const FADE_SHARE := 0.12
 
 var detail := "medium"
+## Every plant that has an impostor is drawn as its impostor alone, from the first metre (the hill road's trial,
+## 2026-11-29: the owner would sooner have five times the ground cover as impostors than a fifth of it as meshes).
+var impostor_only := false
 ## key -> {id, bands: [[lod, far end]]}
 var _cfg := {}
 ## k -> [origin PackedFloat64Array, flora Dictionary]
@@ -108,6 +111,8 @@ func _bands_for(key: String) -> Array:
 			lods = [[0, d[0]], [1, d[1]], [3, d[3]]] if detail == "high" else [[1, d[1]], [3, d[3]]]
 	if detail == "low" and not lods.is_empty():
 		lods = [lods[lods.size() - 1]]
+	if impostor_only and d.size() > n:
+		lods = []
 	var out: Array = []
 	for e: Array in lods:
 		out.append([int(e[0]), float(e[1]) * reach])

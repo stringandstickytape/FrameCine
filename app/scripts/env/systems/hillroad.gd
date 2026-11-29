@@ -6,8 +6,11 @@ extends "res://scripts/env/systems/env_system.gd"
 ## at two grains (10 m near the road, 60 m beyond), the land's colour and the lakes.
 ##
 ## What is here: the land to 11 km, a 5.5 m road with its verges, dry-stone walls beside it below the open fell,
-## the lakes as flat water, the car on the left of the road.
-## What is not: plants, buildings, traffic, signs, weather, times of day.
+## the lakes as flat water, the car on the left of the road; plants of the flora library (docs/environments/flora.md)
+## drawn by the roadway's planter: trees in the map's woods and here and there by the road and in the fields,
+## bracken, rough grass, gorse and bramble near the road, grasses and flowers on the verge. The land's colour is
+## the baked one, deepened by the map's land cover (woods dark, fell brown-green, meadow green, rock grey).
+## What is not: buildings, traffic, signs, weather, times of day.
 ##
 ## The viewer's seat stays at the room's origin; the land moves and turns under the car (as roadway.gd). The car
 ## slows for bends (never more than `bend_g` across), its body follows the road's heading with a damped spring, and
@@ -20,6 +23,9 @@ const EnvChecks := preload("res://scripts/env/env_checks.gd")
 const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
+const CARD_SHADER := preload("res://shaders/env_hillroad_card.gdshader")
+const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
+const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 
 const ROUTES := {"kirkstone": "res://environments/routes/kirkstone.hill"}
 const MPH := 0.44704
@@ -43,6 +49,34 @@ const FAR_CHUNK := 40
 const STRIP_CHUNK := 80
 const END_MARGIN := 40.0
 const SUN_ABS := Vector3(-0.55, 0.62, 0.56)
+## Land cover classes (tools/hill_route Cover).
+const MEADOW := 1
+const HEATH := 2
+const ROCK := 3
+const SCRUB := 4
+const BUILT := 5
+const WOOD := 6
+## How far from the car a chunk of trees, and of low plants, is handed to the planter (and taken back a little later).
+const TREE_REACH := 3000.0
+const LOW_REACH := 420.0
+## Trees in woods stand about this far apart; woods are planted this far from the road.
+const WOOD_GRID := 13.0
+const WOOD_FROM_ROAD := 900.0
+const WIND_ABS := Vector3(0.62, 0.0, -0.78)
+## Ground cover drawn as a card: one picture of the plant (made by an image model, with its own transparency;
+## tools/flora/generate_card.py) on two crossed quads, in place of the library's plant of that name. A trial
+## (2026-11-29): bracken alone. height: the card's, metres (it is square).
+const CARDS := {"bracken": {"file": "res://environments/flora/cards/bracken.png", "height": 1.5}}
+## A chunk's cards are drawn while the car is within this of its middle.
+const CARD_REACH := 520.0
+const TREES_LOW := [["oak_a", 0.2], ["oak_b", 0.2], ["ash", 0.18], ["sycamore", 0.14], ["birch_a", 0.1], ["alder", 0.1],
+		["wild_cherry", 0.08]]
+const TREES_HIGH := [["birch_a", 0.25], ["birch_b", 0.2], ["oak_b", 0.2], ["hawthorn", 0.15], ["scots_pine", 0.2]]
+const TREES_ROADSIDE := [["hawthorn", 0.35], ["ash", 0.2], ["sycamore", 0.2], ["oak_b", 0.15], ["birch_a", 0.1]]
+const VERGE := [["rough_grass", 0.5], ["tall_herb", 0.14], ["buttercup", 0.1], ["cow_parsley", 0.08], ["nettle", 0.08],
+		["dock", 0.05], ["thistle", 0.05]]
+const FELL := [["bracken", 0.55], ["rough_grass", 0.35], ["gorse_patch", 0.1]]
+const PASTURE := [["rough_grass", 0.5], ["tall_herb", 0.2], ["bracken", 0.2], ["bramble_patch", 0.1]]
 
 var _root: Node3D
 var _world: Node3D
@@ -51,6 +85,19 @@ var _mat_land: ShaderMaterial
 var _mat_road: ShaderMaterial
 var _mat_water: ShaderMaterial
 var _mat_wall: ShaderMaterial
+var _planter: Planter
+var _card_mats := {}
+var _card_mesh := {}
+var card_count := 0
+var _far_h := PackedFloat32Array()
+var _near_h := {}
+var _edge := PackedFloat32Array()
+var _cover := PackedByteArray()
+var _road_cells := {}
+## [k, origin, flora, centre x, centre z, reach, shown]
+var _plant_chunks: Array = []
+var _stream_in := 0.0
+var plant_count := 0
 var _head := {}
 var _n := 0
 var _step := 5.0
@@ -181,11 +228,22 @@ func _load(path: String) -> bool:
 		var b := mini(i + 2, _n - 1)
 		_kappa[i] = wrapf(_heading[b] - _heading[a], -PI, PI) / maxf((b - a) * _step, 1.0)
 	var edge := raw.slice(int(off["edge"]), int(off["edge"]) + _n * 8).to_float32_array()
+	_edge = edge
+	var cw := int(_head["colour_w"])
+	var ch := int(_head["colour_h"])
+	_cover = raw.slice(int(off["cover"]), int(off["cover"]) + cw * ch) if off.has("cover") else PackedByteArray()
+	for i in _n:
+		var key := Vector2i(floori(_px[i] / 50.0), floori(_pz[i] / 50.0))
+		# Taken out, added to and put back: a packed array in a dictionary is not changed in place.
+		var cell: PackedInt32Array = _road_cells.get(key, PackedInt32Array())
+		cell.append(i)
+		_road_cells[key] = cell
 	_make_materials(raw, off)
 	_build_far(raw, off)
 	_build_near(raw, off)
 	_build_strip(edge)
 	_build_lakes(raw, off)
+	_build_plants()
 	return true
 
 
@@ -193,7 +251,7 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	var cw := int(_head["colour_w"])
 	var ch := int(_head["colour_h"])
 	var img := Image.create_from_data(cw, ch, false, Image.FORMAT_RGB8,
-			raw.slice(int(off["colour"]), int(off["colour"]) + cw * ch * 3))
+			_deepen(raw.slice(int(off["colour"]), int(off["colour"]) + cw * ch * 3)))
 	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_mat_land = ShaderMaterial.new()
@@ -216,6 +274,25 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 		m.set_shader_parameter("sun_colour", Vector3(0.80, 0.74, 0.62))
 		m.set_shader_parameter("sky_colour", Vector3(0.27, 0.32, 0.39))
 		m.set_shader_parameter("haze_far", HAZE_FAR)
+
+
+## The baked colour is a pale grey-green everywhere: more of its own colour, and the map's land cover over it.
+func _deepen(rgb: PackedByteArray) -> PackedByteArray:
+	var tints := {MEADOW: [Vector3(0.30, 0.42, 0.18), 0.45], HEATH: [Vector3(0.36, 0.33, 0.20), 0.5],
+			ROCK: [Vector3(0.42, 0.42, 0.41), 0.6], SCRUB: [Vector3(0.24, 0.30, 0.15), 0.6],
+			BUILT: [Vector3(0.40, 0.38, 0.35), 0.5], WOOD: [Vector3(0.13, 0.21, 0.10), 0.8]}
+	var has_cover := _cover.size() * 3 == rgb.size()
+	for i in rgb.size() / 3:
+		var c := Vector3(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]) / 255.0
+		var luma := c.x * 0.3 + c.y * 0.59 + c.z * 0.11
+		c = (Vector3(luma, luma, luma) + (c - Vector3(luma, luma, luma)) * 1.8) * 0.85
+		if has_cover and _cover[i] != 0:
+			var t: Array = tints[int(_cover[i])]
+			c = c.lerp(t[0], float(t[1]))
+		rgb[i * 3] = int(clampf(c.x, 0.0, 1.0) * 255.0)
+		rgb[i * 3 + 1] = int(clampf(c.y, 0.0, 1.0) * 255.0)
+		rgb[i * 3 + 2] = int(clampf(c.z, 0.0, 1.0) * 255.0)
+	return rgb
 
 
 func _add(mesh: ArrayMesh, ox: float, oz: float, name: String) -> void:
@@ -302,6 +379,7 @@ func _build_far(raw: PackedByteArray, off: Dictionary) -> void:
 	var cell := float(_head["far_cell"])
 	var per_tile := int(roundf(float(_head["tile_cells"]) * float(_head["fine_cell"]) / cell))
 	var h := _heights(raw, int(off["far"]), (fw + 1) * (fh + 1))
+	_far_h = h
 	var skip := {}
 	for t: Vector2i in _near_set(raw, off):
 		skip[t] = true
@@ -328,6 +406,7 @@ func _build_near(raw: PackedByteArray, off: Dictionary) -> void:
 	var tiles := _near_set(raw, off)
 	for t in tiles.size():
 		var h := _heights(raw, int(off["near"]) + t * side * side * 2, side * side)
+		_near_h[tiles[t]] = h
 		var ox := x0 + tiles[t].x * tile
 		var oz := z0 + tiles[t].y * tile
 		var mesh := _grid(h, side, side, 0, 0, cells, cells, fine, ox, oz, {}, 0)
@@ -487,6 +566,327 @@ func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
 		_add(mesh, ox, oz, "Water_%d" % l)
 
 
+# --- Plants -------------------------------------------------------------------------------------------------------------
+
+## The land's height at a place: the near grid where there is one, else the far grid.
+func ground(x: float, z: float) -> float:
+	var x0 := float(_head["x0"])
+	var z0 := float(_head["z0"])
+	var cells := int(_head["tile_cells"])
+	var fine := float(_head["fine_cell"])
+	var tile := cells * fine
+	var t := Vector2i(floori((x - x0) / tile), floori((z - z0) / tile))
+	if _near_h.has(t):
+		var h: PackedFloat32Array = _near_h[t]
+		var fx := clampf((x - x0 - t.x * tile) / fine, 0.0, cells - 0.001)
+		var fz := clampf((z - z0 - t.y * tile) / fine, 0.0, cells - 0.001)
+		var i := int(fx)
+		var j := int(fz)
+		var w := cells + 1
+		return lerpf(lerpf(h[j * w + i], h[j * w + i + 1], fx - i), lerpf(h[(j + 1) * w + i], h[(j + 1) * w + i + 1], fx - i), fz - j)
+	var cell := float(_head["far_cell"])
+	var fw := int(_head["far_w"])
+	var fh := int(_head["far_h"])
+	var gx := clampf((x - x0) / cell, 0.0, fw - 0.001)
+	var gz := clampf((z - z0) / cell, 0.0, fh - 0.001)
+	var gi := int(gx)
+	var gj := int(gz)
+	var fw1 := fw + 1
+	return lerpf(lerpf(_far_h[gj * fw1 + gi], _far_h[gj * fw1 + gi + 1], gx - gi),
+			lerpf(_far_h[(gj + 1) * fw1 + gi], _far_h[(gj + 1) * fw1 + gi + 1], gx - gi), gz - gj)
+
+
+## The map's land cover at a place (0 where it says nothing).
+func cover_at(x: float, z: float) -> int:
+	if _cover.is_empty():
+		return 0
+	var cw := int(_head["colour_w"])
+	var cell := float(_head["colour_cell"])
+	var i := clampi(int((x - float(_head["x0"])) / cell), 0, cw - 1)
+	var j := clampi(int((z - float(_head["z0"])) / cell), 0, int(_head["colour_h"]) - 1)
+	return int(_cover[j * cw + i])
+
+
+## Metres to the nearest point of the road's line (1e9 when none is within about 50 m), leaving out the points
+## within `but` of the index `own` (the stretch a roadside plant belongs to).
+func road_distance(x: float, z: float, own := -1000, but := 0) -> float:
+	var cx := floori(x / 50.0)
+	var cz := floori(z / 50.0)
+	var best := 1e18
+	for a in range(cx - 1, cx + 2):
+		for b in range(cz - 1, cz + 2):
+			var cell: Variant = _road_cells.get(Vector2i(a, b))
+			if cell == null:
+				continue
+			for i: int in cell:
+				if absi(i - own) <= but:
+					continue
+				var d := (_px[i] - x) * (_px[i] - x) + (_pz[i] - z) * (_pz[i] - z)
+				if d < best:
+					best = d
+	return sqrt(best) if best < 1e17 else 1e9
+
+
+static func _rand(a: int, b: int, salt: int) -> float:
+	return float(hash(Vector3i(a, b, salt)) & 0xFFFFFF) / 16777216.0
+
+
+static func _pick(table: Array, r: float) -> String:
+	var acc := 0.0
+	for e: Array in table:
+		acc += float(e[1])
+		if r < acc:
+			return str(e[0])
+	return str(table[table.size() - 1][0])
+
+
+## One plant into a chunk's plan (plan: key -> [buffer, lowest corner, highest corner]; places are metres from the
+## chunk's origin), with a yaw, a size and the library's per-plant data from its seed.
+func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: float, size_from := 0.8, size_to := 1.2) -> void:
+	if not plan.has(key):
+		plan[key] = [PackedFloat32Array(), Vector3.INF, -Vector3.INF]
+	var e: Array = plan[key]
+	var a := seed * TAU * 7.0
+	var sc := lerpf(size_from, size_to, fposmod(seed * 13.7, 1.0))
+	var c := cos(a) * sc
+	var sn := sin(a) * sc
+	var buf: PackedFloat32Array = e[0]
+	buf.append_array(PackedFloat32Array([c, 0.0, sn, x, 0.0, sc, 0.0, y, -sn, 0.0, c, z,
+			seed, (fposmod(seed * 31.3, 1.0) - 0.5) * 0.3, (fposmod(seed * 57.1, 1.0) - 0.5) * 0.06, 0.0]))
+	e[0] = buf
+	var p := Vector3(x, y, z)
+	e[1] = (e[1] as Vector3).min(p)
+	e[2] = (e[2] as Vector3).max(p)
+	plant_count += 1
+
+
+## A card plant's material and mesh (two quads crossed at its foot), made once.
+func _card(key: String) -> ArrayMesh:
+	if _card_mesh.has(key):
+		return _card_mesh[key]
+	var spec: Dictionary = CARDS[key]
+	var img := Image.new()
+	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(str(spec["file"]))) != OK:
+		push_warning("hillroad: the card %s did not load" % spec["file"])
+		_card_mesh[key] = null
+		return null
+	img.generate_mipmaps()
+	var mat := ShaderMaterial.new()
+	mat.shader = CARD_SHADER
+	mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
+	_light_material(mat)
+	_card_mats[key] = mat
+	var h := float(spec["height"])
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var norms := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for q in 2:
+		var across := Vector3(0.5 * h, 0.0, 0.0) if q == 0 else Vector3(0.0, 0.0, 0.5 * h)
+		var b := verts.size()
+		verts.append_array(PackedVector3Array([-across, across, across + Vector3(0, h, 0), -across + Vector3(0, h, 0)]))
+		uvs.append_array(PackedVector2Array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]))
+		norms.append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
+		idx.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, mat)
+	_card_mesh[key] = mesh
+	return mesh
+
+
+## The sun, sky and haze every material of this system is lit by.
+func _light_material(m: ShaderMaterial) -> void:
+	var haze := Color(0.56, 0.68, 0.80).srgb_to_linear()
+	m.set_shader_parameter("haze_colour", Vector3(haze.r, haze.g, haze.b))
+	m.set_shader_parameter("sun_dir", SUN_ABS.normalized())
+	m.set_shader_parameter("sun_colour", Vector3(0.80, 0.74, 0.62))
+	m.set_shader_parameter("sky_colour", Vector3(0.27, 0.32, 0.39))
+	m.set_shader_parameter("haze_far", HAZE_FAR)
+
+
+## A chunk's plants of one card kind as one MultiMesh, drawn while the car is near.
+func _add_cards(key: String, e: Array, ox: float, oz: float) -> void:
+	var mesh := _card(key)
+	if mesh == null:
+		return
+	var buf: PackedFloat32Array = e[0]
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = buf.size() / 16
+	mm.buffer = buf
+	var lo: Vector3 = e[1]
+	var hi: Vector3 = e[2]
+	mm.custom_aabb = AABB(lo, hi - lo).grow(2.5)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Cards_%s_%d" % [key, _chunks.size()]
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mmi.visibility_range_end = CARD_REACH
+	_world.add_child(mmi)
+	_chunks.append([mmi, ox, oz])
+	card_count += mm.instance_count
+	triangles += mm.instance_count * 4
+
+
+func _keep(plan: Dictionary, k: int, ox: float, oz: float, cx: float, cz: float, reach: float) -> void:
+	for key: String in CARDS:
+		if plan.has(key):
+			_add_cards(key, plan[key], ox, oz)
+			plan.erase(key)
+	if plan.is_empty():
+		return
+	var flora := {}
+	for key: String in plan:
+		var e: Array = plan[key]
+		flora[key] = [e[0], AABB(e[1], (e[2] as Vector3) - (e[1] as Vector3))]
+	_plant_chunks.append([k, PackedFloat64Array([ox, 0.0, oz]), flora, cx, cz, reach, false])
+
+
+## The verge's height `o` metres out from the road's middle at point i on a side (-1 left, 1 right), o up to 9.
+func _verge_y(i: int, sd: float, o: float) -> float:
+	var road_y := float(_py[i])
+	var land := _edge[i * 2] if sd < 0.0 else _edge[i * 2 + 1]
+	var y9 := lerpf(road_y, land + (road_y - 1.2 - land) * 0.552 - 0.4, 0.5)
+	return lerpf(road_y, y9, clampf((o - ROAD_HALF) / (9.0 - ROAD_HALF), 0.0, 1.0))
+
+
+func _build_plants() -> void:
+	if _cover.is_empty():
+		return
+	_planter = Planter.new()
+	_planter.name = "Plants"
+	_world.add_child(_planter)
+	# Impostors alone, and about five times the ground cover a mesh planting would have (the owner, 2026-11-29).
+	_planter.impostor_only = true
+	_planter.setup("medium")
+	var keys: Array = []
+	for table: Array in [TREES_LOW, TREES_HIGH, TREES_ROADSIDE, VERGE, FELL, PASTURE]:
+		for e: Array in table:
+			if FloraLibrary.has(str(e[0])) and not keys.has(str(e[0])):
+				keys.append(str(e[0]))
+	_planter.preload_plants(keys)
+	FloraLibrary.set_season(0.55)
+	FloraLibrary.set_wet(0.0)
+	# By the road: the verge, the ground beyond the wall, a tree here and there; low plants out to 80 m.
+	for c0 in range(0, _n - 1, STRIP_CHUNK):
+		var c1 := mini(c0 + STRIP_CHUNK, _n - 1)
+		var ox := float(_px[c0])
+		var oz := float(_pz[c0])
+		var low := {}
+		var trees := {}
+		for i in range(c0, c1):
+			if absf(_kappa[i]) > 1.0 / 14.0:
+				continue
+			var hd := _heading[i]
+			var right := Vector3(cos(hd), 0.0, sin(hd))
+			var alt := float(_py[i])
+			for side in 2:
+				var sd := -1.0 if side == 0 else 1.0
+				var walled := alt <= WALL_BELOW
+				# The verge between the paving and the wall (or the open fell's edge).
+				for n in 3:
+					if _rand(i, side, 1 + n * 200) > 0.9:
+						continue
+					var o := lerpf(2.95, 3.2, _rand(i, side, 2 + n * 200)) if walled else lerpf(3.1, 4.2, _rand(i, side, 2 + n * 200))
+					var along := (_rand(i, side, 3 + n * 200) - 0.5) * _step
+					var x := _px[i] + right.x * sd * o - right.z * along
+					var z := _pz[i] + right.z * sd * o + right.x * along
+					if road_distance(x, z, i, 14) > 5.0:
+						_put(low, _pick(VERGE, _rand(i, side, 4 + n * 200)), x - ox, _verge_y(i, sd, o), z - oz,
+								_rand(i, side, 5 + n * 200), 0.7, 1.1)
+				# Beyond the wall, on the verge's bank.
+				for n in 7:
+					if _rand(i, side, 10 + n) < 0.75:
+						var o := lerpf(4.5, 8.6, _rand(i, side, 20 + n))
+						var along := (_rand(i, side, 320 + n) - 0.5) * _step
+						var x := _px[i] + right.x * sd * o - right.z * along
+						var z := _pz[i] + right.z * sd * o + right.x * along
+						if road_distance(x, z, i, 14) < 9.0:
+							continue
+						var table: Array = FELL if (alt > 230.0 or cover_at(x, z) == HEATH) else PASTURE
+						_put(low, _pick(table, _rand(i, side, 30 + n)), x - ox, _verge_y(i, sd, o), z - oz, _rand(i, side, 40 + n))
+				# A tree by the road, more of them through a wood.
+				var o_tree := lerpf(5.6, 8.6, _rand(i, side, 50))
+				var tx := _px[i] + right.x * sd * o_tree
+				var tz := _pz[i] + right.z * sd * o_tree
+				var chance := 0.3 if cover_at(tx, tz) == WOOD else (0.035 if alt < 300.0 else 0.0)
+				if _rand(i, side, 51) < chance and road_distance(tx, tz, i, 14) > 10.0:
+					_put(trees, _pick(TREES_ROADSIDE if alt > 200.0 else TREES_LOW, _rand(i, side, 52)), tx - ox,
+							_verge_y(i, sd, o_tree) - 0.15, tz - oz, _rand(i, side, 53), 0.7, 1.05)
+				# The ground from the bench's edge to 80 m: bracken and rough grass on the fell, tufts in pasture.
+				for n in 45:
+					var o := 26.0 + (n % 9) * 6.0 + _rand(i, side, 1000 + n) * 6.0
+					var along := (_rand(i, side, 2000 + n) - 0.5) * _step
+					var x := _px[i] + right.x * sd * o - right.z * along
+					var z := _pz[i] + right.z * sd * o + right.x * along
+					var cov := cover_at(x, z)
+					var fell := cov == HEATH or cov == SCRUB or (cov == 0 and alt > 250.0)
+					if cov == WOOD or cov == BUILT or cov == ROCK or _rand(i, side, 3000 + n) > (0.42 if fell else 0.14):
+						continue
+					if road_distance(x, z) < 24.0:
+						continue
+					_put(low, _pick(FELL if fell else PASTURE, _rand(i, side, 4000 + n)), x - ox, ground(x, z) - 0.05, z - oz,
+							_rand(i, side, 5000 + n))
+		var mid := (c0 + c1) / 2
+		_keep(low, c0 / STRIP_CHUNK, ox, oz, _px[mid], _pz[mid], LOW_REACH)
+		_keep(trees, 10000 + c0 / STRIP_CHUNK, ox, oz, _px[mid], _pz[mid], TREE_REACH)
+	# The map's woods within WOOD_FROM_ROAD of the road, and a tree here and there in the fields: 300 m tiles.
+	var tile := 300.0
+	var tiles := {}
+	var span := int(ceilf(WOOD_FROM_ROAD / tile))
+	for i in range(0, _n, 20):
+		var t := Vector2i(floori(_px[i] / tile), floori(_pz[i] / tile))
+		for a in range(-span, span + 1):
+			for b in range(-span, span + 1):
+				tiles[t + Vector2i(a, b)] = true
+	var per := int(tile / WOOD_GRID)
+	for t: Vector2i in tiles:
+		var ox := t.x * tile
+		var oz := t.y * tile
+		var plan := {}
+		for b in per:
+			for a in per:
+				var gx := t.x * per + a
+				var gz := t.y * per + b
+				var x := ox + (a + _rand(gx, gz, 200)) * WOOD_GRID
+				var z := oz + (b + _rand(gx, gz, 201)) * WOOD_GRID
+				var cov := cover_at(x, z)
+				var wood := cov == WOOD
+				# In the open: one place in about 150 below 300 m (a field tree), none on rock or in a village.
+				if not wood and (cov == ROCK or cov == BUILT or cov == HEATH or _rand(gx, gz, 202) > 0.0065):
+					continue
+				if road_distance(x, z) < 26.0:
+					continue
+				var y := ground(x, z)
+				if not wood and y > 300.0:
+					continue
+				_put(plan, _pick(TREES_HIGH if y > 220.0 else TREES_LOW, _rand(gx, gz, 203)), x - ox, y - 0.2, z - oz,
+						_rand(gx, gz, 204), 0.75, 1.2)
+		_keep(plan, 20000 + _plant_chunks.size(), ox, oz, ox + tile * 0.5, oz + tile * 0.5, TREE_REACH)
+
+
+## Chunks of plants come to the planter as the car nears them and go back when it has left.
+func _stream_plants(car_x: float, car_z: float) -> void:
+	for c: Array in _plant_chunks:
+		var d := Vector2(float(c[3]) - car_x, float(c[4]) - car_z).length()
+		if not c[6] and d < float(c[5]):
+			_planter.add_chunk(int(c[0]), c[1], c[2])
+			c[6] = true
+		elif c[6] and d > float(c[5]) * 1.12 + 60.0:
+			_planter.remove_chunk(int(c[0]))
+			c[6] = false
+
+
 # --- The drive ----------------------------------------------------------------------------------------------------------
 
 func tick(delta: float) -> void:
@@ -525,6 +925,13 @@ func tick(delta: float) -> void:
 		_body_reset = true
 	_update_car(dt)
 	_place()
+	if _planter != null:
+		_stream_in -= dt
+		if _stream_in <= 0.0:
+			_stream_in = 0.5
+			_stream_plants(_car_xf.origin.x + _rebase_x, _car_xf.origin.z + _rebase_z)
+		var wg := _world.global_transform.basis * WIND_ABS if _world.is_inside_tree() else WIND_ABS
+		FloraLibrary.set_wind(Vector2(wg.x, wg.z), 0.3, dt)
 	if host != null and host.signals != null:
 		var vals: Dictionary = host.signals.values
 		vals["journey.speed"] = clampf(_speed / maxf(cruise, 0.1), 0.0, 1.0)
@@ -576,6 +983,8 @@ func _update_car(dt: float) -> void:
 		_rebase_z = z
 		for c: Array in _chunks:
 			(c[0] as Node3D).position = Vector3(float(c[1]) - _rebase_x, 0.0, float(c[2]) - _rebase_z)
+		if _planter != null:
+			_planter.rebased(PackedFloat64Array([_rebase_x, 0.0, _rebase_z]))
 	var basis := Basis(Vector3.UP, -_yaw) * Basis(Vector3.RIGHT, _pitch)
 	var road_pt := Vector3(x - _rebase_x, p.y, z - _rebase_z)
 	_car_xf = Transform3D(basis, road_pt + basis * Vector3(0.0, SEAT_OVER_ROAD, 0.0))
@@ -590,6 +999,14 @@ func _place() -> void:
 	_world.transform = _car_xf.affine_inverse()
 	_ensure_far()
 	_follow_sky()
+	if _planter != null:
+		var rebase := PackedFloat64Array([_rebase_x, 0.0, _rebase_z])
+		_planter.update(_car_xf.origin, rebase)
+		# The plants' own light (their shaders take it from global uniforms, in the scene's frame: every frame, for
+		# the land turns under the car), and the same haze as the land's.
+		_planter.set_light(SUN_ABS, Color(1.0, 0.95, 0.86), 1.5, Color(0.72, 0.82, 1.0), 0.85)
+		var haze := Color(0.56, 0.68, 0.80).srgb_to_linear()
+		RenderingServer.global_shader_parameter_set("env_air_fog", Vector4(haze.r, haze.g, haze.b, 3.912 / 16000.0))
 
 
 func _ensure_far() -> void:
@@ -603,6 +1020,8 @@ func _ensure_far() -> void:
 
 
 func _exit_tree() -> void:
+	# The air back to clear for the next room's plants and vehicles.
+	RenderingServer.global_shader_parameter_set("env_air_fog", Vector4(0.6, 0.65, 0.7, 0.0))
 	for id: int in _camera_far_was:
 		var cam := instance_from_id(id) as Camera3D
 		if cam != null:

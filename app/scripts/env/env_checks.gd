@@ -29,9 +29,10 @@ const SYSTEM_ALLOWANCE := {
 				+ "measured.",
 	},
 	"hillroad": {
-		"draws": 450, "triangles": 900000, "lights": 0, "texture_mb": 16.0,
+		"draws": 500, "triangles": 1000000, "lights": 0, "texture_mb": 128.0,
 		"reason": "a trial (2026-11-29): the whole of a 15 by 25 km piece of land as plain grids round a hill road, "
-				+ "with no levels of detail yet; frustum culling is all that thins it. Headset not yet measured.",
+				+ "with no levels of detail yet (frustum culling is all that thins it), and the flora library's plants "
+				+ "by the roadway's planter. 72 frames a second on the headset before the plants; not measured since.",
 	},
 }
 ## Eyes over a seat's floor point.

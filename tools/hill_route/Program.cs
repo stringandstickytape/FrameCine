@@ -7,7 +7,7 @@ using OsmSharp.Streams;
 
 // A hill road baked from open map data into one file the app's hill road system reads
 // (app/scripts/env/systems/hillroad.gd): the road's line every 5 m, the land round it at two grains, the land's
-// colour, and the lakes. A trial for judging comfort on a steep, twisting road: Kirkstone Pass, from Ambleside
+// colour, the land's cover from the map (woods, heath, meadow, rock, scrub, built ground), and the lakes. A trial for judging comfort on a steep, twisting road: Kirkstone Pass, from Ambleside
 // up Kirkstone Road to the top, then the A592 down to Ullswater.
 //
 //   dotnet run --project tools/hill_route -c Release -- <data folder> <output file>
@@ -47,6 +47,9 @@ var wayNodes = new Dictionary<long, long[]>();
 var roads = new List<(long Id, string Name)>();
 var waterWays = new List<long>();
 var waterRels = new List<long[]>();
+// Land cover from the map: what a way's or a relation's tags say grows or lies there.
+var coverWays = new List<(long Id, byte Cover)>();
+var coverRels = new List<(long[] Ways, byte Cover)>();
 Console.WriteLine("reading the map...");
 using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pbf")))
 {
@@ -73,16 +76,21 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
             }
             if (hw is not null && drivable.Contains(hw)) roads.Add((w.Id.Value, ((rf ?? "") + " " + (name ?? "")).Trim()));
             if (nat == "water") waterWays.Add(w.Id.Value);
+            byte cover = Cover.Of(w.Tags);
+            if (cover != 0) coverWays.Add((w.Id.Value, cover));
         }
         else if (e.Type == OsmGeoType.Relation)
         {
             var r = (Relation)e;
             if (r.Tags is null || r.Members is null) continue;
             r.Tags.TryGetValue("natural", out string? nat);
-            if (nat != "water") continue;
+            byte cover = Cover.Of(r.Tags);
+            if (nat != "water" && cover == 0) continue;
             var outerAll = r.Members.Where(m => m.Type == OsmGeoType.Way && m.Role != "inner").Select(m => m.Id).ToArray();
-            if (outerAll.Length > 0 && outerAll.All(wayNodes.ContainsKey))
-                waterRels.Add(outerAll);
+            if (outerAll.Length == 0) continue;
+            if (nat == "water" && outerAll.All(wayNodes.ContainsKey)) waterRels.Add(outerAll);
+            // A wood's relation may run past the box: the ways that are here are still drawn.
+            if (cover != 0) coverRels.Add((outerAll.Where(wayNodes.ContainsKey).ToArray(), cover));
         }
     }
 }
@@ -294,6 +302,42 @@ using (var col = new SurroundColour(Path.Combine(dataDir, "eng-wal-30m-geo.surro
             col.Sample(w.Lat, w.Lon, out colour[o], out colour[o + 1], out colour[o + 2]);
         }
 
+// --- Land cover: one byte a colour cell (Cover's classes; 0 where the map says nothing) --------------------------------------
+var coverGrid = new byte[colW * colH];
+var coverRings = new List<(List<(double X, double Z)> Ring, byte Cover)>();
+foreach (var (id, cover) in coverWays)
+    if (wayNodes[id][0] == wayNodes[id][^1]) coverRings.Add((wayNodes[id].Select(nid => Local(nodes[nid])).ToList(), cover));
+foreach (var (ways, cover) in coverRels)
+    foreach (var ring in Geo.Join(ways.Select(id => wayNodes[id]).ToList()))
+        coverRings.Add((ring.Select(nid => Local(nodes[nid])).ToList(), cover));
+// Painted in the classes' order, so a wood drawn inside a fell shows.
+foreach (var (ring, cover) in coverRings.OrderBy(r => r.Cover))
+{
+    double minZ = ring.Min(q => q.Z), maxZ = ring.Max(q => q.Z);
+    int j0 = Math.Max(0, (int)Math.Floor((minZ - z0) / ColourCell)), j1 = Math.Min(colH - 1, (int)Math.Ceiling((maxZ - z0) / ColourCell));
+    var cuts = new List<double>();
+    for (int j = j0; j <= j1; j++)
+    {
+        double z = z0 + (j + 0.5) * ColourCell;
+        cuts.Clear();
+        for (int k = 0; k + 1 < ring.Count; k++)
+        {
+            var a = ring[k];
+            var b = ring[k + 1];
+            if ((a.Z <= z) != (b.Z <= z)) cuts.Add(a.X + (b.X - a.X) * (z - a.Z) / (b.Z - a.Z));
+        }
+        cuts.Sort();
+        for (int k = 0; k + 1 < cuts.Count; k += 2)
+        {
+            int i0 = Math.Max(0, (int)Math.Ceiling((cuts[k] - x0) / ColourCell - 0.5)), i1 = Math.Min(colW - 1, (int)Math.Floor((cuts[k + 1] - x0) / ColourCell - 0.5));
+            for (int i = i0; i <= i1; i++) coverGrid[j * colW + i] = cover;
+        }
+    }
+}
+var coverCount = new int[8];
+foreach (byte c in coverGrid) coverCount[c]++;
+Console.WriteLine("cover (none, meadow, heath, rock, scrub, built, wood): " + string.Join(", ", coverCount.Take(7).Select(c => (100.0 * c / coverGrid.Length).ToString("F1") + " %")));
+
 // --- Lakes -------------------------------------------------------------------------------------------------------------
 var rings = new List<List<long>>();
 foreach (long id in waterWays)
@@ -352,6 +396,9 @@ bw.Flush();
 offsets["colour"] = payload.Position;
 bw.Write(colour);
 bw.Flush();
+offsets["cover"] = payload.Position;
+bw.Write(coverGrid);
+bw.Flush();
 offsets["lakes"] = payload.Position;
 foreach (var (lvl, ring) in lakes)
 {
@@ -395,6 +442,26 @@ Console.WriteLine(outPath + ": " + (new FileInfo(outPath).Length / 1e6).ToString
 return 0;
 
 static ushort Pack(double h) => (ushort)Math.Clamp(Math.Round((double.IsFinite(h) ? h : 0.0) * 10.0), 0.0, 65535.0);
+
+/// <summary>Land cover classes, in the order they are painted (a later one over an earlier).</summary>
+static class Cover
+{
+    public const byte Meadow = 1, Heath = 2, Rock = 3, Scrub = 4, Built = 5, Wood = 6;
+
+    public static byte Of(OsmSharp.Tags.TagsCollectionBase? tags)
+    {
+        if (tags is null) return 0;
+        tags.TryGetValue("natural", out string? nat);
+        tags.TryGetValue("landuse", out string? use);
+        if (nat == "wood" || use == "forest") return Wood;
+        if (use is "residential" or "farmyard" or "commercial" or "retail") return Built;
+        if (nat == "scrub") return Scrub;
+        if (nat is "bare_rock" or "scree") return Rock;
+        if (nat is "heath" or "fell" or "moor") return Heath;
+        if (use is "meadow" or "farmland" or "grass" || nat == "grassland") return Meadow;
+        return 0;
+    }
+}
 
 static class Geo
 {
