@@ -25,7 +25,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 t = texture(card, UV);
+	// A level sharper than the engine would choose: the headset's lenses and the cards' slant soften them.
+	vec4 t = texture(card, UV, -1.0);
 	// Darker towards the foot, where the plant shades itself.
 	vec3 base = t.rgb * (1.0 + tone) * mix(0.55, 1.0, smoothstep(0.0, 0.7, 1.0 - UV.y));
 	vec3 lit = base * (sky_colour * 0.95 + sun_colour * (0.35 + 0.65 * max(sun_dir.y, 0.0)));
