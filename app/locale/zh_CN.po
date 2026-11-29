@@ -136,6 +136,9 @@ msgstr "远近 / 转动"
 msgid "Back"
 msgstr "返回"
 
+msgid "Bars"
+msgstr "工具栏"
+
 msgid "Previous"
 msgstr "上一个"
 

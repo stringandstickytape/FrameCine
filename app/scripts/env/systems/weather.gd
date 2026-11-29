@@ -384,10 +384,15 @@ func act(action: String, args: Dictionary) -> void:
 ## Another system leads the weather from now on (the motorway's: its weather follows the road, and it eases the
 ## amounts itself): how much falls and how wet it is, 0..1, as they are this frame. The mode, the cycle and the
 ## actions are not followed while it leads; the particles, the panes, the channels and weather_changed go on as ever.
-func lead(amount: float, wet: float) -> void:
+## `sky`: the day's light on the rain and through the panes (a road room: its rain is out of doors, where the cabin's
+## lamps do not reach, and was unseen once they dimmed for the film; the user, 2026-11-29).
+func lead(amount: float, wet: float, sky := Vector3.ZERO) -> void:
 	_led = true
 	_amount = clampf(amount, 0.0, 1.0)
 	_wet = clampf(wet, 0.0, 1.0)
+	for m: ShaderMaterial in [_fall_material, _pane_material]:
+		if m != null:
+			m.set_shader_parameter("sky_light", sky)
 
 
 func tick(delta: float) -> void:

@@ -3,7 +3,8 @@ extends Node
 ## The film screen as a surface (docs/dev/surfaces-design.md, step 5), while it is flat: it answers the pointing layer
 ## (scripts/pointing/pointing.gd) like a PC window's pane or the menu, and wears the same frame (ui/surface_frame.gd)
 ## while the windows' chrome is shown: a title bar with what is playing, and a side stack with Previous and Next (a
-## browser or an Android app on the screen: Back). There is no Close: the screen is always there.
+## browser or an Android app on the screen: Back; a browser the player launched: Bars too, which shows or hides the
+## browser's own tabs and address bar). There is no Close: the screen is always there.
 ##
 ##   The trigger on the bar selects the screen, and that is all: the big screen is the one surface its bar does not
 ##   move (the user, in the headset, 2026-11-12: the exception to the rule). The Room and Picture controls place it.
@@ -34,6 +35,8 @@ var _stack := ""
 func _ready() -> void:
 	if main != null and main.get("pointing") is Pointing:
 		main.pointing.add(self)
+	if main != null and main.get("settings") != null:
+		WindowVideoSource.bars = bool(main.settings.get_value("browser", "bars", false))
 
 
 ## The screen is flat and showing (a window on it counts before its first picture is drawn).
@@ -125,12 +128,16 @@ func step() -> void:
 func _set_stack() -> void:
 	var src := window()
 	var want := "none" if src != null and src.is_terminal() else ("window" if src != null else "film")
+	if want == "window" and src.is_browser() and src.launched:
+		want = "browser"
 	if want == _stack:
 		return
 	_stack = want
 	match want:
 		"window":
 			frame.set_buttons([{"id": "back", "text": tr("Back")}])
+		"browser":
+			frame.set_buttons([{"id": "back", "text": tr("Back")}, {"id": "bars", "text": tr("Bars")}])
 		"film":
 			frame.set_buttons([{"id": "previous", "text": tr("Previous")}, {"id": "next", "text": tr("Next")}])
 		_:
@@ -168,6 +175,12 @@ func _press(id: String) -> void:
 			main.previous_file()
 		"next":
 			main.next_file()
+		"bars":
+			var page := window()
+			if page != null:
+				var on := not WindowVideoSource.bars
+				main.settings.set_value("browser", "bars", on if on else null)
+				page.set_bars(on)
 		"back":
 			var src := window()
 			if main.android_apps != null and main.android_apps.on_big_screen():

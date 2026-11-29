@@ -2233,7 +2233,10 @@ func _step_weather(dt: float) -> void:
 			smoothstep(0.55, 0.14, _day_level) + _fog_density * 1.4 + _rain_level * 0.65, 0.0, 1.0)
 	var w_sys: Node = host.system("weather") if host != null else null
 	if w_sys != null and w_sys.has_method("lead"):
-		w_sys.call("lead", _rain_level, _wet_level)
+		# The rain is out of doors: lit by the day, and none falls in a railway's tunnel.
+		var sky_now := Vector3(_fill_col.r, _fill_col.g, _fill_col.b) * (0.12 + 0.75 * _day_level)
+		var open_sky: float = 1.0 - _rail.tunnel_level() if _rail != null else 1.0
+		w_sys.call("lead", _rain_level * open_sky, _wet_level, sky_now * open_sky)
 	_sent["age"] = float(_sent["age"]) + dt
 	if _look_due or absf(_rain_level - float(_sent["rain"])) > 0.004 or absf(_wet_level - float(_sent["wet"])) > 0.004 \
 			or absf(_fog_density - float(_sent["fog"])) > 0.003 or absf(_lightning - float(_sent["lightning"])) > 0.002 \

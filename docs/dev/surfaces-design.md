@@ -128,6 +128,10 @@ is done. The others are offered and said to be untried.
   button there, the stick scrolls, a squeeze tap is the right button. The gaze-chosen stick cursor, the
   "Laser on the browser" setting and the window's own legends are gone. Dictation into a page is for the selected
   screen, not for where the viewer looks. A 180 or 360 picture is not a surface.
+  A browser the player launched has **Bars** under Back (since 2026-11-29): it shows or hides the browser's own tabs
+  and address bar (`[browser] bars`; the page is opened again as a plain window or an app window, so the page loads
+  anew). A window the page opens (a sign-in's popup) takes the page's place on the screen while it is open and the
+  page comes back when it closes (`scripts/video/window_video_source.gd`).
 - **The room turns** (the user, 2026-11-12): the right squeeze on no object holds the room and turns it about the
   viewer with the hand's swing (`turn_view()` in `app/scripts/main.gd`: the XR origin turns about the head).
   Recentre puts it straight. Not kept across runs. In 180 / 360 with the zoom lens on, the squeeze is the lens's.

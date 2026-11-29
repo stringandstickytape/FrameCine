@@ -150,15 +150,20 @@ msgstr ""
 msgid "NEAR-FAR / TURN"
 msgstr ""
 
-#: scripts/screen_surface.gd:133 ui/intro.gd:75 ui/intro.gd:87 ui/intro.gd:95
+#: scripts/screen_surface.gd:138 scripts/screen_surface.gd:140 ui/intro.gd:75 ui/intro.gd:87
+#: ui/intro.gd:95
 msgid "Back"
 msgstr ""
 
-#: scripts/screen_surface.gd:135 ui/pane_ui.gd:55
+#: scripts/screen_surface.gd:140
+msgid "Bars"
+msgstr ""
+
+#: scripts/screen_surface.gd:142 ui/pane_ui.gd:55
 msgid "Previous"
 msgstr ""
 
-#: scripts/screen_surface.gd:135 ui/intro.gd:75 ui/intro.gd:87 ui/pane_ui.gd:55
+#: scripts/screen_surface.gd:142 ui/intro.gd:75 ui/intro.gd:87 ui/pane_ui.gd:55
 msgid "Next"
 msgstr ""
 

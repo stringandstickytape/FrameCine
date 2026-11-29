@@ -5,6 +5,9 @@ extends "res://scripts/video/video_source.gd"
 ## docs/window-source.md. Paths:
 ##   browser://<url>   launches the browser on <url> (BROWSER_ARGS, the command in docs/window-source.md), waits for
 ##                     its new window and captures it. close() closes that window (WM_DELETE_WINDOW).
+##                     With `bars` the browser's own tabs and address bar show (a plain window, not "--app=");
+##                     set_bars() opens the page again the other way. A window the page opens (a sign-in's popup)
+##                     is shown in the page's place while it is open (update(), _opener_ids).
 ##   window://0x<id>   captures a window that is already open. close() leaves it open.
 ##   terminal://<id>   an agent's terminal (scripts/agents/agent_terminal.gd). close() leaves it open.
 ## The picture is RGB with sRGB values (get_rgb_texture(); video.gdshader decodes it). No audio: the browser's sound
@@ -44,6 +47,14 @@ const BROWSER_MATCH := "chrom"
 const LAUNCH_TIMEOUT_MSEC := 20000
 const POLL_MSEC := 250
 
+## How often a browser on the screen is asked for a window it has opened since (ms), and the least such a window is
+## (pixels a side: a tooltip or a menu is not one).
+const POPUP_EVERY_MSEC := 500
+const POPUP_MIN := 240
+## The browser's own bars (its tabs, its address bar) show: a plain window. Off: an app window, the page alone.
+## Settings: [browser] bars (scripts/screen_surface.gd reads and stores it).
+static var bars := false
+
 ## Overrides for desktop tests (--browser-command, --browser-match): the command and its arguments, and the class text.
 static var browser_command: Array[String] = []
 static var browser_match := BROWSER_MATCH
@@ -82,6 +93,11 @@ var _history_title := "\u0000"
 var _leftovers: Array[int] = []
 var _leftover_start_msec := 0
 var _leftover_gone_msec := 0
+## The windows whose place a window they opened has taken, the first opener first; the one to go back to now that
+## the shown one has closed (0: none); when the browser was last asked for a new window.
+var _opener_ids: Array[int] = []
+var _return_to := 0
+var _popup_poll_msec := 0
 
 
 static func is_available() -> bool:
@@ -237,7 +253,7 @@ func _start_process() -> Error:
 		# The current page for the assistant (page_info()): DevTools on a random loopback port, this launch only.
 		devtools_port = BrowserDevtools.free_port()
 		args.append_array(BrowserDevtools.flags(devtools_port))
-	args.append("--app=" + url)
+	args.append(url if bars and browser_command.is_empty() else "--app=" + url)
 	var pid := OS.create_process(command, PackedStringArray(args))
 	launched_pid = pid
 	if pid < 0:
@@ -271,6 +287,7 @@ func _capture(id: int, ours: bool) -> Error:
 		last_error = "could not capture window 0x%x: %s" % [id, win.call("get_last_error")]
 		return err
 	window_id = id
+	_known_ids[id] = true
 	launched = ours
 	_waiting = false
 	_title = _read_title()
@@ -304,6 +321,14 @@ func _read_title() -> String:
 
 func _on_window_closed() -> void:
 	print("Window: 0x%x was closed" % window_id)
+	if not _opener_ids.is_empty():
+		# A window the page opened has closed: back to the page (update()).
+		var ids := _launched_ids()
+		ids.erase(window_id)
+		_save_launched_ids(ids)
+		_return_to = _opener_ids.pop_back()
+		window_id = 0
+		return
 	window_id = 0
 	launched = false
 	_ended = true
@@ -319,6 +344,11 @@ func close() -> void:
 		win.call("close_window", window_id)
 		var ids := _launched_ids()
 		ids.erase(window_id)
+		# And the windows under it (the page that opened the one shown).
+		for id: int in _opener_ids:
+			win.call("close_window", id)
+			ids.erase(id)
+		_opener_ids.clear()
 		_save_launched_ids(ids)
 	if _waiting:
 		print("Window: closed while the browser was starting; its window stays open if it comes")
@@ -352,6 +382,50 @@ static func _save_launched_ids(ids: Array[int]) -> void:
 	var f := FileAccess.open(LAUNCHED_FILE, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(ids))
+
+
+## Shows or hides the browser's own bars: the page is opened again as a plain window (bars) or an app window. The
+## old window is closed first and the browser given a moment to exit (as _launch() does for an earlier run's), so
+## the new one has its DevTools port.
+func set_bars(on: bool) -> void:
+	bars = on
+	if win == null or not launched or window_id == 0 or terminal_id != "" or not browser_command.is_empty():
+		return
+	var at: Variant = page_info().get("url")
+	if at is String and str(at) != "":
+		url = str(at)
+	var old: Array[int] = [window_id]
+	old.append_array(_opener_ids)
+	_opener_ids.clear()
+	win.call("stop_capture")
+	for id in old:
+		win.call("close_window", id)
+	window_id = 0
+	launched = false
+	devtools_port = 0
+	_page = {}
+	_leftovers = old
+	_leftover_start_msec = Time.get_ticks_msec()
+	_leftover_gone_msec = 0
+	_waiting = true
+	_wait_start_msec = Time.get_ticks_msec()
+	print("Browser: opening the page again %s its bars" % ("with" if on else "without"))
+	format_changed.emit()
+
+
+## A browser window that has opened since ours did and is no menu or tooltip, or 0.
+func _find_popup() -> int:
+	if not win.has_method("list_windows"):
+		return 0
+	for e: Dictionary in win.call("list_windows"):
+		var id := int(e.get("id", 0))
+		if id == 0 or id == window_id or _known_ids.has(id) or _opener_ids.has(id):
+			continue
+		_known_ids[id] = true
+		var cls := (str(e.get("class", "")) + " " + str(e.get("instance", ""))).to_lower()
+		if browser_match in cls and int(e.get("width", 0)) >= POPUP_MIN and int(e.get("height", 0)) >= POPUP_MIN:
+			return id
+	return 0
 
 
 ## A web browser, not a terminal or another window (the assistant link's `browser`).
@@ -479,6 +553,29 @@ func update(_delta: float, _master_clock: float) -> void:
 				_waiting = false
 				_ended = true
 		return
+	if _return_to != 0:
+		# The window the page opened has closed: the page again (gone too: the screen's window has closed).
+		var back := _return_to
+		_return_to = 0
+		if _capture(back, true) != OK:
+			_opener_ids.clear()
+			launched = false
+			_ended = true
+			last_error = "The window was closed."
+	elif launched and window_id != 0 and terminal_id == "" and not _waiting \
+			and Time.get_ticks_msec() - _popup_poll_msec >= POPUP_EVERY_MSEC:
+		# A window the page has opened (a sign-in's popup): it takes the page's place while it is open.
+		_popup_poll_msec = Time.get_ticks_msec()
+		var popup := _find_popup()
+		if popup != 0:
+			var opener := window_id
+			win.call("stop_capture")
+			window_id = 0
+			if _capture(popup, true) == OK:
+				_opener_ids.append(opener)
+				print("Window: 0x%x opened 0x%x, shown in its place" % [opener, popup])
+			elif _capture(opener, true) != OK:
+				_ended = true
 	if _waiting:
 		var now := Time.get_ticks_msec()
 		if now - _last_poll_msec >= POLL_MSEC:

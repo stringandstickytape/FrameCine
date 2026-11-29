@@ -852,7 +852,8 @@ func _step_weather(dt: float) -> void:
 	_view = clampf(vis * 1.25 + 250.0, 600.0, float(DETAIL_VIEW[_detail()]))
 	var w_sys: Node = host.system("weather") if host != null else null
 	if w_sys != null and w_sys.has_method("lead"):
-		w_sys.call("lead", _rain_level, _wet_level)
+		# The rain is out of doors: lit by the day (weather.gd lead()).
+		w_sys.call("lead", _rain_level, _wet_level, Vector3(0.72, 0.82, 1.0) * (0.12 + 0.75 * _day_level))
 	_sent["age"] = float(_sent["age"]) + dt
 	if _look_due or absf(_rain_level - float(_sent["rain"])) > 0.004 or absf(_wet_level - float(_sent["wet"])) > 0.004 \
 			or absf(_fog_density - float(_sent["fog"])) > 0.003 or absf(_lightning - float(_sent["lightning"])) > 0.002 \

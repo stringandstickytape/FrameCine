@@ -12,6 +12,8 @@ uniform float opacity = 0.35;
 // How much a surface catches the screen's light, and the least light it shows by.
 uniform float catch_light = 0.7;
 uniform float floor_light = 0.04;
+// The day's light on rain that falls out of doors (a road room's: the cabin's lamps do not reach it). None indoors.
+uniform vec3 sky_light = vec3(0.0);
 
 #include "res://shaders/env_spill.gdshaderinc"
 
@@ -47,7 +49,7 @@ void fragment() {
 		// Thin across, fading towards both ends (brightest a little below the middle: the drop's head).
 		shape = (1.0 - smoothstep(0.0, 1.0, abs(c.x))) * (1.0 - smoothstep(0.1, 1.0, abs(c.y + 0.25)));
 	}
-	vec3 light = min(room_light_at(world_pos, catch_light) * 1.6 + vec3(floor_light), vec3(1.5));
+	vec3 light = min(room_light_at(world_pos, catch_light) * 1.6 + vec3(floor_light) + sky_light, vec3(1.5));
 	ALBEDO = colour * light;
 	ALPHA = clamp(opacity * shape * COLOR.a, 0.0, 1.0);
 }

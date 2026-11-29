@@ -19,6 +19,8 @@ uniform float drift = 0.0;
 // How many times smaller (and so more to the area) the drops are than the default: a car's glass is seen from
 // half a metre, a hall's window from across the room.
 uniform float drop_scale = 1.0;
+// The day's light through a pane that looks out of doors (a road room's). None indoors.
+uniform vec3 sky_light = vec3(0.0);
 
 #include "res://shaders/env_spill.gdshaderinc"
 
@@ -120,7 +122,7 @@ void fragment() {
 				+ smoothstep(0.76, 0.96, n_streak) * 0.09, 0.0, 1.0);
 	}
 	// A drop's edge refracts what is behind it; its low spot gathers the light.
-	vec3 light = min(room_light_at(world_pos, 0.8) * 1.6 + vec3(0.03), vec3(1.4));
+	vec3 light = min(room_light_at(world_pos, 0.8) * 1.6 + vec3(0.03) + sky_light, vec3(1.4));
 	vec3 rim = mix(vec3(0.01), vec3(0.16, 0.21, 0.26) * max(light, vec3(0.18)), marine);
 	vec3 shade = mix(rim, colour * light * 1.6, spot);
 	// Wet glass & salt rime: faint marine glass sheen plus pale sea-salt residue near the seals.
