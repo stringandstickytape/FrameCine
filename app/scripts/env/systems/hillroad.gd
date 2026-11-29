@@ -674,11 +674,13 @@ func _card(key: String) -> ArrayMesh:
 	var mat := ShaderMaterial.new()
 	mat.shader = CARD_SHADER
 	mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
+	mat.set_shader_parameter("size", float(spec["height"]))
 	_light_material(mat)
 	_card_mats[key] = mat
 	var h := float(spec["height"])
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
 	var norms := PackedVector3Array()
 	var idx := PackedInt32Array()
 	for q in 2:
@@ -686,6 +688,8 @@ func _card(key: String) -> ArrayMesh:
 		var b := verts.size()
 		verts.append_array(PackedVector3Array([-across, across, across + Vector3(0, h, 0), -across + Vector3(0, h, 0)]))
 		uvs.append_array(PackedVector2Array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]))
+		# Which quad (the shader turns the first to the eye and narrows the second away, beyond a few metres).
+		uv2s.append_array(PackedVector2Array([Vector2(q, 0), Vector2(q, 0), Vector2(q, 0), Vector2(q, 0)]))
 		norms.append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
 		idx.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
 	var arrays := []
@@ -693,6 +697,7 @@ func _card(key: String) -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = norms
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

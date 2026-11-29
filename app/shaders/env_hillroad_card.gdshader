@@ -1,5 +1,9 @@
-// A ground-cover card (scripts/env/systems/hillroad.gd): one picture of a plant on two crossed quads, cut out by
-// its alpha, lit by the sun and sky as the land is, into haze with distance. UV.y 1 at the plant's foot.
+// A ground-cover card (scripts/env/systems/hillroad.gd): one picture of a plant, cut out by its alpha, lit by the
+// sun and sky as the land is, into haze with distance. Near the eye it is two crossed quads; from lod_near to
+// lod_far the second quad narrows to nothing and the first turns about the plant's own up to face the eye, so
+// beyond lod_far each plant is one quad (the owner's idea, 2026-11-29). The eye is the middle of the two eyes, so
+// both see the same card.
+// UV: x across the card, y 1 at the plant's foot. UV2.x: 0 the first quad, 1 the second.
 // INSTANCE_CUSTOM: r a random seed, g a brightness offset.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_disabled;
@@ -11,17 +15,39 @@ uniform vec3 sky_colour = vec3(0.27, 0.32, 0.39);
 uniform vec3 haze_colour = vec3(0.66, 0.73, 0.8);
 uniform float haze_far = 3600.0;
 uniform float sway = 0.04;
+// The card's height and width, metres (before the plant's own scale).
+uniform float size = 1.5;
+uniform float lod_near = 18.0;
+uniform float lod_far = 30.0;
 
 varying float dist;
 varying float tone;
 
 void vertex() {
-	float up = 1.0 - UV.y;
+	vec3 foot = MODEL_MATRIX[3].xyz;
+	vec3 up = MODEL_MATRIX[1].xyz;
+	float scale = length(up);
+	up /= scale;
+	vec3 eye = CAMERA_POSITION_WORLD;
+	float far = smoothstep(lod_near, lod_far, distance(foot, eye));
+	// This quad's own direction across, and the one that faces the eye (the same way round, so the picture never
+	// mirrors as it turns).
+	vec3 own = normalize((MODEL_MATRIX * vec4(UV2.x > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), 0.0)).xyz);
+	vec3 facing = cross(up, eye - foot);
+	facing = length(facing) > 0.0001 ? normalize(facing) : own;
+	if (dot(facing, own) < 0.0) {
+		facing = -facing;
+	}
+	vec3 across = normalize(mix(own, facing, UV2.x > 0.5 ? 0.0 : far));
+	float width = UV2.x > 0.5 ? 1.0 - far : 1.0;
+	float rise = 1.0 - UV.y;
+	vec3 world = foot + across * ((UV.x - 0.5) * size * scale * width) + up * (rise * size * scale);
 	// The tips move in the wind, the foot stays.
-	VERTEX.x += sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sway * up * up;
-	VERTEX.z += cos(TIME * 1.1 + INSTANCE_CUSTOM.r * 23.0) * sway * 0.6 * up * up;
+	world += across * (sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sway * rise * rise);
 	tone = INSTANCE_CUSTOM.g;
-	dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	vec4 view = VIEW_MATRIX * vec4(world, 1.0);
+	dist = length(view.xyz);
+	POSITION = PROJECTION_MATRIX * view;
 }
 
 void fragment() {
