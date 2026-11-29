@@ -423,6 +423,15 @@ func moon_shine() -> Dictionary:
 # --- Building ------------------------------------------------------------------------------------------------------------
 
 ## How many times further than usual every layer is drawn (`far`).
+## The whole sky turned in the room (a room whose world turns under it, as a car's on a road: the clouds, the
+## stars, the glow and the Moon then stay where they are in the world, not where they are from the seat). Every
+## layer but the Earth (a room with one does not turn).
+func set_turn(turn: Basis) -> void:
+	for n: Node in owned():
+		if n is Node3D and n != _earth:
+			(n as Node3D).transform = Transform3D(turn, (n as Node3D).transform.origin)
+
+
 func _far() -> float:
 	return clampf(float(params.get("far", 1.0)), 1.0, 80.0)
 

@@ -66,27 +66,30 @@ const WIND_ABS := Vector3(0.62, 0.0, -0.78)
 ## Ground cover is drawn as cards: one picture of the plant (made by an image model, with its own transparency;
 ## tools/flora/generate_card.py) on two crossed quads, one quad facing the eye from a few metres off. None of it is
 ## the flora library's (the owner, 2026-11-29: the library's low-plant impostors are too coarse beside these).
-## height: the card's, metres (it is square).
+## Each: [width, height] of the card, metres. A picture is square and as wide as the card; a card lower than it is
+## wide (a drift of heather or grass seen from the side, a bramble mound) uses the picture's lower part.
+## Small plants are not worth a card each (the owner): grass and heather are drifts.
 const CARD_DIR := "res://environments/flora/cards/"
-const CARDS := {"bracken": 1.5, "bracken_b": 1.0, "bracken_c": 1.45, "moor_grass": 0.7, "grass_tuft": 0.55,
-		"rushes": 1.0, "heather": 0.6, "foxglove": 1.6, "buttercup": 0.6, "cow_parsley": 1.25, "nettle": 1.15,
-		"dock": 1.15, "thistle": 1.25, "meadowsweet": 1.35}
+const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.45, 1.45], "rushes": [1.0, 1.0],
+		"foxglove": [1.6, 1.6], "cow_parsley": [1.25, 1.25], "nettle": [1.15, 1.15], "dock": [1.15, 1.15],
+		"thistle": [1.25, 1.25], "meadowsweet": [1.35, 1.35], "gorse": [1.7, 1.7], "bramble": [2.8, 1.85],
+		"heather_drift": [2.4, 0.86], "grass_drift": [2.6, 1.1]}
 ## A chunk's cards are drawn while the car is within this of its middle.
-const CARD_REACH := 620.0
+const CARD_REACH := 760.0
 ## Ground cover is planted out to this far from the road, in this many tries a road point and side.
-const FIELD_TO := 110.0
-const FIELD_SLOTS := 200
+const FIELD_TO := 340.0
+const FIELD_SLOTS := 340
 const TREES_LOW := [["oak_a", 0.2], ["oak_b", 0.2], ["ash", 0.18], ["sycamore", 0.14], ["birch_a", 0.1], ["alder", 0.1],
 		["wild_cherry", 0.08]]
 const TREES_HIGH := [["birch_a", 0.25], ["birch_b", 0.2], ["oak_b", 0.2], ["hawthorn", 0.15], ["scots_pine", 0.2]]
 const TREES_ROADSIDE := [["hawthorn", 0.35], ["ash", 0.2], ["sycamore", 0.2], ["oak_b", 0.15], ["birch_a", 0.1]]
 ## Ground cover (every one a card, CARDS): on the verge, on the fell, in pasture.
-const VERGE := [["grass_tuft", 0.4], ["buttercup", 0.12], ["cow_parsley", 0.12], ["nettle", 0.1], ["dock", 0.08],
-		["thistle", 0.06], ["foxglove", 0.06], ["meadowsweet", 0.06]]
-const FELL := [["bracken", 0.3], ["bracken_b", 0.15], ["bracken_c", 0.1], ["moor_grass", 0.25], ["rushes", 0.1],
-		["heather", 0.1]]
-const PASTURE := [["grass_tuft", 0.5], ["rushes", 0.15], ["bracken_b", 0.1], ["dock", 0.1], ["thistle", 0.08],
-		["nettle", 0.07]]
+const VERGE := [["cow_parsley", 0.22], ["nettle", 0.16], ["dock", 0.14], ["foxglove", 0.14], ["thistle", 0.12],
+		["meadowsweet", 0.12], ["bracken_b", 0.1]]
+const FELL := [["bracken", 0.28], ["bracken_b", 0.12], ["bracken_c", 0.1], ["heather_drift", 0.2],
+		["grass_drift", 0.15], ["rushes", 0.1], ["gorse", 0.05]]
+const PASTURE := [["grass_drift", 0.35], ["rushes", 0.2], ["bracken_b", 0.1], ["dock", 0.1], ["thistle", 0.1],
+		["nettle", 0.08], ["bramble", 0.07]]
 
 var _root: Node3D
 var _world: Node3D
@@ -692,17 +695,19 @@ func _card(key: String) -> ArrayMesh:
 	var mat := ShaderMaterial.new()
 	mat.shader = CARD_SHADER
 	mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
-	mat.set_shader_parameter("size", float(CARDS[key]))
+	mat.set_shader_parameter("width", float(CARDS[key][0]))
+	mat.set_shader_parameter("height", float(CARDS[key][1]))
 	_light_material(mat)
 	_card_mats[key] = mat
-	var h := float(CARDS[key])
+	var wd := float(CARDS[key][0])
+	var h := float(CARDS[key][1])
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var uv2s := PackedVector2Array()
 	var norms := PackedVector3Array()
 	var idx := PackedInt32Array()
 	for q in 2:
-		var across := Vector3(0.5 * h, 0.0, 0.0) if q == 0 else Vector3(0.0, 0.0, 0.5 * h)
+		var across := Vector3(0.5 * wd, 0.0, 0.0) if q == 0 else Vector3(0.0, 0.0, 0.5 * wd)
 		var b := verts.size()
 		verts.append_array(PackedVector3Array([-across, across, across + Vector3(0, h, 0), -across + Vector3(0, h, 0)]))
 		uvs.append_array(PackedVector2Array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]))
@@ -902,8 +907,13 @@ func _plan_strip(c0: int) -> Array:
 			# may be what shows, so a plant there stands on the higher of it and the land.
 			for n in FIELD_SLOTS:
 				var r := _rand(i, side, 1000 + n)
-				var o := 9.0 + (FIELD_TO - 9.0) * pow(r, 1.7)
-				var along := (_rand(i, side, 2000 + n) - 0.5) * _step
+				var o := 9.0 + (FIELD_TO - 9.0) * pow(r, 1.6)
+				# Thinner towards the far edge, so the cover ends in scattered plants and not along a line.
+				if _rand(i, side, 7000 + n) < smoothstep(0.55, 1.0, o / FIELD_TO):
+					continue
+				# Scattered along the road's way by more the further out it is: the lines straight out from the road's
+				# points fan apart on a bend, and plants kept to them stand in rows.
+				var along := (_rand(i, side, 2000 + n) - 0.5) * (_step + o * 0.5)
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
 				var cov := cover_at(x, z)
@@ -916,8 +926,10 @@ func _plan_strip(c0: int) -> Array:
 				var y := ground(x, z)
 				if o < 16.0:
 					y = maxf(y, _verge_y(i, sd, o))
+				# Further out the plants are fewer and each stands for more: larger.
+				var big := 1.0 + o / 260.0
 				_put(low, _pick(FELL if fell else PASTURE, _rand(i, side, 4000 + n)), x - ox, y - 0.05, z - oz,
-						_rand(i, side, 5000 + n))
+						_rand(i, side, 5000 + n), 0.8 * big, 1.2 * big)
 	return [c0, low, trees]
 
 
@@ -1122,14 +1134,16 @@ func _exit_tree() -> void:
 	_camera_far_was.clear()
 
 
-## The sky's glow stays where the sun is; the car turns under it (as roadway.gd).
+## The sky stays where it is in the world; the car turns under it (as roadway.gd).
 func _follow_sky() -> void:
 	var sky_sys: Node = host.system("sky") if host != null else null
 	if sky_sys == null:
 		return
 	var facing := float(sky_sys.get("params").get("facing", 15.0)) if sky_sys.get("params") is Dictionary else 15.0
-	var sun_bearing := rad_to_deg(atan2(SUN_ABS.x, -SUN_ABS.z))
-	var b := fposmod(facing + sun_bearing - rad_to_deg(_yaw), 360.0)
+	# The sky's own frame has the room's front facing `facing`; turned to the compass, then by the car, the whole
+	# sky (clouds and stars too) stays where it is in the world while the car turns under it.
+	sky_sys.call("set_turn", _car_xf.basis.inverse() * Basis(Vector3.UP, -deg_to_rad(facing)))
+	var b := fposmod(rad_to_deg(atan2(SUN_ABS.x, -SUN_ABS.z)), 360.0)
 	if absf(wrapf(b - _glow_bearing_sent, -180.0, 180.0)) > 0.5:
 		_glow_bearing_sent = b
 		sky_sys.call("set_param", "glow_bearing", b)

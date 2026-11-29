@@ -15,8 +15,10 @@ uniform vec3 sky_colour = vec3(0.27, 0.32, 0.39);
 uniform vec3 haze_colour = vec3(0.66, 0.73, 0.8);
 uniform float haze_far = 3600.0;
 uniform float sway = 0.04;
-// The card's height and width, metres (before the plant's own scale).
-uniform float size = 1.5;
+// The card's width and height, metres (before the plant's own scale). The picture is square and as wide as the
+// card: a card lower than it is wide shows the picture's lower part.
+uniform float width = 1.5;
+uniform float height = 1.5;
 uniform float lod_near = 18.0;
 uniform float lod_far = 30.0;
 // With distance fewer plants are drawn (by each one's seed) and those that are grow to cover the same ground:
@@ -48,9 +50,9 @@ void vertex() {
 		facing = -facing;
 	}
 	vec3 across = normalize(mix(own, facing, UV2.x > 0.5 ? 0.0 : far));
-	float width = UV2.x > 0.5 ? 1.0 - far : 1.0;
+	float narrow = UV2.x > 0.5 ? 1.0 - far : 1.0;
 	float rise = 1.0 - UV.y;
-	vec3 world = foot + across * ((UV.x - 0.5) * size * scale * width) + up * (rise * size * scale);
+	vec3 world = foot + across * ((UV.x - 0.5) * width * scale * narrow) + up * (rise * height * scale);
 	// The tips move in the wind, the foot stays.
 	world += across * (sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sway * rise * rise);
 	tone = INSTANCE_CUSTOM.g;
@@ -61,7 +63,7 @@ void vertex() {
 
 void fragment() {
 	// A level sharper than the engine would choose: the headset's lenses and the cards' slant soften them.
-	vec4 t = texture(card, UV, -1.0);
+	vec4 t = texture(card, vec2(UV.x, 1.0 - (1.0 - UV.y) * height / width), -1.0);
 	// Darker towards the foot, where the plant shades itself.
 	vec3 base = t.rgb * (1.0 + tone) * mix(0.55, 1.0, smoothstep(0.0, 0.7, 1.0 - UV.y));
 	vec3 lit = base * (sky_colour * 0.95 + sun_colour * (0.35 + 0.65 * max(sun_dir.y, 0.0)));

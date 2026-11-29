@@ -1002,15 +1002,16 @@ static func _rgb(c: Color) -> Array:
 	return [c.r, c.g, c.b]
 
 
-## The sky's sunset glow where the sun is, as the car turns (the sky's own frame turns with the room).
+## The sky stays where it is in the world (its glow where the sun is, its clouds and stars too) as the car turns.
 func _follow_sky() -> void:
 	var sky_sys: Node = host.system("sky") if host != null else null
 	if sky_sys == null:
 		return
 	var facing := float(sky_sys.get("params").get("facing", 15.0)) if sky_sys.get("params") is Dictionary else 15.0
-	var sun_bearing := rad_to_deg(atan2(_sun_abs.x, -_sun_abs.z))
-	var car_bearing := rad_to_deg(_yaw)
-	var b := fposmod(facing + sun_bearing - car_bearing, 360.0)
+	# The sky's own frame has the room's front facing `facing`; turned to the compass, then by the car, the whole
+	# sky (clouds and stars too) stays where it is in the world while the car turns under it.
+	sky_sys.call("set_turn", _car_xf.basis.inverse() * Basis(Vector3.UP, -deg_to_rad(facing)))
+	var b := fposmod(rad_to_deg(atan2(_sun_abs.x, -_sun_abs.z)), 360.0)
 	if absf(wrapf(b - _glow_bearing_sent, -180.0, 180.0)) > 0.5:
 		_glow_bearing_sent = b
 		sky_sys.call("set_param", "glow_bearing", b)
