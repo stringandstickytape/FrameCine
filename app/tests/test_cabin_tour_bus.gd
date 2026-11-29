@@ -37,6 +37,7 @@ func run_tests() -> void:
 	room.host.auto = false
 	await process_frame
 	var car_screen: Dictionary = room.get_default_screen()
+	var car_sound: Dictionary = room.get_sound_room()
 	var car_y := ((room.host.system("motorway").call("car_pose") as Dictionary)["transform"] as Transform3D).origin.y
 	room.host.set_setting("cabin", "tour_bus")
 	await process_frame
@@ -53,7 +54,23 @@ func run_tests() -> void:
 	var screen: Dictionary = room.get_default_screen()
 	check("the screen is the coach's: large and further off (%.2f m at %.2f m; the car's %.2f m at %.2f m)" % [float(screen["width"]),
 			float(screen["distance"]), float(car_screen["width"]), float(car_screen["distance"])],
-			absf(float(screen["width"]) - 1.9) < 0.01 and absf(float(screen["distance"]) - 2.6) < 0.02)
+			absf(float(screen["width"]) - 1.52) < 0.01 and absf(float(screen["distance"]) - 2.6) < 0.02)
+	# The film's speakers are the coach's own: the fronts by the screen at the ear's height, the surrounds beside
+	# and behind the rear sofa, all inside the body; the car's are at its doors.
+	var sound: Dictionary = room.get_sound_room()
+	var sp: Dictionary = sound.get("speakers", {})
+	var car_sp: Dictionary = car_sound.get("speakers", {})
+	check("the speakers are the coach's (seven; the fronts %.1f m ahead, the car's %.1f m)" % [-(sp.get("FL", Vector3.ZERO) as Vector3).z,
+			-(car_sp.get("FL", Vector3.ZERO) as Vector3).z], sp.size() == 7 and absf((sp["FL"] as Vector3).z + 2.58) < 0.01
+			and absf((sp["FC"] as Vector3).x) < 0.01 and (sp["SL"] as Vector3).x < -1.0 and (sp["BR"] as Vector3).z > 0.4
+			and (car_sp["FL"] as Vector3).z > -1.5)
+	var inside := true
+	for ch: String in sp:
+		var q: Vector3 = sp[ch]
+		inside = inside and absf(q.x) < 1.22 and q.z < 0.62 and q.z > -7.4 and q.y > 0.9 and q.y < 1.4
+	check("every speaker is inside the body, near the ear's height", inside)
+	check("the lounge's own acoustics (rt60 %.2f s; the car's %.2f s)" % [float(sound["rt60"]), float(car_sound["rt60"])],
+			absf(float(sound["rt60"]) - 0.22) < 0.001 and absf(float(car_sound["rt60"]) - 0.15) < 0.001)
 	var road: Node = room.host.system("motorway")
 	var bus_y := ((road.call("car_pose") as Dictionary)["transform"] as Transform3D).origin.y
 	check("the deck rides higher over the road than the car's floor (%.2f m more)" % (bus_y - car_y), absf((bus_y - car_y) - 0.88) < 0.05)

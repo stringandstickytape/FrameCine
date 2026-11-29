@@ -65,6 +65,8 @@ static func full_fps() -> int:
 	return FULL_FPS
 ## The cursor's sphere round the head where it is over nothing (metres), and the mouse's degrees per count.
 const CURSOR_RADIUS := 2.0
+## The cursor hides when the mouse has been still this long (seconds); any motion, button or wheel shows it again.
+const CURSOR_HIDE_AFTER := 3.0
 const MOUSE_DEG := 0.05
 const STICK_DEAD := 0.2
 const RESIZE_RATE := 0.8
@@ -91,6 +93,8 @@ var cursor_yaw := 0.0
 var cursor_pitch := 0.0
 ## What the cursor is over: {pane, pixel} or {pane, button} or {screen: true, pixel} or {menu: true} or {}.
 var cursor_target := {}
+## Seconds since the mouse last moved or a button of it changed.
+var cursor_still := 0.0
 ## The pane on the big screen, or null.
 var screen_pane: PcPane
 ## pane -> its window was told `focus` since it gained the focus.
@@ -488,6 +492,7 @@ func step(delta: float) -> void:
 		var s := _session(_sound_client())
 		sound.source = s.reader(0) if s != null else null
 	_update_hands(delta)
+	cursor_still += delta
 	_update_cursor()
 	var ui_shown: bool = not (main != null and main.get("pointing") is Pointing) or main.pointing.ui_shown
 	for pane: PcPane in panes:
@@ -555,6 +560,8 @@ func on_input(event: InputEvent) -> bool:
 		if not mouse_active:
 			_capture_mouse()
 		var m := event as InputEventMouseMotion
+		if m.relative != Vector2.ZERO:
+			cursor_still = 0.0
 		cursor_yaw -= deg_to_rad(m.relative.x * MOUSE_DEG)
 		cursor_pitch = clampf(cursor_pitch - deg_to_rad(m.relative.y * MOUSE_DEG), -1.4, 1.4)
 		_update_cursor()
@@ -564,6 +571,7 @@ func on_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton:
 		if not mouse_active:
 			return false
+		cursor_still = 0.0
 		return _mouse_button(event as InputEventMouseButton)
 	if event is InputEventKey:
 		return _key(event as InputEventKey)
@@ -626,6 +634,8 @@ func _update_cursor() -> void:
 		var s := _session(pane.client_id) if pane != null else null
 		cursor.set_shape(str(s.cursors.get(pane.window_id, "arrow")) if s != null else "arrow")
 	cursor.place(point, r[0], pane != null)
+	# Still for a while: hidden, but not while a button is down or a pane is dragged.
+	cursor.visible = cursor_still < CURSOR_HIDE_AFTER or not _mouse_hold.is_empty() or not _buttons_down.is_empty()
 	if pane != null and h.has("pixel"):
 		_send_move(pane, h["pixel"], "cursor")
 

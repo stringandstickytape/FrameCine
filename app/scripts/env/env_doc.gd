@@ -154,7 +154,7 @@ static func validate_sections(d: Dictionary, errors: Array) -> void:
 	if d.has("room"):
 		_options(ROOM_OPTIONS, d["room"], "$.room", errors)
 	if d.has("acoustics"):
-		_options(ACOUSTICS_OPTIONS, d["acoustics"], "$.acoustics", errors)
+		_acoustics(d["acoustics"], d.get("settings", []), errors)
 	if d.has("audio"):
 		_options(AUDIO_OPTIONS, d["audio"], "$.audio", errors)
 	var settings := _settings(d.get("settings", []), errors) if d.has("settings") else {}
@@ -166,6 +166,34 @@ static func validate_sections(d: Dictionary, errors: Array) -> void:
 		_cues(d["cues"], ctx, errors)
 	if d.has("credits"):
 		_credits(d["credits"], errors)
+
+
+## The acoustics section, with `by_setting`: {"setting": name, "values": {choice: {the same options}}}, the options
+## that go over the section's own while that setting has that choice (a road room's other cabin: its own speakers).
+static func _acoustics(v: Variant, settings: Variant, errors: Array) -> void:
+	if not (v is Dictionary) or not (v as Dictionary).has("by_setting"):
+		_options(ACOUSTICS_OPTIONS, v, "$.acoustics", errors)
+		return
+	var own: Dictionary = (v as Dictionary).duplicate()
+	var by: Variant = own["by_setting"]
+	own.erase("by_setting")
+	_options(ACOUSTICS_OPTIONS, own, "$.acoustics", errors)
+	if not (by is Dictionary) or not (by.get("setting") is String) or not (by.get("values") is Dictionary):
+		errors.append(_e("$.acoustics.by_setting", "{setting: a setting's name, values: {choice: {options}}}"))
+		return
+	var choices: Array = []
+	var found := false
+	for st: Variant in (settings if settings is Array else []):
+		if st is Dictionary and str(st.get("name", "")) == by["setting"]:
+			found = true
+			choices = st.get("choices", []) if st.get("choices") is Array else []
+	if not found:
+		errors.append(_e("$.acoustics.by_setting.setting", "one of the room's settings"))
+	for k: Variant in by["values"]:
+		var path := "$.acoustics.by_setting.values.%s" % k
+		if found and not choices.has(k):
+			errors.append(_e(path, "one of the setting's choices"))
+		_options(ACOUSTICS_OPTIONS, by["values"][k], path, errors)
 
 
 static func _e(path: String, error: String) -> Dictionary:

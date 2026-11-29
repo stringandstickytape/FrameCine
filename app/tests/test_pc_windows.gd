@@ -601,6 +601,18 @@ func _test_input() -> void:
 	_motion(Vector2.ZERO)
 	_check("cursor: over nothing, on the ordinary layer", pc.cursor_target.is_empty()
 			and pc.cursor.get_layer_mask_value(1) and not pc.cursor.get_layer_mask_value(VideoScreen.PRIVATE_LAYER))
+	# Still for a few seconds: the cursor hides; a motion shows it again; a held button keeps it.
+	_motion(Vector2(1, 0))
+	_check("cursor: shown after a motion", pc.cursor.visible)
+	pc.step(pc.CURSOR_HIDE_AFTER + 0.1)
+	_check("cursor: hidden when the mouse is still", not pc.cursor.visible and pc.mouse_active)
+	_motion(Vector2(1, 0))
+	_check("cursor: a motion shows it again", pc.cursor.visible)
+	_point_cursor_at(target)
+	_click(MOUSE_BUTTON_LEFT, true)
+	pc.step(pc.CURSOR_HIDE_AFTER + 0.1)
+	_check("cursor: stays while a button is down", pc.cursor.visible)
+	_click(MOUSE_BUTTON_LEFT, false)
 
 
 func _test_focus() -> void:

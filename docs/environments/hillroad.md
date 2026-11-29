@@ -89,9 +89,10 @@ the road the car is turned round (a cut) and drives back.
 The room's **Cabin** setting chooses what the viewer rides in: the M1's 2004 grand tourer, its modern saloon, or
 the lounge of a touring coach (`tools/gt_blender/tour_bus.py`, `environments/m1_grand_tour/tour_bus_interior.glb`).
 The coach is a body of its own: 2.44 m wide inside and 8 m long, its deck 1.2 m over the road, glass all round and
-none of it tinted. The viewer sits in the middle of the rear sofa of a U-shaped lounge with a low table; a 1.9 m
+none of it tinted. The viewer sits in the middle of the rear sofa of a U-shaped lounge with a low table; a 1.52 m
 screen hangs across the coach 2.6 m ahead; beyond it are a dinette, a galley and the driver's place under a tall
-windscreen. So the same setting, through a map in the room's document, also chooses the cabin builder's size and
+windscreen. The film's speakers are modelled in it and the film's channels stand on them (the document's `acoustics.by_setting`,
+`docs/environments/sound.md`). So the same setting, through a map in the room's document, also chooses the cabin builder's size and
 screen, the weather's rain glass and the boxes the rain falls through, the route map's place (on the table) and
 the road system's `ride_height` and `lamps_ahead`. The Cabin trim setting colours the sofas and the woodwork as it
 does the cars' seats. The M1 room does not have the coach yet (its road system has its own seat height).

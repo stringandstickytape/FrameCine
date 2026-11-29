@@ -217,6 +217,7 @@ document's `acoustics` section over them. A scene room (`dim_room`, `home_theatr
 | `wet` | the room's level: the reflections and the late reverb together; times the viewer's reverb amount (Settings) |
 | `late` | the late reverb against the reflections, 0..2 (default 0.5, the renderer's own; since 2026-11-09) |
 | `speakers` | where the film's channels stand, for a room with speakers of its own: `FL`, `FR`, `FC`, `SL`, `SR`, `BL`, `BR`, each a point in the room's frame. One left out stands where the layout puts it (the front three behind the picture). The M1 car: front doors, the dash, rear doors, the parcel shelf |
+| `by_setting` | `{"setting": name, "values": {choice: {any of the keys above}}}`: the keys that go over the section's own while that room setting has that choice (since 2026-11-29). The road rooms' touring coach: its own speakers (towers either side of the screen, the centre behind the picture, a satellite on each sill beside the rear sofa, a pair on the rear sill, all near the ear's height), `rt60` 0.22, `wet` 0.12 and its walls' `reflect`; the box is the cabin builder's |
 
 **The renderer keeps the late reverb's energy the same whatever its rt60** (the FDN is normalised), and that energy is
 about (wet x late)² / 8 of the direct sound's (measured about 4 dB lower again, through the HRTF and the lines'

@@ -39,7 +39,7 @@ WALL_T = 0.09
 PILLARS = [REAR, 0.78, 2.38, 3.98, 5.58, 6.62, FRONT]   # the pillars' middles along the side walls
 PILLAR_W = 0.10
 SCREEN_Y = 2.60
-SCREEN_W = 1.90
+SCREEN_W = 1.52
 SCREEN_BOTTOM = 0.86
 SCREEN_H = SCREEN_W * 9.0 / 16.0
 
@@ -241,6 +241,28 @@ def screen_mount(m):
     box("BUS_SoundBar", m["mat_dark_trim"], CARDS, (-0.55, y - 0.03, z0 - 0.085), (0.55, y + 0.04, z0 - 0.015), soft=0.012)
 
 
+def speakers(m):
+    """The film's speakers, where the app places its channels (the rooms' acoustics, by_setting tour_bus): a tower
+    either side of the screen against the walls, the centre behind the picture, a satellite on each sill beside
+    the rear sofa and a pair on the rear sill."""
+    def drivers(x, y, zs, r, ny):
+        for z, k in zs:
+            cyl("BUS_SpkCone", m["mat_dark_trim"], CARDS, (x, y, z), (x, y + ny * 0.004, z), r * k, n=24)
+            cyl("BUS_SpkRing", m["mat_alloy"], CARDS, (x, y + ny * 0.001, z), (x, y + ny * 0.003, z), r * k + 0.008, n=24)
+    for s in (-1, 1):
+        # Towers: 1.34 m, the tweeter at the ear's height.
+        xa, xb = sorted((s * (HW - 0.02), s * (HW - 0.22)))
+        box("BUS_Tower", m["bus_gloss"], CARDS, (xa, SCREEN_Y - 0.1, 0.03), (xb, SCREEN_Y + 0.16, 1.34), soft=0.012)
+        box("BUS_TowerPlinth", m["mat_alloy"], CARDS, (xa - 0.015, SCREEN_Y - 0.115, 0.0), (xb + 0.015, SCREEN_Y + 0.175, 0.03))
+        drivers(s * (HW - 0.12), SCREEN_Y - 0.1, [(1.2, 0.3), (1.05, 0.8), (0.82, 1.0), (0.58, 1.0), (0.34, 1.0)], 0.075, -1)
+        # Sill satellites, facing across the coach.
+        box("BUS_Satellite", m["bus_gloss"], CARDS, (min(s * (HW - 0.006), s * (HW - 0.12)), -0.19, SILL + 0.024),
+            (max(s * (HW - 0.006), s * (HW - 0.12)), -0.01, SILL + 0.32), soft=0.01)
+        # The rear pair, on the rear sill.
+        box("BUS_RearSpk", m["bus_gloss"], CARDS, (s * 0.35 - 0.09, REAR + 0.004, 1.012), (s * 0.35 + 0.09, REAR + 0.1, 1.27), soft=0.01)
+        drivers(s * 0.35, REAR + 0.1, [(1.2, 0.35), (1.09, 0.9)], 0.06, 1)
+
+
 def captain_chair(m, x, y, facing):
     """An armchair at (x, y); facing 1 forward, -1 rearward."""
     f = facing
@@ -350,6 +372,7 @@ def build():
     shell(m)
     lounge(m)
     screen_mount(m)
+    speakers(m)
     saloon(m)
     cockpit(m)
 

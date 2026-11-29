@@ -432,7 +432,8 @@ path changes:
   cursor is drawn with no depth test at 1.6 degrees, in the shape the PC said for the window under it. Over a pane it
   is on the private layer and is that window's mouse: `move` each frame it moves, `down` / `up` with the button,
   `wheel` in notches; an `up` goes where its `down` went. Over the menu panel it is the menu's mouse. Over nothing it
-  does nothing. The PCs gone: the mouse is let go.
+  does nothing. The mouse still for 3 seconds (no button down, no pane dragged): the cursor hides, and the next
+  motion, button or wheel shows it again where it was. The PCs gone: the mouse is let go.
 - The controller's laser on a pane (when the menu, an object or a captured window doesn't have it): `move` at the
   laser's pixel, the trigger the left button, the bar's buttons pressed.
 - Keys: while a pane has the focus and the menu isn't taking the text, each key goes as `key` with

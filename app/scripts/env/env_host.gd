@@ -558,7 +558,14 @@ func sound_room() -> Dictionary:
 	for s: Node in order:
 		if s.has_method("sound_room"):
 			out.merge(s.call("sound_room"), true)
-	var a: Dictionary = doc.get("acoustics", {}) if doc.get("acoustics") is Dictionary else {}
+	var a: Dictionary = (doc.get("acoustics") as Dictionary).duplicate() if doc.get("acoustics") is Dictionary else {}
+	# The options a setting's choice puts over the section's own (a road room's coach: its own speakers).
+	var by: Variant = a.get("by_setting")
+	a.erase("by_setting")
+	if by is Dictionary and by.get("values") is Dictionary:
+		var over: Variant = by["values"].get(settings.get(str(by.get("setting", ""))))
+		if over is Dictionary:
+			a.merge(over, true)
 	for k: String in a:
 		if k == "box":
 			var lo := RoomSchema.vec3(a["box"]["min"])
