@@ -12,9 +12,25 @@ extends "res://scripts/env/systems/env_system.gd"
 ## them; roadway.gd the first four.
 ##
 ## The panel dims while the film plays (`dim_playing`), so it does not pull the eye from the screen.
+##
+## It is a window as the others are (docs/dev/surfaces-design.md; the owner, in the headset, 2026-11-29): while the
+## UI is shown (X) it wears a title bar (ui/surface_frame.gd), and the trigger on the bar takes hold of it: it goes
+## where the laser goes and turns with the hand; the stick, held, makes it bigger or smaller (left and right) and
+## brings it nearer or further (down and up). "Put back" beside it returns it to the room's own place. With the UI
+## hidden it has no bar and stays where it is. Where it was left is kept for each room ([route_map] in the settings).
+## It takes no typing, so it is never the selected surface. The map itself answers no ray.
 
 const ProcCache := preload("res://scripts/env/proc_cache.gd")
 const MAP_SHADER := preload("res://shaders/env_route_map.gdshader")
+const SurfaceFrame := preload("res://ui/surface_frame.gd")
+const Pointing := preload("res://scripts/pointing/pointing.gd")
+const SECTION := "route_map"
+## A small window: its bar is a larger share of it than a big window's, to be hit with a laser.
+const BAR_SHARE := 0.12
+const STICK_DEAD := 0.2
+const RESIZE_RATE := 0.8
+const SCALE_MIN := 0.5
+const SCALE_MAX := 5.0
 ## The picture: this many texels across; its height follows the panel's shape.
 const TEX_W := 768
 ## The map keeps this much of the panel clear round the road's box, and this much at the foot for the words.
@@ -38,6 +54,16 @@ var _unit := 0.2
 var _readout_in := 0.0
 var _level := 1.0
 var _level_to := 1.0
+# The window: its frame, its size (metres, before `_scale`), the room's own place for it, and the hands on it.
+var _chrome: SurfaceFrame
+var _size := Vector2(0.3, 0.2)
+var _scale := 1.0
+var _home := Transform3D()
+var _aims := {}
+var _holds := {}
+var _lit := {}
+## Tests: hands count as tracked without XR.
+var test_xr := false
 
 
 static func spec() -> Dictionary:
@@ -63,7 +89,7 @@ static func spec() -> Dictionary:
 					"description": "its brightness while the film plays, as a part of `brightness`"},
 			"title": {"type": "string", "default": "", "description": "a name over the map (none: no line)"},
 		},
-		"cost": {"draws": 14, "triangles": 60, "lights": 0, "particles": 0, "texture_mb": 4},
+		"cost": {"draws": 20, "triangles": 80, "lights": 0, "particles": 0, "texture_mb": 4},
 	}
 
 
@@ -137,6 +163,30 @@ func setup() -> void:
 	_level_to = _level
 	_show()
 	_update(true)
+	_size = size
+	_home = _root.transform
+	_chrome = SurfaceFrame.new()
+	_chrome.name = "Frame"
+	_chrome.has_close = false
+	_root.add_child(_chrome)
+	_chrome.bar_share = BAR_SHARE
+	_chrome.set_content_size(size)
+	_chrome.set_title(tr("Route map"))
+	_chrome.set_buttons([{"id": "home", "text": tr("Put back")}])
+	_restore()
+	add_to_group(&"room_surfaces")
+	# Moved between the eye and the film, it is drawn over the film (scripts/play/film_layer.gd).
+	_root.add_to_group("env_in_front")
+	var main := main_node()
+	if main != null and main.get("pointing") is Pointing:
+		(main.get("pointing") as Pointing).add(self)
+	_step_window()
+
+
+func _exit_tree() -> void:
+	var main := main_node()
+	if main != null and main.get("pointing") is Pointing:
+		(main.get("pointing") as Pointing).remove(self)
 
 
 func _param_changed(param: String, _value: Variant) -> void:
@@ -156,6 +206,7 @@ func tick(delta: float) -> void:
 		_show()
 	_readout_in -= delta
 	_update(false)
+	_step_window()
 
 
 func _target_level() -> float:
@@ -206,6 +257,177 @@ func _update(now: bool) -> void:
 	if _readout.text != text:
 		_readout.text = text
 		_anchor(_readout)
+
+
+# --- The window: its bar, lasers, holding --------------------------------------------------------------------------
+
+func _live() -> bool:
+	return _root != null and is_instance_valid(_root) and _root.visible and _chrome != null and _chrome.shown
+
+
+## For scripts/pointing/pointing.gd: what of the frame this hand's ray is on ({"part": "bar"} or {"part": "button",
+## "id"}, with "distance"), else {}.
+func point_hit(hand: Object, origin: Vector3, direction: Vector3) -> Dictionary:
+	if not _live() or not (test_xr or bool(hand.call("get_is_active"))):
+		return {}
+	var xf := _root.global_transform
+	var to_local := xf.affine_inverse()
+	var o := to_local * origin
+	var d := to_local.basis * direction
+	if absf(d.z) < 1e-6:
+		return {}
+	var t := -o.z / d.z
+	if t <= 0.0:
+		return {}
+	var p := o + d * t
+	var part: Dictionary = _chrome.hit(Vector2(p.x, p.y))
+	if part.is_empty():
+		return {}
+	part = part.duplicate()
+	part["distance"] = origin.distance_to(xf * p)
+	return part
+
+
+func point_holds(hand: Object) -> bool:
+	return _holds.has(hand)
+
+
+func holding(hand: Object) -> bool:
+	return _holds.has(hand)
+
+
+func _step_window() -> void:
+	if _chrome == null:
+		return
+	var main := main_node()
+	var shown: bool = main == null or not (main.get("pointing") is Pointing) or (main.get("pointing") as Pointing).ui_shown
+	if _chrome.shown != shown:
+		_chrome.set_shown(shown)
+	if main == null:
+		return
+	if not _live():
+		_holds.clear()
+	var hands: Array = main.get("hands") if main.get("hands") != null else []
+	if not (test_xr or bool(main.get("use_xr"))):
+		return
+	var hover := ""
+	for hand: Node in hands:
+		if _holds.has(hand):
+			_hold(hand)
+			hover = "bar"
+			continue
+		var aim: Dictionary = Pointing.hit_for(main, self, hand) if _live() else {}
+		if aim.has("held"):
+			aim = {}
+		if aim.is_empty():
+			_aims.erase(hand)
+		else:
+			_aims[hand] = aim
+			hover = str(aim.get("id", aim.get("part", "")))
+		var want := not aim.is_empty()
+		if want:
+			hand.call("set_laser", true, float(aim["distance"]), true)
+		elif bool(_lit.get(hand, false)):
+			var ui: Variant = main.get("ui")
+			if not (ui is Node) or not (ui as Node).has_method("laser_in_use") or not bool((ui as Node).call("laser_in_use", hand)):
+				hand.call("set_laser", false)
+		_lit[hand] = want
+	_chrome.hover = hover
+
+
+## The trigger on the bar takes hold until it comes up; on "Put back" the window returns to the room's place.
+func on_trigger(hand: Node, pressed: bool) -> bool:
+	if not pressed:
+		if _holds.has(hand):
+			_holds.erase(hand)
+			_save()
+			return true
+		return false
+	var aim: Dictionary = _aims.get(hand, {})
+	if aim.is_empty() or not _live():
+		return false
+	match str(aim.get("part", "")):
+		"bar":
+			var hb: Basis = (hand.get("global_basis") as Basis).orthonormalized()
+			var rel := hb.inverse() * _root.global_basis.orthonormalized()
+			var at: Vector3 = _root.global_transform.affine_inverse() \
+					* ((hand.call("get_ray_origin") as Vector3) + (hand.call("get_ray_direction") as Vector3) * float(aim["distance"]))
+			_holds[hand] = {"distance": float(aim["distance"]), "rel": rel, "at": at}
+		"button":
+			put_back()
+		_:
+			return false
+	if hand.has_method("pulse"):
+		hand.call("pulse")
+	return true
+
+
+func _hold(hand: Node) -> void:
+	if not _live():
+		_holds.erase(hand)
+		return
+	var hold: Dictionary = _holds[hand]
+	var front: Vector3 = ((hand.get("global_basis") as Basis).orthonormalized() * (hold["rel"] as Basis)).z
+	# Kept level (no roll); a front almost straight up or down is left as it was.
+	if front.length() > 0.01 and absf(front.normalized().y) < 0.97:
+		_root.global_basis = Basis.looking_at(-front.normalized(), Vector3.UP).scaled(Vector3.ONE * _scale)
+	_root.global_position = (hand.call("get_ray_origin") as Vector3) \
+			+ (hand.call("get_ray_direction") as Vector3) * float(hold["distance"]) - _root.global_basis * (hold["at"] as Vector3)
+	hand.call("set_laser", true, float(hold["distance"]), true)
+
+
+## The stick while the window is held: right bigger, left smaller; up further, down nearer (the stronger way only).
+func on_stick(hand: Node, stick: Vector2, delta: float) -> bool:
+	if not _holds.has(hand):
+		return false
+	if absf(stick.x) > STICK_DEAD and absf(stick.x) >= absf(stick.y):
+		_scale = clampf(_scale * (1.0 + stick.x * RESIZE_RATE * delta), SCALE_MIN, SCALE_MAX)
+		_root.scale = Vector3.ONE * _scale
+	elif absf(stick.y) > STICK_DEAD:
+		_holds[hand]["distance"] = clampf(float(_holds[hand]["distance"]) * (1.0 + stick.y * 1.5 * delta), 0.25, 8.0)
+	return true
+
+
+## Back to the room's own place and size; what was kept is forgotten.
+func put_back() -> void:
+	_holds.clear()
+	_scale = 1.0
+	_root.transform = _home
+	var main := main_node()
+	if main != null and main.get("settings") != null and _key() != "":
+		main.get("settings").call("set_value", SECTION, _key(), null)
+
+
+func window_scale() -> float:
+	return _scale
+
+
+## The room's id: where the window was left is kept for each room.
+func _key() -> String:
+	var doc: Variant = room.get("doc") if room != null else null
+	return str((doc as Dictionary).get("id", "")) if doc is Dictionary else ""
+
+
+func _save() -> void:
+	var main := main_node()
+	if main == null or main.get("settings") == null or _key() == "":
+		return
+	var p := _root.position
+	var r := _root.basis.orthonormalized().get_euler()
+	main.get("settings").call("set_value", SECTION, _key(), [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001),
+			snappedf(r.x, 0.001), snappedf(r.y, 0.001), snappedf(r.z, 0.001), snappedf(_scale, 0.01)])
+
+
+func _restore() -> void:
+	var main := main_node()
+	if main == null or main.get("settings") == null or _key() == "":
+		return
+	var v: Variant = main.get("settings").call("get_value", SECTION, _key(), null)
+	if not (v is Array) or (v as Array).size() < 7:
+		return
+	_scale = clampf(float(v[6]), SCALE_MIN, SCALE_MAX)
+	_root.transform = Transform3D(Basis.from_euler(Vector3(float(v[3]), float(v[4]), float(v[5]))).scaled(Vector3.ONE * _scale),
+			Vector3(float(v[0]), float(v[1]), float(v[2])))
 
 
 # --- The map's frame --------------------------------------------------------------------------------------------------

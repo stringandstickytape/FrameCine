@@ -185,6 +185,8 @@ var _wood_floor: Array = []
 var _field_share: Array = [0.6, 0.3, 0.0]
 var _tree_high_above := 220.0
 var _roadside_trees := 0.035
+# How much room a low plant keeps: no two stand nearer than this share of their cards' widths added (0: none kept).
+var _spacing := 0.0
 var _specimens: Array = []
 var _ruins := 0.0
 var _land_mix: Array = []
@@ -371,6 +373,7 @@ func setup() -> void:
 	_field_share = prof.get("field_share", [0.6, 0.3, 0.3])
 	_tree_high_above = float(prof.get("tree_high_above", 220.0))
 	_roadside_trees = float(prof.get("roadside_trees", 0.035))
+	_spacing = float(prof.get("spacing", 0.0))
 	_specimens = prof.get("specimens", [])
 	_ruins = float(prof.get("ruins", 0.0))
 	_land_mix = prof.get("land_mix", [])
@@ -1508,12 +1511,43 @@ func _plan_woods() -> Array:
 
 ## One stretch of road's plants (the points c0 to c0 + STRIP_CHUNK): [c0, low plants' plan, trees' plan]. Reads
 ## only what setup made, so it may run on a worker thread.
+## Whether a low plant of this kind and size has room at (x, z) among those already placed in this stretch (`taken`:
+## a 6 m cell -> [x, z, reach, ...]), and its place taken if so. Plants set by chance alone stand in stacks: the same
+## pixels drawn many times over for nothing seen (the owner, in the headset, 2026-11-29).
+func _room(taken: Dictionary, key: String, x: float, z: float, size: float) -> bool:
+	if _spacing <= 0.0:
+		return true
+	var reach := _spacing * size * (float(CARDS[key][0]) if CARDS.has(key) else 1.0)
+	var cx := int(floorf(x / 6.0))
+	var cz := int(floorf(z / 6.0))
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var cell: Variant = taken.get(Vector2i(cx + dx, cz + dz))
+			if cell == null:
+				continue
+			var list: PackedFloat32Array = cell
+			for k in range(0, list.size(), 3):
+				var gap := reach + list[k + 2]
+				var ex := list[k] - x
+				var ez := list[k + 1] - z
+				if ex * ex + ez * ez < gap * gap:
+					return false
+	var here := Vector2i(cx, cz)
+	var mine: PackedFloat32Array = taken.get(here, PackedFloat32Array())
+	mine.append(x)
+	mine.append(z)
+	mine.append(reach)
+	taken[here] = mine
+	return true
+
+
 func _plan_strip(c0: int) -> Array:
 	var c1 := mini(c0 + STRIP_CHUNK, _n - 1)
 	var ox := float(_px[c0])
 	var oz := float(_pz[c0])
 	var low := {}
 	var trees := {}
+	var taken := {}
 	for i in range(c0, c1):
 		if absf(_kappa[i]) > 1.0 / 14.0:
 			continue
@@ -1534,8 +1568,9 @@ func _plan_strip(c0: int) -> Array:
 				var along := (_rand(i, side, 3 + n * 200) - 0.5) * _step
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
-				if road_distance(x, z, i, 14) > 5.0:
-					_put(low, _pick(_verge, _rand(i, side, 4 + n * 200)), x - ox, _verge_y(i, sd, o), z - oz,
+				var what_v := _pick(_verge, _rand(i, side, 4 + n * 200))
+				if road_distance(x, z, i, 14) > 5.0 and _room(taken, what_v, x, z, 0.8):
+					_put(low, what_v, x - ox, _verge_y(i, sd, o), z - oz,
 							_rand(i, side, 5 + n * 200), 0.6, 1.0)
 			# Beyond the wall, on the verge's bank: thick.
 			for n in 16:
@@ -1553,7 +1588,7 @@ func _plan_strip(c0: int) -> Array:
 					o = maxf(o, WALL_OUT + _widen + float(CARDS[what][0]) * 0.5 + 0.2)
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
-				if road_distance(x, z, i, 14) < minf(o, 9.0) - 0.5 or in_house(x, z):
+				if road_distance(x, z, i, 14) < minf(o, 9.0) - 0.5 or in_house(x, z) or not _room(taken, what, x, z, 1.0):
 					continue
 				_put(low, what, x - ox, _verge_y(i, sd, minf(o, 15.9)), z - oz, _rand(i, side, 6400 + n))
 			# The things that stand about (a garden's urns and statues): one in so many points each.
@@ -1611,7 +1646,10 @@ func _plan_strip(c0: int) -> Array:
 					y = maxf(y, _verge_y(i, sd, o))
 				# Further out the plants are fewer and each stands for more: larger.
 				var big := 1.0 + o / 260.0
-				_put(low, _pick(_wood_floor if wooded else (_fell if fell else _pasture), _rand(i, side, 4000 + n)), x - ox, y - 0.05, z - oz,
+				var what_f := _pick(_wood_floor if wooded else (_fell if fell else _pasture), _rand(i, side, 4000 + n))
+				if not _room(taken, what_f, x, z, big):
+					continue
+				_put(low, what_f, x - ox, y - 0.05, z - oz,
 						_rand(i, side, 5000 + n), 0.8 * big, 1.2 * big)
 	return [c0, low, trees]
 

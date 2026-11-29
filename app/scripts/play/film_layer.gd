@@ -530,7 +530,7 @@ func _mark_front() -> void:
 		roots.append_array(main.get_tree().get_nodes_in_group("env_in_front"))
 	while not roots.is_empty():
 		var n: Node = roots.pop_back()
-		if not is_instance_valid(n) or n in front_layers:
+		if not is_instance_valid(n) or (n is Node3D and (n as Node3D) in front_layers):
 			continue
 		if n is VisualInstance3D and (n as VisualInstance3D).layers & FRONT_BIT == 0:
 			(n as VisualInstance3D).layers |= FRONT_BIT

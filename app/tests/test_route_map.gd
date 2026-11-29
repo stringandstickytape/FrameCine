@@ -7,6 +7,58 @@ extends "res://tests/env_builder_harness.gd"
 
 
 
+class FakeHand extends Node3D:
+	func get_ray_origin() -> Vector3:
+		return global_position
+
+	func get_ray_direction() -> Vector3:
+		return -global_basis.z
+
+	func set_laser(_on: bool, _length := 3.0, _hit := false, _beam := Color(), _dot := Color()) -> void:
+		pass
+
+
+## The map as a window: its bar is found by a ray, the trigger there takes hold, it follows the hand, the stick sizes
+## it, and "Put back" returns it.
+func _window(id: String, rm: Node, win: Node3D, size: Vector2) -> void:
+	rm.set("test_xr", true)
+	var frame := win.get_node_or_null("Frame")
+	check("%s: the window wears a frame" % id, frame != null and bool(frame.get("shown")))
+	if frame == null:
+		return
+	var hand := FakeHand.new()
+	root.add_child(hand)
+	var bar_mid: Vector3 = win.global_transform * Vector3(-size.x * 0.2, size.y * 0.5 + float(frame.call("bar_height")) * 0.5, 0.0)
+	var eye := win.global_transform * Vector3(0.0, 0.0, 0.6)
+	hand.look_at_from_position(eye, bar_mid, Vector3.UP)
+	var hit: Dictionary = rm.call("point_hit", hand, hand.get_ray_origin(), hand.get_ray_direction())
+	check("%s: a ray at the bar is on the bar (%s)" % [id, hit], str(hit.get("part", "")) == "bar"
+			and absf(float(hit.get("distance", 0.0)) - eye.distance_to(bar_mid)) < 0.01)
+	hand.look_at_from_position(eye, win.global_transform * Vector3.ZERO, Vector3.UP)
+	check("%s: the map itself answers no ray" % id,
+			(rm.call("point_hit", hand, hand.get_ray_origin(), hand.get_ray_direction()) as Dictionary).is_empty())
+	hand.look_at_from_position(eye, bar_mid, Vector3.UP)
+	rm.get("_aims")[hand] = hit
+	var home := win.global_transform
+	check("%s: the trigger on the bar takes hold" % id, bool(rm.call("on_trigger", hand, true)) and bool(rm.call("holding", hand)))
+	hand.global_position += Vector3(0.4, 0.1, 0.0)
+	rm.call("_hold", hand)
+	var moved := win.global_position - home.origin
+	check("%s: held, it goes with the hand (%.2f, %.2f, %.2f)" % [id, moved.x, moved.y, moved.z],
+			moved.distance_to(Vector3(0.4, 0.1, 0.0)) < 0.02)
+	check("%s: the stick, held, makes it bigger" % id, bool(rm.call("on_stick", hand, Vector2(1.0, 0.0), 0.5))
+			and float(rm.call("window_scale")) > 1.2 and win.scale.x > 1.2)
+	check("%s: the trigger up lets go" % id, bool(rm.call("on_trigger", hand, false)) and not bool(rm.call("holding", hand))
+			and not bool(rm.call("on_stick", hand, Vector2(1.0, 0.0), 0.5)))
+	frame.call("set_shown", false)
+	check("%s: with the UI hidden there is no bar to take" % id,
+			(rm.call("point_hit", hand, hand.get_ray_origin(), hand.get_ray_direction()) as Dictionary).is_empty())
+	frame.call("set_shown", true)
+	rm.call("put_back")
+	check("%s: Put back returns it to the room's place" % id, win.global_transform.is_equal_approx(home))
+	hand.queue_free()
+
+
 func run_tests() -> void:
 	test_name = "test_route_map"
 	for id: String in ["kirkstone_pass", "snake_pass", "m1_grand_tour"]:
@@ -52,6 +104,7 @@ func run_tests() -> void:
 		var after := float(mat.get_shader_parameter("progress"))
 		check("%s: it follows the car (%.4f to %.4f of the road)" % [id, before, after], absf(after - before) > 0.0005)
 		check("%s: lit at full before the film" % id, is_equal_approx(float(mat.get_shader_parameter("level")), 1.0))
+		_window(id, rm, panel.get_parent() as Node3D, size)
 		room.host.set_setting("route_map", false)
 		for i in 10:
 			room.host.step(0.5)

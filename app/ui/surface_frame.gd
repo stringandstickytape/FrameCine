@@ -43,6 +43,11 @@ const FONT_SIZE := 64
 var content_size := Vector2(1.0, 0.5625)
 var title := ""
 var has_close := true
+## The bar's height as a share of the picture's height (a small surface takes a larger share, to be hit with a laser).
+var bar_share := BAR_SHARE:
+	set(v):
+		bar_share = v
+		_layout()
 var hover := "":
 	set(v):
 		if v != hover:
@@ -155,7 +160,7 @@ func set_state(pointed: bool, selected: bool) -> void:
 
 
 func bar_height() -> float:
-	return content_size.y * BAR_SHARE
+	return content_size.y * bar_share
 
 
 func stack_width() -> float:

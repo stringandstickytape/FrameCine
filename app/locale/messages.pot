@@ -39,7 +39,7 @@ msgstr ""
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1523
+#: scripts/main.gd:1538
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -731,6 +731,16 @@ msgstr ""
 msgid "%d min"
 msgstr ""
 
+#: scripts/env/systems/route_map.gd:174 environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json
+#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/north_york_moors.env.json
+#: environments/snake_pass.env.json
+msgid "Route map"
+msgstr ""
+
+#: scripts/env/systems/route_map.gd:175 ui/object_section.gd:472
+msgid "Put back"
+msgstr ""
+
 #: scripts/library/library_index.gd:21
 msgid "Library"
 msgstr ""
@@ -760,7 +770,7 @@ msgstr[1] ""
 msgid "Can't make the certificate: %s."
 msgstr ""
 
-#: scripts/pc/pc_windows.gd:272 ui/surface_frame.gd:212
+#: scripts/pc/pc_windows.gd:272 ui/surface_frame.gd:217
 msgid "Close"
 msgstr ""
 
@@ -2943,10 +2953,6 @@ msgstr ""
 
 #: ui/object_section.gd:470
 msgid "Detach"
-msgstr ""
-
-#: ui/object_section.gd:472
-msgid "Put back"
 msgstr ""
 
 #: ui/object_section.gd:477
@@ -5688,11 +5694,6 @@ msgstr ""
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
 #: environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
 msgid "Follow the hill"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
-#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
-msgid "Route map"
 msgstr ""
 
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json

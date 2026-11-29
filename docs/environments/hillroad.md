@@ -64,6 +64,10 @@ A stretch of 400 m of road is planted when the car comes within 1150 m of its mi
 worker thread, nearest first; the woods, the houses and the far land are one piece of work each for the whole road.
 So a 27 km road costs what a short one does, and the room's counts in the checks are of about 2.5 km of road.
 
+A profile's `spacing` keeps low plants apart (none nearer another than that share of the two cards' widths added):
+the garden has it, so its borders are plants side by side and not stacks of the same pixels; without it plants are
+set by chance alone, thick and overlapping, as bracken grows.
+
 ## The drive and comfort
 
 The car slows for the bends ahead in time (never more than the Cornering speed setting across, 2 m/s2 by default),
@@ -79,6 +83,11 @@ breathes slowly; the towns and villages along the way named; two lines of words:
 the car has come of the whole. The panel takes the road's shape (tall for a road that runs north, wide for one that
 runs east) within the size the room gives. It dims to 40 % while the film plays; the room setting **Route map**
 switches it off. For the M1 the places are London, Leeds and the service areas.
+
+It is a window as the others are: while the UI is shown (X) it has a title bar, and the trigger on the bar takes hold
+of it; it goes where the laser goes, the stick (held) makes it bigger or smaller and brings it nearer or further, and
+**Put back** beside it returns it to the room's own place. With the UI hidden it has no bar and stays put. Where it
+was left is kept for each room (`[route_map]` in the settings). Moved in front of the film, it is drawn over it.
 
 A road system serves it with `outline()`, `road_length()`, `current_km()`, `going_forward()`, and, where it has them,
 `places()`, `waters()`, `ground(x, z)` and `land_box()`.
@@ -112,5 +121,5 @@ elevation model.
 
 ## Not done
 
-Oncoming traffic, road signs, finer land than the 30 m model gives, bridges as bridges (a causeway stands in), and
+Road signs, finer land than the 30 m model gives, bridges as bridges (a causeway stands in), and
 compressed card pictures (they are PNG: about 115 MB in all).

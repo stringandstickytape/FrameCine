@@ -1275,6 +1275,10 @@ func _on_trigger(hand: XRController3D, pressed: bool) -> void:
 		return
 	if local_agents.on_trigger(hand, pressed):
 		return
+	# On a room's own window (the route map: scripts/env/systems/route_map.gd): its bar moves it.
+	for s: Node in get_tree().get_nodes_in_group(&"room_surfaces"):
+		if s.has_method("on_trigger") and bool(s.call("on_trigger", hand, pressed)):
+			return
 	# On the film screen or its frame: selects it, clicks a window on it (screen_surface.gd).
 	if screen_surface.on_trigger(hand, pressed):
 		return
@@ -1397,6 +1401,14 @@ func _update_grab(delta: float) -> void:
 	screen_changed.emit(screen_width, screen_distance, screen_height_offset)
 
 
+## Holding a room's own window (group "room_surfaces"): the stick sizes it and brings it nearer or further.
+func _room_surface_stick(hand: Node, stick: Vector2, delta: float) -> bool:
+	for s: Node in get_tree().get_nodes_in_group(&"room_surfaces"):
+		if s.has_method("on_stick") and bool(s.call("on_stick", hand, stick, delta)):
+			return true
+	return false
+
+
 func _update_sticks(delta: float) -> void:
 	for hand in hands:
 		# Sticks and buttons work whether or not the pose is tracked.
@@ -1412,6 +1424,9 @@ func _update_sticks(delta: float) -> void:
 			continue
 		# Holding a PC window's pane: the stick makes it bigger or smaller (scripts/pc/pc_windows.gd).
 		if features != null and features.pc_windows.on_stick(hand, stick, delta):
+			_seek_hold[hand] = -1.0
+			continue
+		if _room_surface_stick(hand, stick, delta):
 			_seek_hold[hand] = -1.0
 			continue
 		if (ui != null and ui.on_stick(hand, stick, delta)) or local_agents.on_stick(hand, stick, delta) \

@@ -19,6 +19,8 @@ extends RefCounted
 ##   trees_low, trees_high, trees_roadside      [[tree card, share], ...]
 ##   tree_high_above   woods are trees_high above this height (default 220)
 ##   roadside_trees    the chance of a tree by the road at each point and side outside a wood (default 0.035)
+##   spacing           the room a low plant keeps: none stands nearer another than this share of the two cards'
+##                     widths added (default 0: set by chance alone, thick and overlapping, as bracken grows)
 ##   specimens         [[card, one in this many road points, nearest metres from the road's middle, furthest], ...]
 ##   ruins             roofless shells a kilometre, 30 to 150 m from the road
 ##   house_walls       [[r, g, b, how much coursed stone shows], ...]; house_roofs [[r, g, b], ...]
@@ -74,6 +76,7 @@ const ALL := {
 		"trees_roadside": [["tree_cherry", 0.26], ["tree_apple", 0.14], ["tree_laburnum", 0.12], ["tree_magnolia", 0.12],
 				["tree_yew", 0.12], ["tree_cypress", 0.12], ["tree_willow", 0.12]],
 		"roadside_trees": 0.11,
+		"spacing": 0.3,
 		"specimens": [["urn", 55, 4.6, 6.5], ["sundial", 260, 5.0, 9.0], ["column", 210, 10.0, 34.0],
 				["wisteria", 90, 4.8, 7.5], ["box_ball", 40, 4.4, 5.4], ["tree_yew", 120, 5.4, 7.0]],
 		"ruins": 1.3,

@@ -552,6 +552,12 @@ msgstr "%.1f 秒"
 msgid "%d min"
 msgstr "%d 分钟"
 
+msgid "Route map"
+msgstr "路线图"
+
+msgid "Put back"
+msgstr "放回"
+
 msgid "Library"
 msgstr "片库"
 
@@ -2182,9 +2188,6 @@ msgstr "附着"
 
 msgid "Detach"
 msgstr "分离"
-
-msgid "Put back"
-msgstr "放回"
 
 msgid "Follows %s"
 msgstr "跟随 %s"
@@ -4179,9 +4182,6 @@ msgstr "过弯速度"
 
 msgid "Follow the hill"
 msgstr "随坡倾斜"
-
-msgid "Route map"
-msgstr "路线图"
 
 msgid "Cabin"
 msgstr "车厢"
