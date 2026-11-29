@@ -4159,8 +4159,8 @@ msgstr "行驶方向"
 msgid "Speed (mph)"
 msgstr "速度（英里/小时）"
 
-msgid "Cornering"
-msgstr "过弯"
+msgid "Cornering speed"
+msgstr "过弯速度"
 
 msgid "Follow the hill"
 msgstr "随坡倾斜"
@@ -4473,8 +4473,8 @@ msgstr "沿哪个方向驶过山口。"
 msgid "The speed on the straights; the car slows for bends."
 msgstr "直道上的速度；过弯时车会减速。"
 
-msgid "How hard the car takes a bend: lower is slower and gentler."
-msgstr "过弯的力度：数值越低越慢、越平缓。"
+msgid "How fast the car takes a bend: lower is slower and gentler."
+msgstr "过弯的速度：数值越低越慢、越平缓。"
 
 msgid "How much the car tilts with the slope: at zero the cabin stays level."
 msgstr "车身随坡度倾斜的程度：为零时车厢保持水平。"
@@ -5243,6 +5243,12 @@ msgstr "风暴流金"
 
 msgid "Distant glow"
 msgstr "远云微闪"
+
+#~ msgid "Cornering"
+#~ msgstr "过弯"
+
+#~ msgid "How hard the car takes a bend: lower is slower and gentler."
+#~ msgstr "过弯的力度：数值越低越慢、越平缓。"
 
 #~ msgid "M1 Grand Tour rebuild"
 #~ msgstr "M1 公路之旅（重建版）"

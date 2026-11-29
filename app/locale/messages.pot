@@ -5651,7 +5651,7 @@ msgid "Speed (mph)"
 msgstr ""
 
 #: environments/kirkstone_pass.env.json
-msgid "Cornering"
+msgid "Cornering speed"
 msgstr ""
 
 #: environments/kirkstone_pass.env.json
@@ -6068,7 +6068,7 @@ msgid "The speed on the straights; the car slows for bends."
 msgstr ""
 
 #: environments/kirkstone_pass.env.json
-msgid "How hard the car takes a bend: lower is slower and gentler."
+msgid "How fast the car takes a bend: lower is slower and gentler."
 msgstr ""
 
 #: environments/kirkstone_pass.env.json

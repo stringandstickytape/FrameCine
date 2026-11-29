@@ -209,6 +209,8 @@ func _add(mesh: ArrayMesh, ox: float, oz: float, name: String) -> void:
 	mi.name = name
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The land is no part of the cabin's lightmap bake (room_bake.gd takes every mesh that does not say so).
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	_world.add_child(mi)
 	_chunks.append([mi, ox, oz])
 
