@@ -29,7 +29,8 @@ const CHANNELS := {
 	"weather.rain": "unit", "weather.snow": "unit", "weather.wet": "unit",
 	# The passing system's (systems/passing.gd): how fast the journey goes now against its own speed, and how far
 	# along its route it is. 0 without one.
-	"journey.speed": "unit", "journey.progress": "unit"}
+	"journey.speed": "unit", "journey.progress": "unit", "journey.tunnel": "unit", "journey.bridge": "unit",
+	"journey.station": "unit", "journey.passing": "unit"}
 const SETTING_PREFIX := "setting."
 ## The timeline's states (env_timeline.gd).
 const STATES: Array[String] = ["preshow", "starting", "playing", "paused", "intermission", "credits", "ended"]

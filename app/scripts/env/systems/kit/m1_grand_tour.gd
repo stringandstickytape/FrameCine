@@ -32,16 +32,22 @@ const GLB_PATHS := {
 	# A touring coach's lounge (tools/gt_blender/tour_bus.py): a body of its own, so a room maps its screen, its
 	# panes and the road system's ride height by the same setting.
 	"tour_bus": "res://environments/m1_grand_tour/tour_bus_interior.glb",
+	# A railway carriage (tools/gt_blender/rail_saloon.py): a first-class open saloon, the viewer in a window seat
+	# on its left, so the body is not about the seat's middle (the room's cabin has centre_x).
+	"rail_saloon": "res://environments/m1_grand_tour/rail_saloon_interior.glb",
 }
 ## The windscreen the app draws in each cabin: [width at the foot, at the head, height up the slope, bow], and the
 ## wiper arms' length (m).
-const WINDSCREENS := {"tour_bus": [2.24, 2.24, 1.12, 0.06]}
-const WIPER_ARMS := {"tour_bus": 0.95}
+const WINDSCREENS := {"tour_bus": [2.24, 2.24, 1.12, 0.06], "rail_saloon": [0.02, 0.02, 0.02, 0.0]}
+const WIPER_ARMS := {"tour_bus": 0.95, "rail_saloon": 0.01}
 ## The lamps' stand-ins for the bake, where a cabin is not the car's size: [place, strength].
 const LAMPS := {"tour_bus": [[Vector3(0.0, 2.0, -0.6), 0.6], [Vector3(0.0, 2.0, -2.0), 0.55], [Vector3(0.0, 2.0, -4.2), 0.5],
-		[Vector3(0.0, 2.0, -6.2), 0.45]]}
+		[Vector3(0.0, 2.0, -6.2), 0.45]],
+		"rail_saloon": [[Vector3(0.93, 2.1, 3.2), 0.5], [Vector3(0.93, 2.1, 0.6), 0.6], [Vector3(0.93, 2.1, -2.0), 0.6],
+		[Vector3(0.93, 2.1, -4.8), 0.5], [Vector3(0.93, 2.1, -8.0), 0.45]]}
 ## The middle screen in each cabin's dash (m).
-const DASH_SCREENS := {"gt_2004": Vector2(0.156, 0.088), "saloon": Vector2(0.21, 0.118), "tour_bus": Vector2(0.23, 0.13)}
+const DASH_SCREENS := {"gt_2004": Vector2(0.156, 0.088), "saloon": Vector2(0.21, 0.118), "tour_bus": Vector2(0.23, 0.13),
+		"rail_saloon": Vector2(0.02, 0.012)}
 const PIECES: Array[String] = ["gt_2004_cabin", "gt_2004_dash"]
 
 const DOME_WARM := Color(1.0, 0.88, 0.68)

@@ -30,6 +30,7 @@ const EnvChecks := preload("res://scripts/env/env_checks.gd")
 const ProcCache := preload("res://scripts/env/proc_cache.gd")
 const Profiles := preload("res://scripts/env/systems/hillroad_profiles.gd")
 const HillTraffic := preload("res://scripts/env/systems/hillroad_traffic.gd")
+const Rail := preload("res://scripts/env/systems/hillroad_rail.gd")
 const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
@@ -41,7 +42,7 @@ const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 
 const ROUTE_DIR := "res://environments/routes/"
 const ROUTES: Array[String] = ["kirkstone", "snake", "fosse", "exmoor", "moors", "llanberis", "newforest", "hartside",
-		"norfolk", "wye"]
+		"norfolk", "wye", "settle"]
 ## What differs by route (anything not given is Kirkstone's, the constants below): the height dry-stone walls stop
 ## at, and what grows. Snake Pass is peat moor: heather and moor grass, little bracken, conifer plantations in the
 ## valleys either side.
@@ -227,6 +228,14 @@ var _from := END_MARGIN
 # Half the paving's width, and how much wider that is than ROAD_HALF (walls, verge plants and the car's place in
 # its lane move out with it).
 var _road_half := ROAD_HALF
+## A railway (the route's file has "rail"): the line's own builder and its stops (hillroad_rail.gd), or null.
+var _rail: RefCounted
+## How far left of the line's middle the vehicle is (a car keeps to its lane; a train is on its track).
+var _lane := CAR_LEFT
+var _accel := ACCEL
+var _brake := BRAKE
+## Where the way ends (metres along): the vehicle turns back there.
+var _to := 0.0
 var _widen := 0.0
 # The sea's level (a route on a coast), or -1000: none.
 var _sea := -1000.0
@@ -347,7 +356,7 @@ static func spec() -> Dictionary:
 			"route": {"type": "enum", "values": ROUTES, "default": "kirkstone", "description": "which bundled route"},
 			"direction": {"type": "enum", "values": ["north", "south"], "default": "north", "live": true,
 					"description": "which way along the route"},
-			"cruise_mph": {"type": "float", "min": 5.0, "max": 60.0, "default": 30.0, "live": true,
+			"cruise_mph": {"type": "float", "min": 5.0, "max": 90.0, "default": 30.0, "live": true,
 					"description": "the speed on the straights"},
 			"bend_g": {"type": "float", "min": 0.5, "max": 4.0, "default": 2.0, "live": true,
 					"description": "the most sideways acceleration in a bend, m/s2: the car slows to keep to it"},
@@ -365,6 +374,8 @@ static func spec() -> Dictionary:
 					"description": "how bright the car's own beams are when dusk, night, fog or rain calls for them"},
 			"ride_height": {"type": "float", "min": 0.1, "max": 2.5, "default": SEAT_OVER_ROAD,
 					"description": "the cabin floor's height over the road, metres (a car 0.32, a coach's deck 1.2)"},
+			"seat_left": {"type": "float", "min": -2.0, "max": 2.0, "default": 0.0,
+					"description": "a railway: how far left of its track's middle the seat is, metres (a window seat on the left of a carriage 0.93)"},
 			"lamps_ahead": {"type": "float", "min": 0.5, "max": 12.0, "default": 2.1,
 					"description": "how far ahead of the seat the vehicle's headlamps are, metres"},
 			"traffic": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "live": true,
@@ -436,12 +447,23 @@ func setup() -> void:
 		push_warning("hillroad: %s did not load" % path)
 		return
 	_dir = -1.0 if str(params.get("direction", "north")) == "south" else 1.0
-	_s = _from if _dir > 0.0 else _length - END_MARGIN
+	_to = _length - END_MARGIN
+	_s = _from if _dir > 0.0 else _to
 	_rng.seed = 19590101
-	_traffic = HillTraffic.new()
-	_traffic.name = "HillTraffic"
-	_world.add_child(_traffic)
-	_traffic.call("setup", self)
+	if _rail != null:
+		# A train: it begins standing at the line's first station (its last, going south), and has no traffic.
+		var ends: Vector2 = _rail.ends()
+		_s = ends.x if _dir > 0.0 else ends.y
+		_from = maxf(ends.x - 150.0, END_MARGIN)
+		_to = minf(ends.y + 150.0, _length - END_MARGIN)
+		_accel = Rail.ACCEL
+		_brake = Rail.BRAKE * 1.3
+		_rail.stand_at(_s, 8.0)
+	else:
+		_traffic = HillTraffic.new()
+		_traffic.name = "HillTraffic"
+		_world.add_child(_traffic)
+		_traffic.call("setup", self)
 	_step_weather(0.0)
 	_update_car(0.0)
 	_place()
@@ -470,8 +492,10 @@ func _param_changed(param: String, _value: Variant) -> void:
 
 func act(action: String, args: Dictionary) -> void:
 	if action == "jump_km" and _n > 0:
-		_s = clampf(float(args.get("km", 0.0)) * 1000.0, _from, _length - END_MARGIN)
+		_s = clampf(float(args.get("km", 0.0)) * 1000.0, _from, _to)
 		_body_reset = true
+		if _rail != null:
+			_rail.stand_at(_s, 0.0)
 		_update_car(0.0)
 		_place()
 		# The stretches to plant, nearest the new place first; those left behind let go.
@@ -527,10 +551,19 @@ func _load(path: String) -> bool:
 		var cell: PackedInt32Array = _road_cells.get(key, PackedInt32Array())
 		cell.append(i)
 		_road_cells[key] = cell
+	if _head.get("rail") is Dictionary and not (_head["rail"] as Dictionary).is_empty():
+		_rail = Rail.new()
+		_rail.setup(self)
+		if off.has("sides"):
+			_rail.read_sides(raw, int(off["sides"]))
+		_lane = float(params.get("seat_left", 0.0))
 	_make_materials(raw, off)
 	_build_far(raw, off)
 	_build_near(raw, off)
-	_build_strip(edge)
+	if _rail != null:
+		_rail.build()
+	else:
+		_build_strip(edge)
 	_build_lakes(raw, off)
 	_build_sea()
 	_read_houses(raw, off)
@@ -626,8 +659,8 @@ func _uv(x: float, z: float) -> Vector2:
 ## A square grid of heights as a mesh: `h` holds (nx + 1) rows of (nz + 1)... row-major, `stride` values a row,
 ## from (i0, j0); cells for which skip[cell] is set are left out. Vertices are metres from (ox, oz).
 func _grid(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: int, nx: int, nz: int, cell: float, ox: float,
-		oz: float, skip: Dictionary, per_tile: int) -> ArrayMesh:
-	var arrays := _grid_arrays(h, stride, rows, i0, j0, nx, nz, cell, ox, oz, skip, per_tile)
+		oz: float, skip: Dictionary, per_tile: int, holes := {}) -> ArrayMesh:
+	var arrays := _grid_arrays(h, stride, rows, i0, j0, nx, nz, cell, ox, oz, skip, per_tile, holes)
 	if arrays.is_empty():
 		return null
 	var mesh := ArrayMesh.new()
@@ -638,9 +671,9 @@ func _grid(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: int, nx: 
 
 
 ## _grid()'s arrays ([] when every cell is left out). Reads only its arguments and the land's corner, so it may run
-## on a worker thread.
+## on a worker thread. `holes`: cells (Vector2i, from the grid's corner) left out one by one (a tunnel's mouth).
 func _grid_arrays(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: int, nx: int, nz: int, cell: float,
-		ox: float, oz: float, skip: Dictionary, per_tile: int) -> Array:
+		ox: float, oz: float, skip: Dictionary, per_tile: int, holes := {}) -> Array:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -667,6 +700,8 @@ func _grid_arrays(h: PackedFloat32Array, stride: int, rows: int, i0: int, j0: in
 	for j in nz:
 		for i in nx:
 			if per_tile > 0 and skip.has(Vector2i((i0 + i) / per_tile, (j0 + j) / per_tile)):
+				continue
+			if not holes.is_empty() and holes.has(Vector2i(i0 + i, j0 + j)):
 				continue
 			var a := j * w + i
 			idx.append_array(PackedInt32Array([a, a + 1, a + w, a + 1, a + w + 1, a + w]))
@@ -739,12 +774,20 @@ func _build_near(raw: PackedByteArray, off: Dictionary) -> void:
 	var x0 := float(_head["x0"])
 	var z0 := float(_head["z0"])
 	var tiles := _near_set(raw, off)
+	# A railway's tunnels: the cells at their mouths are left out (hillroad_rail.gd holes), by tile.
+	var holes := {}
+	if _rail != null:
+		for c: Vector2i in _rail.holes:
+			var t := Vector2i(floori(float(c.x) / cells), floori(float(c.y) / cells))
+			if not holes.has(t):
+				holes[t] = {}
+			holes[t][c - t * cells] = true
 	for t in tiles.size():
 		var h := _heights(raw, int(off["near"]) + t * side * side * 2, side * side)
 		_near_h[tiles[t]] = h
 		var ox := x0 + tiles[t].x * tile
 		var oz := z0 + tiles[t].y * tile
-		var mesh := _grid(h, side, side, 0, 0, cells, cells, fine, ox, oz, {}, 0)
+		var mesh := _grid(h, side, side, 0, 0, cells, cells, fine, ox, oz, {}, 0, holes.get(tiles[t], {}))
 		if mesh != null:
 			_add(mesh, ox, oz, "Near_%d_%d" % [tiles[t].x, tiles[t].y])
 
@@ -941,6 +984,10 @@ func _read_houses(raw: PackedByteArray, off: Dictionary) -> void:
 		return
 	var f := raw.slice(int(off["buildings"]), int(off["buildings"]) + count * 24).to_float32_array()
 	for b in count:
+		# By a railway: none on the formation, the platforms or the cutting's sides (a station's own buildings are
+		# the railway's, hillroad_rail.gd).
+		if _rail != null and road_distance(f[b * 6], f[b * 6 + 1]) < minf(f[b * 6 + 2], f[b * 6 + 3]) + 14.0:
+			continue
 		_add_house([f[b * 6], f[b * 6 + 1], f[b * 6 + 2], f[b * 6 + 3], f[b * 6 + 4], f[b * 6 + 5]])
 
 
@@ -1600,11 +1647,14 @@ func _plan_strip(c0: int) -> Array:
 		# Over water (a causeway): nothing grows beside the road.
 		if in_water(_px[i], _pz[i], 1.0e9):
 			continue
+		# By a railway nothing grows on the formation; in a tunnel or on a bridge only the land's own cover.
+		var railway := _rail != null
+		var rail_kind: int = _rail.kind_at(i) if railway else 0
 		for side in 2:
 			var sd := -1.0 if side == 0 else 1.0
 			var walled := alt <= _wall_below
 			# The verge between the paving and the wall (or the open fell's edge).
-			for n in 5:
+			for n in (0 if railway else 5):
 				if _rand(i, side, 1 + n * 200) > 0.9:
 					continue
 				var o := _widen + (lerpf(2.95, 3.25, _rand(i, side, 2 + n * 200)) if walled else lerpf(3.0, 4.4, _rand(i, side, 2 + n * 200)))
@@ -1616,10 +1666,12 @@ func _plan_strip(c0: int) -> Array:
 					_put(low, what_v, x - ox, _verge_y(i, sd, o), z - oz,
 							_rand(i, side, 5 + n * 200), 0.6, 1.0)
 			# Beyond the wall, on the verge's bank: thick.
-			for n in 16:
+			for n in (0 if rail_kind != 0 else 16):
 				if _rand(i, side, 6000 + n) > 0.85:
 					continue
 				var o := lerpf(4.4 + _widen, 9.0, _rand(i, side, 6100 + n))
+				if railway:
+					o = lerpf(10.6, 16.0, _rand(i, side, 6100 + n))
 				var along := (_rand(i, side, 6200 + n) - 0.5) * _step
 				var cov_b := cover_at(_px[i] + right.x * sd * o, _pz[i] + right.z * sd * o)
 				var table: Array = _bank
@@ -1633,7 +1685,8 @@ func _plan_strip(c0: int) -> Array:
 				var z := _pz[i] + right.z * sd * o + right.x * along
 				if road_distance(x, z, i, 14) < minf(o, 9.0) - 0.5 or in_house(x, z) or not _room(taken, what, x, z, 1.0):
 					continue
-				_put(low, what, x - ox, _verge_y(i, sd, minf(o, 15.9)), z - oz, _rand(i, side, 6400 + n))
+				_put(low, what, x - ox, _rail.side_y(i, sd, o, x, z) - 0.05 if railway else _verge_y(i, sd, minf(o, 15.9)), z - oz,
+						_rand(i, side, 6400 + n))
 			# The things that stand about (a garden's urns and statues): one in so many points each.
 			for k in _specimens.size():
 				var sp: Array = _specimens[k]
@@ -1651,18 +1704,20 @@ func _plan_strip(c0: int) -> Array:
 						_rand(i, side, 8200 + k), 0.92, 1.08)
 			# A tree by the road, more of them through a wood.
 			var o_tree := lerpf(5.6 + _widen, 8.6, _rand(i, side, 50))
+			if railway:
+				o_tree = lerpf(16.0, 26.0, _rand(i, side, 50))
 			var tx := _px[i] + right.x * sd * o_tree
 			var tz := _pz[i] + right.z * sd * o_tree
 			var chance := 0.3 if cover_at(tx, tz) == WOOD else (_roadside_trees if alt < 300.0 else 0.0)
 			if _rand(i, side, 51) < chance and road_distance(tx, tz, i, 14) > 10.0 and not in_house(tx, tz, 3.0):
 				_put(trees, _pick(_trees_roadside, _rand(i, side, 52)), tx - ox,
-						_verge_y(i, sd, o_tree) - 0.15, tz - oz, _rand(i, side, 53), 0.7, 1.05)
+						(_rail.side_y(i, sd, o_tree, tx, tz) if railway else _verge_y(i, sd, o_tree)) - 0.15, tz - oz, _rand(i, side, 53), 0.7, 1.05)
 			# The ground from the bank to FIELD_TO with no gap, thickest near the road: bracken, moor grass,
 			# rushes and heather on the fell; tufts, rushes and weeds in pasture. Out to 16 m the road's own strip
 			# may be what shows, so a plant there stands on the higher of it and the land.
 			for n in FIELD_SLOTS:
 				var r := _rand(i, side, 1000 + n)
-				var o := 9.0 + (FIELD_TO - 9.0) * pow(r, 1.6)
+				var o := (11.0 if railway else 9.0) + (FIELD_TO - 9.0) * pow(r, 1.6)
 				# Thinner towards the far edge, so the cover ends in scattered plants and not along a line.
 				if _rand(i, side, 7000 + n) < smoothstep(0.55, 1.0, o / FIELD_TO):
 					continue
@@ -1689,9 +1744,11 @@ func _plan_strip(c0: int) -> Array:
 				if road_distance(x, z) < minf(o, 24.0) - 1.5:
 					continue
 				var y := ground(x, z)
+				if railway and o < 27.0:
+					y = _rail.side_y(i, sd, o, x, z)
 				if in_water(x, z, y if o >= 16.0 else 1.0e9) or in_house(x, z):
 					continue
-				if o < 16.0:
+				if o < 16.0 and not railway:
 					y = maxf(y, _verge_y(i, sd, o))
 				# Further out the plants are fewer and each stands for more: larger.
 				var big := 1.0 + o / 260.0
@@ -1888,23 +1945,26 @@ func tick(delta: float) -> void:
 	# Slow for the bends ahead, each in time: the speed a bend allows, and what the brakes take off on the way to
 	# it (so a tight bend after a fast straight is met at its own speed, not a little over).
 	var bend := float(params.get("bend_g", 2.0))
-	var ahead := int(ceilf((_speed * _speed / (2.0 * BRAKE) + _speed * 1.0 + 12.0) / _step))
+	var ahead := int(ceilf((_speed * _speed / (2.0 * _brake) + _speed * 1.0 + 12.0) / _step))
 	var i0 := clampi(int(_s / _step), 0, _n - 1)
 	for k in ahead + 1:
 		var kap := absf(_kappa[clampi(i0 + int(_dir) * k, 0, _n - 1)])
 		if kap > 0.0005:
 			var room := maxf(k * _step - 8.0, 0.0)
-			want = minf(want, sqrt(bend / kap + 2.0 * BRAKE * 0.8 * room))
+			want = minf(want, sqrt(bend / kap + 2.0 * _brake * 0.8 * room))
+	# A train slows to stand at each station.
+	if _rail != null:
+		want = _rail.want_speed(want, _s, _dir)
 	if not _started:
 		_speed = want
 		_started = true
 	else:
-		_speed = move_toward(_speed, want, (BRAKE if want < _speed else ACCEL) * dt)
+		_speed = move_toward(_speed, want, (_brake if want < _speed else _accel) * dt)
 	_s += _dir * _speed * dt
 	# At an end the car is turned round (a cut, not a manoeuvre) and drives back.
 	var turned := false
-	if _s > _length - END_MARGIN:
-		_s = _length - END_MARGIN
+	if _s > _to:
+		_s = _to
 		_dir = -1.0
 		_body_reset = true
 		turned = true
@@ -1913,6 +1973,17 @@ func tick(delta: float) -> void:
 		_dir = 1.0
 		_body_reset = true
 		turned = true
+	# A train stands at its stations; having stood at the line's end it goes back the way it came.
+	if _rail != null and _rail.step(dt, _s, _dir, _speed, state != "paused" and motion > 0.0) == 1:
+		_dir = -_dir
+		_body_reset = true
+		turned = true
+	if _rail != null:
+		_rail.step_passer(dt, _s, _dir, state != "paused" and motion > 0.0)
+		for e: String in _rail.take_events():
+			var sb: Node = host.system(e) if host != null else null
+			if sb != null and sb.has_method("act"):
+				sb.call("act", "play", {})
 	if _traffic != null:
 		if turned:
 			_reset_traffic()
@@ -1933,6 +2004,11 @@ func tick(delta: float) -> void:
 		var vals: Dictionary = host.signals.values
 		vals["journey.speed"] = clampf(_speed / maxf(cruise, 0.1), 0.0, 1.0)
 		vals["journey.progress"] = clampf(_s / maxf(_length, 1.0), 0.0, 1.0)
+		if _rail != null:
+			vals["journey.tunnel"] = _rail.tunnel_level()
+			vals["journey.bridge"] = _rail.bridge_level()
+			vals["journey.station"] = 1.0 if _rail.dwell > 0.0 else 0.0
+			vals["journey.passing"] = _rail.passing_level()
 		if host.system("weather") == null:
 			vals["weather.rain"] = _rain_level
 			vals["weather.wet"] = _wet_level
@@ -1973,8 +2049,8 @@ func _update_car(dt: float) -> void:
 	var p := _at(_s)
 	# Left of the road's middle, looking along the way the car goes.
 	var left := -Vector3(cos(h), 0.0, sin(h))
-	var x := p.x + left.x * (CAR_LEFT + _widen * 0.5)
-	var z := p.z + left.z * (CAR_LEFT + _widen * 0.5)
+	var x := p.x + left.x * (_lane + _widen * 0.5)
+	var z := p.z + left.z * (_lane + _widen * 0.5)
 	if absf(x - _rebase_x) > REBASE_M or absf(z - _rebase_z) > REBASE_M:
 		_rebase_x = x
 		_rebase_z = z
@@ -2408,7 +2484,12 @@ func curve_at(s: float) -> float:
 
 ## How far from the road's middle a vehicle drives, to its own left.
 func lane_offset() -> float:
-	return CAR_LEFT + _widen * 0.5
+	return _lane + _widen * 0.5
+
+
+## The railway (hillroad_rail.gd) when the route is one, or null.
+func rail() -> RefCounted:
+	return _rail
 
 
 ## The oncoming traffic (hillroad_traffic.gd), or null.

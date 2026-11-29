@@ -74,8 +74,8 @@ the `weather.rain` and `weather.wet` channels, by a binding.
 
 Streams are made on a worker thread the first time, then cached (0.03 to 0.5 s each on a desktop; the train 1.1 s).
 
-Three beds are recordings, not synthesised (`env_synth.gd RECORDED`): loops in `app/environments/sounds/`, 16-bit mono
-PCM, cut from CC0 field recordings by `tools/rain_samples/make.py` (the sources: `app/environments/CREDITS.md`).
+Eight sounds are recordings, not synthesised (`env_synth.gd RECORDED`; three rain loops, three train loops, a train's horn and its doors): files in `app/environments/sounds/`, 16-bit mono
+PCM, cut from CC0 field recordings by `tools/rain_samples/make.py` and `tools/train_samples/make.py` (the sources: `app/environments/CREDITS.md`).
 A recording has one character; many voices of it at different points in the loop are denser rain, not louder.
 A cue that plays a new one-shot with `env_audio.play` makes it on the main thread: use a `sound_bed` with `every`
 or its `play` action for the long one-shots.
@@ -150,6 +150,11 @@ tones and swells divide its length, so it has no seam.
 | `rain_panel` | loop 44 | a recording: hard rain on a car's steel roof, heard from inside, at 24000 Hz (designed level -52) | `m1_grand_tour`, six points over the roof (`place` `points`; `level` on `weather.rain`) |
 | `rain_hard` | loop 44 | a recording: a heavy summer shower on a terrace, cut to the band glass lets through, at 24000 Hz (designed level -53) | `m1_grand_tour`, the windscreen and the other glass, from steady rain up |
 | `rain_soft` | loop 40 | a recording: the same shower as it eases, at 24000 Hz (designed level -56) | `m1_grand_tour`, the glass, in any rain |
+| `train_running` | loop 40 | a recording: a train's carriage at speed, heard from a seat, the rush and rumble with no wheel beat, at 24000 Hz (designed level -51) | a railway room; `level` on `journey.speed` |
+| `train_tunnel` | loop 40 | a recording: the same carriage in a long tunnel, the roar closed in, at 24000 Hz (designed level -49) | `level` on `journey.tunnel`; and at a place beside the window with `level` on `journey.passing`, another train going by |
+| `train_idle` | loop 40 | a recording: a carriage standing at a platform, its ventilation, at 24000 Hz (designed level -58) | under the others, always |
+| `train_horn` | one-shot 4.6 | a recording: a train's horn 100 m off, cut to what a carriage's body lets through, at 24000 Hz (designed level -52) | the bed `train_horn`: the railway plays it before a tunnel |
+| `train_doors` | one-shot 6.8 | a recording: a train's door, its beeps and its closing, cut to what is heard from a seat down the carriage, at 24000 Hz (designed level -55) | the bed `train_doors`: the railway plays it before the train leaves a station |
 | `bridge_whoosh` | one-shot 1.4 | brief hollow acoustic pressure-and-echo whoosh passing underneath a concrete motorway overbridge at 70 mph, at 22050 Hz (designed level -53) | `m1_grand_tour`, triggered on each real OSM overbridge (`play`) |
 | `thunder_roll` | one-shot 6.5 | deep rolling British thunderstorm rumble arriving after distant cloud-sheet lightning, at 22050 Hz (designed level -52) | `m1_grand_tour`, storm weather (`play`) |
 | `ice_creak` | one-shot 2.6 | a crack that sings down, then a low groan | ice, `every` |

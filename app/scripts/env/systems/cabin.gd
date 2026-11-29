@@ -101,7 +101,9 @@ const PARAMS := {
 			"description": "the picture's width and height ([0, 0]: its own, from the cabin's size)"},
 	"screen_bottom": {"type": "float", "min": 0.0, "max": 3.0, "default": 0.0,
 			"description": "the picture's bottom edge over the floor (0: its own)"},
-	"screen_standoff": {"type": "float", "min": 0.03, "max": 8.0, "default": 0.03,
+	"screen_shift": {"type": "float", "min": -3.0, "max": 3.0, "default": 0.0,
+			"description": "the picture's middle to the right of the cabin's centre line, metres (a carriage's screen over one side's seats)"},
+	"screen_standoff": {"type": "float", "min": 0.03, "max": 12.0, "default": 0.03,
 			"description": "metres in front of the front bulkhead where the picture sits (0.03: on the bulkhead)"},
 	"screen_frame": {"type": "bool", "default": true, "description": "a narrow frame round the picture"},
 	"window_glass": {"type": "bool", "default": true,
@@ -392,7 +394,8 @@ static func screen_for(p: Dictionary) -> Dictionary:
 	var q := resolved(p)
 	var s := U.v2(q["screen_size"])
 	var standoff := float(p.get("screen_standoff", 0.03))
-	return {"center": [float(q["cx"]), float(q["screen_bottom"]) + s.y / 2.0, float(q["front_z"]) + standoff],
+	return {"center": [float(q["cx"]) + float(p.get("screen_shift", 0.0)), float(q["screen_bottom"]) + s.y / 2.0,
+			float(q["front_z"]) + standoff],
 			"size": [s.x, s.y], "facing": [0.0, 0.0, 1.0]}
 
 

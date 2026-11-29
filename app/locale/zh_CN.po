@@ -3837,6 +3837,9 @@ msgstr "3 号厅 - 1983"
 msgid "Screening room 1962"
 msgstr "放映室 1962"
 
+msgid "Settle and Carlisle Line"
+msgstr "塞特尔—卡莱尔铁路"
+
 #. A room: a narrow picture house of 1906 in a shop.
 msgid "Shopfront 1906"
 msgstr "1906 年店面影院"
@@ -4041,6 +4044,9 @@ msgstr "1983年一间疲惫的多厅影院放映厅：石膏板墙、旋涡花�
 
 msgid "A collector's private cinema in the hills, 1962: walnut and brass, a slow fire on a floating hearth, the pool glowing outside the glass, the city's lights below, a painting that rises off the screen."
 msgstr "1962年山间收藏家的私人影院：胡桃木与黄铜，悬空壁炉里的慢火，玻璃外发光的泳池，山下城市的灯火，一幅画从银幕前升起。"
+
+msgid "The Settle and Carlisle line: a window seat from Settle up Ribblesdale, over Ribblehead viaduct and through Blea Moor tunnel to Dent and Garsdale, stopping at every station."
+msgstr "塞特尔—卡莱尔铁路：靠窗座位，从塞特尔沿里布尔河谷而上，越过里布尔黑德高架桥，穿过布利沼泽隧道，到登特和加斯代尔，每站都停。"
 
 msgid "A shopfront picture house, 1906: a pressed tin ceiling, folding chairs, gas lamps and a dusty beam from the tin booth."
 msgstr "1906年的店面电影院：压花锡板天花板、折叠椅、煤气灯，铁皮放映间射出满是尘埃的光束。"
@@ -4339,6 +4345,9 @@ msgstr "画面抖动与倾斜"
 
 msgid "Wall lamps in the film"
 msgstr "影片中的壁灯"
+
+msgid "Carriage trim"
+msgstr "车厢内饰"
 
 msgid "Player piano"
 msgstr "自动钢琴"
@@ -4701,6 +4710,21 @@ msgstr "旧拷贝在片门中漂移的程度，以及放映机歪斜的程度。
 
 msgid "How bright the brass wall lamps stay once the film has started."
 msgstr "影片开始后黄铜壁灯保持的亮度。"
+
+msgid "Which way the train goes first; at the end of the line it comes back."
+msgstr "列车先往哪个方向开；到达线路终点后原路返回。"
+
+msgid "The line speed between stations."
+msgstr "站与站之间的行驶速度。"
+
+msgid "A small map of the line on the table, with the train's place on it."
+msgstr "桌上的一张线路小地图，标有列车所在的位置。"
+
+msgid "The hide of the seats and the wood of the tables."
+msgstr "座椅的皮革和桌子的木料。"
+
+msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
+msgstr "从早晨到深夜的固定光照，或随旅程平滑变化。"
 
 msgid "A player piano by the screen plays along with the film. Off: no piano."
 msgstr "银幕旁的自动钢琴随影片弹奏。关：没有钢琴。"
@@ -5309,6 +5333,15 @@ msgstr "半开"
 
 msgid "Sea turquoise"
 msgstr "海松石绿"
+
+msgid "North (to Garsdale)"
+msgstr "向北（往加斯代尔）"
+
+msgid "South (to Settle)"
+msgstr "向南（往塞特尔）"
+
+msgid "Progress with journey"
+msgstr "随旅程推进"
 
 msgid "Amber night"
 msgstr "琥珀夜色"

@@ -112,6 +112,28 @@ const ALL := {
 		"house_walls": [[0.86, 0.84, 0.79, 0.0], [0.56, 0.39, 0.31, 1.0], [0.80, 0.76, 0.67, 0.0]],
 		"house_roofs": [[0.25, 0.26, 0.29], [0.30, 0.29, 0.30]],
 	},
+	# The Settle and Carlisle line (a railway: hillroad_rail.gd) up Ribblesdale and over to Dentdale and Garsdale:
+	# limestone pasture and hay meadows below, moor grass, rushes and heather above, grey stone under stone slates.
+	"settle": {
+		"from": 40.0,
+		"wall_below": 2000.0,
+		"fell_above": 320.0,
+		"wall_stone": [0.26, 0.26, 0.25, 0.56, 0.55, 0.51],
+		"fell": [["grass_drift", 0.34], ["rushes", 0.22], ["heather_drift", 0.16], ["cotton_grass", 0.1], ["bracken_b", 0.1],
+				["bilberry", 0.08]],
+		"pasture": [["grass_drift", 0.4], ["buttercup_drift", 0.2], ["rushes", 0.12], ["thistle", 0.1], ["dock", 0.08],
+				["cow_parsley", 0.1]],
+		"bank": [["grass_drift", 0.3], ["cow_parsley", 0.2], ["bracken_b", 0.14], ["thistle", 0.1], ["foxglove", 0.1],
+				["bramble", 0.08], ["dock", 0.08]],
+		"field_share": [0.5, 0.3, 0.2],
+		"trees_low": [["tree_ash", 0.3], ["tree_sycamore", 0.28], ["tree_hawthorn", 0.2], ["tree_oak", 0.12], ["tree_birch", 0.1]],
+		"trees_high": [["tree_sitka", 0.4], ["tree_larch", 0.25], ["tree_rowan", 0.2], ["tree_hawthorn", 0.15]],
+		"tree_high_above": 300.0,
+		"trees_roadside": [["tree_hawthorn", 0.4], ["tree_ash", 0.3], ["tree_sycamore", 0.2], ["tree_rowan", 0.1]],
+		"roadside_trees": 0.02,
+		"house_walls": [[0.50, 0.49, 0.46, 1.0], [0.42, 0.42, 0.40, 1.0], [0.80, 0.79, 0.74, 0.0]],
+		"house_roofs": [[0.30, 0.30, 0.31], [0.26, 0.27, 0.29]],
+	},
 	# The A169 over the North York Moors in August, the heather in flower: Pickering, the Hole of Horcum,
 	# Fylingdales Moor, Blue Bank down to Sleights.
 	"moors": {

@@ -50,6 +50,52 @@ drops snow for rain), `marsh_below` with `marsh` (low ground by the sea grows it
 A card named in `GLOW` (`hillroad.gd`) shines with its own light after dark: the bright parts of its picture are
 added to what the sun and sky give it, not by day. A tree's glow rides with it in the tree array.
 
+`settle` is a railway, not a road (room Settle and Carlisle Line): see "Railways" below.
+
+## Railways
+
+A route whose file has a `rail` header is a railway (since 2026-11-29; `app/scripts/env/systems/hillroad_rail.gd`,
+built by the same system: the land, the plants, the sky, the weather and the route map are the road's). One so far:
+the Settle and Carlisle line from Settle to Garsdale, 33.4 km, five stations, three tunnels (Blea Moor 2.4 km),
+Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
+
+- **The line.** The bake takes the map's rails (`railway=rail`) from the first place to the last, each way's
+  `tunnel` and `bridge`, the stations and their platforms, the roads on bridges that cross it. Its level is the
+  land's evened out over about 700 m (no steeper than 1 in 72 here), straight from end to end of a tunnel or a bridge;
+  cuttings and banks make up the difference, no steeper than they stand. The baked line is one track; the second is
+  3.4 m to the side away from the first station's platform.
+- **The formation and its sides.** The strip is ballast with sleepers and four rails, the cess, and from 9.3 m out to
+  27 m the cutting's side or the bank's, a point every 5 m (the file's `sides`: the land's 10 m grid is too coarse to
+  stand that near a train, and lies under the strip there). A dry-stone wall stands each side at 9 m.
+- **Tunnels.** A brick bore for both tracks with a stone mouth at each end; the land's cells at a mouth are left out
+  (`holes`). Inside there is no daylight (a vertex's colour carries it: 1 at a mouth, 0 by 45 m in): the lining and
+  the track are lit only by the carriage's windows, in patches that keep their place by the train while the brick
+  goes by (`env_hillroad_tunnel.gdshader`).
+- **Bridges.** 40 m long and 6 m high or more is a viaduct: piers and round arches of about 14 m, parapets. Shorter
+  or lower is a walled deck.
+- **Stations.** A platform outside each track with a white and a yellow line, lamps along the back (lit when the day
+  is not), a stone shelter, the station's name on three boards a platform. The train begins standing at the first
+  station, stops at every one (braking 0.55 m/s2, pulling away 0.42, 26 s standing, 40 s at an end of the line) and at
+  the line's end goes back the way it came.
+- **Roads over the line.** A stone arch 7 m through with its deck and a walled ramp to the land either side (square
+  across, whatever the road's angle).
+- **A train on the other track** comes the other way every 4 to 9 minutes: four plain carriages at 24 m/s.
+- **Planting** keeps off the formation: the bank from 10.6 m, trees from 16 m, on the strip's sides.
+- **Signals** (unit): `journey.tunnel`, `journey.bridge`, `journey.station` (standing at one), `journey.passing`
+  (the other train going by). The system plays the room's sound beds `train_horn` (350 m before a tunnel's mouth) and
+  `train_doors` (7 s before leaving a station) where the room has beds of those ids.
+- **Parameters:** `seat_left` (the seat's place left of its track's middle: the carriage's body is about the track),
+  `ride_height` (the carriage's floor over the rail, 1.25), `cruise_mph` to 90. `traffic` and `headlights` are 0 in
+  a railway room.
+- **The carriage** is the kit's variant `rail_saloon` (`tools/gt_blender/rail_saloon.py`,
+  `environments/m1_grand_tour/rail_saloon_interior.glb`): a first-class open saloon, 2.7 m by 16 m, the viewer in a
+  single window seat on the left with a table and a lamp, the screen 1.3 m wide hung 2.35 m ahead. The room's `cabin`
+  has `centre_x` and `screen_shift` for a body that is not about the seat.
+
+Not done for railways: signals and mileposts, overhead wires, level crossings (the bake finds them; this line has
+none), a skew to the roads over the line, the daylight inside the carriage going out in a tunnel, rain kept off the
+glass in a tunnel, other carriages of our own train seen from outside.
+
 ## What is drawn
 
 - **The land:** the far grid in chunks and the near tiles, lit by the sun and sky in the land's own frame, hazed with
@@ -129,7 +175,9 @@ land-cover colours (none of it is in this repository; the header of `tools/hill_
 A route is a few places in the tool's switch, joined by the shortest way along the roads; a place snaps to a named
 road number where one is within 400 m. `dry` stops once the road is found and prints the roads' names, its length,
 its steepest slope, its tightest bend and the places along it: check those before a full bake. Scotland is outside the
-elevation model.
+elevation model. A railway (`rail = true` in the switch) is given its two ends only (a place between them could snap
+to the other track); `dry` prints its tunnels and bridges, its stations, the roads over it, its steepest 100 m and its
+deepest cutting and highest bank. `RAIL_EVEN` (points, default 140) is how far the level is evened out.
 
 ## Files
 
@@ -137,6 +185,7 @@ elevation model.
 |---|---|
 | `app/scripts/env/systems/hillroad.gd` | the system |
 | `app/scripts/env/systems/hillroad_profiles.gd` | what differs from road to road |
+| `app/scripts/env/systems/hillroad_rail.gd`, `app/shaders/env_hillroad_track.gdshader`, `env_hillroad_tunnel.gdshader` | a railway: the track, tunnels, bridges, stations, the roads over it, the stops, the train that passes |
 | `app/scripts/env/systems/route_map.gd`, `app/shaders/env_route_map.gdshader` | the route map |
 | `app/shaders/env_hillroad_*.gdshader`, `env_hillroad_light.gdshaderinc`, `env_hillroad_card.gdshaderinc` | land, road, wall, house, card and tree shaders and their shared light |
 | `app/environments/routes/*.hill` | the baked routes (0.5 to 1.1 MB each) |

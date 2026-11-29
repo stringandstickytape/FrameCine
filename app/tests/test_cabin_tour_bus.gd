@@ -9,6 +9,10 @@ extends "res://tests/env_builder_harness.gd"
 const HillRoad := preload("res://scripts/env/systems/hillroad.gd")
 
 
+## The routes that are railways.
+const RAILWAYS: Array[String] = ["settle"]
+
+
 func run_tests() -> void:
 	test_name = "test_cabin_tour_bus"
 	var rooms := 0
@@ -19,7 +23,9 @@ func run_tests() -> void:
 		var doc: Dictionary = r["doc"]
 		var road := false
 		for sysd: Dictionary in doc.get("systems", []):
-			road = road or str(sysd.get("system", "")) == "hillroad"
+			# A road room: not a railway's (its cabin is a carriage; test_room_settle_carlisle.gd).
+			road = road or (str(sysd.get("system", "")) == "hillroad"
+					and not RAILWAYS.has(str((sysd.get("params", {}) as Dictionary).get("route", ""))))
 		if not road:
 			continue
 		rooms += 1
@@ -28,7 +34,7 @@ func run_tests() -> void:
 			if str(st.get("name", "")) == "cabin":
 				cabin = st
 		check("%s: the coach is one of its cabins" % f, (cabin.get("choices", []) as Array).has("tour_bus"))
-	check("every road room was looked at (%d)" % rooms, rooms == HillRoad.ROUTES.size())
+	check("every road room was looked at (%d)" % rooms, rooms == HillRoad.ROUTES.size() - RAILWAYS.size())
 	var r: Dictionary = EnvDoc.load_file("res://environments/snake_pass.env.json")
 	check("the room reads (%s)" % [r["errors"]], (r["errors"] as Array).is_empty())
 	var room: Node3D = EnvRoom.new()

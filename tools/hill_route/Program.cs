@@ -41,6 +41,8 @@ bool dry = args.Length > 3 && args[3] == "dry";
 string snapRef = "";
 // A route round a lake: its places are taken from the shore of the largest water in the box, this many of them.
 int roundWater = 0;
+// A railway: the line is the map's rails, with its tunnels, bridges and stations (the header's "rail").
+bool rail = false;
 double MinLat, MaxLat, MinLon, MaxLon;
 switch (routeName)
 {
@@ -101,6 +103,14 @@ switch (routeName)
         snapRef = "A466";
         (MinLat, MaxLat, MinLon, MaxLon) = (51.60, 51.87, -2.84, -2.55);
         break;
+    case "settle":
+        // The Settle and Carlisle line: Settle, Horton-in-Ribblesdale, Ribblehead and its viaduct, Blea Moor tunnel,
+        // Dent, Rise Hill tunnel, Garsdale. Its two ends only: a place between them could snap to the other track,
+        // and the way to it is by the next crossover and back.
+        via = [(54.0668, -2.2807), (54.3214, -2.3263)];
+        rail = true;
+        (MinLat, MaxLat, MinLon, MaxLon) = (53.99, 54.40, -2.55, -2.10);
+        break;
     case "vyrnwy":
         // Round Lake Vyrnwy by its shore road (B4393): the dam, the north shore, the head of the lake, the south
         // shore, the dam again.
@@ -113,6 +123,7 @@ switch (routeName)
         return 2;
 }
 const double Step = 5.0;          // the road's line
+double RailEven = double.Parse(Environment.GetEnvironmentVariable("RAIL_EVEN") ?? "140");
 const double Fine = 10.0;         // the land near the road
 const int TileCells = 30;         // a near tile: 30 x 30 fine cells, 5 x 5 far cells
 const double Far = 60.0;          // the land beyond
@@ -132,6 +143,14 @@ var coverWays = new List<(long Id, byte Cover)>();
 var coverRels = new List<(long[] Ways, byte Cover)>();
 var buildingWays = new List<long>();
 var placeNodes = new List<(double Lat, double Lon, string Name, string Kind)>();
+// A railway's: each rail way's kind (0 open, 1 tunnel, 2 bridge) and cost, the stations, the platforms, the roads on
+// bridges (those over the line), the level crossings.
+var roadKind = new List<byte>();
+var roadCost = new List<double>();
+var stationNodes = new List<(double Lat, double Lon, string Name)>();
+var platformWays = new List<long>();
+var bridgeRoads = new List<long>();
+var crossingNodes = new List<(double Lat, double Lon)>();
 Console.WriteLine("reading the map...");
 using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pbf")))
 {
@@ -143,6 +162,11 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
             if (nd.Latitude is double la && nd.Longitude is double lo && la >= MinLat && la <= MaxLat && lo >= MinLon && lo <= MaxLon)
             {
                 nodes[nd.Id!.Value] = (la, lo);
+                if (rail && nd.Tags is not null && nd.Tags.TryGetValue("railway", out string? rk))
+                {
+                    if (rk is "station" or "halt" && nd.Tags.TryGetValue("name", out string? sn)) stationNodes.Add((la, lo, sn));
+                    if (rk == "level_crossing") crossingNodes.Add((la, lo));
+                }
                 if (nd.Tags is not null && nd.Tags.TryGetValue("name", out string? pn) && pn.Length > 0)
                 {
                     if (nd.Tags.TryGetValue("place", out string? pk) && pk is "city" or "town" or "village" or "hamlet")
@@ -167,7 +191,26 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
                 w.Tags.TryGetValue("name", out name);
                 w.Tags.TryGetValue("ref", out rf);
             }
-            if (hw is not null && drivable.Contains(hw)) roads.Add((w.Id.Value, ((rf ?? "") + " " + (name ?? "")).Trim()));
+            if (rail)
+            {
+                string? rw = null, tun = null, br = null, svc = null;
+                if (w.Tags is not null)
+                {
+                    w.Tags.TryGetValue("railway", out rw);
+                    w.Tags.TryGetValue("tunnel", out tun);
+                    w.Tags.TryGetValue("bridge", out br);
+                    w.Tags.TryGetValue("service", out svc);
+                }
+                if (rw == "rail")
+                {
+                    roads.Add((w.Id.Value, (name ?? "").Trim()));
+                    roadKind.Add((byte)(tun is not null && tun != "no" ? 1 : br is not null && br != "no" ? 2 : 0));
+                    roadCost.Add(svc is null ? 1.0 : 4.0);
+                }
+                if (rw == "platform") platformWays.Add(w.Id.Value);
+                if (hw is not null && br is not null && br != "no") bridgeRoads.Add(w.Id.Value);
+            }
+            else if (hw is not null && drivable.Contains(hw)) roads.Add((w.Id.Value, ((rf ?? "") + " " + (name ?? "")).Trim()));
             if (nat == "water") waterWays.Add(w.Id.Value);
             if (w.Tags is not null && w.Tags.ContainsKey("building") && w.Nodes[0] == w.Nodes[^1] && w.Nodes.Length >= 4)
                 buildingWays.Add(w.Id.Value);
@@ -203,7 +246,7 @@ for (int i = 0; i < roads.Count; i++)
     long[] ns = wayNodes[roads[i].Id];
     for (int k = 0; k + 1 < ns.Length; k++)
     {
-        double m = Geo.Metres(nodes[ns[k]], nodes[ns[k + 1]]);
+        double m = Geo.Metres(nodes[ns[k]], nodes[ns[k + 1]]) * (rail ? roadCost[i] : 1.0);
         Link(ns[k], ns[k + 1], m, i);
         Link(ns[k + 1], ns[k], m, i);
     }
@@ -256,6 +299,8 @@ long Nearest((double Lat, double Lon) p)
     return pick;
 }
 var path = new List<long>();
+// The kind of the way that reaches each of the path's points (a railway's: 0 open, 1 tunnel, 2 bridge).
+var pathKind = new List<byte>();
 var names = new List<string>();
 for (int leg = 0; leg + 1 < via.Length; leg++)
 {
@@ -286,21 +331,75 @@ for (int leg = 0; leg + 1 < via.Length; leg++)
     }
     var part = new List<long>();
     var partNames = new List<string>();
+    var partKind = new List<byte>();
     for (long at = to; at != from; at = prev[at].Node)
     {
         part.Add(at);
         partNames.Add(roads[prev[at].Road].Name);
+        partKind.Add(rail ? roadKind[prev[at].Road] : (byte)0);
     }
     part.Add(from);
+    partKind.Add(0);
     part.Reverse();
     partNames.Reverse();
-    if (path.Count > 0) part.RemoveAt(0);
+    partKind.Reverse();
+    if (path.Count > 0)
+    {
+        part.RemoveAt(0);
+        partKind.RemoveAt(0);
+    }
     path.AddRange(part);
+    pathKind.AddRange(partKind);
     foreach (string nm in partNames)
         if (names.Count == 0 || names[^1] != nm) names.Add(nm);
     Console.WriteLine("leg " + leg + ": " + (dist[to] / 1000.0).ToString("F2") + " km");
 }
 Console.WriteLine("along: " + string.Join(" > ", names));
+if (rail)
+{
+    // The line runs on past the first and last stations: the straightest way on, 500 m each end.
+    void Extend(bool atEnd)
+    {
+        double left = 500.0;
+        while (left > 0.0)
+        {
+            long a = atEnd ? path[^1] : path[0], b = atEnd ? path[^2] : path[1];
+            var pa = nodes[a];
+            var pb = nodes[b];
+            long best = -1;
+            double bestTurn = 0.6;
+            int bestRoad = 0;
+            foreach (var (v, m, road) in adj[a])
+            {
+                if (v == b || path.Contains(v)) continue;
+                var pv = nodes[v];
+                double h0 = Math.Atan2(pa.Lon - pb.Lon, pa.Lat - pb.Lat), h1 = Math.Atan2(pv.Lon - pa.Lon, pv.Lat - pa.Lat);
+                double turn = Math.Abs(Math.IEEERemainder(h1 - h0, 2.0 * Math.PI));
+                if (turn < bestTurn)
+                {
+                    bestTurn = turn;
+                    best = v;
+                    bestRoad = road;
+                }
+            }
+            if (best < 0) break;
+            left -= Geo.Metres(pa, nodes[best]);
+            if (atEnd)
+            {
+                path.Add(best);
+                pathKind.Add(roadKind[bestRoad]);
+            }
+            else
+            {
+                path.Insert(0, best);
+                pathKind[0] = roadKind[bestRoad];
+                pathKind.Insert(0, 0);
+            }
+        }
+    }
+    Extend(true);
+    Extend(false);
+}
 
 var origin = nodes[path[0]];
 double mLat = Geo.R * Math.PI / 180.0, mLon = mLat * Math.Cos(origin.Lat * Math.PI / 180.0);
@@ -310,16 +409,21 @@ double mLat = Geo.R * Math.PI / 180.0, mLon = mLat * Math.Cos(origin.Lat * Math.
 // The line every Step metres, its corners rounded a little, its level the land's smoothed along it.
 var raw = path.Select(id => Local(nodes[id])).ToList();
 var line = new List<(double X, double Z)>();
+var kind = new List<byte>();
 double carry = 0.0;
 for (int i = 0; i + 1 < raw.Count; i++)
 {
     double dx = raw[i + 1].X - raw[i].X, dz = raw[i + 1].Z - raw[i].Z, len = Math.Sqrt(dx * dx + dz * dz);
     if (len < 1e-6) continue;
     double t = carry;
-    for (; t < len; t += Step) line.Add((raw[i].X + dx * t / len, raw[i].Z + dz * t / len));
+    for (; t < len; t += Step)
+    {
+        line.Add((raw[i].X + dx * t / len, raw[i].Z + dz * t / len));
+        kind.Add(pathKind[i + 1]);
+    }
     carry = t - len;
 }
-line = Smooth.Points(line, 1.6);
+line = Smooth.Points(line, rail ? 3.0 : 1.6);
 using var dem = new Dem(Path.Combine(dataDir, "eng-wal-30m-geo.tif"));
 double Land(double x, double z)
 {
@@ -354,6 +458,55 @@ foreach (var ring in rings)
 // --- The road's level -------------------------------------------------------------------------------------------------
 double[] level = Smooth.Values(line.Select(p => Land(p.X, p.Z)).ToArray(), 7.0);
 int n = line.Count;
+// A railway's spans: [kind (1 tunnel, 2 bridge), first point, last point]. A gap of under 20 m between two of a kind
+// is closed; a tunnel of under 30 m is a bridge over the line and is left to the roads on bridges.
+var spans = new List<int[]>();
+if (rail)
+{
+    for (int k = 1; k <= 2; k++)
+    {
+        int last = -100;
+        for (int i = 0; i < n; i++)
+        {
+            if (kind[i] != k) continue;
+            if (i - last <= 4 && last >= 0)
+                for (int j = last + 1; j < i; j++) kind[j] = (byte)k;
+            last = i;
+        }
+    }
+    for (int i = 0; i < n;)
+    {
+        if (kind[i] == 0)
+        {
+            i++;
+            continue;
+        }
+        int j = i;
+        while (j + 1 < n && kind[j + 1] == kind[i]) j++;
+        if (kind[i] == 1 && (j - i) * Step < 30.0)
+            for (int q = i; q <= j; q++) kind[q] = 0;
+        else spans.Add([kind[i], i, j]);
+        i = j + 1;
+    }
+    // The line's level: the land's where the line is in the open, straight from end to end of a tunnel or a bridge,
+    // then evened out over 200 m (a railway's gradients are slight; its cuttings and banks make up the difference).
+    var open = line.Select(p => Land(p.X, p.Z)).ToArray();
+    foreach (int[] sp in spans)
+    {
+        int back = sp[0] == 2 && (sp[2] - sp[1]) * Step > 60.0 ? 14 : 4;
+        int a = Math.Max(sp[1] - back, 0), b = Math.Min(sp[2] + back, n - 1);
+        for (int i = a; i <= b; i++) open[i] = open[a] + (open[b] - open[a]) * (i - a) / Math.Max(b - a, 1);
+    }
+    level = Smooth.Values(Smooth.Values(open, RailEven), RailEven * 0.5);
+    foreach (int[] sp in spans)
+    {
+        double over = 0.0;
+        for (int i = sp[1]; i <= sp[2]; i++)
+            over = sp[0] == 1 ? Math.Max(over, Land(line[i].X, line[i].Z) - level[i]) : Math.Max(over, level[i] - Land(line[i].X, line[i].Z));
+        Console.WriteLine("  " + (sp[0] == 1 ? "tunnel" : "bridge") + " at " + (sp[1] * Step / 1000.0).ToString("F2") + " km, "
+            + ((sp[2] - sp[1]) * Step).ToString("F0") + " m long, " + over.ToString("F0") + " m " + (sp[0] == 1 ? "under the hill" : "over the ground"));
+    }
+}
 // Over water (the model is flat across a lake, so the land's level there is the water's): the road on a causeway
 // CausewayOver the water, with ramps no steeper than CausewayRamp either side.
 const double CausewayOver = 4.5, CausewayRamp = 0.04;
@@ -363,7 +516,7 @@ for (int i = 0; i < n; i++)
 {
     lift[i] = double.NegativeInfinity;
     foreach (var (lvl, ring) in lakes)
-        if (Geo.Inside(ring, line[i].X, line[i].Z))
+        if (!rail && Geo.Inside(ring, line[i].X, line[i].Z))
         {
             lift[i] = Math.Max(lift[i], lvl + CausewayOver);
             wetPoints++;
@@ -423,6 +576,128 @@ var places = new List<object[]>();
     Console.WriteLine("places: " + string.Join(", ", places.Where(o => (string)o[1] != "peak").Select(o => o[0] + " (" + o[1] + ", " + ((double)o[2] / 1000.0).ToString("F1") + " km)")));
     Console.WriteLine("peaks: " + places.Count(o => (string)o[1] == "peak"));
 }
+// --- A railway's stations, the roads over it, its level crossings ------------------------------------------------------------
+var railHead = new Dictionary<string, object>();
+if (rail)
+{
+    (double D, int I, double Side) OnLine(double x, double z)
+    {
+        double best = 1e18;
+        int bi = 0;
+        for (int i = 0; i < n; i++)
+        {
+            double d = (line[i].X - x) * (line[i].X - x) + (line[i].Z - z) * (line[i].Z - z);
+            if (d < best)
+            {
+                best = d;
+                bi = i;
+            }
+        }
+        int a = Math.Max(bi - 1, 0), b = Math.Min(bi + 1, n - 1);
+        double tx = line[b].X - line[a].X, tz = line[b].Z - line[a].Z;
+        // Right of travel is (-tz, tx): positive when the point is to the right.
+        return (Math.Sqrt(best), bi, (x - line[bi].X) * -tz + (z - line[bi].Z) * tx);
+    }
+    // Stations: [name, the point of the line at its middle, the platform's side (-1 left, 1 right), the platform's
+    // first and last points].
+    var stations = new List<object[]>();
+    var platforms = platformWays.Where(wayNodes.ContainsKey).Select(id => wayNodes[id].Select(nid => Local(nodes[nid])).ToList()).ToList();
+    foreach (var st in stationNodes)
+    {
+        var q = Local((st.Lat, st.Lon));
+        var (d, i, _) = OnLine(q.X, q.Z);
+        if (d > 80.0 || stations.Any(o => (string)o[0] == st.Name)) continue;
+        // The platform: the mapped one nearest the line within 250 m of the station along it; its side and its
+        // extent along the line. Else 120 m on the left.
+        int plat = -1, i0 = i - 12, i1 = i + 12;
+        double bestD = 12.0;
+        foreach (var pf in platforms)
+        {
+            double cx = pf.Average(v => v.X), cz = pf.Average(v => v.Z);
+            var (pd, pi, ps) = OnLine(cx, cz);
+            if (Math.Abs(pi - i) * Step > 250.0 || pd > bestD) continue;
+            bestD = pd;
+            plat = ps > 0.0 ? 1 : -1;
+            var along = pf.Select(v => OnLine(v.X, v.Z).I).ToList();
+            i0 = along.Min();
+            i1 = along.Max();
+        }
+        if ((i1 - i0) * Step < 60.0)
+        {
+            int mid = (i0 + i1) / 2;
+            i0 = mid - 10;
+            i1 = mid + 10;
+        }
+        i0 = Math.Max(i0, 4);
+        i1 = Math.Min(i1, n - 5);
+        stations.Add([st.Name, (i0 + i1) / 2, plat, i0, i1]);
+    }
+    stations = stations.OrderBy(o => (int)o[1]).ToList();
+    Console.WriteLine("stations: " + string.Join(", ", stations.Select(o => o[0] + " (" + ((int)o[1] * Step / 1000.0).ToString("F1") + " km, "
+        + ((int)o[2] < 0 ? "left" : "right") + ", " + (((int)o[4] - (int)o[3]) * Step).ToString("F0") + " m)")));
+    // Roads on bridges that cross the line where it is in the open: [the point of the line, the road's bearing
+    // against the line's (degrees; 90 is square across)].
+    var over = new List<object[]>();
+    foreach (long id in bridgeRoads)
+    {
+        if (!wayNodes.TryGetValue(id, out long[]? ns)) continue;
+        for (int k = 0; k + 1 < ns.Length; k++)
+        {
+            var a = Local(nodes[ns[k]]);
+            var b = Local(nodes[ns[k + 1]]);
+            var (d0, i0, s0) = OnLine(a.X, a.Z);
+            var (d1, i1, s1) = OnLine(b.X, b.Z);
+            if (Math.Sign(s0) == Math.Sign(s1) || Math.Abs(i0 - i1) > 12 || d0 > 80.0 || d1 > 80.0) continue;
+            int i = (i0 + i1) / 2;
+            if (kind[i] != 0 || over.Any(o => Math.Abs((int)o[0] - i) < 8)) continue;
+            int la = Math.Max(i - 1, 0), lb = Math.Min(i + 1, n - 1);
+            double ang = Math.Atan2(b.Z - a.Z, b.X - a.X) - Math.Atan2(line[lb].Z - line[la].Z, line[lb].X - line[la].X);
+            double deg = Math.Abs(Math.IEEERemainder(ang, Math.PI)) * 180.0 / Math.PI;
+            over.Add([i, Math.Round(Math.Clamp(deg, 50.0, 130.0))]);
+        }
+    }
+    over = over.OrderBy(o => (int)o[0]).ToList();
+    Console.WriteLine("roads over the line: " + over.Count + " (" + string.Join(", ", over.Select(o => ((int)o[0] * Step / 1000.0).ToString("F1"))) + " km)");
+    var crossings = new List<int>();
+    foreach (var c in crossingNodes)
+    {
+        var q = Local(c);
+        var (d, i, _) = OnLine(q.X, q.Z);
+        if (d < 8.0 && kind[i] == 0) crossings.Add(i);
+    }
+    crossings.Sort();
+    Console.WriteLine("level crossings: " + crossings.Count);
+    double steep = 0.0, cut = 0.0, fill = 0.0;
+    int steepAt = 0, cutAt = 0, fillAt = 0;
+    for (int i = 0; i + 20 < n; i++)
+    {
+        double g = Math.Abs(level[i + 20] - level[i]) / (20 * Step);
+        if (g > steep)
+        {
+            steep = g;
+            steepAt = i;
+        }
+        if (kind[i] != 0) continue;
+        double dh = Land(line[i].X, line[i].Z) - level[i];
+        if (dh > cut)
+        {
+            cut = dh;
+            cutAt = i;
+        }
+        if (-dh > fill)
+        {
+            fill = -dh;
+            fillAt = i;
+        }
+    }
+    Console.WriteLine("the line's steepest 100 m: 1 in " + (1.0 / Math.Max(steep, 1e-6)).ToString("F0") + " at " + (steepAt * Step / 1000.0).ToString("F1")
+        + " km; deepest cutting " + cut.ToString("F0") + " m at " + (cutAt * Step / 1000.0).ToString("F1") + " km, highest bank " + fill.ToString("F0")
+        + " m at " + (fillAt * Step / 1000.0).ToString("F1") + " km");
+    railHead["spans"] = spans;
+    railHead["stations"] = stations;
+    railHead["over"] = over;
+    railHead["crossings"] = crossings;
+}
 if (dry) return 0;
 
 // --- The land ----------------------------------------------------------------------------------------------------------
@@ -459,12 +734,34 @@ for (int i = 0; i < n; i++)
                 }
     return (Math.Sqrt(best), bi);
 }
+// A railway's cutting or bank at a distance from the line: the land's own height, no steeper from the formation's
+// edge (9 m out) than a cutting's side or a bank's stands.
+const double SideReach = 27.0;
+double RailSide(double h, double d, double bed) => Math.Clamp(h, bed - (d - 9.0) * 0.6, bed + (d - 9.0) * 0.85);
+double[] sideAt = [12.0, 17.0, 22.0, 27.0];
 // The land's height: the elevation model's, and under and beside the road a bench cut a little below the road's
 // level, so the road's own strip (hillroad.gd) is all that shows there.
 const double BenchFull = 9.0, BenchEnd = 24.0, BenchDrop = 1.2;
 double Height(double x, double z)
 {
     double h = Land(x, z);
+    if (rail)
+    {
+        // A railway's formation is level across 9 m either side; beyond it a cutting's side or a bank's, no steeper
+        // than they stand. Over a tunnel the hill is left (and heaped a little where it is thin); under a bridge
+        // the ground is left.
+        var (dr, ir) = NearRoad(x, z, 2);
+        if (ir < 0) return h;
+        if (kind[ir] == 1) return dr < 18.0 ? Math.Max(h, level[ir] + 9.0 - Math.Max(0.0, dr - 8.0)) : h;
+        if (kind[ir] == 2) return dr < 7.0 ? Math.Min(h, level[ir] - 2.2) : h;
+        double bed = level[ir] - 0.7;
+        if (dr <= 9.0) return bed - 0.5;
+        // Within SideReach the cutting's side and the bank's are the line's own strip (the "sides" section, a
+        // point every 5 m: the land's 10 m grid is too coarse to stand that near a train), and the land lies
+        // under it.
+        double r = RailSide(h, dr, bed);
+        return dr < SideReach ? Math.Min(r - 1.2, bed - 0.5) : r;
+    }
     var (d, i) = NearRoad(x, z);
     if (i < 0 || d >= BenchEnd) return h;
     double t = Math.Clamp((BenchEnd - d) / (BenchEnd - BenchFull), 0.0, 1.0);
@@ -523,6 +820,23 @@ for (int i = 0; i < n; i++)
     edge[i * 2] = (float)Land(line[i].X - rx * 16.0, line[i].Z - rz * 16.0);
     edge[i * 2 + 1] = (float)Land(line[i].X + rx * 16.0, line[i].Z + rz * 16.0);
 }
+// A railway's sides: the cutting's or the bank's height 12, 17, 22 and 27 m out, left then right of the way the
+// points run (not a number in a tunnel or on a bridge).
+var sides = new float[rail ? n * 8 : 0];
+if (rail)
+    for (int i = 0; i < n; i++)
+    {
+        int a = Math.Max(i - 1, 0), b = Math.Min(i + 1, n - 1);
+        double tx = line[b].X - line[a].X, tz = line[b].Z - line[a].Z, tl = Math.Max(Math.Sqrt(tx * tx + tz * tz), 1e-6);
+        double rx = -tz / tl, rz = tx / tl;
+        for (int sd = 0; sd < 2; sd++)
+            for (int k = 0; k < 4; k++)
+            {
+                double o = sideAt[k] * (sd == 0 ? -1.0 : 1.0);
+                sides[i * 8 + sd * 4 + k] = kind[i] != 0 ? float.NaN
+                    : (float)RailSide(Land(line[i].X + rx * o, line[i].Z + rz * o), sideAt[k], level[i] - 0.7);
+            }
+    }
 // Colour.
 int colW = (int)(farW * Far / ColourCell), colH = (int)(farH * Far / ColourCell);
 var colour = new byte[colW * colH * 3];
@@ -631,6 +945,12 @@ bw.Flush();
 offsets["edge"] = payload.Position;
 foreach (float f in edge) bw.Write(f);
 bw.Flush();
+if (rail)
+{
+    offsets["sides"] = payload.Position;
+    foreach (float f in sides) bw.Write(f);
+    bw.Flush();
+}
 offsets["far"] = payload.Position;
 foreach (ushort h in farGrid) bw.Write(h);
 bw.Flush();
@@ -675,6 +995,7 @@ var header = new Dictionary<string, object>
     ["tiles"] = nearList.Count, ["tile_cells"] = TileCells, ["fine_cell"] = Fine,
     ["colour_w"] = colW, ["colour_h"] = colH, ["colour_cell"] = ColourCell,
     ["lakes"] = lakes.Count, ["height_unit"] = 0.1, ["offsets"] = offsets,
+    ["rail"] = railHead,
     ["sources"] = "OpenStreetMap contributors (ODbL 1.0); GEDTM30 v1.2 (CC-BY 4.0); ESA WorldCover 2021 (CC-BY 4.0)",
 };
 byte[] json = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(header));

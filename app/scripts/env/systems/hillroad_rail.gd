@@ -1,0 +1,895 @@
+extends RefCounted
+
+## A railway on the hill road's land (scripts/env/systems/hillroad.gd; a route whose file has a "rail" header,
+## tools/hill_route): the line is a double track on ballast, and with it its tunnels (a brick bore, a stone mouth
+## either end), its bridges (a viaduct's piers and arches where it is long and high, a walled deck where not), its
+## stations (a platform either side, a shelter, lamps, the name on boards), the roads that cross over it (a stone
+## arch and its ramps) and a dry-stone wall each side. The train stops at every station.
+##
+## The baked line is our track; `other` is the side the second track is on. Heights are from the rail's top (the
+## line's level): the ballast 0.2 under it, the formation 0.6 under it. From the formation's edge out to 27 m the
+## cutting's side or the bank's is this strip's too (the file's "sides": the land's 10 m grid is too coarse to stand
+## that near a train, and lies under it there; tools/hill_route Height()).
+##
+##   setup(road)              reads the header; the land's cells to leave out at the tunnels' mouths (holes)
+##   build()                  makes the meshes (after the land's)
+##   kind_at(i) -> int        0 open, 1 tunnel, 2 bridge
+##   want_speed(...)          the speed the stops allow; step(dt, ...) runs the stops; see hillroad.gd tick()
+
+const TRACK_SHADER := preload("res://shaders/env_hillroad_track.gdshader")
+const TUNNEL_SHADER := preload("res://shaders/env_hillroad_tunnel.gdshader")
+const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
+
+const GAUGE := 1.435
+## The second track's middle from ours.
+const APART := 3.4
+## Half the ballast's top, from a track's middle.
+const BALLAST := 2.3
+## A double-track bore: half its width, its springing and its crown over the rail.
+const BORE := 4.9
+const SPRING := 3.2
+const CROWN := 6.6
+const ARCH_STEPS := 10
+## A tunnel's bore and mouth begin this many points before the map's tunnel does.
+const MOUTH := 3
+const PLATFORM := 0.92
+## The stone material's height: a face's UV.y is its height over this.
+const STONE := 12.0
+## The train: its braking and its pull (m/s2), the seconds it stands at a station, at the line's end.
+const BRAKE := 0.55
+const ACCEL := 0.42
+const DWELL := 26.0
+const END_DWELL := 40.0
+const CHUNK := 80
+## Where the file's sides stand, metres out from the line (tools/hill_route sideAt), and the land's reach to them.
+const SIDE_AT: Array[float] = [12.0, 17.0, 22.0, 27.0]
+## What the track shader draws, by a vertex's colour (red x 10).
+const C_BALLAST := 0
+const C_RAIL := 1
+const C_RAIL_SIDE := 2
+const C_CESS := 3
+const C_PLATFORM := 4
+const C_BRICK := 5
+const C_LAMP := 6
+const C_METAL := 7
+const C_TARMAC := 8
+const C_EARTH := 9
+const C_PAINT := 10
+## A train on the other track: its carriages, a carriage's length, its speed (m/s), the seconds between two.
+const PASS_CARS := 4
+const PASS_CAR := 23.0
+const PASS_SPEED := 24.0
+const PASS_EVERY := Vector2(240.0, 520.0)
+
+var road: Node
+var other := -1.0
+var kind := PackedByteArray()
+var spans: Array = []
+var stations: Array = []
+var over: Array = []
+## The near land's cells left out at the tunnels' mouths: Vector2i on the fine grid, from the land's corner.
+var holes := {}
+## The sides' heights (8 a point: left then right, at SIDE_AT; not a number where there is none), and the daylight
+## that reaches each point (0 deep in a tunnel).
+var sides := PackedFloat32Array()
+var day := PackedFloat32Array()
+var triangles := 0
+var station_labels := 0
+
+var _mat_track: ShaderMaterial
+var _mat_tunnel: ShaderMaterial
+var _mat_stone: ShaderMaterial
+## The stops: the seconds left to stand, the station stood at (or -1), the last one left.
+var dwell := 0.0
+var at_station := -1
+var _left := -1
+var _tunnel_now := 0.0
+var _bridge_now := 0.0
+## What has just happened that a room may sound (hillroad.gd plays the sound bed of that id, where the room has
+## one): "train_horn" 350 m before a tunnel's mouth, "train_doors" 7 s before the train leaves a station.
+var events: Array[String] = []
+var _horn_for := -1
+var horns := 0
+var door_calls := 0
+var _doors_done := false
+## The train on the other track: its carriages, where its front is (metres along; it runs against the points when
+## `_pass_dir` is -1), the seconds to the next one, how near it is now (0..1, for its sound).
+var _pass_cars: Array[MeshInstance3D] = []
+var _pass_s := 0.0
+var _pass_dir := -1.0
+var _pass_on := false
+var _pass_in := 150.0
+var _pass_near := 0.0
+var passes := 0
+
+
+class Surf:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var c := PackedColorArray()
+	var idx := PackedInt32Array()
+
+	func quad(a: Vector3, b: Vector3, cc: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2,
+			code := 0.0, light := 1.0) -> void:
+		var k := v.size()
+		var nn := (b - a).cross(d - a)
+		nn = nn.normalized() if nn.length_squared() > 1e-12 else Vector3.UP
+		# A face is drawn from both sides; its normal is the one that looks up or, upright, as it was wound.
+		if nn.y < -0.01:
+			nn = -nn
+		v.append_array(PackedVector3Array([a, b, cc, d]))
+		n.append_array(PackedVector3Array([nn, nn, nn, nn]))
+		uv.append_array(PackedVector2Array([ua, ub, uc, ud]))
+		var col := Color(code / 10.0, light, 0.0, 1.0)
+		c.append_array(PackedColorArray([col, col, col, col]))
+		idx.append_array(PackedInt32Array([k, k + 1, k + 2, k, k + 2, k + 3]))
+
+	## A box from its middle, half sizes along three axes (the faces' UVs in metres).
+	func box(mid: Vector3, ax: Vector3, ay: Vector3, az: Vector3, code: float) -> void:
+		for s: float in [-1.0, 1.0]:
+			for f: Array in [[ax, ay, az], [ay, az, ax], [az, ax, ay]]:
+				var o: Vector3 = mid + (f[0] as Vector3) * s
+				var p: Vector3 = f[1]
+				var q: Vector3 = f[2]
+				quad(o - p - q, o + p - q, o + p + q, o - p + q, Vector2(0, 0), Vector2(p.length() * 2.0, 0),
+						Vector2(p.length() * 2.0, q.length() * 2.0), Vector2(0, q.length() * 2.0), code)
+
+	func commit(mesh: ArrayMesh, mat: Material) -> int:
+		if idx.is_empty():
+			return 0
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = v
+		arrays[Mesh.ARRAY_NORMAL] = n
+		arrays[Mesh.ARRAY_TEX_UV] = uv
+		arrays[Mesh.ARRAY_COLOR] = c
+		arrays[Mesh.ARRAY_INDEX] = idx
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+		return idx.size() / 3
+
+
+func setup(p_road: Node) -> void:
+	road = p_road
+	var head: Dictionary = road._head["rail"]
+	spans = head.get("spans", [])
+	stations = head.get("stations", [])
+	over = head.get("over", [])
+	var n: int = road._n
+	kind.resize(n)
+	kind.fill(0)
+	for sp: Array in spans:
+		for i in range(int(sp[1]), mini(int(sp[2]), n - 1) + 1):
+			kind[i] = int(sp[0])
+	day.resize(n)
+	day.fill(1.0)
+	for sp: Array in spans:
+		if int(sp[0]) != 1:
+			continue
+		var a := maxi(int(sp[1]) - MOUTH, 1)
+		var b := mini(int(sp[2]) + MOUTH, n - 2)
+		for i in range(a, b + 1):
+			day[i] = clampf(1.0 - mini(i - a, b - i) * float(road._step) / 45.0, 0.0, 1.0)
+	# The second track is on the side away from our platform.
+	if not stations.is_empty():
+		other = -signf(float(stations[0][2]))
+	# The land's cells at each mouth of each tunnel, where the hill's face would stand in the bore.
+	var x0 := float(road._head["x0"])
+	var z0 := float(road._head["z0"])
+	var fine := float(road._head["fine_cell"])
+	for sp: Array in spans:
+		if int(sp[0]) != 1:
+			continue
+		for e in 2:
+			var from := (int(sp[1]) - MOUTH) if e == 0 else (int(sp[2]) - 6)
+			for i in range(maxi(from, 0), mini(from + MOUTH + 7, n)):
+				var p := _pt(float(i), centre(), 0.0, 0.0, 0.0)
+				for a in range(floori((p.x - 16.0 - x0) / fine), floori((p.x + 16.0 - x0) / fine) + 1):
+					for b in range(floori((p.z - 16.0 - z0) / fine), floori((p.z + 16.0 - z0) / fine) + 1):
+						var mid := Vector2(x0 + (a + 0.5) * fine, z0 + (b + 0.5) * fine)
+						if mid.distance_to(Vector2(p.x, p.z)) < 11.5:
+							holes[Vector2i(a, b)] = true
+
+
+## Reads the file's sides (hillroad.gd _load()).
+func read_sides(raw: PackedByteArray, at: int) -> void:
+	sides = raw.slice(at, at + int(road._n) * 8 * 4).to_float32_array()
+
+
+## The height of the cutting's side or the bank's at the point `i`, `o` metres out on the side `sd` (-1 left, 1
+## right; 9.3 to 27 m), or the land's where there is no side there.
+func side_y(i: int, sd: float, o: float, x: float, z: float) -> float:
+	var at := i * 8 + (0 if sd < 0.0 else 4)
+	if sides.size() < at + 4 or is_nan(sides[at]) or o >= SIDE_AT[3]:
+		return float(road.ground(x, z))
+	var inner := float(road._py[i]) - 0.62
+	if o <= SIDE_AT[0]:
+		return lerpf(inner, sides[at], clampf((o - 9.3) / (SIDE_AT[0] - 9.3), 0.0, 1.0))
+	for k in 3:
+		if o <= SIDE_AT[k + 1]:
+			return lerpf(sides[at + k], sides[at + k + 1], (o - SIDE_AT[k]) / (SIDE_AT[k + 1] - SIDE_AT[k]))
+	return sides[at + 3]
+
+
+## The middle of the two tracks, from ours.
+func centre() -> float:
+	return other * APART * 0.5
+
+
+func kind_at(i: int) -> int:
+	return int(kind[clampi(i, 0, kind.size() - 1)])
+
+
+## A place by the line: at the point `f` (points, with a fraction), `off` metres to the right of the way the points
+## run, `y` over the rail; from (ox, oz).
+func _pt(f: float, off: float, y: float, ox: float, oz: float) -> Vector3:
+	var n: int = road._n
+	f = clampf(f, 0.0, n - 1.001)
+	var i := int(f)
+	var t := f - i
+	var hd := lerp_angle(road._heading[i], road._heading[i + 1], t)
+	return Vector3(lerpf(road._px[i], road._px[i + 1], t) + cos(hd) * off - ox,
+			lerpf(road._py[i], road._py[i + 1], t) + y, lerpf(road._pz[i], road._pz[i + 1], t) + sin(hd) * off - oz)
+
+
+## The land's height under a place by the line, against the rail there (negative: below it).
+func _ground_rel(f: float, off: float) -> float:
+	var p := _pt(f, off, 0.0, 0.0, 0.0)
+	return float(road.ground(p.x, p.z)) - p.y
+
+
+func build() -> void:
+	_mat_track = ShaderMaterial.new()
+	_mat_track.shader = TRACK_SHADER
+	_mat_track.set_shader_parameter("other_at", other * APART)
+	_mat_tunnel = ShaderMaterial.new()
+	_mat_tunnel.shader = TUNNEL_SHADER
+	_mat_stone = ShaderMaterial.new()
+	_mat_stone.shader = WALL_SHADER
+	_mat_stone.set_shader_parameter("height", STONE)
+	_mat_stone.set_shader_parameter("stone_dark", Vector3(0.20, 0.20, 0.19))
+	_mat_stone.set_shader_parameter("stone_light", Vector3(0.47, 0.45, 0.41))
+	for m: ShaderMaterial in [_mat_track, _mat_tunnel, _mat_stone]:
+		road._light_material(m)
+	var n: int = road._n
+	for c0 in range(0, n - 1, CHUNK):
+		_build_track(c0, mini(c0 + CHUNK, n - 1))
+	for sp: Array in spans:
+		if int(sp[0]) == 1:
+			_build_tunnel(int(sp[1]), int(sp[2]))
+		else:
+			_build_bridge(int(sp[1]), int(sp[2]))
+	for k in stations.size():
+		_build_station(k)
+	for o: Array in over:
+		_build_over(int(o[0]))
+	_build_passer()
+	road.triangles += triangles
+
+
+func _open(i: int) -> bool:
+	return kind_at(i) == 0
+
+
+## Whether a lineside wall stands at a point: in the open, away from the platforms, the mouths and the road bridges.
+func _walled(i: int) -> bool:
+	for d: int in [-MOUTH - 1, 0, MOUTH + 1]:
+		if not _open(i + d):
+			return false
+	for st: Array in stations:
+		if i >= int(st[3]) - 3 and i <= int(st[4]) + 3:
+			return false
+	for o: Array in over:
+		if absi(i - int(o[0])) <= 2:
+			return false
+	return true
+
+
+func _build_track(c0: int, c1: int) -> void:
+	var ox := float(road._px[c0])
+	var oz := float(road._pz[c0])
+	var step: float = road._step
+	var lo := minf(other * APART, 0.0)
+	var hi := maxf(other * APART, 0.0)
+	var c := centre()
+	var s := Surf.new()
+	var walls := Surf.new()
+	var land := Surf.new()
+	var prev: Array = []
+	var prev_rails: Array = []
+	var prev_side: Array = []
+	var have_sides: bool = sides.size() >= int(road._n) * 8
+	for i in range(c0, c1 + 1):
+		var open := _open(i)
+		var offs := [-9.3, -9.3, lo - BALLAST - 0.9, lo - BALLAST, hi + BALLAST, hi + BALLAST + 0.9, 9.3, 9.3]
+		var ys := [-0.62, -0.62, -0.6, -0.2, -0.2, -0.6, -0.62, -0.62]
+		if not open:
+			# In a bore or on a deck: the bed from wall to wall, no more.
+			offs = [c - BORE, c - BORE, c - BORE, lo - BALLAST, hi + BALLAST, c + BORE, c + BORE, c + BORE]
+			ys = [-0.45, -0.45, -0.45, -0.2, -0.2, -0.45, -0.45, -0.45]
+		var row: Array = []
+		for r in 8:
+			row.append(_pt(float(i), offs[r], ys[r], ox, oz))
+		# The cutting's side or the bank's, each side: from the formation's edge out to the land.
+		var side: Array = []
+		if have_sides and open and not is_nan(sides[i * 8]):
+			var rail_y := float(road._py[i])
+			for sd: float in [-1.0, 1.0]:
+				var col: Array = [_pt(float(i), sd * 9.3, -0.62, ox, oz)]
+				for k in 4:
+					col.append(_pt(float(i), sd * SIDE_AT[k], sides[i * 8 + (0 if sd < 0.0 else 4) + k] - rail_y, ox, oz))
+				side.append(col)
+		if not prev_side.is_empty() and not side.is_empty():
+			for e in 2:
+				var a: Array = prev_side[e]
+				var b: Array = side[e]
+				for k in 4:
+					_land_quad(land, a[k], b[k], b[k + 1], a[k + 1], ox, oz)
+		prev_side = side
+		var rails: Array = []
+		for tc: float in [0.0, other * APART]:
+			for sd: float in [-1.0, 1.0]:
+				var x := tc + sd * GAUGE * 0.5
+				rails.append([_pt(float(i), x - 0.05, -0.17, ox, oz), _pt(float(i), x - 0.035, 0.0, ox, oz),
+						_pt(float(i), x + 0.035, 0.0, ox, oz), _pt(float(i), x + 0.05, -0.17, ox, oz)])
+		if not prev.is_empty():
+			var v0 := (i - 1) * step
+			var v1 := i * step
+			var lit := (day[i - 1] + day[i]) * 0.5
+			var p_offs: Array = prev[1]
+			var p_row: Array = prev[0]
+			for r in 7:
+				var code := C_BALLAST if (r >= 2 and r <= 4) else C_CESS
+				if p_row[r].distance_squared_to(p_row[r + 1]) < 1e-6 and row[r].distance_squared_to(row[r + 1]) < 1e-6:
+					continue
+				s.quad(p_row[r], row[r], row[r + 1], p_row[r + 1], Vector2(p_offs[r], v0), Vector2(offs[r], v1),
+						Vector2(offs[r + 1], v1), Vector2(p_offs[r + 1], v0), code, lit)
+			for k in rails.size():
+				var a: Array = prev_rails[k]
+				var b: Array = rails[k]
+				for f in 3:
+					s.quad(a[f], b[f], b[f + 1], a[f + 1], Vector2(0, v0), Vector2(0, v1), Vector2(1, v1), Vector2(1, v0),
+							C_RAIL if f == 1 else C_RAIL_SIDE, lit)
+			# A dry-stone wall each side, at the formation's edge.
+			if _walled(i) and _walled(i - 1):
+				for sd: float in [-1.0, 1.0]:
+					var a0 := _pt(float(i - 1), sd * 8.7, -0.8, ox, oz)
+					var a1 := _pt(float(i), sd * 8.7, -0.8, ox, oz)
+					var b0 := _pt(float(i - 1), sd * 9.1, -0.8, ox, oz)
+					var b1 := _pt(float(i), sd * 9.1, -0.8, ox, oz)
+					var up := Vector3(0.0, 1.35, 0.0)
+					walls.quad(a0, a1, a1 + up, a0 + up, Vector2(v0, 0), Vector2(v1, 0), Vector2(v1, 1), Vector2(v0, 1))
+					walls.quad(a0 + up, a1 + up, b1 + up, b0 + up, Vector2(v0, 1), Vector2(v1, 1), Vector2(v1, 1), Vector2(v0, 1))
+					walls.quad(b0, b1, b1 + up, b0 + up, Vector2(v0, 0), Vector2(v1, 0), Vector2(v1, 1), Vector2(v0, 1))
+		prev = [row, offs]
+		prev_rails = rails
+	var mesh := ArrayMesh.new()
+	triangles += s.commit(mesh, _mat_track)
+	triangles += walls.commit(mesh, road._mat_wall)
+	triangles += land.commit(mesh, road._mat_land)
+	road._add(mesh, ox, oz, "Track_%d" % c0)
+
+
+## A piece of the land's own surface (its material: the land's colour by its place, seen from above).
+func _land_quad(s: Surf, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ox: float, oz: float) -> void:
+	# The land's material shows a face wound clockwise from above.
+	if (b - a).cross(c - a).y > 0.0:
+		var t := b
+		b = d
+		d = t
+	s.quad(a, b, c, d, road._uv(a.x + ox, a.z + oz), road._uv(b.x + ox, b.z + oz), road._uv(c.x + ox, c.z + oz),
+			road._uv(d.x + ox, d.z + oz))
+
+
+## An arch's outline about the tracks' middle: up the left wall, over, down the right. [x from the middle, y].
+func _arch(half: float, spring: float, crown: float, foot: float) -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2(-half, foot), Vector2(-half, spring)])
+	for k in range(1, ARCH_STEPS):
+		var a := PI - k * PI / ARCH_STEPS
+		out.append(Vector2(half * cos(a), spring + (crown - spring) * sin(a)))
+	out.append(Vector2(half, spring))
+	out.append(Vector2(half, foot))
+	return out
+
+
+## A wall across the line with an arch through it: the arch `arch` in a face `out_half` wide either side of the
+## middle, from `bot` to `top`.
+func _arch_face(s: Surf, f: float, arch: PackedVector2Array, out_half: float, top: float, bot: float, ox: float, oz: float) -> void:
+	var c := centre()
+	var outer := PackedVector2Array()
+	var spring := arch[1].y
+	for k in arch.size():
+		var p := arch[k]
+		if k == 0:
+			outer.append(Vector2(-out_half, bot))
+		elif k == arch.size() - 1:
+			outer.append(Vector2(out_half, bot))
+		elif k == 1:
+			outer.append(Vector2(-out_half, spring))
+		elif k == arch.size() - 2:
+			outer.append(Vector2(out_half, spring))
+		else:
+			# Out from the arch's springing line through the point, to the face's edge.
+			var d := (p - Vector2(0.0, spring)).normalized()
+			var t := minf(out_half / maxf(absf(d.x), 1e-4), (top - spring) / maxf(d.y, 1e-4))
+			outer.append(Vector2(0.0, spring) + d * t)
+	for k in arch.size() - 1:
+		var a := arch[k]
+		var b := arch[k + 1]
+		var oa := outer[k]
+		var ob := outer[k + 1]
+		s.quad(_pt(f, c + a.x, a.y, ox, oz), _pt(f, c + b.x, b.y, ox, oz), _pt(f, c + ob.x, ob.y, ox, oz),
+				_pt(f, c + oa.x, oa.y, ox, oz), Vector2(a.x, (a.y - bot) / STONE), Vector2(b.x, (b.y - bot) / STONE),
+				Vector2(ob.x, (ob.y - bot) / STONE), Vector2(oa.x, (oa.y - bot) / STONE))
+	# The corners over the arch's haunches, up to the top.
+	for sd: float in [-1.0, 1.0]:
+		s.quad(_pt(f, c + sd * out_half, spring, ox, oz), _pt(f, c + sd * out_half, top, ox, oz),
+				_pt(f, c, top, ox, oz), _pt(f, c, top, ox, oz), Vector2(sd * out_half, (spring - bot) / STONE),
+				Vector2(sd * out_half, (top - bot) / STONE), Vector2(0, (top - bot) / STONE), Vector2(0, (top - bot) / STONE))
+
+
+## An arch swept along the line from the point a to b (its inside): `light` gives the daylight at a point.
+func _barrel(s: Surf, a: float, b: float, arch: PackedVector2Array, ox: float, oz: float, light: Callable) -> void:
+	var c := centre()
+	var step: float = road._step
+	var around := PackedFloat32Array([0.0])
+	for k in range(1, arch.size()):
+		around.append(around[k - 1] + arch[k].distance_to(arch[k - 1]))
+	var f := a
+	while f < b - 1e-4:
+		var g := minf(f + 1.0, b)
+		var l0: float = light.call(f)
+		var l1: float = light.call(g)
+		for k in arch.size() - 1:
+			var p := arch[k]
+			var q := arch[k + 1]
+			s.quad(_pt(f, c + p.x, p.y, ox, oz), _pt(g, c + p.x, p.y, ox, oz), _pt(g, c + q.x, q.y, ox, oz),
+					_pt(f, c + q.x, q.y, ox, oz), Vector2(around[k], f * step), Vector2(around[k], g * step),
+					Vector2(around[k + 1], g * step), Vector2(around[k + 1], f * step), 0.0, (l0 + l1) * 0.5)
+		f = g
+
+
+func _build_tunnel(i0: int, i1: int) -> void:
+	var n: int = road._n
+	var a := maxi(i0 - MOUTH, 1)
+	var b := mini(i1 + MOUTH, n - 2)
+	var arch := _arch(BORE, SPRING, CROWN, -0.6)
+	var c := centre()
+	var step: float = road._step
+	var light := func(f: float) -> float:
+		return day[clampi(int(roundf(f)), 0, day.size() - 1)]
+	for c0 in range(a, b, CHUNK):
+		var c1 := mini(c0 + CHUNK, b)
+		var ox := float(road._px[c0])
+		var oz := float(road._pz[c0])
+		var bore := Surf.new()
+		_barrel(bore, float(c0), float(c1), arch, ox, oz, light)
+		var mesh := ArrayMesh.new()
+		triangles += bore.commit(mesh, _mat_tunnel)
+		var stone := Surf.new()
+		var earth := Surf.new()
+		for e in 2:
+			var at := a if e == 0 else b
+			if at < c0 or at > c1 or (e == 1 and at == c0 and c0 != a):
+				continue
+			_arch_face(stone, float(at), arch, 14.0, 11.5, -1.6, ox, oz)
+			# The hill's face over the mouth, back to the land.
+			var back := float(at + 8) if e == 0 else float(at - 8)
+			earth.quad(_pt(float(at), c - 14.0, 11.5, ox, oz), _pt(float(at), c + 14.0, 11.5, ox, oz),
+					_pt(back, c + 14.0, 9.4, ox, oz), _pt(back, c - 14.0, 9.4, ox, oz), Vector2(-14, 0), Vector2(14, 0),
+					Vector2(14, 40), Vector2(-14, 40), C_EARTH)
+		triangles += stone.commit(mesh, _mat_stone)
+		triangles += earth.commit(mesh, _mat_track)
+		road._add(mesh, ox, oz, "Tunnel_%d" % c0)
+
+
+func _build_bridge(i0: int, i1: int) -> void:
+	var n: int = road._n
+	var step: float = road._step
+	var c := centre()
+	var a := maxi(i0 - 1, 1)
+	var b := mini(i1 + 1, n - 2)
+	var ox := float(road._px[a])
+	var oz := float(road._pz[a])
+	var s := Surf.new()
+	# The parapets: the face to the track, the cap, the face outward down to the deck's foot.
+	for i in range(a, b):
+		var v0 := i * step
+		var v1 := (i + 1) * step
+		for sd: float in [-1.0, 1.0]:
+			var x_in := c + sd * BORE
+			var x_out := c + sd * (BORE + 0.45)
+			var f0 := float(i)
+			var f1 := float(i + 1)
+			s.quad(_pt(f0, x_in, -0.45, ox, oz), _pt(f1, x_in, -0.45, ox, oz), _pt(f1, x_in, 1.1, ox, oz), _pt(f0, x_in, 1.1, ox, oz),
+					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, 1.55 / STONE), Vector2(v0, 1.55 / STONE))
+			s.quad(_pt(f0, x_in, 1.1, ox, oz), _pt(f1, x_in, 1.1, ox, oz), _pt(f1, x_out, 1.1, ox, oz), _pt(f0, x_out, 1.1, ox, oz),
+					Vector2(v0, 1.0), Vector2(v1, 1.0), Vector2(v1, 1.0), Vector2(v0, 1.0))
+			s.quad(_pt(f0, x_out, -1.7, ox, oz), _pt(f1, x_out, -1.7, ox, oz), _pt(f1, x_out, 1.1, ox, oz), _pt(f0, x_out, 1.1, ox, oz),
+					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, 2.8 / STONE), Vector2(v0, 2.8 / STONE))
+	var length := (i1 - i0) * step
+	var deep := 0.0
+	for i in range(i0, i1 + 1):
+		deep = maxf(deep, -_ground_rel(float(i), c))
+	var face := BORE + 0.45
+	if length >= 40.0 and deep >= 6.0:
+		# A viaduct: piers and round arches of about 14 m.
+		var count := maxi(int(roundf(length / 14.0)), 1)
+		var span := float(i1 - i0) / count
+		var pier := 1.1 / step
+		var radius := (span - 2.0 * pier) * 0.5 * step
+		var spring := -1.7 - 0.5 - radius
+		for j in count:
+			var f0 := i0 + j * span
+			var f1 := f0 + span
+			var mid := (f0 + f1) * 0.5
+			var g0 := minf(_ground_rel(f0, c), spring) - 1.5
+			var g1 := minf(_ground_rel(f1, c), spring) - 1.5
+			for sd: float in [-1.0, 1.0]:
+				var x := c + sd * face
+				# The piers' halves either end of this arch, from the deck to the ground.
+				s.quad(_pt(f0, x, g0, ox, oz), _pt(f0 + pier, x, g0, ox, oz), _pt(f0 + pier, x, -1.7, ox, oz), _pt(f0, x, -1.7, ox, oz),
+						Vector2(f0 * step, g0 / STONE), Vector2((f0 + pier) * step, g0 / STONE), Vector2((f0 + pier) * step, 0.0), Vector2(f0 * step, 0.0))
+				s.quad(_pt(f1 - pier, x, g1, ox, oz), _pt(f1, x, g1, ox, oz), _pt(f1, x, -1.7, ox, oz), _pt(f1 - pier, x, -1.7, ox, oz),
+						Vector2((f1 - pier) * step, g1 / STONE), Vector2(f1 * step, g1 / STONE), Vector2(f1 * step, 0.0), Vector2((f1 - pier) * step, 0.0))
+				# The spandrel over the arch.
+				for m in ARCH_STEPS:
+					var u0 := -1.0 + 2.0 * m / ARCH_STEPS
+					var u1 := -1.0 + 2.0 * (m + 1) / ARCH_STEPS
+					var y0 := spring + radius * sqrt(maxf(1.0 - u0 * u0, 0.0))
+					var y1 := spring + radius * sqrt(maxf(1.0 - u1 * u1, 0.0))
+					var fa := mid + u0 * radius / step
+					var fb := mid + u1 * radius / step
+					s.quad(_pt(fa, x, y0, ox, oz), _pt(fb, x, y1, ox, oz), _pt(fb, x, -1.7, ox, oz), _pt(fa, x, -1.7, ox, oz),
+							Vector2(fa * step, y0 / STONE), Vector2(fb * step, y1 / STONE), Vector2(fb * step, 0.0), Vector2(fa * step, 0.0))
+			# Under the arch, and the piers' faces along the line.
+			for m in ARCH_STEPS:
+				var u0 := -1.0 + 2.0 * m / ARCH_STEPS
+				var u1 := -1.0 + 2.0 * (m + 1) / ARCH_STEPS
+				var y0 := spring + radius * sqrt(maxf(1.0 - u0 * u0, 0.0))
+				var y1 := spring + radius * sqrt(maxf(1.0 - u1 * u1, 0.0))
+				var fa := mid + u0 * radius / step
+				var fb := mid + u1 * radius / step
+				s.quad(_pt(fa, c - face, y0, ox, oz), _pt(fb, c - face, y1, ox, oz), _pt(fb, c + face, y1, ox, oz), _pt(fa, c + face, y0, ox, oz),
+						Vector2(0.0, fa * step / STONE), Vector2(0.0, fb * step / STONE), Vector2(face * 2.0, fb * step / STONE),
+						Vector2(face * 2.0, fa * step / STONE))
+			for e: Array in [[f0 + pier, g0], [f1 - pier, g1]]:
+				var fp: float = e[0]
+				var gp: float = e[1]
+				s.quad(_pt(fp, c - face, gp, ox, oz), _pt(fp, c + face, gp, ox, oz), _pt(fp, c + face, spring, ox, oz), _pt(fp, c - face, spring, ox, oz),
+						Vector2(0.0, gp / STONE), Vector2(face * 2.0, gp / STONE), Vector2(face * 2.0, spring / STONE), Vector2(0.0, spring / STONE))
+	else:
+		# A short bridge: a wall down to the ground either side.
+		for i in range(i0, i1):
+			for sd: float in [-1.0, 1.0]:
+				var x := c + sd * face
+				var g0 := minf(_ground_rel(float(i), x), -1.7) - 1.0
+				var g1 := minf(_ground_rel(float(i + 1), x), -1.7) - 1.0
+				s.quad(_pt(float(i), x, g0, ox, oz), _pt(float(i + 1), x, g1, ox, oz), _pt(float(i + 1), x, -1.7, ox, oz),
+						_pt(float(i), x, -1.7, ox, oz), Vector2(i * step, g0 / STONE), Vector2((i + 1) * step, g1 / STONE),
+						Vector2((i + 1) * step, 0.0), Vector2(i * step, 0.0))
+	var mesh := ArrayMesh.new()
+	triangles += s.commit(mesh, _mat_stone)
+	road._add(mesh, ox, oz, "Bridge_%d" % i0)
+
+
+## A station: a platform outside each track, a stone shelter on each, lamps along the back, the name on boards.
+func _build_station(k: int) -> void:
+	var st: Array = stations[k]
+	var i0 := int(st[3])
+	var i1 := int(st[4])
+	var mid := int(st[1])
+	var step: float = road._step
+	var ox := float(road._px[i0])
+	var oz := float(road._pz[i0])
+	var s := Surf.new()
+	var group := Node3D.new()
+	group.name = "Station_%d" % k
+	road._world.add_child(group)
+	group.position = Vector3(ox - road._rebase_x, 0.0, oz - road._rebase_z)
+	road._chunks.append([group, ox, oz])
+	# [the edge by the track, the back], from our track's middle.
+	var plats := [[-other * 1.45, -other * 5.2], [other * (APART + 1.45), other * (APART + 1.45 + 5.4)]]
+	for pl: Array in plats:
+		var edge: float = pl[0]
+		var back: float = pl[1]
+		var out := signf(back - edge)
+		for i in range(i0 - 1, i1 + 1):
+			var f0 := float(i)
+			var f1 := float(i + 1)
+			# A ramp down at each end.
+			var h0 := PLATFORM if (i >= i0 and i <= i1) else -0.5
+			var h1 := PLATFORM if (i + 1 >= i0 and i + 1 <= i1) else -0.5
+			var v0 := i * step
+			var v1 := (i + 1) * step
+			var depth := absf(back - edge)
+			s.quad(_pt(f0, edge, h0, ox, oz), _pt(f1, edge, h1, ox, oz), _pt(f1, back, h1, ox, oz), _pt(f0, back, h0, ox, oz),
+					Vector2(0.0, v0), Vector2(0.0, v1), Vector2(depth, v1), Vector2(depth, v0), C_PLATFORM)
+			s.quad(_pt(f0, edge, -0.62, ox, oz), _pt(f1, edge, -0.62, ox, oz), _pt(f1, edge, h1, ox, oz), _pt(f0, edge, h0, ox, oz),
+					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, h1 + 0.62), Vector2(v0, h0 + 0.62), C_BRICK)
+			s.quad(_pt(f0, back, -3.0, ox, oz), _pt(f1, back, -3.0, ox, oz), _pt(f1, back, h1, ox, oz), _pt(f0, back, h0, ox, oz),
+					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, h1 + 3.0), Vector2(v0, h0 + 3.0), C_BRICK)
+		# Lamps along the back, every 20 m: a post, an arm towards the track, the lamp.
+		for i in range(i0 + 2, i1 - 1, 4):
+			var foot := _pt(float(i), back - out * 0.45, PLATFORM, ox, oz)
+			var along := (_pt(float(i) + 0.2, back, PLATFORM, ox, oz) - _pt(float(i), back, PLATFORM, ox, oz)).normalized()
+			var across := (_pt(float(i), edge, PLATFORM, ox, oz) - _pt(float(i), back, PLATFORM, ox, oz)).normalized()
+			s.box(foot + Vector3(0, 2.1, 0), along * 0.05, Vector3(0, 2.1, 0), across * 0.05, C_METAL)
+			s.box(foot + Vector3(0, 4.15, 0) + across * 0.45, along * 0.04, Vector3(0, 0.03, 0), across * 0.45, C_METAL)
+			s.box(foot + Vector3(0, 4.07, 0) + across * 0.8, along * 0.2, Vector3(0, 0.05, 0), across * 0.11, C_LAMP)
+		# A stone shelter at the middle, its long side to the track.
+		var at := _pt(float(mid), back - out * 2.2, 0.0, 0.0, 0.0)
+		road._add_house([at.x, at.z, 5.0, 1.7, road._heading[mid], at.y + PLATFORM])
+		# The name: a board near each end and one by the shelter, facing the track.
+		for f: float in [float(i0) + 2.5, float(mid) - 3.5, float(i1) - 2.5]:
+			_name_board(group, str(st[0]), f, back - out * 0.3, -out, ox, oz)
+	var mesh := ArrayMesh.new()
+	triangles += s.commit(mesh, _mat_track)
+	road._add(mesh, ox, oz, "Platforms_%d" % k)
+
+
+func _name_board(group: Node3D, text: String, f: float, off: float, face: float, ox: float, oz: float) -> void:
+	var p := _pt(f, off, PLATFORM + 2.0, ox, oz)
+	var q := _pt(f + 0.2, off, PLATFORM + 2.0, ox, oz)
+	var along := (q - p).normalized()
+	# The board looks across the line: towards `face` (-1 left, 1 right of the way the points run).
+	var look := Vector3(-along.z, 0.0, along.x) * face
+	var width := maxf(2.2, text.length() * 0.2 + 0.6)
+	var board := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(width, 0.52, 0.05)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.04, 0.07, 0.13)
+	bm.material = mat
+	board.mesh = bm
+	board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	board.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	group.add_child(board)
+	board.transform = Transform3D(Basis.looking_at(-look, Vector3.UP), p)
+	for sd: float in [-1.0, 1.0]:
+		var post := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(0.07, 2.3, 0.07)
+		pm.material = mat
+		post.mesh = pm
+		post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		post.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		board.add_child(post)
+		post.position = Vector3(sd * (width * 0.5 - 0.15), -1.15, 0.0)
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 96
+	label.pixel_size = 0.0033
+	label.modulate = Color(0.95, 0.95, 0.92)
+	label.outline_size = 0
+	label.shaded = false
+	label.double_sided = false
+	label.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	label.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	board.add_child(label)
+	label.position = Vector3(0.0, 0.0, 0.03)
+	station_labels += 1
+
+
+## A road over the line: a stone arch 7 m through, its deck, and a walled ramp down to the land either side.
+func _build_over(i: int) -> void:
+	if not _open(i) or not _open(i - 2) or not _open(i + 2):
+		return
+	var c := centre()
+	var ox := float(road._px[i])
+	var oz := float(road._pz[i])
+	var arch := _arch(5.3, 3.0, 5.6, -0.7)
+	var half := 15.0
+	var top := 7.7
+	var deck := 6.6
+	var f0 := float(i) - 0.7
+	var f1 := float(i) + 0.7
+	var stone := Surf.new()
+	var inside := Surf.new()
+	var deckt := Surf.new()
+	_arch_face(stone, f0, arch, half, top, -1.6, ox, oz)
+	_arch_face(stone, f1, arch, half, top, -1.6, ox, oz)
+	_barrel(inside, f0, f1, arch, ox, oz, func(_f: float) -> float: return 0.55)
+	deckt.quad(_pt(f0, c - half, deck, ox, oz), _pt(f1, c - half, deck, ox, oz), _pt(f1, c + half, deck, ox, oz),
+			_pt(f0, c + half, deck, ox, oz), Vector2(0, 0), Vector2(7, 0), Vector2(7, 30), Vector2(0, 30), C_TARMAC)
+	# The ramps: from the bridge's end down (or up) to the land 45 m out.
+	for sd: float in [-1.0, 1.0]:
+		var x0 := c + sd * half
+		var x1 := c + sd * (half + 45.0)
+		var g := maxf(_ground_rel(float(i), x1), -8.0)
+		for f: float in [f0, f1]:
+			stone.quad(_pt(f, x0, -1.6, ox, oz), _pt(f, x0, top, ox, oz), _pt(f, x1, g + 1.1, ox, oz), _pt(f, x1, minf(g, -1.6) - 1.0, ox, oz),
+					Vector2(0.0, 0.0), Vector2(0.0, (top + 1.6) / STONE), Vector2(45.0, (g + 2.7) / STONE), Vector2(45.0, 0.0))
+		deckt.quad(_pt(f0, x0, deck, ox, oz), _pt(f1, x0, deck, ox, oz), _pt(f1, x1, g + 0.05, ox, oz), _pt(f0, x1, g + 0.05, ox, oz),
+				Vector2(0, 0), Vector2(7, 0), Vector2(7, 45), Vector2(0, 45), C_TARMAC)
+	var mesh := ArrayMesh.new()
+	triangles += stone.commit(mesh, _mat_stone)
+	triangles += inside.commit(mesh, _mat_tunnel)
+	triangles += deckt.commit(mesh, _mat_track)
+	road._add(mesh, ox, oz, "Over_%d" % i)
+
+
+# --- The train that passes ---------------------------------------------------------------------------------------------
+
+## A plain carriage, its middle at the origin, its length along -z: a painted body, a dark window band that is lit
+## at night, a dark roof and underframe.
+func _build_passer() -> void:
+	var s := Surf.new()
+	var half := PASS_CAR * 0.5 - 0.4
+	var x := Vector3(1.37, 0, 0)
+	var z := Vector3(0, 0, half)
+	s.box(Vector3(0, 0.75, 0), Vector3(1.2, 0, 0), Vector3(0, 0.35, 0), z, C_METAL)
+	s.box(Vector3(0, 1.55, 0), x, Vector3(0, 0.45, 0), z, C_PAINT)
+	s.box(Vector3(0, 2.45, 0), x, Vector3(0, 0.45, 0), z * 0.97, C_LAMP)
+	s.box(Vector3(0, 3.2, 0), x, Vector3(0, 0.3, 0), z, C_PAINT)
+	s.box(Vector3(0, 3.62, 0), Vector3(1.2, 0, 0), Vector3(0, 0.12, 0), z, C_METAL)
+	# The pillars between the windows, a bay every 1.9 m.
+	var k := -half + 0.6
+	while k < half:
+		s.box(Vector3(0, 2.45, k), Vector3(1.375, 0, 0), Vector3(0, 0.46, 0), Vector3(0, 0, 0.16), C_PAINT)
+		k += 1.9
+	var mesh := ArrayMesh.new()
+	triangles += s.commit(mesh, _mat_track) * PASS_CARS
+	for i in PASS_CARS:
+		var mi := MeshInstance3D.new()
+		mi.name = "Passing_%d" % i
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		mi.visible = false
+		road._world.add_child(mi)
+		_pass_cars.append(mi)
+
+
+## Runs the train on the other track: now and then one comes the other way and goes by. `s`, `dir`: where our train
+## is and which way it goes; `moving`: whether time runs.
+func step_passer(dt: float, s: float, dir: float, moving: bool) -> void:
+	if _pass_cars.is_empty():
+		return
+	var step: float = road._step
+	if not _pass_on:
+		_pass_near = move_toward(_pass_near, 0.0, dt)
+		if moving:
+			_pass_in -= dt
+		if _pass_in > 0.0:
+			return
+		# It starts 900 m ahead in the open and comes towards us.
+		_pass_dir = -dir
+		_pass_s = s + dir * 900.0
+		_pass_in = lerpf(PASS_EVERY.x, PASS_EVERY.y, randf())
+		if _pass_s < 200.0 or _pass_s > road._length - 200.0:
+			return
+		_pass_on = true
+		passes += 1
+	elif moving:
+		_pass_s += _pass_dir * PASS_SPEED * dt
+	# Gone when its last carriage is 500 m behind us, or off the line.
+	var behind := (s - _pass_s) * dir
+	if behind > 500.0 + PASS_CARS * PASS_CAR or _pass_s < 30.0 or _pass_s > road._length - 30.0:
+		_pass_on = false
+		for mi: MeshInstance3D in _pass_cars:
+			mi.visible = false
+		return
+	var nearest := 1e9
+	for i in PASS_CARS:
+		var at := _pass_s - _pass_dir * (i + 0.5) * PASS_CAR
+		var f := at / step
+		var p := _pt(f, other * APART, 0.0, road._rebase_x, road._rebase_z)
+		var q := _pt(f + _pass_dir * 0.4, other * APART, 0.0, road._rebase_x, road._rebase_z)
+		var mi := _pass_cars[i]
+		# Not in a tunnel (its paint would be sunlit there).
+		mi.visible = day[clampi(int(f), 0, day.size() - 1)] > 0.3
+		mi.transform = Transform3D(Basis.looking_at(q - p, Vector3.UP), p)
+		nearest = minf(nearest, absf(at - s))
+	_pass_near = clampf(1.0 - (nearest - PASS_CAR * 0.5) / 60.0, 0.0, 1.0)
+
+
+func passing_level() -> float:
+	return _pass_near
+
+
+# --- The stops --------------------------------------------------------------------------------------------------------
+
+## The station to stop at next going `dir` from `s` (metres along): its index, or -1.
+func next_station(s: float, dir: float) -> int:
+	var step: float = road._step
+	var best := -1
+	var best_d := 1e18
+	for k in stations.size():
+		if k == _left:
+			continue
+		var d := (int(stations[k][1]) * step - s) * dir
+		if d > -3.0 and d < best_d:
+			best_d = d
+			best = k
+	return best
+
+
+## The first and last stations' places (metres along): the train runs between them.
+func ends() -> Vector2:
+	var step: float = road._step
+	if stations.is_empty():
+		return Vector2(40.0, road._length - 40.0)
+	return Vector2(int(stations[0][1]) * step, int(stations[stations.size() - 1][1]) * step)
+
+
+## The speed the next stop allows at `s` going `dir` (and no more than `want`): braking in time to stand at it.
+func want_speed(want: float, s: float, dir: float) -> float:
+	if dwell > 0.0:
+		return 0.0
+	var k := next_station(s, dir)
+	if k < 0:
+		return want
+	var d := maxf((int(stations[k][1]) * road._step - s) * dir, 0.0)
+	return minf(want, sqrt(2.0 * BRAKE * 0.85 * d) + (0.25 if d > 0.4 else 0.0))
+
+
+## Runs the stops (the film playing, or the pre-show). Returns 1 when the train, having stood at an end of the
+## line, turns back.
+func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
+	var i := clampi(int(s / road._step), 0, kind.size() - 1)
+	_tunnel_now = move_toward(_tunnel_now, 1.0 if kind[i] == 1 else 0.0, dt / 0.6)
+	_bridge_now = move_toward(_bridge_now, 1.0 if kind[i] == 2 else 0.0, dt / 0.5)
+	# The horn before a tunnel: once for each, as its mouth comes within 350 m.
+	for k in spans.size():
+		if int(spans[k][0]) != 1 or k == _horn_for:
+			continue
+		var mouth := (int(spans[k][1]) if dir > 0.0 else int(spans[k][2])) * float(road._step)
+		var ahead := (mouth - s) * dir
+		if ahead > 250.0 and ahead < 350.0 and speed > 8.0:
+			_horn_for = k
+			horns += 1
+			events.append("train_horn")
+	if dwell > 0.0:
+		if running:
+			dwell -= dt
+		if dwell < 7.0 and not _doors_done:
+			_doors_done = true
+			door_calls += 1
+			events.append("train_doors")
+		if dwell <= 0.0:
+			dwell = 0.0
+			_left = at_station
+			var was := at_station
+			at_station = -1
+			if was == 0 or was == stations.size() - 1:
+				var e := ends()
+				if (was == 0 and dir < 0.0) or (was == stations.size() - 1 and dir > 0.0) or is_equal_approx(e.x, e.y):
+					return 1
+		return 0
+	var k := next_station(s, dir)
+	if k >= 0 and speed < 0.35 and absf(int(stations[k][1]) * road._step - s) < 2.5:
+		at_station = k
+		dwell = END_DWELL if (k == 0 or k == stations.size() - 1) else DWELL
+		_doors_done = false
+	return 0
+
+
+## The events since the last call (and none are kept).
+func take_events() -> Array[String]:
+	var out := events
+	events = []
+	return out
+
+
+## Starts standing at the station nearest `s` (the journey's beginning, a jump along the line).
+func stand_at(s: float, seconds: float) -> void:
+	_left = -1
+	at_station = -1
+	dwell = 0.0
+	for k in stations.size():
+		if absf(int(stations[k][1]) * road._step - s) < 3.0:
+			at_station = k
+			dwell = seconds
+			_doors_done = seconds < 7.0
+
+
+func tunnel_level() -> float:
+	return _tunnel_now
+
+
+func bridge_level() -> float:
+	return _bridge_now

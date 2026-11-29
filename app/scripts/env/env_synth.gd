@@ -26,11 +26,17 @@ const NAMES: Array[String] = ["chime", "gong", "rumble", "tick", "noise", "whale
 		"cavern_hum", "cloud_wind", "temple_bell", "aerostat_hum", "giant_clock",
 		"foghorn", "ocean_surf", "bamboo_clack", "rain_tin", "grand_clock",
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "bridge_whoosh", "thunder_roll",
-		"rain_panel", "rain_hard", "rain_soft"]
-## The beds that are recordings, not synthesised: loops cut from CC0 field recordings (environments/CREDITS.md;
-## tools/rain_samples/make.py makes them). 16-bit mono PCM, read as they are.
+		"rain_panel", "rain_hard", "rain_soft",
+		"train_running", "train_tunnel", "train_idle", "train_horn", "train_doors"]
+## The sounds that are recordings, not synthesised: cut from CC0 field recordings (environments/CREDITS.md;
+## tools/rain_samples/make.py and tools/train_samples/make.py make them). 16-bit mono PCM, read as they are.
 const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
-		"rain_hard": "res://environments/sounds/rain_hard.wav", "rain_soft": "res://environments/sounds/rain_soft.wav"}
+		"rain_hard": "res://environments/sounds/rain_hard.wav", "rain_soft": "res://environments/sounds/rain_soft.wav",
+		"train_running": "res://environments/sounds/train_running.wav",
+		"train_tunnel": "res://environments/sounds/train_tunnel.wav",
+		"train_idle": "res://environments/sounds/train_idle.wav",
+		"train_horn": "res://environments/sounds/train_horn.wav",
+		"train_doors": "res://environments/sounds/train_doors.wav"}
 ## Seconds each lasts (a loop: its loop's length).
 const LENGTHS := {"chime": 2.5, "gong": 4.0, "rumble": 3.0, "tick": 0.08, "noise": 4.0, "whale": 5.0, "creak": 1.2,
 		"projector": 4.0, "wall_rumble": 8.0, "cicadas": 6.0, "moped": 8.0, "train": 40.0, "huskies": 7.0,
@@ -47,7 +53,8 @@ const LENGTHS := {"chime": 2.5, "gong": 4.0, "rumble": 3.0, "tick": 0.08, "noise
 		"cavern_hum": 8.0, "cloud_wind": 12.0, "temple_bell": 5.5, "aerostat_hum": 8.0, "giant_clock": 4.0,
 		"foghorn": 6.0, "ocean_surf": 12.0, "bamboo_clack": 3.2, "rain_tin": 6.0, "grand_clock": 4.0,
 		"gt_w12": 8.0, "rain_roof": 6.0, "rain_windscreen": 6.0, "wiper_swish": 6.0,
-		"bridge_whoosh": 1.4, "thunder_roll": 6.5, "rain_panel": 44.0, "rain_hard": 44.0, "rain_soft": 40.0}
+		"bridge_whoosh": 1.4, "thunder_roll": 6.5, "rain_panel": 44.0, "rain_hard": 44.0, "rain_soft": 40.0,
+		"train_running": 40.0, "train_tunnel": 40.0, "train_idle": 40.0, "train_horn": 4.6, "train_doors": 6.8}
 ## The sounds that loop (beds); the rest play once.
 const LOOPS: Array[String] = ["noise", "projector", "wall_rumble", "cicadas", "radiator", "rain_glass", "rain_leaves",
 		"gas_hiss", "crickets", "fire", "drips", "wind", "hum", "deep_hum", "fountain", "clock", "tube_whine", "bubbles",
@@ -56,7 +63,8 @@ const LOOPS: Array[String] = ["noise", "projector", "wall_rumble", "cicadas", "r
 		"coach_diesel", "car_motorway", "climber_hum", "rover_drive",
 		"cavern_hum", "cloud_wind", "aerostat_hum", "giant_clock",
 		"ocean_surf", "rain_tin", "grand_clock",
-		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "rain_panel", "rain_hard", "rain_soft"]
+		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "rain_panel", "rain_hard", "rain_soft",
+		"train_running", "train_tunnel", "train_idle"]
 ## Sample rates below RATE for the far and low sounds (less to make, nothing lost above their band).
 const RATES := {"wall_rumble": 22050, "train": 22050, "huskies": 22050, "radiator": 22050, "moped": 32000,
 		"hull_creak": 32000, "purr": 22050, "crickets": 32000, "fire": 32000, "drips": 32000, "wind": 22050,
@@ -73,7 +81,8 @@ const RATES := {"wall_rumble": 22050, "train": 22050, "huskies": 22050, "radiato
 		"foghorn": 22050, "ocean_surf": 22050, "bamboo_clack": 32000, "rain_tin": 32000, "grand_clock": 32000,
 		"gt_w12": 22050, "rain_roof": 22050, "rain_windscreen": 32000, "wiper_swish": 32000,
 		"bridge_whoosh": 22050, "thunder_roll": 22050,
-		"rain_panel": 24000, "rain_hard": 24000, "rain_soft": 24000}
+		"rain_panel": 24000, "rain_hard": 24000, "rain_soft": 24000,
+		"train_running": 24000, "train_tunnel": 24000, "train_idle": 24000, "train_horn": 24000, "train_doors": 24000}
 ## The new sounds' peaks stay under this (sparse clicks would clip at the reference RMS).
 const PEAK := 0.89
 ## Seconds of a loop's crossfade (its end into its start).
@@ -118,7 +127,7 @@ static func make(sound: String) -> AudioStreamWAV:
 	if not (sound in NAMES):
 		return null
 	if RECORDED.has(sound):
-		return _recorded(str(RECORDED[sound]))
+		return _recorded(str(RECORDED[sound]), LOOPS.has(sound))
 	if NAMES.find(sound) >= 7:
 		return _make_new(sound)
 	var n := int(RATE * float(LENGTHS[sound]))
@@ -190,7 +199,7 @@ static func make(sound: String) -> AudioStreamWAV:
 
 
 ## A recorded loop: a 16-bit mono PCM WAV with the plain 44-byte header, looped over its whole length.
-static func _recorded(path: String) -> AudioStreamWAV:
+static func _recorded(path: String, loops := true) -> AudioStreamWAV:
 	var bytes := FileAccess.get_file_as_bytes(path)
 	if (bytes.size() < 46 or bytes.slice(0, 4).get_string_from_ascii() != "RIFF"
 			or bytes.slice(36, 40).get_string_from_ascii() != "data" or bytes.decode_u16(20) != 1
@@ -202,8 +211,9 @@ static func _recorded(path: String) -> AudioStreamWAV:
 	w.mix_rate = int(bytes.decode_u32(24))
 	w.stereo = false
 	w.data = bytes.slice(44, 44 + mini(int(bytes.decode_u32(40)), bytes.size() - 44))
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_end = w.data.size() / 2
+	if loops:
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_end = w.data.size() / 2
 	return w
 
 

@@ -19,6 +19,7 @@ The rooms' sounds are synthesised by `app/scripts/env/env_synth.gd`: ours, no sa
 | `routes/hartside.hill` | Hartside (A686): road line, land, land colour, land cover, lakes, places and buildings (`tools/hill_route`) | OpenStreetMap (Geofabrik GB); GEDTM30 v1.2 (`doi:10.5281/zenodo.14900181`); ESA WorldCover 2021 (`doi:10.5281/zenodo.7254221`) | OpenStreetMap contributors; Ho, Y. & Hengl, T. (2025); Zanaga, D. et al. / ESA | ODbL 1.0 / CC-BY 4.0 | 2026-11-29 |
 | `routes/norfolk.hill` | North Norfolk coast (A149): road line, land, land colour, land cover, lakes, places and buildings (`tools/hill_route`) | OpenStreetMap (Geofabrik GB); GEDTM30 v1.2 (`doi:10.5281/zenodo.14900181`); ESA WorldCover 2021 (`doi:10.5281/zenodo.7254221`) | OpenStreetMap contributors; Ho, Y. & Hengl, T. (2025); Zanaga, D. et al. / ESA | ODbL 1.0 / CC-BY 4.0 | 2026-11-29 |
 | `routes/wye.hill` | Wye Valley (A466): road line, land, land colour, land cover, lakes, places and buildings (`tools/hill_route`) | OpenStreetMap (Geofabrik GB); GEDTM30 v1.2 (`doi:10.5281/zenodo.14900181`); ESA WorldCover 2021 (`doi:10.5281/zenodo.7254221`) | OpenStreetMap contributors; Ho, Y. & Hengl, T. (2025); Zanaga, D. et al. / ESA | ODbL 1.0 / CC-BY 4.0 | 2026-11-29 |
+| `routes/settle.hill` | Settle and Carlisle line, Settle to Garsdale: the line, its tunnels, bridges and stations, land, land colour, land cover, lakes, places and buildings (`tools/hill_route`) | OpenStreetMap (Geofabrik GB); GEDTM30 v1.2 (`doi:10.5281/zenodo.14900181`); ESA WorldCover 2021 (`doi:10.5281/zenodo.7254221`) | OpenStreetMap contributors; Ho, Y. & Hengl, T. (2025); Zanaga, D. et al. / ESA | ODbL 1.0 / CC-BY 4.0 | 2026-11-29 |
 | `routes/m1_route_meta.json` | M1 Junctions, Services, Overbridges & Skyline | OpenStreetMap (Geofabrik GB) | OpenStreetMap contributors | ODbL 1.0 | 2026-11-25 |
 | `routes/m1_signs_atlas.png` | UK TSRGD M1 Motorway Sign Atlas | UK Dept for Transport Traffic Signs Manual Ch. 7 (baked bitmaps) | Crown copyright / UK DfT (layout baked offline) | OGL 3.0 | 2026-11-25 |
 | `routes/m1_signs_atlas.json` | UK TSRGD Sign Atlas UV Metadata | Generated offline for FrameCine | FrameCine | CC0 1.0 | 2026-11-25 |
@@ -445,6 +446,13 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Rain loops** (`sounds/rain_panel.wav`, `sounds/rain_hard.wav`, `sounds/rain_soft.wav`): cut from two field
   recordings by Joseph Sardin, BigSoundBank.com (sounds 1293, rain on a car roof, and 1019, summer rain on a terrace),
   **CC0 1.0** (https://bigsoundbank.com/licenses.html). `tools/rain_samples/make.py` makes the loops from them.
+- **Railway carriage** (`m1_grand_tour/rail_saloon_interior.glb`): a first-class open saloon, original unbranded
+  model, built in code (`tools/gt_blender/rail_saloon.py`) for the railway rooms. CC0 1.0.
+- **Train sounds** (`sounds/train_running.wav`, `sounds/train_tunnel.wav`, `sounds/train_idle.wav`,
+  `sounds/train_horn.wav`, `sounds/train_doors.wav`): cut from five field recordings on BigSoundBank.com: sounds 0635
+  (a carriage at speed) and 0636 (the same in a tunnel) by Joseph Sardin, 2727 (a carriage, a stop at a station) by
+  Joseph Sardin, 2846 (a train's horn) by Joseph Sardin, 3343 (a train's door) by Joseph Sardin and Axeline T.,
+  **CC0 1.0** (each sound's page; https://bigsoundbank.com/licenses.html). `tools/train_samples/make.py` makes them.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

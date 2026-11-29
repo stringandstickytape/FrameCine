@@ -240,6 +240,7 @@ and range: a binding whose range leaves the parameter's range is refused.
 | `weather.wet` | how wet the room is: it follows the rain and dries slowly after it | 0..1 |
 | `journey.speed` | how fast the journey goes now against its own speed (the passing system; 0 without one) | 0..1 |
 | `journey.progress` | how far along its route the journey is | 0..1 |
+| `journey.tunnel`, `journey.bridge`, `journey.station`, `journey.passing` | a railway (the hill road system with a railway's route): in a tunnel, on a bridge, standing at a station, another train going by on the next track | 0..1 |
 
 Tests feed the channels with `signals.fake(channel, value)`.
 
