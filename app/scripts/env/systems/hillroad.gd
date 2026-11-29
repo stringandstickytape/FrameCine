@@ -63,20 +63,30 @@ const LOW_REACH := 420.0
 const WOOD_GRID := 13.0
 const WOOD_FROM_ROAD := 900.0
 const WIND_ABS := Vector3(0.62, 0.0, -0.78)
-## Ground cover drawn as a card: one picture of the plant (made by an image model, with its own transparency;
-## tools/flora/generate_card.py) on two crossed quads, in place of the library's plant of that name. A trial
-## (2026-11-29): bracken alone. height: the card's, metres (it is square).
-const CARDS := {"bracken": {"file": "res://environments/flora/cards/bracken.png", "height": 1.5}}
+## Ground cover is drawn as cards: one picture of the plant (made by an image model, with its own transparency;
+## tools/flora/generate_card.py) on two crossed quads, one quad facing the eye from a few metres off. None of it is
+## the flora library's (the owner, 2026-11-29: the library's low-plant impostors are too coarse beside these).
+## height: the card's, metres (it is square).
+const CARD_DIR := "res://environments/flora/cards/"
+const CARDS := {"bracken": 1.5, "bracken_b": 1.0, "bracken_c": 1.45, "moor_grass": 0.7, "grass_tuft": 0.55,
+		"rushes": 1.0, "heather": 0.6, "foxglove": 1.6, "buttercup": 0.6, "cow_parsley": 1.25, "nettle": 1.15,
+		"dock": 1.15, "thistle": 1.25, "meadowsweet": 1.35}
 ## A chunk's cards are drawn while the car is within this of its middle.
-const CARD_REACH := 520.0
+const CARD_REACH := 620.0
+## Ground cover is planted out to this far from the road, in this many tries a road point and side.
+const FIELD_TO := 110.0
+const FIELD_SLOTS := 200
 const TREES_LOW := [["oak_a", 0.2], ["oak_b", 0.2], ["ash", 0.18], ["sycamore", 0.14], ["birch_a", 0.1], ["alder", 0.1],
 		["wild_cherry", 0.08]]
 const TREES_HIGH := [["birch_a", 0.25], ["birch_b", 0.2], ["oak_b", 0.2], ["hawthorn", 0.15], ["scots_pine", 0.2]]
 const TREES_ROADSIDE := [["hawthorn", 0.35], ["ash", 0.2], ["sycamore", 0.2], ["oak_b", 0.15], ["birch_a", 0.1]]
-const VERGE := [["rough_grass", 0.5], ["tall_herb", 0.14], ["buttercup", 0.1], ["cow_parsley", 0.08], ["nettle", 0.08],
-		["dock", 0.05], ["thistle", 0.05]]
-const FELL := [["bracken", 0.55], ["rough_grass", 0.35], ["gorse_patch", 0.1]]
-const PASTURE := [["rough_grass", 0.5], ["tall_herb", 0.2], ["bracken", 0.2], ["bramble_patch", 0.1]]
+## Ground cover (every one a card, CARDS): on the verge, on the fell, in pasture.
+const VERGE := [["grass_tuft", 0.4], ["buttercup", 0.12], ["cow_parsley", 0.12], ["nettle", 0.1], ["dock", 0.08],
+		["thistle", 0.06], ["foxglove", 0.06], ["meadowsweet", 0.06]]
+const FELL := [["bracken", 0.3], ["bracken_b", 0.15], ["bracken_c", 0.1], ["moor_grass", 0.25], ["rushes", 0.1],
+		["heather", 0.1]]
+const PASTURE := [["grass_tuft", 0.5], ["rushes", 0.15], ["bracken_b", 0.1], ["dock", 0.1], ["thistle", 0.08],
+		["nettle", 0.07]]
 
 var _root: Node3D
 var _world: Node3D
@@ -89,6 +99,11 @@ var _planter: Planter
 var _card_mats := {}
 var _card_mesh := {}
 var card_count := 0
+var _strip_queue: Array = []
+var _strip_task_id := -1
+var _strip_done: Array = []
+var _strip_mutex := Mutex.new()
+var strips_planted := 0
 var _far_h := PackedFloat32Array()
 var _near_h := {}
 var _edge := PackedFloat32Array()
@@ -303,6 +318,7 @@ func _add(mesh: ArrayMesh, ox: float, oz: float, name: String) -> void:
 	# The land is no part of the cabin's lightmap bake (room_bake.gd takes every mesh that does not say so).
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	_world.add_child(mi)
+	mi.position = Vector3(ox - _rebase_x, 0.0, oz - _rebase_z)
 	_chunks.append([mi, ox, oz])
 
 
@@ -664,20 +680,19 @@ func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: flo
 func _card(key: String) -> ArrayMesh:
 	if _card_mesh.has(key):
 		return _card_mesh[key]
-	var spec: Dictionary = CARDS[key]
 	var img := Image.new()
-	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(str(spec["file"]))) != OK:
-		push_warning("hillroad: the card %s did not load" % spec["file"])
+	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
+		push_warning("hillroad: the card %s did not load" % key)
 		_card_mesh[key] = null
 		return null
 	img.generate_mipmaps()
 	var mat := ShaderMaterial.new()
 	mat.shader = CARD_SHADER
 	mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
-	mat.set_shader_parameter("size", float(spec["height"]))
+	mat.set_shader_parameter("size", float(CARDS[key]))
 	_light_material(mat)
 	_card_mats[key] = mat
-	var h := float(spec["height"])
+	var h := float(CARDS[key])
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var uv2s := PackedVector2Array()
@@ -738,6 +753,8 @@ func _add_cards(key: String, e: Array, ox: float, oz: float) -> void:
 	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	mmi.visibility_range_end = CARD_REACH
 	_world.add_child(mmi)
+	# Put where it stands now: a stretch planted later comes after the land's origin has moved.
+	mmi.position = Vector3(ox - _rebase_x, 0.0, oz - _rebase_z)
 	_chunks.append([mmi, ox, oz])
 	card_count += mm.instance_count
 	triangles += mm.instance_count * 4
@@ -782,69 +799,14 @@ func _build_plants() -> void:
 	_planter.preload_plants(keys)
 	FloraLibrary.set_season(0.55)
 	FloraLibrary.set_wet(0.0)
-	# By the road: the verge, the ground beyond the wall, a tree here and there; low plants out to 80 m.
+	# By the road (the verge, the bank beyond the wall, the ground out to FIELD_TO, a tree here and there): planned
+	# a stretch at a time on a worker thread, nearest the car first; the stretch the car stands on, now.
+	var first := int(_s / _step) / STRIP_CHUNK * STRIP_CHUNK
+	_keep_strip(_plan_strip(first))
 	for c0 in range(0, _n - 1, STRIP_CHUNK):
-		var c1 := mini(c0 + STRIP_CHUNK, _n - 1)
-		var ox := float(_px[c0])
-		var oz := float(_pz[c0])
-		var low := {}
-		var trees := {}
-		for i in range(c0, c1):
-			if absf(_kappa[i]) > 1.0 / 14.0:
-				continue
-			var hd := _heading[i]
-			var right := Vector3(cos(hd), 0.0, sin(hd))
-			var alt := float(_py[i])
-			for side in 2:
-				var sd := -1.0 if side == 0 else 1.0
-				var walled := alt <= WALL_BELOW
-				# The verge between the paving and the wall (or the open fell's edge).
-				for n in 3:
-					if _rand(i, side, 1 + n * 200) > 0.9:
-						continue
-					var o := lerpf(2.95, 3.2, _rand(i, side, 2 + n * 200)) if walled else lerpf(3.1, 4.2, _rand(i, side, 2 + n * 200))
-					var along := (_rand(i, side, 3 + n * 200) - 0.5) * _step
-					var x := _px[i] + right.x * sd * o - right.z * along
-					var z := _pz[i] + right.z * sd * o + right.x * along
-					if road_distance(x, z, i, 14) > 5.0:
-						_put(low, _pick(VERGE, _rand(i, side, 4 + n * 200)), x - ox, _verge_y(i, sd, o), z - oz,
-								_rand(i, side, 5 + n * 200), 0.7, 1.1)
-				# Beyond the wall, on the verge's bank.
-				for n in 7:
-					if _rand(i, side, 10 + n) < 0.75:
-						var o := lerpf(4.5, 8.6, _rand(i, side, 20 + n))
-						var along := (_rand(i, side, 320 + n) - 0.5) * _step
-						var x := _px[i] + right.x * sd * o - right.z * along
-						var z := _pz[i] + right.z * sd * o + right.x * along
-						if road_distance(x, z, i, 14) < 9.0:
-							continue
-						var table: Array = FELL if (alt > 230.0 or cover_at(x, z) == HEATH) else PASTURE
-						_put(low, _pick(table, _rand(i, side, 30 + n)), x - ox, _verge_y(i, sd, o), z - oz, _rand(i, side, 40 + n))
-				# A tree by the road, more of them through a wood.
-				var o_tree := lerpf(5.6, 8.6, _rand(i, side, 50))
-				var tx := _px[i] + right.x * sd * o_tree
-				var tz := _pz[i] + right.z * sd * o_tree
-				var chance := 0.3 if cover_at(tx, tz) == WOOD else (0.035 if alt < 300.0 else 0.0)
-				if _rand(i, side, 51) < chance and road_distance(tx, tz, i, 14) > 10.0:
-					_put(trees, _pick(TREES_ROADSIDE if alt > 200.0 else TREES_LOW, _rand(i, side, 52)), tx - ox,
-							_verge_y(i, sd, o_tree) - 0.15, tz - oz, _rand(i, side, 53), 0.7, 1.05)
-				# The ground from the bench's edge to 80 m: bracken and rough grass on the fell, tufts in pasture.
-				for n in 45:
-					var o := 26.0 + (n % 9) * 6.0 + _rand(i, side, 1000 + n) * 6.0
-					var along := (_rand(i, side, 2000 + n) - 0.5) * _step
-					var x := _px[i] + right.x * sd * o - right.z * along
-					var z := _pz[i] + right.z * sd * o + right.x * along
-					var cov := cover_at(x, z)
-					var fell := cov == HEATH or cov == SCRUB or (cov == 0 and alt > 250.0)
-					if cov == WOOD or cov == BUILT or cov == ROCK or _rand(i, side, 3000 + n) > (0.42 if fell else 0.14):
-						continue
-					if road_distance(x, z) < 24.0:
-						continue
-					_put(low, _pick(FELL if fell else PASTURE, _rand(i, side, 4000 + n)), x - ox, ground(x, z) - 0.05, z - oz,
-							_rand(i, side, 5000 + n))
-		var mid := (c0 + c1) / 2
-		_keep(low, c0 / STRIP_CHUNK, ox, oz, _px[mid], _pz[mid], LOW_REACH)
-		_keep(trees, 10000 + c0 / STRIP_CHUNK, ox, oz, _px[mid], _pz[mid], TREE_REACH)
+		if c0 != first:
+			_strip_queue.append(c0)
+	_strip_queue.sort_custom(func(x: int, y: int) -> bool: return absi(x - first) < absi(y - first))
 	# The map's woods within WOOD_FROM_ROAD of the road, and a tree here and there in the fields: 300 m tiles.
 	var tile := 300.0
 	var tiles := {}
@@ -878,6 +840,118 @@ func _build_plants() -> void:
 				_put(plan, _pick(TREES_HIGH if y > 220.0 else TREES_LOW, _rand(gx, gz, 203)), x - ox, y - 0.2, z - oz,
 						_rand(gx, gz, 204), 0.75, 1.2)
 		_keep(plan, 20000 + _plant_chunks.size(), ox, oz, ox + tile * 0.5, oz + tile * 0.5, TREE_REACH)
+
+
+## One stretch of road's plants (the points c0 to c0 + STRIP_CHUNK): [c0, low plants' plan, trees' plan]. Reads
+## only what setup made, so it may run on a worker thread.
+func _plan_strip(c0: int) -> Array:
+	var c1 := mini(c0 + STRIP_CHUNK, _n - 1)
+	var ox := float(_px[c0])
+	var oz := float(_pz[c0])
+	var low := {}
+	var trees := {}
+	for i in range(c0, c1):
+		if absf(_kappa[i]) > 1.0 / 14.0:
+			continue
+		var hd := _heading[i]
+		var right := Vector3(cos(hd), 0.0, sin(hd))
+		var alt := float(_py[i])
+		for side in 2:
+			var sd := -1.0 if side == 0 else 1.0
+			var walled := alt <= WALL_BELOW
+			# The verge between the paving and the wall (or the open fell's edge).
+			for n in 5:
+				if _rand(i, side, 1 + n * 200) > 0.9:
+					continue
+				var o := lerpf(2.95, 3.25, _rand(i, side, 2 + n * 200)) if walled else lerpf(3.0, 4.4, _rand(i, side, 2 + n * 200))
+				var along := (_rand(i, side, 3 + n * 200) - 0.5) * _step
+				var x := _px[i] + right.x * sd * o - right.z * along
+				var z := _pz[i] + right.z * sd * o + right.x * along
+				if road_distance(x, z, i, 14) > 5.0:
+					_put(low, _pick(VERGE, _rand(i, side, 4 + n * 200)), x - ox, _verge_y(i, sd, o), z - oz,
+							_rand(i, side, 5 + n * 200), 0.6, 1.0)
+			# Beyond the wall, on the verge's bank: thick.
+			for n in 16:
+				if _rand(i, side, 6000 + n) > 0.85:
+					continue
+				var o := lerpf(4.4, 9.0, _rand(i, side, 6100 + n))
+				var along := (_rand(i, side, 6200 + n) - 0.5) * _step
+				var x := _px[i] + right.x * sd * o - right.z * along
+				var z := _pz[i] + right.z * sd * o + right.x * along
+				if road_distance(x, z, i, 14) < 9.0:
+					continue
+				var table: Array = FELL if (alt > 230.0 or cover_at(x, z) == HEATH) else PASTURE
+				_put(low, _pick(table, _rand(i, side, 6300 + n)), x - ox, _verge_y(i, sd, o), z - oz, _rand(i, side, 6400 + n))
+			# A tree by the road, more of them through a wood.
+			var o_tree := lerpf(5.6, 8.6, _rand(i, side, 50))
+			var tx := _px[i] + right.x * sd * o_tree
+			var tz := _pz[i] + right.z * sd * o_tree
+			var chance := 0.3 if cover_at(tx, tz) == WOOD else (0.035 if alt < 300.0 else 0.0)
+			if _rand(i, side, 51) < chance and road_distance(tx, tz, i, 14) > 10.0:
+				_put(trees, _pick(TREES_ROADSIDE if alt > 200.0 else TREES_LOW, _rand(i, side, 52)), tx - ox,
+						_verge_y(i, sd, o_tree) - 0.15, tz - oz, _rand(i, side, 53), 0.7, 1.05)
+			# The ground from the bench's edge to FIELD_TO, thickest near the road: bracken, moor grass, rushes
+			# and heather on the fell; tufts, rushes and weeds in pasture.
+			for n in FIELD_SLOTS:
+				var r := _rand(i, side, 1000 + n)
+				var o := 26.0 + (FIELD_TO - 26.0) * pow(r, 1.7)
+				var along := (_rand(i, side, 2000 + n) - 0.5) * _step
+				var x := _px[i] + right.x * sd * o - right.z * along
+				var z := _pz[i] + right.z * sd * o + right.x * along
+				var cov := cover_at(x, z)
+				var fell := cov == HEATH or cov == SCRUB or (cov == 0 and alt > 250.0)
+				if cov == WOOD or cov == BUILT or cov == ROCK or _rand(i, side, 3000 + n) > (0.6 if fell else 0.3):
+					continue
+				if road_distance(x, z) < 24.0:
+					continue
+				_put(low, _pick(FELL if fell else PASTURE, _rand(i, side, 4000 + n)), x - ox, ground(x, z) - 0.05, z - oz,
+						_rand(i, side, 5000 + n))
+	return [c0, low, trees]
+
+
+func _keep_strip(r: Array) -> void:
+	var c0 := int(r[0])
+	var mid := mini(c0 + STRIP_CHUNK / 2, _n - 1)
+	_keep(r[1], c0 / STRIP_CHUNK, _px[c0], _pz[c0], _px[mid], _pz[mid], LOW_REACH)
+	_keep(r[2], 10000 + c0 / STRIP_CHUNK, _px[c0], _pz[c0], _px[mid], _pz[mid], TREE_REACH)
+	strips_planted += 1
+
+
+func _strip_task(c0: int) -> void:
+	var r := _plan_strip(c0)
+	_strip_mutex.lock()
+	_strip_done = r
+	_strip_mutex.unlock()
+
+
+## One stretch is planned at a time; a finished one is taken in and the next begun.
+func _plant_more() -> void:
+	if _strip_task_id >= 0:
+		if not WorkerThreadPool.is_task_completed(_strip_task_id):
+			return
+		WorkerThreadPool.wait_for_task_completion(_strip_task_id)
+		_strip_task_id = -1
+		_strip_mutex.lock()
+		var r := _strip_done
+		_strip_done = []
+		_strip_mutex.unlock()
+		if not r.is_empty():
+			_keep_strip(r)
+	if not _strip_queue.is_empty():
+		var c0: int = _strip_queue.pop_front()
+		_strip_task_id = WorkerThreadPool.add_task(_strip_task.bind(c0), false, "hill road plants")
+
+
+## Every stretch planted now, on this thread (tests).
+func plant_all_now() -> void:
+	if _strip_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(_strip_task_id)
+		_strip_task_id = -1
+		if not _strip_done.is_empty():
+			_keep_strip(_strip_done)
+			_strip_done = []
+	while not _strip_queue.is_empty():
+		_keep_strip(_plan_strip(int(_strip_queue.pop_front())))
 
 
 ## Chunks of plants come to the planter as the car nears them and go back when it has left.
@@ -931,6 +1005,7 @@ func tick(delta: float) -> void:
 	_update_car(dt)
 	_place()
 	if _planter != null:
+		_plant_more()
 		_stream_in -= dt
 		if _stream_in <= 0.0:
 			_stream_in = 0.5
@@ -998,9 +1073,6 @@ func _update_car(dt: float) -> void:
 func _place() -> void:
 	if _world == null:
 		return
-	if _chunks.size() > 0 and (_chunks[0][0] as Node3D).position == Vector3.ZERO and _rebase_x == 0.0 and _rebase_z == 0.0:
-		for c: Array in _chunks:
-			(c[0] as Node3D).position = Vector3(float(c[1]), 0.0, float(c[2]))
 	_world.transform = _car_xf.affine_inverse()
 	_ensure_far()
 	_follow_sky()
@@ -1025,6 +1097,10 @@ func _ensure_far() -> void:
 
 
 func _exit_tree() -> void:
+	_strip_queue.clear()
+	if _strip_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(_strip_task_id)
+		_strip_task_id = -1
 	# The air back to clear for the next room's plants and vehicles.
 	RenderingServer.global_shader_parameter_set("env_air_fog", Vector4(0.6, 0.65, 0.7, 0.0))
 	for id: int in _camera_far_was:

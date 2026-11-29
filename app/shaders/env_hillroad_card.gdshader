@@ -19,6 +19,10 @@ uniform float sway = 0.04;
 uniform float size = 1.5;
 uniform float lod_near = 18.0;
 uniform float lod_far = 30.0;
+// With distance fewer plants are drawn (by each one's seed) and those that are grow to cover the same ground:
+// all of them to thin_near, one in five from thin_far.
+uniform float thin_near = 90.0;
+uniform float thin_far = 380.0;
 
 varying float dist;
 varying float tone;
@@ -29,7 +33,12 @@ void vertex() {
 	float scale = length(up);
 	up /= scale;
 	vec3 eye = CAMERA_POSITION_WORLD;
-	float far = smoothstep(lod_near, lod_far, distance(foot, eye));
+	float away = distance(foot, eye);
+	float far = smoothstep(lod_near, lod_far, away);
+	float kept = mix(1.0, 0.2, smoothstep(thin_near, thin_far, away));
+	// A plant that is not kept shrinks to nothing over a band of seeds, so none blinks out.
+	float here = 1.0 - smoothstep(kept, kept + 0.15, fract(INSTANCE_CUSTOM.r * 7.31));
+	scale *= here * mix(1.0, 1.6, smoothstep(thin_near, thin_far, away));
 	// This quad's own direction across, and the one that faces the eye (the same way round, so the picture never
 	// mirrors as it turns).
 	vec3 own = normalize((MODEL_MATRIX * vec4(UV2.x > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), 0.0)).xyz);

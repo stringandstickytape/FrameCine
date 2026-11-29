@@ -32,11 +32,13 @@ func run_tests() -> void:
 			hr != null and hr.get_script() == HillRoad)
 	if hr == null:
 		return
+	hr.plant_all_now()
 	room.host.step(0.05)
 	await process_frame
 	var stats := EnvChecks.measure(room)
 	print("  measured (every instance, in view or not): %s; the system's own count %d triangles, %d plants" % [stats, hr.triangles, hr.plant_count])
-	check("plants were planted (%d)" % int(hr.plant_count), int(hr.plant_count) > 5000)
+	check("plants were planted (%d, %d of them cards)" % [int(hr.plant_count), int(hr.card_count)],
+			int(hr.plant_count) > 5000 and int(hr.card_count) > 100000)
 	var over := EnvChecks.budget(stats, EnvChecks.limits_for(doc))
 	check("within the budget with the hill road's allowance %s" % [over], over.is_empty())
 	check("the room is hidden from the viewer's list", EnvLibrary.is_hidden("kirkstone_pass"))
@@ -85,7 +87,7 @@ func run_tests() -> void:
 			t / 60.0, slowest, max_yaw, yaw_over[10], yaw_over[20], yaw_over[30], max_pitch, max_pitch_rate, max_lat, top])
 	var pl: Node = hr.get("_planter")
 	print("  plants drawn at the far end: %d in %d draws, %d triangles" % [pl.instances(), pl.draws(), pl.triangles()])
-	check("the planter draws plants (%d)" % int(pl.instances()), int(pl.instances()) > 100)
+	check("the planter draws trees (%d)" % int(pl.instances()), int(pl.instances()) > 100)
 	check("no plant stands on the road (the road's line is found: %.1f m at its own point)" % float(hr.road_distance(
 			float(hr.get("_px")[400]), float(hr.get("_pz")[400]))), float(hr.road_distance(float(hr.get("_px")[400]),
 			float(hr.get("_pz")[400]))) < 0.01)
