@@ -213,7 +213,7 @@ A live parameter can follow a channel. The binding is data:
 | `bind` | the channel (below) |
 | `range` | `[a, b]`: the channel's value (0..1) mapped onto a..b. Colours: `["#rrggbb", "#rrggbb"]` |
 | `keys` | `[[x, y], ...]`: a piecewise-linear curve on the channel's raw value (film-time: `film.minutes`) |
-| `map` | `{value: result}`: for a choice setting, `playback.state`, a bool (`"true"`, `"false"`) |
+| `map` | `{value: result}`: for a choice setting, `playback.state`, a bool (`"true"`, `"false"`). A setting's map may give any parameter's whole value, a size, a place or a list too (a road room's Cabin setting chooses the cabin's size, its screen and its rain glass); a channel that moves drives a number, a switch, a colour or a name only |
 | `smooth` | seconds: the time constant of a low-pass on the result |
 | `invert` | `true`: 1 - the value, before `range` |
 | `strength` | for `film.colour` on a colour: how far the colour goes from `base` towards the film's (0..1) |

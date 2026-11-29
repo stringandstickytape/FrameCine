@@ -363,6 +363,10 @@ static func spec() -> Dictionary:
 					"description": "whether a thunderstorm's sheet lightning shows (a slow swell, never a flash)"},
 			"headlights": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
 					"description": "how bright the car's own beams are when dusk, night, fog or rain calls for them"},
+			"ride_height": {"type": "float", "min": 0.1, "max": 2.5, "default": SEAT_OVER_ROAD,
+					"description": "the cabin floor's height over the road, metres (a car 0.32, a coach's deck 1.2)"},
+			"lamps_ahead": {"type": "float", "min": 0.5, "max": 12.0, "default": 2.1,
+					"description": "how far ahead of the seat the vehicle's headlamps are, metres"},
 			"traffic": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "live": true,
 					"description": "how much comes the other way (0: an empty road)"},
 			"season": {"type": "enum", "values": SEASONS, "default": "summer", "live": true,
@@ -1980,7 +1984,7 @@ func _update_car(dt: float) -> void:
 			_planter.rebased(PackedFloat64Array([_rebase_x, 0.0, _rebase_z]))
 	var basis := Basis(Vector3.UP, -_yaw) * Basis(Vector3.RIGHT, _pitch)
 	var road_pt := Vector3(x - _rebase_x, p.y, z - _rebase_z)
-	_car_xf = Transform3D(basis, road_pt + basis * Vector3(0.0, SEAT_OVER_ROAD, 0.0))
+	_car_xf = Transform3D(basis, road_pt + basis * Vector3(0.0, float(params.get("ride_height", SEAT_OVER_ROAD)), 0.0))
 
 
 func _place() -> void:
@@ -2280,6 +2284,8 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		"head": _headlight_now,
 		"lightning": _lightning,
 		"snow": _snow,
+		# The lamps: 0.97 m over the road, ahead of the seat.
+		"beam_at": Vector3(0.0, 0.97 - float(params.get("ride_height", SEAT_OVER_ROAD)), -float(params.get("lamps_ahead", 2.1))),
 		# How much a glowing card shines: not by day.
 		"shine": 1.0 - smoothstep(0.25, 0.8, _day_level),
 	}

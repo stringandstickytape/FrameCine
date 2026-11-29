@@ -13,13 +13,15 @@ uniform float lightning = 0.0;
 // Snow lying on the land (0..1), and how much a card with its own light shines (none by day).
 uniform float snow = 0.0;
 uniform float shine = 0.0;
+// Where the vehicle's lamps are, in the room.
+uniform vec3 beam_at = vec3(0.0, 0.65, -2.1);
 const vec3 SNOW_WHITE = vec3(0.80, 0.84, 0.90);
 // World to the room (the car): the beams are the car's.
 uniform mat4 room_inv;
 
 // The car's dipped beams at a point of the room: a cone ahead of the lamps, little above them.
 vec3 hill_beams(vec3 room_p) {
-	vec3 d = room_p - vec3(0.0, 0.65, -2.1);
+	vec3 d = room_p - beam_at;
 	float r = max(length(d), 0.5);
 	float cone = smoothstep(0.78, 0.985, -d.z / r) * (1.0 - smoothstep(-0.02, 0.22, d.y / r));
 	float fall = 1.0 / (1.0 + (r / 14.0) * (r / 14.0));

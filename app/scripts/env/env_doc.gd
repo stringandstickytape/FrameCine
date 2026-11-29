@@ -322,7 +322,9 @@ static func _binding(spec: Dictionary, b: Dictionary, path: String, errors: Arra
 	var t := str(spec.get("type", ""))
 	if not bool(spec.get("live", false)) and kind != "setting":
 		errors.append(_e(path + ".bind", "this parameter is built once: only a setting may change it"))
-	if not (t in ["float", "int", "bool", "color", "enum"]):
+	# A setting may choose any parameter's whole value from a map (a cabin's size, its screen, its panes); only a
+	# number, a switch, a colour or a name can follow a channel that moves.
+	if not (t in ["float", "int", "bool", "color", "enum"]) and not (kind == "setting" and b.has("map")):
 		errors.append(_e(path + ".bind", "a %s parameter can't follow a channel" % t))
 		return
 	var forms := 0

@@ -101,7 +101,7 @@ const PARAMS := {
 			"description": "the picture's width and height ([0, 0]: its own, from the cabin's size)"},
 	"screen_bottom": {"type": "float", "min": 0.0, "max": 3.0, "default": 0.0,
 			"description": "the picture's bottom edge over the floor (0: its own)"},
-	"screen_standoff": {"type": "float", "min": 0.03, "max": 2.5, "default": 0.03,
+	"screen_standoff": {"type": "float", "min": 0.03, "max": 8.0, "default": 0.03,
 			"description": "metres in front of the front bulkhead where the picture sits (0.03: on the bulkhead)"},
 	"screen_frame": {"type": "bool", "default": true, "description": "a narrow frame round the picture"},
 	"window_glass": {"type": "bool", "default": true,

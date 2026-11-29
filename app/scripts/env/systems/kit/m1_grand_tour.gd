@@ -29,9 +29,19 @@ const WINDSCREEN_SHADER := preload("res://shaders/env_gt_windscreen.gdshader")
 const GLB_PATHS := {
 	"gt_2004": "res://environments/m1_grand_tour/gt_2004_interior.glb",
 	"saloon": "res://environments/m1_grand_tour/saloon_2020s_interior.glb",
+	# A touring coach's lounge (tools/gt_blender/tour_bus.py): a body of its own, so a room maps its screen, its
+	# panes and the road system's ride height by the same setting.
+	"tour_bus": "res://environments/m1_grand_tour/tour_bus_interior.glb",
 }
+## The windscreen the app draws in each cabin: [width at the foot, at the head, height up the slope, bow], and the
+## wiper arms' length (m).
+const WINDSCREENS := {"tour_bus": [2.24, 2.24, 1.12, 0.06]}
+const WIPER_ARMS := {"tour_bus": 0.95}
+## The lamps' stand-ins for the bake, where a cabin is not the car's size: [place, strength].
+const LAMPS := {"tour_bus": [[Vector3(0.0, 2.0, -0.6), 0.6], [Vector3(0.0, 2.0, -2.0), 0.55], [Vector3(0.0, 2.0, -4.2), 0.5],
+		[Vector3(0.0, 2.0, -6.2), 0.45]]}
 ## The middle screen in each cabin's dash (m).
-const DASH_SCREENS := {"gt_2004": Vector2(0.156, 0.088), "saloon": Vector2(0.21, 0.118)}
+const DASH_SCREENS := {"gt_2004": Vector2(0.156, 0.088), "saloon": Vector2(0.21, 0.118), "tour_bus": Vector2(0.23, 0.13)}
 const PIECES: Array[String] = ["gt_2004_cabin", "gt_2004_dash"]
 
 const DOME_WARM := Color(1.0, 0.88, 0.68)
@@ -160,6 +170,10 @@ static func _build_cabin(c: Object) -> void:
 	c.halls.append(holder)
 
 	# Warm subtle top-down cabin stand-in lamps (0 live lights — shader stand-ins + hidden bake lights!)
+	if LAMPS.has(_variant(c)):
+		for l: Array in LAMPS[_variant(c)]:
+			c.lamps.append([l[0], DOME_WARM, l[1]])
+		return
 	c.lamps.append([Vector3(0.0, 1.40, -1.28), DOME_WARM, 0.55])
 	c.lamps.append([Vector3(0.0, 1.44, -0.18), DOME_WARM, 0.50])
 
@@ -182,6 +196,8 @@ static func _build_dash_and_live(c: Object) -> void:
 	var rig := GtLiveRig.new()
 	rig.name = "GtLiveRig"
 	rig.dash_screen_size = DASH_SCREENS[_variant(c)]
+	rig.windscreen = WINDSCREENS.get(_variant(c), rig.windscreen)
+	rig.wiper_arm = float(WIPER_ARMS.get(_variant(c), rig.wiper_arm))
 	rig.setup_rig(c.room, mats, anchors)
 	c.halls.append(rig)
 
@@ -232,6 +248,8 @@ class GtLiveRig extends Node3D:
 	var _base_walnut_tint := Color.WHITE
 	var demo_film_mat: Material = null
 	var dash_screen_size := Vector2(0.156, 0.088)
+	var windscreen: Array = [1.60, 1.38, 0.84, 0.05]
+	var wiper_arm := 0.56
 
 	func finish(kit: Node) -> void:
 		kit.own(self)
@@ -310,7 +328,7 @@ class GtLiveRig extends Node3D:
 		# The glass fills the opening the model leaves (1.60 m wide at the scuttle, 1.38 m at the header: the pillars lean in, 0.84 m up
 		# the slope) and is bowed as a windscreen is: its middle 5 cm ahead of its edges. Until 2026-11-26 it was a
 		# flat rectangle 1.52 m wide, which left a strip with no rain on it at each pillar.
-		var wsq := _windscreen_mesh(1.60, 1.38, 0.84, 0.05)
+		var wsq := _windscreen_mesh(float(windscreen[0]), float(windscreen[1]), float(windscreen[2]), float(windscreen[3]))
 		_windscreen_mat = ShaderMaterial.new()
 		_windscreen_mat.shader = WINDSCREEN_SHADER
 		var ws_mi := MeshInstance3D.new()
@@ -327,7 +345,7 @@ class GtLiveRig extends Node3D:
 		w_mat.albedo_color = Color(0.045, 0.048, 0.055)
 		w_mat.roughness = 0.45
 		var arm_m := BoxMesh.new()
-		arm_m.size = Vector3(0.56, 0.015, 0.013)
+		arm_m.size = Vector3(wiper_arm, 0.015, 0.013)
 		for idx in 2:
 			var aname := "WiperLeftPivot" if idx == 0 else "WiperRightPivot"
 			var fallback := Transform3D(ws_xf.basis, Vector3(-0.38 if idx == 0 else 0.24, 0.925, -2.085))
@@ -340,7 +358,7 @@ class GtLiveRig extends Node3D:
 			var blade := MeshInstance3D.new()
 			blade.mesh = arm_m
 			blade.material_override = w_mat
-			blade.position = Vector3(0.28, 0.0, 0.0)
+			blade.position = Vector3(wiper_arm * 0.5, 0.0, 0.0)
 			blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			piv.add_child(blade)
 			mount.add_child(piv)

@@ -63,7 +63,7 @@ builder that every such room dresses, instead of one hand-made shell a room.
 | `door_colour` | color | | [1.0, 0.85, 0.6] | the colour of the door's light |
 | `screen_size` | vec2 | 0..8 | [0, 0] | the picture's width and height ([0, 0]: its own; one 0: 16:9 from the other) |
 | `screen_bottom` | float | 0..3 | 0 | the picture's bottom edge over the floor (0: its own) |
-| `screen_standoff` | float | 0..2 | 0 | metres the picture stands forward of the front bulkhead (e.g. a ceiling-bracketed CRT) |
+| `screen_standoff` | float | 0..8 | 0 | metres the picture stands forward of the front bulkhead (e.g. a ceiling-bracketed CRT) |
 | `screen_frame` | bool | | true | a narrow frame round the picture |
 | `seating` | enum | none, rows | none | none: the viewer's own seat alone; rows: seats in rows either side of an aisle |
 | `rows_front` | int | 0..30 | 2 | rows in front of the viewer's |

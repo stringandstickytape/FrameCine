@@ -6158,15 +6158,15 @@ msgid "A small map of the road in the cabin, with the car's place on it."
 msgstr ""
 
 #: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
-#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
-msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
+#: environments/north_york_moors.env.json environments/snake_pass.env.json
+msgid "What you ride in: the 2004 grand tourer, a modern saloon with quilted seats, or the lounge of a touring coach, high over the road with glass all round, sofas and a large screen."
 msgstr ""
 
 #: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
-#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
-msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
+#: environments/north_york_moors.env.json environments/snake_pass.env.json
+msgid "The hide and the walnut of the cabin: the seats, the sofas and the woodwork."
 msgstr ""
 
 #: environments/enchanted_forest.env.json
@@ -6279,6 +6279,14 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Cruise northbound from London towards Yorkshire, or southbound back towards London."
+msgstr ""
+
+#: environments/m1_grand_tour.env.json
+msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
+msgstr ""
+
+#: environments/m1_grand_tour.env.json
+msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
@@ -6758,6 +6766,12 @@ msgstr ""
 #: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
 #: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/snake_pass.env.json
 msgid "Modern saloon"
+msgstr ""
+
+#: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
+#: environments/north_york_moors.env.json environments/snake_pass.env.json
+msgid "Touring coach lounge"
 msgstr ""
 
 #: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json

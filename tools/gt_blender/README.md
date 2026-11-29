@@ -16,3 +16,15 @@ Run in Blender (5.x), in order, with this folder on `sys.path`:
 
 The model in the repository differs from what these write in one thing: the front seat belts were taken out
 afterwards (`tools/glb_drop_parts.py`). Take them out again after a new export, or out of `pass3_seats_doors.py`.
+
+## The touring coach
+
+`tour_bus.py` is the whole of a third cabin in one script: a touring coach's lounge (the road rooms' Cabin setting,
+`tour_bus`). It builds the model and calls `pass4_bake_export.py` for the merge, the contact shade and the export:
+
+```
+blender -b --python tools/gt_blender/tour_bus.py
+```
+
+with `GT_GLB` set to `app/environments/m1_grand_tour/tour_bus_interior.glb` (and `GT_BLEND` to somewhere outside the
+repository). Its body is not the cars': `docs/environments/hillroad.md`, "The cabins", says what a room maps with it.

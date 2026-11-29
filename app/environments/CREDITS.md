@@ -435,6 +435,8 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   vehicle interior sculpted for FrameCine in Blender with baked vertex-colour contact ambient occlusion (**CC0 1.0**).
 - **Modern saloon interior** (`m1_grand_tour/saloon_2020s_interior.glb`): original unbranded model, built in code
   in Blender for this app (`tools/gt_blender`), on the grand tourer's body. CC0 1.0.
+- **Touring coach lounge** (`m1_grand_tour/tour_bus_interior.glb`): original unbranded model, built in code
+  (`tools/gt_blender/tour_bus.py`) for the road rooms' Cabin setting. CC0 1.0.
 - **Traffic fleet** (`vehicles/*.glb`, `vehicles/vehicles.json`; docs/environments/vehicles.md): nineteen generic
   British road vehicles of the 2010s and 2020s (hatchbacks, a saloon, an estate, SUVs, a people carrier, vans, a
   pickup, rigid lorries, a tractor unit and four trailers, a coach, a caravan): original unbranded models, built in
