@@ -3738,6 +3738,9 @@ msgstr "冰雪影院"
 msgid "Jet 1964"
 msgstr "喷气客机 1964"
 
+msgid "Kirkstone Pass trial"
+msgstr "柯克斯通山口（试验）"
+
 msgid "Kyoto garden pavilion"
 msgstr "京都庭院凉亭"
 
@@ -3918,6 +3921,9 @@ msgstr "冰酒店里的影院，由切割的冰块和冰雕砌成，顶上也是
 
 msgid "A 1964 first-class transpolar jet cabin: oval windows over a moonlit cloud sea, a ceiling 16 mm twin-reel projector onto a pull-down screen, air-tube audio, and polar aurora in quiet scenes."
 msgstr "1964 年跨极地头等舱喷气客机客舱：望向月色云海的椭圆机窗、向拉下式银幕投映的顶置 16 毫米双盘放映机、气管耳机音效，以及安静场景中浮现的极光。"
+
+msgid "A trial of a steep, twisting hill road: Kirkstone Pass from Ambleside to Ullswater, bare land, road and lakes only, for judging comfort."
+msgstr "陡峭蜿蜒山路的试验：从安布尔赛德到阿尔斯沃特湖的柯克斯通山口，只有地形、道路和湖泊，用于判断舒适度。"
 
 msgid "A tranquil hinoki-cypress engawa pavilion opening onto a lantern-lit Kyoto night garden with animated koi pond, red footbridge, raked Zen gravel, stone lanterns, and seasonal trees."
 msgstr "三面通透的柏木长廊凉亭，面向灯火柔和的京都夜庭：锦鲤池塘、朱红拱桥、枯山水白砂、石灯笼与四季庭树。"
@@ -4147,6 +4153,24 @@ msgstr "气管耳机"
 msgid "Cabin mood"
 msgstr "客舱氛围灯"
 
+msgid "Direction"
+msgstr "行驶方向"
+
+msgid "Speed (mph)"
+msgstr "速度（英里/小时）"
+
+msgid "Cornering"
+msgstr "过弯"
+
+msgid "Follow the hill"
+msgstr "随坡倾斜"
+
+msgid "Cabin"
+msgstr "车厢"
+
+msgid "Cabin trim"
+msgstr "座舱内饰"
+
 msgid "Season"
 msgstr "季节"
 
@@ -4173,15 +4197,6 @@ msgstr "细节"
 
 msgid "Join motorway at"
 msgstr "驶入高速路口"
-
-msgid "Direction"
-msgstr "行驶方向"
-
-msgid "Cabin"
-msgstr "车厢"
-
-msgid "Cabin trim"
-msgstr "座舱内饰"
 
 msgid "Weather"
 msgstr "天气"
@@ -4452,6 +4467,24 @@ msgstr "将影片声音改为 1964 年单薄发闷的机舱气管耳机听感。
 msgid "Soft indirect cove light along the overhead hat-racks and aisle carpet guide strips."
 msgstr "头顶行李架与过道地毯引导灯带的柔和间接光。"
 
+msgid "Which way to drive the pass."
+msgstr "沿哪个方向驶过山口。"
+
+msgid "The speed on the straights; the car slows for bends."
+msgstr "直道上的速度；过弯时车会减速。"
+
+msgid "How hard the car takes a bend: lower is slower and gentler."
+msgstr "过弯的力度：数值越低越慢、越平缓。"
+
+msgid "How much the car tilts with the slope: at zero the cabin stays level."
+msgstr "车身随坡度倾斜的程度：为零时车厢保持水平。"
+
+msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
+msgstr "你乘坐的车：2004 年的豪华旅行车，或座椅更新式的现代轿车。"
+
+msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
+msgstr "豪华轿跑座舱的手工缝线真皮与对称纹胡桃木饰面风格。"
+
 msgid "Shifts the overhanging Kyoto cherry and maple trees between spring sakura blossoms, autumn crimson-gold maple foliage, and moonlit summer emerald with fireflies."
 msgstr "将庭院垂枝樱树与枫树在春日粉樱、秋日红金枫叶与月夜翠绿萤火之间切换。"
 
@@ -4484,12 +4517,6 @@ msgstr "选择从哪一处真实的 M1 高速路口或地标路段开始行驶�
 
 msgid "Cruise northbound from London towards Yorkshire, or southbound back towards London."
 msgstr "从伦敦北上前往约克郡，或自北向南驶回伦敦。"
-
-msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
-msgstr "你乘坐的车：2004 年的豪华旅行车，或座椅更新式的现代轿车。"
-
-msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
-msgstr "豪华轿跑座舱的手工缝线真皮与对称纹胡桃木饰面风格。"
 
 msgid "Fixed lighting from crisp British morning to late night, or smooth progression across the drive."
 msgstr "固定为清晨至深夜的某一英伦光影时段，或随车程自然过渡。"
@@ -4865,6 +4892,30 @@ msgstr "暖象牙白"
 msgid "Polar blue"
 msgstr "极地蓝"
 
+msgid "North (to Ullswater)"
+msgstr "向北（去阿尔斯沃特湖）"
+
+msgid "South (to Ambleside)"
+msgstr "向南（去安布尔赛德）"
+
+msgid "2004 grand tourer"
+msgstr "2004 年豪华旅行车"
+
+msgid "Modern saloon"
+msgstr "现代轿车"
+
+msgid "Saddle & Burr Walnut"
+msgstr "马鞍棕皮与胡桃木"
+
+msgid "Charcoal & Dark Walnut"
+msgstr "深炭黑皮与暗胡桃木"
+
+msgid "Oxblood & Dark Walnut"
+msgstr "暗红真皮与暗胡桃木"
+
+msgid "Linen & Dark Walnut"
+msgstr "亚麻色与深胡桃木"
+
 msgid "Spring sakura"
 msgstr "春日樱花"
 
@@ -4966,24 +5017,6 @@ msgstr "北行（前往利兹）"
 
 msgid "Southbound (towards London)"
 msgstr "南行（前往伦敦）"
-
-msgid "2004 grand tourer"
-msgstr "2004 年豪华旅行车"
-
-msgid "Modern saloon"
-msgstr "现代轿车"
-
-msgid "Saddle & Burr Walnut"
-msgstr "马鞍棕皮与胡桃木"
-
-msgid "Charcoal & Dark Walnut"
-msgstr "深炭黑皮与暗胡桃木"
-
-msgid "Oxblood & Dark Walnut"
-msgstr "暗红真皮与暗胡桃木"
-
-msgid "Linen & Dark Walnut"
-msgstr "亚麻色与深胡桃木"
 
 msgid "Morning"
 msgstr "清晨"

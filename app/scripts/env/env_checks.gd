@@ -28,6 +28,11 @@ const SYSTEM_ALLOWANCE := {
 				+ "the traffic (their shaders are lit by the engine). The lead's target (2026-11-28); headset not yet "
 				+ "measured.",
 	},
+	"hillroad": {
+		"draws": 450, "triangles": 900000, "lights": 0, "texture_mb": 16.0,
+		"reason": "a trial (2026-11-29): the whole of a 15 by 25 km piece of land as plain grids round a hill road, "
+				+ "with no levels of detail yet; frustum culling is all that thins it. Headset not yet measured.",
+	},
 }
 ## Eyes over a seat's floor point.
 const EYE_HEIGHT := 1.2

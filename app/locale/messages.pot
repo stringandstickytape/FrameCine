@@ -5105,6 +5105,10 @@ msgstr ""
 msgid "Jet 1964"
 msgstr ""
 
+#: environments/kirkstone_pass.env.json
+msgid "Kirkstone Pass trial"
+msgstr ""
+
 #: environments/kyoto_pavilion.env.json
 msgid "Kyoto garden pavilion"
 msgstr ""
@@ -5331,6 +5335,10 @@ msgstr ""
 
 #: environments/jet_1964.env.json
 msgid "A 1964 first-class transpolar jet cabin: oval windows over a moonlit cloud sea, a ceiling 16 mm twin-reel projector onto a pull-down screen, air-tube audio, and polar aurora in quiet scenes."
+msgstr ""
+
+#: environments/kirkstone_pass.env.json
+msgid "A trial of a steep, twisting hill road: Kirkstone Pass from Ambleside to Ullswater, bare land, road and lakes only, for judging comfort."
 msgstr ""
 
 #: environments/kyoto_pavilion.env.json
@@ -5634,6 +5642,30 @@ msgstr ""
 msgid "Cabin mood"
 msgstr ""
 
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Direction"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json
+msgid "Speed (mph)"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json
+msgid "Cornering"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json
+msgid "Follow the hill"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Cabin"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Cabin trim"
+msgstr ""
+
 #: environments/kyoto_pavilion.env.json environments/m1_grand_tour.env.json
 msgid "Season"
 msgstr ""
@@ -5668,18 +5700,6 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Join motorway at"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Direction"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Cabin"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Cabin trim"
 msgstr ""
 
 #: environments/m1_grand_tour.env.json environments/reclaimed.env.json
@@ -6039,6 +6059,30 @@ msgstr ""
 msgid "Soft indirect cove light along the overhead hat-racks and aisle carpet guide strips."
 msgstr ""
 
+#: environments/kirkstone_pass.env.json
+msgid "Which way to drive the pass."
+msgstr ""
+
+#: environments/kirkstone_pass.env.json
+msgid "The speed on the straights; the car slows for bends."
+msgstr ""
+
+#: environments/kirkstone_pass.env.json
+msgid "How hard the car takes a bend: lower is slower and gentler."
+msgstr ""
+
+#: environments/kirkstone_pass.env.json
+msgid "How much the car tilts with the slope: at zero the cabin stays level."
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
+msgstr ""
+
 #: environments/kyoto_pavilion.env.json
 msgid "Shifts the overhanging Kyoto cherry and maple trees between spring sakura blossoms, autumn crimson-gold maple foliage, and moonlit summer emerald with fireflies."
 msgstr ""
@@ -6081,14 +6125,6 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Cruise northbound from London towards Yorkshire, or southbound back towards London."
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
@@ -6592,6 +6628,38 @@ msgstr ""
 msgid "Polar blue"
 msgstr ""
 
+#: environments/kirkstone_pass.env.json
+msgid "North (to Ullswater)"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json
+msgid "South (to Ambleside)"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "2004 grand tourer"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Modern saloon"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Saddle & Burr Walnut"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Charcoal & Dark Walnut"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Oxblood & Dark Walnut"
+msgstr ""
+
+#: environments/kirkstone_pass.env.json environments/m1_grand_tour.env.json
+msgid "Linen & Dark Walnut"
+msgstr ""
+
 #: environments/kyoto_pavilion.env.json
 msgid "Spring sakura"
 msgstr ""
@@ -6726,30 +6794,6 @@ msgstr ""
 
 #: environments/m1_grand_tour.env.json
 msgid "Southbound (towards London)"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "2004 grand tourer"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Modern saloon"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Saddle & Burr Walnut"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Charcoal & Dark Walnut"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Oxblood & Dark Walnut"
-msgstr ""
-
-#: environments/m1_grand_tour.env.json
-msgid "Linen & Dark Walnut"
 msgstr ""
 
 #: environments/m1_grand_tour.env.json
