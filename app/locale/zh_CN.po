@@ -3935,7 +3935,7 @@ msgid "A big modern cinema: a steep rake, folded acoustic walls washed in amber,
 msgstr "大型现代影院：陡峭的阶梯、暖黄灯光洗亮的折板吸音墙、躺椅、星光点点的吸音板天花，以及镶在丝绒中的巨大弧形银幕。"
 
 msgid "A long, easy road through a garden that never was: the line of the Fosse Way over the Cotswolds, between ivy-hung walls, flower borders, roses, lavender, blossom trees and old ruins."
-msgstr "一条漫长而平缓的路，穿过一座从未存在过的花园：沿着科茨沃尔德丘陵上的福斯古道，两旁是爬满常春藤的石墙、花境、玫瑰、薰衣草、花树和古老的废墟。"
+msgstr "一条漫长而平缓的路，穿过一座从未存在过的花园：沿着科茨沃尔德丘陵上的福斯古道，两旁是爬满常春藤的石墙、花境、玫瑰、紫色花带、花树和古老的废墟。"
 
 msgid "Ten centimetres tall on a giant mahogany desk in a rainy late-night study: leather-bound books, steaming porcelain teacup, ticking brass pocket watch, banker's lamp, and a propped pocket display."
 msgstr "化作十厘米小人坐在雨夜巨人红木书桌上：巨型皮面精装书、冒热气的瓷茶杯、滴答作响的黄铜怀表、台灯与立起的掌上银幕。"
@@ -3947,7 +3947,7 @@ msgid "A 1964 first-class transpolar jet cabin: oval windows over a moonlit clou
 msgstr "1964 年跨极地头等舱喷气客机客舱：望向月色云海的椭圆机窗、向拉下式银幕投映的顶置 16 毫米双盘放映机、气管耳机音效，以及安静场景中浮现的极光。"
 
 msgid "The Struggle out of Ambleside to the top of Kirkstone Pass and down the A592 to Ullswater: fells, bracken, dry-stone walls and the lake."
-msgstr "从安布尔赛德沿“挣扎坡”爬上柯克斯通山口，再沿 A592 下到阿尔斯沃特湖：山岭、蕨丛、干砌石墙和湖水。"
+msgstr "从安布尔赛德沿“挣扎坡”爬上柯克斯通山口，再沿 A592 下到阿尔斯沃特湖：山岭、野草、干砌石墙和湖水。"
 
 msgid "A tranquil hinoki-cypress engawa pavilion opening onto a lantern-lit Kyoto night garden with animated koi pond, red footbridge, raked Zen gravel, stone lanterns, and seasonal trees."
 msgstr "三面通透的柏木长廊凉亭，面向灯火柔和的京都夜庭：锦鲤池塘、朱红拱桥、枯山水白砂、石灯笼与四季庭树。"
@@ -3977,7 +3977,7 @@ msgid "A Gothic nave at night, the screen in the chancel: piers rising into rib 
 msgstr "夜晚的哥特式中殿，银幕在圣坛里：束柱升入肋拱，铁架与吊冠上的烛光，月光下的彩色玻璃与玫瑰窗。"
 
 msgid "The ornamental drives of the New Forest: old beeches and oaks at Bolderwood, the tall redwoods and rhododendrons of Rhinefield, bluebells under the trees and open heath between."
-msgstr "新森林的观赏林荫道：博尔德伍德的老山毛榉和橡树，莱茵菲尔德高大的红杉和杜鹃，树下的蓝铃花，其间是开阔的石楠荒地。"
+msgstr "新森林的观赏林荫道：博尔德伍德的古老大树和橡树，莱茵菲尔德高大的红杉和杜鹃，树下的蓝铃花，其间是开阔的荒野。"
 
 msgid "A cross-Channel ferry's video lounge in 1994: reclining seats under a bracketed CRT telly, salt-streaked storm windows, a sweeping lighthouse beam and a floodlit ferry port with the credits."
 msgstr "1994 年跨海峡夜航渡轮的录像厅：高架显像管电视下方排列着可调靠背座椅，船窗沾着盐霜与雨痕，灯塔光束缓缓扫过夜海，片尾字幕时灯火通明的渡轮码头迎面而来。"
@@ -3989,7 +3989,7 @@ msgid "A 1929 Art Deco marquetry sleeping compartment crossing a snowy alpine ni
 msgstr "穿越高山雪夜的 1929 年装饰艺术拼花卧铺包厢：月色下雪花掠过车窗，桌上 16 毫米放映机轻声作响，玫瑰色晨光随片尾字幕升起。"
 
 msgid "The A169 from Pickering past the Hole of Horcum and over Fylingdales Moor in August, the heather in flower, down Blue Bank to Sleights."
-msgstr "八月石楠花开时节的 A169 公路：从皮克灵出发，经霍库姆洼地，越过法伊林代尔斯荒原，沿蓝坡下到斯莱茨。"
+msgstr "八月荒原上紫花盛开时节的 A169 公路：从皮克灵出发，经霍库姆洼地，越过法伊林代尔斯荒原，沿蓝坡下到斯莱茨。"
 
 msgid "A cantilevered travertine and titanium observation terrace inside a rotating space habitat cylinder: upside-down valleys, silver rivers and night cities curve overhead between Milky Way windows."
 msgstr "旋转太空圆筒生态城内的悬挑石材与合金观景露台：倒悬的山谷、银色河流与夜色灯火城邦在银河天窗间环绕头顶。"
