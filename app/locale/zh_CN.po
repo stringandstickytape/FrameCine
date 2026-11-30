@@ -519,6 +519,9 @@ msgstr "旅程"
 msgid "Real drives"
 msgstr "真实公路自驾"
 
+msgid "Real train rides"
+msgstr "真实铁路之旅"
+
 msgid "Other worlds"
 msgstr "异界奇境"
 
@@ -2747,6 +2750,9 @@ msgstr "旅程与影片一样长：影片开始时出发，片尾字幕时到达
 
 msgid "Real-world roads built from open geographic data: pick where to join and which way to head, and cruise through authentic terrain, landmarks, signage and weather."
 msgstr "基于开放地理数据打造的真实公路：选择起点路口与行驶方向，穿行于真实地形、地标、路牌与天气之中。"
+
+msgid "Real railway lines built from open geographic data, from a window seat: tunnels, viaducts, cuttings and the stations on the way, where the train stops."
+msgstr "根据开放地理数据构建的真实铁路线，坐在靠窗的座位上：隧道、高架桥、路堑，以及沿途列车停靠的车站。"
 
 msgid "Impossible sanctuaries to watch a film: crystal caverns, orbital rings, cloud temples, floating aerostats, sunken ruins and miniature worlds."
 msgstr "不可思议的观影秘境：水晶溶洞、轨道环城、云端神殿、金星浮空艇、海底遗迹与微缩世界。"

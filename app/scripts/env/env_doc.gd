@@ -84,6 +84,7 @@ const COMMON_TEXTS := ["Dim during the film", "The room's light goes down while 
 ## the library's copy did not follow this one.
 # i18n: begin
 const ROOM_GROUPS := {"cinema": "Cinemas", "tv": "Television", "journey": "Journeys", "drive": "Real drives",
+		"train": "Real train rides",
 		"world": "Other worlds", "retreat": "Cozy retreats"}
 # i18n: end
 ## A room that names no category: listed with the other rooms that ship.

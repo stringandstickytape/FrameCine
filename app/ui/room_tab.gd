@@ -146,6 +146,9 @@ func bind(p_app: Node) -> void:
 	(_groups[EnvDoc.ROOM_GROUPS["drive"]]["body"] as VBoxContainer).add_child(W.help(
 			"Real-world roads built from open geographic data: pick where to join and which way to head, and "
 			+ "cruise through authentic terrain, landmarks, signage and weather."))
+	(_groups[EnvDoc.ROOM_GROUPS["train"]]["body"] as VBoxContainer).add_child(W.help(
+			"Real railway lines built from open geographic data, from a window seat: tunnels, viaducts, "
+			+ "cuttings and the stations on the way, where the train stops."))
 	(_groups[EnvDoc.ROOM_GROUPS["world"]]["body"] as VBoxContainer).add_child(W.help(
 			"Impossible sanctuaries to watch a film: crystal caverns, orbital rings, cloud temples, "
 			+ "floating aerostats, sunken ruins and miniature worlds."))
