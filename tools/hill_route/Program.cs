@@ -1188,8 +1188,8 @@ foreach (long id in buildingWays)
     buildings.Add([(float)bx, (float)bz, (float)hu, (float)hv, (float)ang, (float)Land(bx, bz), info.High, info.Kind]);
 }
 Console.WriteLine("buildings: " + buildings.Count);
-// Where the map names no land use but three buildings or more stand within 45 m, the land is built on (a city's
-// middle is seldom drawn as a land use).
+// Where the map names no land use but buildings stand about, the land is built on (a city's middle is seldom drawn
+// as a land use; its yards, streets and car parks are not meadow): three within 45 m, or ten within 135 m.
 {
     var perCell = new int[colW * colH];
     foreach (float[] bd in buildings)
@@ -1198,19 +1198,23 @@ Console.WriteLine("buildings: " + buildings.Count);
         if (ci >= 0 && cj >= 0 && ci < colW && cj < colH) perCell[cj * colW + ci]++;
     }
     int made = 0;
-    for (int j = 1; j + 1 < colH; j++)
-        for (int i = 1; i + 1 < colW; i++)
+    var builtNow = new List<int>();
+    for (int j = 4; j + 4 < colH; j++)
+        for (int i = 4; i + 4 < colW; i++)
         {
             if (coverGrid[j * colW + i] != 0) continue;
-            int nearby = 0;
-            for (int dj = -1; dj <= 1; dj++)
-                for (int di = -1; di <= 1; di++) nearby += perCell[(j + dj) * colW + i + di];
-            if (nearby >= 3)
-            {
-                coverGrid[j * colW + i] = Cover.Built;
-                made++;
-            }
+            int nearby = 0, about = 0;
+            for (int dj = -4; dj <= 4; dj++)
+                for (int di = -4; di <= 4; di++)
+                {
+                    int c = perCell[(j + dj) * colW + i + di];
+                    about += c;
+                    if (Math.Abs(dj) <= 1 && Math.Abs(di) <= 1) nearby += c;
+                }
+            if (nearby >= 3 || about >= 10) builtNow.Add(j * colW + i);
         }
+    foreach (int c in builtNow) coverGrid[c] = Cover.Built;
+    made = builtNow.Count;
     Console.WriteLine("built on by its buildings: " + made + " cells");
 }
 

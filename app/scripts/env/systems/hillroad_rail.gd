@@ -83,6 +83,7 @@ var station_labels := 0
 var _mat_track: ShaderMaterial
 var _mat_tunnel: ShaderMaterial
 var _mat_stone: ShaderMaterial
+var _mat_brick: ShaderMaterial
 ## The stops: the seconds left to stand, the station stood at (or -1), the last one left.
 var dwell := 0.0
 ## The other tracks beside ours and the formation's extra width (read_beside()).
@@ -306,7 +307,13 @@ func build() -> void:
 	_mat_stone.set_shader_parameter("height", STONE)
 	_mat_stone.set_shader_parameter("stone_dark", Vector3(0.20, 0.20, 0.19))
 	_mat_stone.set_shader_parameter("stone_light", Vector3(0.47, 0.45, 0.41))
-	for m: ShaderMaterial in [_mat_track, _mat_tunnel, _mat_stone]:
+	# A town's bridges and viaducts are brick.
+	_mat_brick = ShaderMaterial.new()
+	_mat_brick.shader = WALL_SHADER
+	_mat_brick.set_shader_parameter("height", STONE)
+	_mat_brick.set_shader_parameter("stone_dark", Vector3(0.24, 0.12, 0.09))
+	_mat_brick.set_shader_parameter("stone_light", Vector3(0.45, 0.24, 0.18))
+	for m: ShaderMaterial in [_mat_track, _mat_tunnel, _mat_stone, _mat_brick]:
 		road._light_material(m)
 	var n: int = road._n
 	for c0 in range(0, n - 1, CHUNK):
@@ -676,7 +683,8 @@ func _build_bridge(i0: int, i1: int) -> void:
 						_pt(float(i), x, -1.7, ox, oz), Vector2(i * step, g0 / STONE), Vector2((i + 1) * step, g1 / STONE),
 						Vector2((i + 1) * step, 0.0), Vector2(i * step, 0.0))
 	var mesh := ArrayMesh.new()
-	triangles += s.commit(mesh, _mat_stone)
+	var mid_p := _pt(float((i0 + i1) / 2), 0.0, 0.0, 0.0, 0.0)
+	triangles += s.commit(mesh, _mat_brick if road.cover_at(mid_p.x, mid_p.z) == road.BUILT else _mat_stone)
 	road._add(mesh, ox, oz, "Bridge_%d" % i0)
 
 
