@@ -377,6 +377,10 @@ static func spec() -> Dictionary:
 			"service": {"type": "enum", "values": ["all", "stopping", "fast"], "default": "all", "live": true,
 					"description": "a railway: which stations the train calls at (all of them, or the route's own "
 					+ "stopping or fast service: hillroad_profiles.gd \"services\")"},
+			"pace": {"type": "enum", "values": ["line", "film"], "default": "line", "live": true,
+					"description": "a railway: line, the train keeps the cruise speed; film, it cruises at the speed "
+					+ "(0.4 to 1.5 times the cruise, 90 mph at most) that brings it into a terminus a minute before the "
+					+ "film ends, by one run of the line or several"},
 			"seat_left": {"type": "float", "min": -2.0, "max": 2.0, "default": 0.0,
 					"description": "a railway: how far left of its track's middle the seat is, metres (a window seat on the left of a carriage 0.93)"},
 			"lamps_ahead": {"type": "float", "min": 0.5, "max": 12.0, "default": 2.1,
@@ -480,6 +484,13 @@ func _reset_traffic() -> void:
 	_traffic_density = clampf(float(params.get("traffic", 0.5)), 0.0, 1.0)
 	_traffic.call("reset", _s, _dir, _traffic_density)
 
+
+## The cruise speed the film's length last gave a railway (pace "film"; tests and the dev link), mph.
+var paced_mph := 0.0
+## Pacing: the train is in at a terminus and stands there till the film ends.
+var pace_hold := false
+var _pace_cruise := 0.0
+var _pace_wait := 0.0
 
 ## A railway's calling points from the route's profile and the service asked for.
 func _set_service() -> void:
@@ -2040,6 +2051,27 @@ func tick(delta: float) -> void:
 	if host != null and host.get("timeline") != null:
 		state = str(host.timeline.state)
 	var cruise := float(params.get("cruise_mph", 30.0)) * MPH
+	if _rail != null and str(params.get("pace", "line")) == "film" and host != null and host.signals != null:
+		# The film's time left, from its place and how far through it is.
+		var fv: Dictionary = host.signals.values
+		var through := float(fv.get("film.progress", 0.0))
+		var gone := float(fv.get("film.minutes", 0.0)) * 60.0
+		if through > 0.0005 and through < 1.0 and gone > 0.5:
+			var left := gone / through - gone
+			_pace_wait -= dt
+			if _pace_wait <= 0.0:
+				_pace_wait = 0.5
+				_pace_cruise = _rail.pace_speed(cruise, _s, _dir, left - 60.0, cruise * 0.4,
+						minf(cruise * 1.5, 90.0 * MPH), float(params.get("bend_g", 2.0)))
+			cruise = _pace_cruise
+			paced_mph = cruise / MPH
+			# In at a terminus with the film nearly over: the train stands there to the end.
+			pace_hold = left < 180.0 and _rail.at_end()
+		else:
+			pace_hold = false
+	else:
+		pace_hold = false
+		_pace_wait = 0.0
 	var want := 0.0 if state == "paused" else cruise * motion
 	# Slow for the bends ahead, each in time: the speed a bend allows, and what the brakes take off on the way to
 	# it (so a tight bend after a fast straight is met at its own speed, not a little over).
@@ -2073,7 +2105,7 @@ func tick(delta: float) -> void:
 		_body_reset = true
 		turned = true
 	# A train stands at its stations; having stood at the line's end it goes back the way it came.
-	if _rail != null and _rail.step(dt, _s, _dir, _speed, state != "paused" and motion > 0.0) == 1:
+	if _rail != null and _rail.step(dt, _s, _dir, _speed, state != "paused" and motion > 0.0 and not pace_hold) == 1:
 		_dir = -_dir
 		_body_reset = true
 		turned = true

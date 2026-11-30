@@ -96,6 +96,12 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
   line keeps to the left-hand track.
 - **Services**: `service` (`all`, `stopping`, `fast`) picks the calling points from the route's profile
   (`hillroad_profiles.gd` `services`); the line's two ends are always called at.
+- **Pace**: `pace` `film` has the train arrive as the film ends. From the film's time left
+  (`film.minutes`, `film.progress`) `hillroad_rail.gd` `pace_speed()` picks a number of runs of the line and
+  the cruise speed for them (0.4 to 1.5 times `cruise_mph`, 90 mph at most; the bends, the stops and the
+  standing allowed for), the choice nearest the line speed, and keeps to that number while it can. The
+  train is in about a minute early and stands at the terminus till the film ends. A seek is taken up; a
+  film too short for any speed allowed leaves the line speed. `tests/test_rail_pace.gd`.
 - **Signals** (unit): `journey.daylight` (the day that reaches the cabin: the hour's and the weather's, none in a
   tunnel; a railway room binds its light system's `daylight` to it, so the carriage is dark in a tunnel), `journey.tunnel`, `journey.bridge`, `journey.station` (standing at one), `journey.passing`
   (the other train going by). The system plays the room's sound beds `train_horn` (350 m before a tunnel's mouth) and

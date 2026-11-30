@@ -4277,6 +4277,9 @@ msgstr "黄铜怀表"
 msgid "Service"
 msgstr "班次"
 
+msgid "Journey"
+msgstr "行程"
+
 msgid "Carriage"
 msgstr "车厢"
 
@@ -4617,6 +4620,9 @@ msgstr "慢车：停靠霍普谷各站、斯托克波特和曼彻斯特。快车
 
 msgid "The line speed between stations."
 msgstr "站与站之间的行驶速度。"
+
+msgid "Line speed: the train keeps its speed and turns back at the end of the line. Arrive as the film ends: it paces itself, by one run of the line or more, to pull into a terminus as the film finishes."
+msgstr "线路速度：列车保持其速度，在线路终点折返。影片结束时到站：列车自行调整速度，跑完一趟或多趟线路，在影片结束时驶入终点站。"
 
 msgid "A small map of the line on the table, with the train's place on it."
 msgstr "桌上的一张线路小地图，标有列车所在的位置。"
@@ -5147,6 +5153,12 @@ msgstr "快车"
 
 msgid "Every station"
 msgstr "每站都停"
+
+msgid "Line speed"
+msgstr "线路速度"
+
+msgid "Arrive as the film ends"
+msgstr "影片结束时到站"
 
 msgid "First-class saloon"
 msgstr "头等座车厢"

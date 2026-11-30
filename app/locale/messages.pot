@@ -5851,6 +5851,10 @@ msgid "Service"
 msgstr ""
 
 #: environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Journey"
+msgstr ""
+
+#: environments/hope_valley.env.json environments/settle_carlisle.env.json
 msgid "Carriage"
 msgstr ""
 
@@ -6323,6 +6327,10 @@ msgstr ""
 
 #: environments/hope_valley.env.json environments/settle_carlisle.env.json
 msgid "The line speed between stations."
+msgstr ""
+
+#: environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Line speed: the train keeps its speed and turns back at the end of the line. Arrive as the film ends: it paces itself, by one run of the line or more, to pull into a terminus as the film finishes."
 msgstr ""
 
 #: environments/hope_valley.env.json environments/settle_carlisle.env.json
@@ -7078,6 +7086,14 @@ msgstr ""
 
 #: environments/hope_valley.env.json
 msgid "Every station"
+msgstr ""
+
+#: environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Line speed"
+msgstr ""
+
+#: environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Arrive as the film ends"
 msgstr ""
 
 #: environments/hope_valley.env.json environments/settle_carlisle.env.json

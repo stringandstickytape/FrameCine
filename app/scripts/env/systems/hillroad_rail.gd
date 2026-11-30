@@ -44,6 +44,8 @@ const CHUNK := 80
 ## The wheels' knock: a joint in the rails every so far, a bogie's two axles this far apart, a carriage's two
 ## bogies this far apart. Each axle knocks as it crosses a joint, so the beat is the train's speed.
 const RAIL_LENGTH := 18.29
+## Pacing by the film: the cruise speeds (m/s) the line's running time is worked out for (between them, by line).
+const PACE_SPEEDS := [7.0, 10.0, 13.0, 16.0, 20.0, 24.0, 28.0, 32.0, 36.0, 41.0]
 const AXLES := 2.6
 const BOGIES := 16.0
 ## The overhead wires: a mast every so many points, the contact wire's height over the rail, the beam's.
@@ -91,6 +93,10 @@ var _mat_stone: ShaderMaterial
 var _mat_brick: ShaderMaterial
 ## The stops: the seconds left to stand, the station stood at (or -1), the last one left.
 var dwell := 0.0
+## Pacing by the film (pace_speed()): the runs of the line still to make, this one counted (0: none chosen).
+var pace_runs := 0
+var _pace_times: Array = []
+var _pace_bend := -1.0
 ## The knocks to sound now, each its level (dB against the bed's own); those to come, [seconds from now, level];
 ## the joint the train is on; how many have sounded (tests).
 var knocks: Array[float] = []
@@ -1127,6 +1133,11 @@ func ends() -> Vector2:
 	return Vector2(int(stations[0][1]) * step, int(stations[stations.size() - 1][1]) * step)
 
 
+## The train stands at an end of the line.
+func at_end() -> bool:
+	return dwell > 0.0 and (at_station == 0 or at_station == stations.size() - 1)
+
+
 ## The speed the next stop allows at `s` going `dir` (and no more than `want`): braking in time to stand at it.
 func want_speed(want: float, s: float, dir: float) -> float:
 	if dwell > 0.0:
@@ -1136,6 +1147,98 @@ func want_speed(want: float, s: float, dir: float) -> float:
 		return want
 	var d := maxf((int(stations[k][1]) * road._step - s) * dir, 0.0)
 	return minf(want, sqrt(2.0 * BRAKE * 0.85 * d) + (0.25 if d > 0.4 else 0.0))
+
+
+## The cruising speed that brings the train into a terminus as `remaining` seconds run out: the line run once, or
+## there and back, or more, whichever number of runs asks a speed nearest `line` (and within `lo` to `hi`); `line`
+## when none does. A run's time is its length at the speed (less where a bend holds the train back: `bend`, the
+## road's bend_g), the standing at each station called at and at each end, and what each stop costs in braking and
+## pulling away. The number of runs once chosen is kept while its speed stays within the limits, so the speed does
+## not jump between two that suit as well.
+func pace_speed(line: float, s: float, dir: float, remaining: float, lo: float, hi: float, bend: float) -> float:
+	var e := ends()
+	var length := e.y - e.x
+	if length < 100.0 or remaining < 20.0 or hi <= lo:
+		return line
+	if _pace_times.is_empty() or not is_equal_approx(bend, _pace_bend):
+		_pace_build(bend)
+	var step: float = road._step
+	var per_run := 0
+	var ahead := 0
+	for k in range(1, stations.size() - 1):
+		if not calls_at(k):
+			continue
+		per_run += 1
+		if (int(stations[k][1]) * step - s) * dir > 3.0:
+			ahead += 1
+	var lost := 0.5 * (1.0 / (BRAKE * 0.85) + 1.0 / ACCEL)
+	var from := minf(s, e.y) if dir > 0.0 else e.x
+	var to := e.y if dir > 0.0 else maxf(s, e.x)
+	var speeds := {}
+	for n in range(1, 17):
+		var stops := ahead + (n - 1) * per_run
+		var fixed := stops * DWELL + (n - 1) * END_DWELL + maxf(dwell, 0.0) - remaining
+		# The time over is less the faster the train: the speed that leaves none, by halving.
+		if fixed + _pace_run(from, to, e, n, lo) + (stops + n) * lost * lo < 0.0:
+			continue
+		if fixed + _pace_run(from, to, e, n, hi) + (stops + n) * lost * hi > 0.0:
+			continue
+		var v0 := lo
+		var v1 := hi
+		for _i in 12:
+			var v := (v0 + v1) * 0.5
+			if fixed + _pace_run(from, to, e, n, v) + (stops + n) * lost * v > 0.0:
+				v0 = v
+			else:
+				v1 = v
+		speeds[n] = (v0 + v1) * 0.5
+	if speeds.has(pace_runs):
+		return speeds[pace_runs]
+	var best := line
+	var off := 1e9
+	pace_runs = 0
+	for n: int in speeds:
+		if absf(float(speeds[n]) - line) < off:
+			off = absf(float(speeds[n]) - line)
+			best = speeds[n]
+			pace_runs = n
+	return best
+
+
+## The seconds moving for the rest of this run (`from` to `to`) and `n - 1` whole runs more, cruising at `v`.
+func _pace_run(from: float, to: float, e: Vector2, n: int, v: float) -> float:
+	return _pace_time(from, to, v) + (n - 1) * _pace_time(e.x, e.y, v)
+
+
+## The seconds from `a` to `b` along the line (a < b) cruising at `v`, the bends allowed for.
+func _pace_time(a: float, b: float, v: float) -> float:
+	var top := PACE_SPEEDS.size() - 1
+	var j := 0
+	while j < top - 1 and float(PACE_SPEEDS[j + 1]) < v:
+		j += 1
+	var n: int = (_pace_times[0] as PackedFloat32Array).size() - 1
+	var ia := clampi(int(a / float(road._step)), 0, n)
+	var ib := clampi(int(b / float(road._step)), 0, n)
+	var t0: float = _pace_times[j][ib] - _pace_times[j][ia]
+	var t1: float = _pace_times[j + 1][ib] - _pace_times[j + 1][ia]
+	return lerpf(t0, t1, clampf((v - float(PACE_SPEEDS[j])) / (float(PACE_SPEEDS[j + 1]) - float(PACE_SPEEDS[j])), 0.0, 1.0))
+
+
+## For each of PACE_SPEEDS, the seconds from the route's start to each of its points at that cruise.
+func _pace_build(bend: float) -> void:
+	_pace_bend = bend
+	_pace_times = []
+	var n: int = road._n
+	var step: float = road._step
+	for v: float in PACE_SPEEDS:
+		var times := PackedFloat32Array()
+		times.resize(n + 1)
+		var t := 0.0
+		for i in n:
+			var kap := absf(float(road._kappa[i]))
+			t += step / (minf(v, sqrt(bend / kap)) if kap > 0.0005 else v)
+			times[i + 1] = t
+		_pace_times.append(times)
 
 
 ## Runs the stops (the film playing, or the pre-show). Returns 1 when the train, having stood at an end of the
@@ -1186,6 +1289,7 @@ func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
 			if was == 0 or was == stations.size() - 1:
 				var e := ends()
 				if (was == 0 and dir < 0.0) or (was == stations.size() - 1 and dir > 0.0) or is_equal_approx(e.x, e.y):
+					pace_runs = maxi(pace_runs - 1, 0)
 					return 1
 		return 0
 	var k := next_station(s, dir)
