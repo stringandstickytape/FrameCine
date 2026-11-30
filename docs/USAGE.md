@@ -132,7 +132,7 @@ as `get SECTION/KEY` and changes it with `set` (`docs/dev/control-protocol.md`);
 | Section | Keys (default) | What |
 |---|---|---|
 | `[view]` | `environment` ("void"), `overlay` (false) | Start environment; info overlay. There is no foveated rendering (D22, revised 2026-11-23); the old `foveation` and `foveation_sharp_panel` keys are ignored. |
-| `[audio]` | `volume` (1.0), `av_offset` (0.0 s), `av_offset_<rate>` (s, per display refresh rate; `av_offset` is the fallback), `environment_db` (-60 off to 0 dB, -18) | A/V offset per refresh rate (#24); the Environment sound slider (the room's own sound, always ducked under the film; `docs/environments.md`) |
+| `[audio]` | `volume` (1.0), `av_offset` (0.0 s), `av_offset_<rate>` (s, per display refresh rate; `av_offset` is the fallback), `environment_db` (-60 off to +12 dB, -18), `film_dip` (0 to 1, 1: the share of its dip under the film the room's sound takes) | A/V offset per refresh rate (#24); the Environment sound slider (the room's own sound, always ducked under the film; `docs/environments.md`) |
 | `[room:<env>]` | one key per room setting changed from its default: `dim` (true), `ambience_db` (-25 off to 6 dB, 0), `life` (true), `ritual` (true), `flicker` (true), `motion` (0 to 1, 1), and the room's own (the cinema's `house_level` 0 to 1, 0.2; the Void's `ripple` 0 to 1, 0.5) | The Room tab's This room (below) |
 | `[sound]` | `night_mode` (false), `night_strength` (1.0), `dialogue_boost_db` (0) | Night mode and dialogue boost (#26) |
 | `[player]` | `last_file` | |
@@ -325,7 +325,7 @@ The same settings are in the dev link and for an assistant: `set_sound` with `sp
 
 - **Sound, Environment sound:** the room's own sound (rain, birds, the projector, a thrown object's thud), from off
   to full. The default is 18 dB under the film. It always ducks under the film: about 7 dB under a film at its usual
-  level, about 19 dB under a loud scene. It rises a little (3 dB) in the pre-show, while paused and after the end.
+  level, about 19 dB under a loud scene. **Dip under the film** (under it) sets how much of that dip is taken, from all of it (the default) to none; the slider itself goes up to +12 dB. It rises a little (3 dB) in the pre-show, while paused and after the end.
 - **Room, This room:** each room's own settings. Every room has **Dim during the film** and **Ambience** (this room's
   sound against the Environment sound slider; at the bottom the room is silent). Where they do something, also
   **Ambient life**, **Pre-show** (the curtains and the room's start of the show), **Flickering lights** (off holds them

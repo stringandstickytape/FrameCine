@@ -9,7 +9,11 @@ extends Node
 ##     Interface   the pane's and the tools' sounds
 ##
 ##   ensure_buses()                       static: makes the buses once (the player calls it before it makes its own)
-##   environment_db, set_environment_db(v)   [audio] environment_db, MIN_DB (off) .. 0 dB, default DEFAULT_DB
+##   environment_db, set_environment_db(v)   [audio] environment_db, MIN_DB (off) .. MAX_DB, default DEFAULT_DB
+##   dip, set_dip(v)                      [audio] film_dip, 0 .. 1 (the default): how much of its dip under the film
+##                                        the room takes (the compressor's and each bed's film_db). The user,
+##                                        2026-11-30: a train's sounds could not be heard at all under a film, with
+##                                        the slider at its top and nothing to turn.
 ##   play(sound, gain_db, at) -> Node     a synthesised sound (env_synth.gd) on Environment, at a place or not
 ##   bus_volume_db() -> float             what the Environment bus is set to now
 ##   measure_level(streams, seconds) -> float   the level check: the bus's RMS (dBFS) while these play
@@ -22,6 +26,7 @@ const ENVIRONMENT := "Environment"
 const INTERFACE := "Interface"
 ## The slider: off .. full (0 dB: the room's sounds at the film's reference level); the default is 18 dB under.
 const MIN_DB := -60.0
+const MAX_DB := 12.0
 const DEFAULT_DB := -18.0
 ## The room's offset at its bottom mutes the room (env_doc.gd COMMON_SETTINGS ambience_db).
 const ROOM_OFF_DB := -25.0
@@ -41,6 +46,8 @@ const LEVEL_TARGET_DB := EnvSynth.REFERENCE_DB + DEFAULT_DB
 
 var main: Node3D
 var environment_db := DEFAULT_DB
+## The share of the dip under the film that is taken (sound_bed.gd and music.gd scale their film_db by it).
+static var dip := 1.0
 var rising := false
 var _rise := 0.0
 var _applied := INF
@@ -73,15 +80,28 @@ static func environment_bus() -> int:
 
 func _ready() -> void:
 	ensure_buses()
-	environment_db = clampf(float(main.settings.get_value("audio", "environment_db", DEFAULT_DB)), MIN_DB, 0.0)
+	environment_db = clampf(float(main.settings.get_value("audio", "environment_db", DEFAULT_DB)), MIN_DB, MAX_DB)
+	set_dip(float(main.settings.get_value("audio", "film_dip", 1.0)), false)
 	_apply()
 
 
 func set_environment_db(v: float) -> void:
-	environment_db = clampf(v, MIN_DB, 0.0)
+	environment_db = clampf(v, MIN_DB, MAX_DB)
 	main.settings.set_value("audio", "environment_db", null if is_equal_approx(environment_db, DEFAULT_DB)
 			else snappedf(environment_db, 0.5))
 	_apply()
+
+
+func set_dip(v: float, keep := true) -> void:
+	dip = clampf(v, 0.0, 1.0)
+	if keep:
+		main.settings.set_value("audio", "film_dip", null if is_equal_approx(dip, 1.0) else snappedf(dip, 0.01))
+	var e := environment_bus()
+	if e >= 0 and AudioServer.get_bus_effect_count(e) > 0 and AudioServer.get_bus_effect(e, 0) is AudioEffectCompressor:
+		var c := AudioServer.get_bus_effect(e, 0) as AudioEffectCompressor
+		# The reduction goes as 1 - 1 / ratio: that share of the full duck's.
+		c.ratio = 1.0 / (1.0 - dip * (1.0 - 1.0 / DUCK_RATIO))
+		AudioServer.set_bus_effect_enabled(e, 0, dip > 0.005)
 
 
 ## The room's offset (its common ambience_db) and its own level (audio.level_db), in dB; the mute at its bottom.

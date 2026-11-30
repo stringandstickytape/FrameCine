@@ -205,7 +205,7 @@ func volume_db() -> float:
 ## Where the bed sits now at the slider's default (dBFS RMS, no film): its level, gain, level, state and fades.
 func designed_db() -> float:
 	var g := _gain()
-	return float(LEVELS.get(_sound(), -60.0)) + float(params["gain_db"]) + _state_db + linear_to_db(maxf(g, 1e-6))
+	return float(LEVELS.get(_sound(), -60.0)) + float(params["gain_db"]) + _state_db * EnvAudio.dip + linear_to_db(maxf(g, 1e-6))
 
 
 func _gain() -> float:

@@ -12,6 +12,7 @@ Part of the environments engine: [`docs/environments.md`](../environments.md) ha
    Interface     the pane's and the tools' sounds (the spatial tuning's tones)
 ```
 
+- **Dip under the film** (Sound tab, `[audio] film_dip`, 100 % by default): the share of the duck and of each bed's `film_db` that is taken; at none the room plays under the film as loud as with no film. The Environment sound slider now goes to +12 dB.
 - **The Environment sound slider** (Sound tab): off to full, default -18 dB under the film. Full is 0 dB on the
   Environment bus: a room's sounds are made at the film's reference level (-20 dBFS RMS), so the default puts them
   18 dB under it. `[audio] environment_db`.

@@ -721,16 +721,16 @@ msgstr ""
 msgid "An open geodesic dome on a wide plain at dusk, the first stars coming out overhead."
 msgstr ""
 
-#: scripts/env/room_settings.gd:204 ui/room_tab.gd:326 ui/sound_tab.gd:76
+#: scripts/env/room_settings.gd:204 ui/room_tab.gd:326 ui/sound_tab.gd:77
 msgid "off"
 msgstr ""
 
-#: scripts/env/room_settings.gd:209 ui/sound_tab.gd:76
+#: scripts/env/room_settings.gd:209 ui/sound_tab.gd:77
 #, c-format
 msgid "%+d dB"
 msgstr ""
 
-#: scripts/env/room_settings.gd:211 ui/sound_tab.gd:86
+#: scripts/env/room_settings.gd:211 ui/sound_tab.gd:94
 #, c-format
 msgid "%.1f s"
 msgstr ""
@@ -2552,7 +2552,7 @@ msgstr ""
 msgid "The sound plays on a PC, in time with the picture."
 msgstr ""
 
-#: ui/host_form.gd:56 ui/sound_tab.gd:336
+#: ui/host_form.gd:56 ui/sound_tab.gd:345
 msgid "Save"
 msgstr ""
 
@@ -2626,7 +2626,7 @@ msgstr ""
 msgid "A short calibration makes this exact. Look at each dot and pull the trigger. It takes about a minute."
 msgstr ""
 
-#: ui/intro.gd:61 ui/sound_tab.gd:83
+#: ui/intro.gd:61 ui/sound_tab.gd:91
 msgid "Calibrate"
 msgstr ""
 
@@ -3297,7 +3297,7 @@ msgstr ""
 msgid "words to search for, such as autumn forest"
 msgstr ""
 
-#: ui/picture_tab.gd:222 ui/picture_tab.gd:39 ui/room_tab.gd:23 ui/sound_tab.gd:129
+#: ui/picture_tab.gd:222 ui/picture_tab.gd:39 ui/room_tab.gd:23 ui/sound_tab.gd:137
 #: environments/airship_1931.env.json environments/bookshop_loft.env.json environments/cinema_coach_1935.env.json environments/cloud_temple.env.json
 #: environments/coach_trip_1988.env.json environments/dome_car_1955.env.json environments/flagship.env.json environments/ice_cinema.env.json
 #: environments/jet_1964.env.json environments/lighthouse_watchroom.env.json environments/mars_train.env.json environments/moon_ferry.env.json
@@ -3331,7 +3331,7 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
-#: ui/picture_tab.gd:360 ui/picture_tab.gd:39 ui/sound_tab.gd:133
+#: ui/picture_tab.gd:360 ui/picture_tab.gd:39 ui/sound_tab.gd:141
 msgid "Auto"
 msgstr ""
 
@@ -4113,201 +4113,213 @@ msgstr ""
 msgid "words from the name"
 msgstr ""
 
-#: ui/sound_tab.gd:64
+#: ui/sound_tab.gd:65
 msgid "Audio track"
 msgstr ""
 
-#: ui/sound_tab.gd:68
+#: ui/sound_tab.gd:69
 msgid "Level and timing"
 msgstr ""
 
-#: ui/sound_tab.gd:69
+#: ui/sound_tab.gd:70
 msgid "Volume"
 msgstr ""
 
-#: ui/sound_tab.gd:75
+#: ui/sound_tab.gd:76
 msgid "Environment sound"
 msgstr ""
 
-#: ui/sound_tab.gd:79
-msgid "The room's own sound: rain, birds, the projector. It always stays under the film."
+#: ui/sound_tab.gd:80
+msgid "The room's own sound: rain, birds, the projector, a train's wheels."
 msgstr ""
 
-#: ui/sound_tab.gd:80
+#: ui/sound_tab.gd:82
+msgid "Dip under the film"
+msgstr ""
+
+#: ui/sound_tab.gd:83
+msgid "none"
+msgstr ""
+
+#: ui/sound_tab.gd:86
+msgid "The room's sound goes down while the film plays, further in loud scenes. Lower this to hear more of the room during the film."
+msgstr ""
+
+#: ui/sound_tab.gd:88
 msgid "A/V offset"
 msgstr ""
 
-#: ui/sound_tab.gd:80
+#: ui/sound_tab.gd:88
 #, c-format
 msgid "%+d ms"
 msgstr ""
 
-#: ui/sound_tab.gd:86
+#: ui/sound_tab.gd:94
 msgid "Live delay"
 msgstr ""
 
-#: ui/sound_tab.gd:90 ui/system_tab.gd:583
+#: ui/sound_tab.gd:98 ui/system_tab.gd:583
 msgid "Speed"
 msgstr ""
 
-#: ui/sound_tab.gd:104 ui/sound_tab.gd:105
+#: ui/sound_tab.gd:112 ui/sound_tab.gd:113
 msgid "Night mode"
 msgstr ""
 
-#: ui/sound_tab.gd:107
+#: ui/sound_tab.gd:115
 msgid "Evening out"
 msgstr ""
 
-#: ui/sound_tab.gd:110
+#: ui/sound_tab.gd:118
 msgid "Dialogue boost"
 msgstr ""
 
-#: ui/sound_tab.gd:110
+#: ui/sound_tab.gd:118
 #, c-format
 msgid "+%.1f dB"
 msgstr ""
 
-#: ui/sound_tab.gd:116 ui/sound_tab.gd:118
+#: ui/sound_tab.gd:124 ui/sound_tab.gd:126
 msgid "Spatial sound"
 msgstr ""
 
-#: ui/sound_tab.gd:121
+#: ui/sound_tab.gd:129
 msgid "Bass channel"
 msgstr ""
 
-#: ui/sound_tab.gd:128
+#: ui/sound_tab.gd:136
 msgid "Room echo and reverb"
 msgstr ""
 
-#: ui/sound_tab.gd:132
+#: ui/sound_tab.gd:140
 msgid "Sound plays on"
 msgstr ""
 
-#: ui/sound_tab.gd:133
+#: ui/sound_tab.gd:141
 msgid "Headset speakers"
 msgstr ""
 
-#: ui/sound_tab.gd:133
+#: ui/sound_tab.gd:141
 msgid "Headphones"
 msgstr ""
 
-#: ui/sound_tab.gd:137
+#: ui/sound_tab.gd:145
 msgid "Head measurements (HRTF)"
 msgstr ""
 
-#: ui/sound_tab.gd:144
+#: ui/sound_tab.gd:152
 msgid "Fetching..."
 msgstr ""
 
-#: ui/sound_tab.gd:150
+#: ui/sound_tab.gd:158
 msgid "Tune spatial sound"
 msgstr ""
 
-#: ui/sound_tab.gd:159
+#: ui/sound_tab.gd:167
 msgid "Fetched; choose it above."
 msgstr ""
 
-#: ui/sound_tab.gd:159
+#: ui/sound_tab.gd:167
 #, c-format
 msgid "Could not fetch %s: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:194
+#: ui/sound_tab.gd:203
 msgid "No audio tracks"
 msgstr ""
 
-#: ui/sound_tab.gd:204
+#: ui/sound_tab.gd:213
 #, c-format
 msgid "%d ch"
 msgstr ""
 
-#: ui/sound_tab.gd:208 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
+#: ui/sound_tab.gd:217 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
 #, c-format
 msgid "Track %d"
 msgstr ""
 
-#: ui/sound_tab.gd:258
+#: ui/sound_tab.gd:267
 msgid "Sound from speakers in the room, in front, behind and above you, outside your head; dialogue from the screen. It stays put when you turn your head."
 msgstr ""
 
-#: ui/sound_tab.gd:261
+#: ui/sound_tab.gd:270
 msgid "This player has no spatial sound (an older engine): the stereo mix plays."
 msgstr ""
 
-#: ui/sound_tab.gd:265
+#: ui/sound_tab.gd:274
 msgid "the 360 sound field"
 msgstr ""
 
-#: ui/sound_tab.gd:266
+#: ui/sound_tab.gd:275
 #, c-format
 msgid "From the room: %s. Headphones."
 msgstr ""
 
-#: ui/sound_tab.gd:267
+#: ui/sound_tab.gd:276
 #, c-format
 msgid "From the room: %s. The headset's speakers."
 msgstr ""
 
-#: ui/sound_tab.gd:269
+#: ui/sound_tab.gd:278
 msgid "At this speed the stereo mix plays."
 msgstr ""
 
-#: ui/sound_tab.gd:271
+#: ui/sound_tab.gd:280
 msgid "The stereo mix plays for now (PC sound on, or no file open)."
 msgstr ""
 
-#: ui/sound_tab.gd:274
+#: ui/sound_tab.gd:283
 #, c-format
 msgid "Tuned to your ears: head size %d %%."
 msgstr ""
 
-#: ui/sound_tab.gd:292
+#: ui/sound_tab.gd:301
 #, c-format
 msgid "Fetch: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:300
+#: ui/sound_tab.gd:309
 #, c-format
 msgid "Licence: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:312
+#: ui/sound_tab.gd:321
 #, c-format
 msgid "Download %s"
 msgstr ""
 
-#: ui/sound_tab.gd:318
+#: ui/sound_tab.gd:327
 msgid "Play on a PC"
 msgstr ""
 
-#: ui/sound_tab.gd:319
+#: ui/sound_tab.gd:328
 msgid "Play sound on a PC"
 msgstr ""
 
-#: ui/sound_tab.gd:371
+#: ui/sound_tab.gd:380
 #, c-format
 msgid "PC: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:371
+#: ui/sound_tab.gd:380
 msgid "none set"
 msgstr ""
 
-#: ui/sound_tab.gd:373
+#: ui/sound_tab.gd:382
 msgid "The headset goes silent and holds its picture back to match the PC's speakers."
 msgstr ""
 
-#: ui/sound_tab.gd:377
+#: ui/sound_tab.gd:386
 #, c-format
 msgid "Playing on %s; the picture is held back %d ms."
 msgstr ""
 
-#: ui/sound_tab.gd:382
+#: ui/sound_tab.gd:391
 #, c-format
 msgid "Connecting to %s... (%s)"
 msgstr ""
 
-#: ui/sound_tab.gd:383
+#: ui/sound_tab.gd:392
 #, c-format
 msgid "Connecting to %s..."
 msgstr ""
@@ -4332,7 +4344,7 @@ msgstr ""
 msgid "original"
 msgstr ""
 
-#: ui/sound_tab.gd:336
+#: ui/sound_tab.gd:345
 msgid "The PC running tools/audio_sink.py: its address, or address:port"
 msgstr ""
 

@@ -432,7 +432,7 @@ func _tempo() -> float:
 
 ## The designed level now (dBFS RMS at the slider's default, no film), with gain, level, state and fade.
 func designed_db() -> float:
-	return float(LEVELS[_instrument()]) + float(params["gain_db"]) + _state_db \
+	return float(LEVELS[_instrument()]) + float(params["gain_db"]) + _state_db * EnvAudio.dip \
 			+ linear_to_db(maxf(float(params["level"]) * _fade, 1e-6))
 
 
