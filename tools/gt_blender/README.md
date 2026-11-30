@@ -26,6 +26,8 @@ afterwards (`tools/glb_drop_parts.py`). Take them out again after a new export, 
 blender -b --python tools/gt_blender/tour_bus.py
 ```
 
+(`rail_sleeper.py` is the same again for a private sleeping car, `rail_sleeper_interior.glb`.)
+
 (`rail_saloon.py` is the same for a railway carriage, a first-class open saloon for the railway rooms: `GT_GLB` is
 `app/environments/m1_grand_tour/rail_saloon_interior.glb`; `docs/environments/hillroad.md`, "Railways".)
 

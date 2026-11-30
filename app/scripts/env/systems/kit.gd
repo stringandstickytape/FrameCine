@@ -91,8 +91,8 @@ const PIECE_FIELDS := {
 	"pattern": {"type": "enum", "values": Procedural.PATTERNS, "description": "a carpet's pattern (swirl_carpet if none)"},
 }
 const PARAMS := {
-	"variant": {"type": "enum", "values": ["", "gt_2004", "saloon", "tour_bus", "rail_saloon"], "default": "",
-			"description": "which of a kit's models its pieces build, where it has more than one (the road rooms' cabin: gt_2004, saloon or tour_bus; a railway room's carriage: rail_saloon); the room builds again when it changes"},
+	"variant": {"type": "enum", "values": ["", "gt_2004", "saloon", "tour_bus", "rail_saloon", "rail_sleeper"], "default": "",
+			"description": "which of a kit's models its pieces build, where it has more than one (the road rooms' cabin: gt_2004, saloon or tour_bus; a railway room's carriage: rail_saloon or rail_sleeper); the room builds again when it changes"},
 	"builder": {"type": "string", "max": 32, "default": "",
 			"description": "the id of the builder whose slots the pieces use (empty: the room's first builder)"},
 	"pieces": {"type": "list", "max": 48, "default": [], "of": {"type": "object", "fields": PIECE_FIELDS},

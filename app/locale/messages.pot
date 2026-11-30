@@ -5851,6 +5851,10 @@ msgid "Service"
 msgstr ""
 
 #: environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Carriage"
+msgstr ""
+
+#: environments/hope_valley.env.json environments/settle_carlisle.env.json
 msgid "Carriage trim"
 msgstr ""
 
@@ -6326,7 +6330,11 @@ msgid "A small map of the line on the table, with the train's place on it."
 msgstr ""
 
 #: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "The hide of the seats and the wood of the tables."
+msgid "What you ride in: a window seat in a first-class saloon, or the bed of a private sleeping car, walnut and brass, with the screen at its foot."
+msgstr ""
+
+#: environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "The saloon's seats and tables: the hide and the wood."
 msgstr ""
 
 #: environments/hope_valley.env.json environments/settle_carlisle.env.json
@@ -7070,6 +7078,14 @@ msgstr ""
 
 #: environments/hope_valley.env.json
 msgid "Every station"
+msgstr ""
+
+#: environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "First-class saloon"
+msgstr ""
+
+#: environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Private sleeping car"
 msgstr ""
 
 #: environments/hope_valley.env.json environments/settle_carlisle.env.json

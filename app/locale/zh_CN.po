@@ -4277,6 +4277,9 @@ msgstr "黄铜怀表"
 msgid "Service"
 msgstr "班次"
 
+msgid "Carriage"
+msgstr "车厢"
+
 msgid "Carriage trim"
 msgstr "车厢内饰"
 
@@ -4618,8 +4621,11 @@ msgstr "站与站之间的行驶速度。"
 msgid "A small map of the line on the table, with the train's place on it."
 msgstr "桌上的一张线路小地图，标有列车所在的位置。"
 
-msgid "The hide of the seats and the wood of the tables."
-msgstr "座椅的皮革和桌子的木料。"
+msgid "What you ride in: a window seat in a first-class saloon, or the bed of a private sleeping car, walnut and brass, with the screen at its foot."
+msgstr "您乘坐的车厢：头等座车厢的靠窗座位，或私人卧铺车厢的床铺，胡桃木与黄铜装饰，屏幕就在床尾。"
+
+msgid "The saloon's seats and tables: the hide and the wood."
+msgstr "头等座车厢的座椅和桌子：皮革与木饰。"
 
 msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
 msgstr "从早晨到深夜的固定光照，或随旅程平滑变化。"
@@ -5142,6 +5148,12 @@ msgstr "快车"
 msgid "Every station"
 msgstr "每站都停"
 
+msgid "First-class saloon"
+msgstr "头等座车厢"
+
+msgid "Private sleeping car"
+msgstr "私人卧铺车厢"
+
 msgid "Progress with journey"
 msgstr "随旅程推进"
 
@@ -5490,6 +5502,9 @@ msgstr "风暴流金"
 
 msgid "Distant glow"
 msgstr "远云微闪"
+
+#~ msgid "The hide of the seats and the wood of the tables."
+#~ msgstr "座椅的皮革和桌子的木料。"
 
 #~ msgid "The room's own sound: rain, birds, the projector. It always stays under the film."
 #~ msgstr "房间自身的声音：雨声、鸟叫、放映机。它始终低于影片的声音。"

@@ -447,6 +447,9 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Rain loops** (`sounds/rain_panel.wav`, `sounds/rain_hard.wav`, `sounds/rain_soft.wav`): cut from two field
   recordings by Joseph Sardin, BigSoundBank.com (sounds 1293, rain on a car roof, and 1019, summer rain on a terrace),
   **CC0 1.0** (https://bigsoundbank.com/licenses.html). `tools/rain_samples/make.py` makes the loops from them.
+- **Sleeping car** (`m1_grand_tour/rail_sleeper_interior.glb`): a private sleeping car in walnut and brass, a bed
+  facing a screen in a cabinet, original unbranded model, built in code (`tools/gt_blender/rail_sleeper.py`) for the
+  railway rooms after a picture the owner made. CC0 1.0.
 - **Railway carriage** (`m1_grand_tour/rail_saloon_interior.glb`): a first-class open saloon, original unbranded
   model, built in code (`tools/gt_blender/rail_saloon.py`) for the railway rooms. CC0 1.0.
 - **Train sounds** (`sounds/train_running.wav`, `sounds/train_wheels.wav`, `sounds/train_tunnel.wav`,

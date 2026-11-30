@@ -103,6 +103,14 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
 - **Parameters:** `seat_left` (the seat's place left of its track's middle: the carriage's body is about the track),
   `ride_height` (the carriage's floor over the rail, 1.25), `cruise_mph` to 90. `traffic` and `headlights` are 0 in
   a railway room.
+- **A second carriage**, the kit's variant `rail_sleeper` (`tools/gt_blender/rail_sleeper.py`,
+  `environments/m1_grand_tour/rail_sleeper_interior.glb`, 78,608 triangles): a private sleeping car after a picture
+  the owner made, 2.95 m by 11.2 m inside under a vaulted ceiling, four 1.84 m windows a side at 2.4 m, the viewer
+  sitting up in a bed against the right wall (0.625 m right of the carriage's middle: `seat_left` -0.625), the
+  screen 1.6 m wide in a walnut cabinet 2.8 m ahead. Its hues are in its vertex colours, so its slots take their
+  own library materials (`m1_grand_tour.gd SLOT_LIBS`: velvet, linen, marble, brass, carpet) and the trim setting
+  leaves it alone. Both railway rooms choose with the setting `carriage`, which maps the cabin's body and windows,
+  the screen, the seat's place on the track, the map's place, the rain's panes and the acoustics.
 - **The carriage** is the kit's variant `rail_saloon` (`tools/gt_blender/rail_saloon.py`,
   `environments/m1_grand_tour/rail_saloon_interior.glb`): a first-class open saloon, 2.7 m by 16 m, seven bays of 2.1 m with a 1.8 m window each, the viewer in a
   single window seat on the left with a table and a lamp, the screen 1.3 m wide hung 2.35 m ahead. The room's `cabin`

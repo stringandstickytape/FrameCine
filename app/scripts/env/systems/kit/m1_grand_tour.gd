@@ -35,19 +35,26 @@ const GLB_PATHS := {
 	# A railway carriage (tools/gt_blender/rail_saloon.py): a first-class open saloon, the viewer in a window seat
 	# on its left, so the body is not about the seat's middle (the room's cabin has centre_x).
 	"rail_saloon": "res://environments/m1_grand_tour/rail_saloon_interior.glb",
+	# A private sleeping car (tools/gt_blender/rail_sleeper.py): the viewer sits up in a wide bed against the right
+	# wall, the screen in a walnut cabinet at its foot; the body is not about the viewer either (centre_x).
+	"rail_sleeper": "res://environments/m1_grand_tour/rail_sleeper_interior.glb",
 }
 ## The windscreen the app draws in each cabin: [width at the foot, at the head, height up the slope, bow], and the
 ## wiper arms' length (m).
-const WINDSCREENS := {"tour_bus": [2.24, 2.24, 1.12, 0.06], "rail_saloon": [0.02, 0.02, 0.02, 0.0]}
-const WIPER_ARMS := {"tour_bus": 0.95, "rail_saloon": 0.01}
+const WINDSCREENS := {"tour_bus": [2.24, 2.24, 1.12, 0.06], "rail_saloon": [0.02, 0.02, 0.02, 0.0],
+		"rail_sleeper": [0.02, 0.02, 0.02, 0.0]}
+const WIPER_ARMS := {"tour_bus": 0.95, "rail_saloon": 0.01, "rail_sleeper": 0.01}
 ## The lamps' stand-ins for the bake, where a cabin is not the car's size: [place, strength].
 const LAMPS := {"tour_bus": [[Vector3(0.0, 2.0, -0.6), 0.6], [Vector3(0.0, 2.0, -2.0), 0.55], [Vector3(0.0, 2.0, -4.2), 0.5],
 		[Vector3(0.0, 2.0, -6.2), 0.45]],
 		"rail_saloon": [[Vector3(0.93, 2.1, 3.2), 0.5], [Vector3(0.93, 2.1, 0.6), 0.6], [Vector3(0.93, 2.1, -2.0), 0.6],
-		[Vector3(0.93, 2.1, -4.8), 0.5], [Vector3(0.93, 2.1, -8.0), 0.45]]}
+		[Vector3(0.93, 2.1, -4.8), 0.5], [Vector3(0.93, 2.1, -8.0), 0.45]],
+		# Over the bed, between its foot and the cabinet, over the armchairs, the settee and the far end.
+		"rail_sleeper": [[Vector3(-0.15, 2.2, 0.3), 0.55], [Vector3(-0.625, 2.25, -1.85), 0.5], [Vector3(-1.1, 2.25, -4.3), 0.5],
+		[Vector3(-0.625, 2.25, -6.6), 0.45], [Vector3(-0.625, 2.25, -9.0), 0.45]]}
 ## The middle screen in each cabin's dash (m).
 const DASH_SCREENS := {"gt_2004": Vector2(0.156, 0.088), "saloon": Vector2(0.21, 0.118), "tour_bus": Vector2(0.23, 0.13),
-		"rail_saloon": Vector2(0.02, 0.012)}
+		"rail_saloon": Vector2(0.02, 0.012), "rail_sleeper": Vector2(0.02, 0.012)}
 const PIECES: Array[String] = ["gt_2004_cabin", "gt_2004_dash"]
 
 const DOME_WARM := Color(1.0, 0.88, 0.68)
@@ -61,6 +68,17 @@ const TRIMS := {
 	"oxblood":  {"hide": Color(0.46, 0.10, 0.12), "walnut": Color(0.20, 0.095, 0.058)},
 	"linen":    {"hide": Color(0.92, 0.92, 0.90), "walnut": Color(0.16, 0.085, 0.05)},
 }
+
+## A variant's own slot materials: [library, colour, repeats of the mesh's UV, roughness scale, normal strength,
+## reflects]. The sleeping car (tools/gt_blender/rail_sleeper.py): its hues are in its vertex colours.
+const SLOT_LIBS := {"rail_sleeper": {
+	"GT_mat_hide": ["velvet", Color(0.92, 0.92, 0.92), 3.0, 1.0, 0.55, false],
+	"GT_mat_walnut": ["walnut_veneer", Color(0.34, 0.15, 0.075), 2.0, 0.4, 0.6, false],
+	"GT_mat_soft_trim": ["linen", Color(0.95, 0.94, 0.9), 3.0, 1.0, 0.5, false],
+	"GT_mat_hard_trim": ["white_marble", Color(0.93, 0.92, 0.9), 2.0, 0.45, 0.3, false],
+	"GT_mat_metal": ["brass", Color(0.86, 0.66, 0.30), 2.2, 0.3, 0.2, true],
+	"GT_mat_paint": ["plush_carpet", Color(0.9, 0.9, 0.9), 3.0, 1.0, 0.7, false],
+}}
 
 ## Static immutable geometry & anchor cache parsed once from the CC0 .glb so room rebuilds take < 2 ms!
 static var _glb_cache: Dictionary = {}
@@ -159,6 +177,15 @@ static func _mats(c: Object) -> Dictionary:
 		"GT_mat_dome": light.lamp_material(DOME_WARM, 1.45, 0.85, "house"),
 		"GT_mat_cove": light.lamp_material(COVE_COOL, 1.15, 0.30, "accent"),
 	}
+	# A variant whose model carries its own hues in its vertex colours (the sleeping car's velvets, linen, marble,
+	# brass and carpet): each slot's own library material at a plain colour, and no trim to switch.
+	var own: Dictionary = SLOT_LIBS.get(_variant(c), {})
+	for slot: String in own:
+		var e: Array = own[slot]
+		m[slot] = _house_uv_ao(c, str(e[0]), e[1], Vector2(float(e[2]), float(e[2])), float(e[3]), float(e[4]), 0.4,
+				0.96 if bool(e[5]) else -1.0, 0.8, 0.16, true)
+	if not own.is_empty():
+		m["no_trim"] = true
 	# Aliases for trim live-switching in GtLiveRig
 	m["hide"] = m["GT_mat_hide"]
 	m["walnut"] = m["GT_mat_walnut"]
@@ -404,7 +431,7 @@ class GtLiveRig extends Node3D:
 		var trim := "saddle"
 		if host != null and host.get("settings") is Dictionary:
 			trim = str((host.settings as Dictionary).get("trim", "saddle"))
-		if trim != _last_trim and TRIMS.has(trim):
+		if trim != _last_trim and TRIMS.has(trim) and not _mats.has("no_trim"):
 			_last_trim = trim
 			var td: Dictionary = TRIMS[trim]
 			var s0: Dictionary = TRIMS["saddle"]

@@ -155,4 +155,23 @@ func run_tests() -> void:
 		if i > 1200:
 			fastest = maxf(fastest, float(hr.speed_mph()))
 	check("speed 30: at most 30 mph (%.1f)" % fastest, fastest <= 30.05 and fastest > 25.0)
+	# The other carriage: the sleeping car, its bed right of the carriage's middle, its screen in the cabinet.
+	var saloon_tris: int = EnvChecks.measure(room)["triangles"]
+	room.host.set_setting("carriage", "rail_sleeper")
+	for i in 4:
+		room.host.step(0.05)
+		await process_frame
+	hr = room.host.system("motorway")
+	var at: Vector3 = room.screen_anchor.transform.origin
+	check("the sleeping car: the screen in its cabinet (%s, %.2f m wide)" % [at, room.default_screen_width],
+			at.distance_to(Vector3(-0.125, 1.35, -2.8)) < 0.03 and is_equal_approx(room.default_screen_width, 1.6))
+	check("its bed is right of the carriage's middle (seat_left %.3f)" % float(hr.params["seat_left"]),
+			is_equal_approx(float(hr.params["seat_left"]), -0.625))
+	hr.plant_all_now()
+	room.host.step(0.05)
+	await process_frame
+	var stats2 := EnvChecks.measure(room)
+	var over2 := EnvChecks.budget(stats2, EnvChecks.limits_for(doc))
+	print("  the sleeping car: %d triangles more than the saloon" % (int(stats2["triangles"]) - saloon_tris))
+	check("the sleeping car is within the budget too %s" % [over2], over2.is_empty())
 	done(room)
