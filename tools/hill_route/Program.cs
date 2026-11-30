@@ -119,6 +119,13 @@ switch (routeName)
         rail = true;
         (MinLat, MaxLat, MinLon, MaxLon) = (53.25, 53.53, -2.31, -1.40);
         break;
+    case "dawlish":
+        // Exeter St Davids to Newton Abbot by the sea wall: the Exe's estuary, Starcross, Dawlish Warren, Dawlish,
+        // the five tunnels through the red cliffs, Teignmouth, the Teign's estuary. Its two ends only (as "settle").
+        via = [(50.7292, -3.5435), (50.5300, -3.5990)];
+        rail = true;
+        (MinLat, MaxLat, MinLon, MaxLon) = (50.47, 50.78, -3.68, -3.36);
+        break;
     case "vyrnwy":
         // Round Lake Vyrnwy by its shore road (B4393): the dam, the north shore, the head of the lake, the south
         // shore, the dam again.

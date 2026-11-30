@@ -134,6 +134,34 @@ const ALL := {
 		"house_walls": [[0.50, 0.49, 0.46, 1.0], [0.42, 0.42, 0.40, 1.0], [0.80, 0.79, 0.74, 0.0]],
 		"house_roofs": [[0.30, 0.30, 0.31], [0.26, 0.27, 0.29]],
 	},
+	# The sea wall (a railway), Exeter to Newton Abbot: the Exe's marshes and reeds, red sandstone cliffs and walls,
+	# thrift and sea lavender by the shore, Devon's red earth and white render.
+	"dawlish": {
+		"from": 40.0,
+		"sea": 0.7,
+		"wall_below": 2000.0,
+		"fell_above": 2000.0,
+		"wall_stone": [0.34, 0.15, 0.11, 0.62, 0.34, 0.26],
+		"fell": [["gorse", 0.3], ["thrift_drift", 0.25], ["grass_drift", 0.25], ["bracken_b", 0.2]],
+		"pasture": [["grass_drift", 0.4], ["buttercup_drift", 0.14], ["marsh_grass_drift", 0.12], ["rushes", 0.1], ["thistle", 0.08],
+				["dock", 0.06], ["cow_parsley", 0.1]],
+		"bank": [["grass_drift", 0.22], ["thrift_drift", 0.16], ["sea_lavender_drift", 0.12], ["alexanders", 0.14], ["bramble", 0.14],
+				["mallow", 0.1], ["gorse", 0.12]],
+		"field_share": [0.6, 0.25, 0.15],
+		"trees_low": [["tree_oak", 0.3], ["tree_sycamore", 0.22], ["tree_ash", 0.18], ["tree_willow", 0.12], ["tree_pine", 0.1],
+				["tree_hawthorn", 0.08]],
+		"trees_high": [["tree_pine", 0.4], ["tree_oak", 0.3], ["tree_hawthorn", 0.3]],
+		"tree_high_above": 120.0,
+		"trees_roadside": [["tree_sycamore", 0.3], ["tree_hawthorn", 0.3], ["tree_pine", 0.2], ["tree_ash", 0.2]],
+		"roadside_trees": 0.03,
+		# White and cream render, red sandstone and brick, under slate.
+		"house_walls": [[0.86, 0.84, 0.79, 0.0], [0.56, 0.33, 0.26, 1.0], [0.82, 0.76, 0.64, 0.0]],
+		"house_roofs": [[0.25, 0.26, 0.29], [0.30, 0.29, 0.30]],
+		"services": {
+			"stopping": ["Starcross", "Dawlish Warren", "Dawlish", "Teignmouth"],
+			"fast": ["Dawlish", "Teignmouth"],
+		},
+	},
 	# The Hope Valley line (a railway), Sheffield to Manchester: gritstone edges and bracken above Grindleford and
 	# Hathersage, limestone pasture by Hope, the peat and heather of Kinder over Edale, then the red brick of
 	# Stockport and Manchester.

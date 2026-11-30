@@ -463,6 +463,11 @@ func _build_track(c0: int, c1: int) -> void:
 			# A dry-stone wall each side, at the formation's edge.
 			if _walled(i) and _walled(i - 1):
 				for sd: float in [-1.0, 1.0]:
+					# No wall between the line and the sea beside it.
+					if float(road._sea) > -500.0:
+						var out := _pt(float(i), sd * (45.0 + wide(i, sd)), 0.0, 0.0, 0.0)
+						if float(road.ground(out.x, out.z)) < float(road._sea) + 0.2:
+							continue
 					var a0 := _pt(float(i - 1), sd * (8.7 + wide(i - 1, sd)), -0.8, ox, oz)
 					var a1 := _pt(float(i), sd * (8.7 + wide(i, sd)), -0.8, ox, oz)
 					var b0 := _pt(float(i - 1), sd * (9.1 + wide(i - 1, sd)), -0.8, ox, oz)

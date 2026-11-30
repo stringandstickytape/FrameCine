@@ -96,6 +96,9 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
   line keeps to the left-hand track.
 - **Services**: `service` (`all`, `stopping`, `fast`) picks the calling points from the route's profile
   (`hillroad_profiles.gd` `services`); the line's two ends are always called at.
+- **A line by the sea** (the route `dawlish`, Exeter to Newton Abbot): the profile's `sea` floods the land below
+  it, so the estuaries and the open sea lie beside the line; no lineside wall stands on a side whose land
+  45 m out is under the sea.
 - **Signals and mileposts** (`_place_signals()`, `_build_lineside()`): colour-light signals for a train each
   way along our track, 250 m before each station, at each platform's far end, 80 m before each tunnel and
   about every mile between; all green but the last before the end of the line (yellow). A yellow milepost

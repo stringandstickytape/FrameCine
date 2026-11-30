@@ -740,10 +740,10 @@ msgstr ""
 msgid "%d min"
 msgstr ""
 
-#: scripts/env/systems/route_map.gd:176 environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
-#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
-#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
-#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+#: scripts/env/systems/route_map.gd:176 environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json
+#: environments/garden_drive.env.json environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
+#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
+#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
 msgid "Route map"
 msgstr ""
 
@@ -1731,10 +1731,10 @@ msgstr ""
 msgid "Thinking"
 msgstr ""
 
-#: ui/companion_row.gd:268 environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/reclaimed.env.json
-#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+#: ui/companion_row.gd:268 environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json
+#: environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/reclaimed.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
 msgid "Clear"
 msgstr ""
 
@@ -3890,17 +3890,17 @@ msgstr ""
 msgid "Reaction"
 msgstr ""
 
-#: ui/room_tab.gd:283 environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
-#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
-#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
-#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+#: ui/room_tab.gd:283 environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json
+#: environments/garden_drive.env.json environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
+#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
+#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
 msgid "Time of day"
 msgstr ""
 
-#: ui/room_tab.gd:284 environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
-#: environments/snake_pass.env.json
+#: ui/room_tab.gd:284 environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/settle_carlisle.env.json environments/snake_pass.env.json
 msgid "Night"
 msgstr ""
 
@@ -3908,10 +3908,10 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: ui/room_tab.gd:284 environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
-#: environments/snake_pass.env.json
+#: ui/room_tab.gd:284 environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/settle_carlisle.env.json environments/snake_pass.env.json
 msgid "Dusk"
 msgstr ""
 
@@ -5157,6 +5157,10 @@ msgstr ""
 msgid "Crater"
 msgstr ""
 
+#: environments/dawlish_sea_wall.env.json
+msgid "Dawlish Sea Wall"
+msgstr ""
+
 #: environments/dome_car_1955.env.json
 msgid "Dome car 1955"
 msgstr ""
@@ -5431,6 +5435,10 @@ msgstr ""
 
 #: environments/crater.env.json
 msgid "A Moon base's cinema under a geodesic glass dome: Earth turns slowly over the screen, the crater's peaks catch the sun, and the Milky Way comes out when the lights go down."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json
+msgid "Exeter to Newton Abbot by the sea wall: the Exe's estuary, Dawlish Warren, the open sea at the window, five tunnels through the red cliffs, Teignmouth and the Teign, from a window seat."
 msgstr ""
 
 #: environments/dome_car_1955.env.json
@@ -5766,6 +5774,50 @@ msgstr ""
 msgid "Earth's speed"
 msgstr ""
 
+#: environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Direction"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json
+msgid "Service"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
+#: environments/snake_pass.env.json
+msgid "Speed (mph)"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Journey"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Carriage"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Carriage trim"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/kyoto_pavilion.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
+#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
+#: environments/snake_pass.env.json
+msgid "Season"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/reclaimed.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Weather"
+msgstr ""
+
 #: environments/dome_car_1955.env.json
 msgid "Dome coves"
 msgstr ""
@@ -5776,19 +5828,6 @@ msgstr ""
 
 #: environments/drive_in_1958.env.json
 msgid "Window speaker"
-msgstr ""
-
-#: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
-#: environments/snake_pass.env.json
-msgid "Direction"
-msgstr ""
-
-#: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/new_forest.env.json
-#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Speed (mph)"
 msgstr ""
 
 #: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
@@ -5815,19 +5854,6 @@ msgstr ""
 msgid "Cabin trim"
 msgstr ""
 
-#: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/reclaimed.env.json
-#: environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Weather"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/kyoto_pavilion.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
-#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Season"
-msgstr ""
-
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json environments/kirkstone_pass.env.json
 #: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
 #: environments/north_york_moors.env.json environments/snake_pass.env.json
@@ -5844,22 +5870,6 @@ msgstr ""
 
 #: environments/giants_study.env.json
 msgid "Pocket watch"
-msgstr ""
-
-#: environments/hope_valley.env.json
-msgid "Service"
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Journey"
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Carriage"
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Carriage trim"
 msgstr ""
 
 #: environments/ice_cinema.env.json environments/jet_1964.env.json
@@ -6211,6 +6221,50 @@ msgstr ""
 msgid "How fast Earth turns in the sky. At 1 x it turns once in two hours, about once a film."
 msgstr ""
 
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Which way the train goes first; at the end of the line it comes back."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json
+msgid "Stopping: Starcross, Dawlish Warren, Dawlish and Teignmouth. Fast: Dawlish and Teignmouth only. Every station: Exeter's suburban ones too."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "The line speed between stations."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Line speed: the train keeps its speed and turns back at the end of the line. Arrive as the film ends: it paces itself, by one run of the line or more, to pull into a terminus as the film finishes."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "A small map of the line on the table, with the train's place on it."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "What you ride in: a window seat in a first-class saloon, or the bed of a private sleeping car, walnut and brass, with the screen at its foot."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "The saloon's seats and tables: the hide and the wood."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
+msgstr ""
+
 #: environments/dome_car_1955.env.json
 msgid "Recessed dome valance and aisle floor-guide lighting along the observation deck."
 msgstr ""
@@ -6273,22 +6327,10 @@ msgstr ""
 msgid "A clear dusk, mist among the trees, or rain."
 msgstr ""
 
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
-msgstr ""
-
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json environments/kirkstone_pass.env.json
 #: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
 #: environments/north_york_moors.env.json environments/snake_pass.env.json
 msgid "Fixed lighting from crisp British morning to late night, or smooth progression across the drive."
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
 msgstr ""
 
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json environments/kirkstone_pass.env.json
@@ -6317,36 +6359,8 @@ msgstr ""
 msgid "Winter weather over the pass: clear and cold, grey, freezing fog, falling snow, or showers that come and go."
 msgstr ""
 
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Which way the train goes first; at the end of the line it comes back."
-msgstr ""
-
 #: environments/hope_valley.env.json
 msgid "Stopping: the Hope Valley stations, Stockport and Manchester. Fast: Stockport and Manchester only. Every station: the suburban ones too."
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "The line speed between stations."
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Line speed: the train keeps its speed and turns back at the end of the line. Arrive as the film ends: it paces itself, by one run of the line or more, to pull into a terminus as the film finishes."
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "A small map of the line on the table, with the train's place on it."
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "What you ride in: a window seat in a first-class saloon, or the bed of a private sleeping car, walnut and brass, with the screen at its foot."
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "The saloon's seats and tables: the hide and the wood."
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
 msgstr ""
 
 #: environments/ice_cinema.env.json
@@ -6685,11 +6699,11 @@ msgstr ""
 msgid "Moonlight silver"
 msgstr ""
 
-#: environments/back_seat_2004.env.json environments/bookshop_loft.env.json environments/coach_trip_1988.env.json environments/exmoor_coast.env.json
-#: environments/garden_drive.env.json environments/giants_study.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/lighthouse_watchroom.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
-#: environments/night_greenhouse.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/rainy_treehouse.env.json
-#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+#: environments/back_seat_2004.env.json environments/bookshop_loft.env.json environments/coach_trip_1988.env.json environments/dawlish_sea_wall.env.json
+#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/giants_study.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/lighthouse_watchroom.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
+#: environments/new_forest.env.json environments/night_greenhouse.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/rainy_treehouse.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
 msgid "Steady rain"
 msgstr ""
 
@@ -6852,6 +6866,144 @@ msgstr ""
 msgid "Retro teal"
 msgstr ""
 
+#: environments/dawlish_sea_wall.env.json
+msgid "West (to Newton Abbot)"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json
+msgid "East (to Exeter)"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json
+msgid "Stopping"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json
+msgid "Fast"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json
+msgid "Every station"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Line speed"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Arrive as the film ends"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "First-class saloon"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Private sleeping car"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Saddle & Burr Walnut"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Charcoal & Dark Walnut"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Oxblood & Dark Walnut"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
+#: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
+#: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Linen & Dark Walnut"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Spring"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Summer"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Autumn"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Winter"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
+#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
+#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
+#: environments/snake_pass.env.json
+msgid "Morning"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
+#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
+#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
+#: environments/snake_pass.env.json
+msgid "Afternoon"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
+#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
+#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/orbital_ring.env.json
+#: environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Golden hour"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/hope_valley.env.json environments/settle_carlisle.env.json
+msgid "Progress with journey"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Mixed (British drive)"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
+#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
+#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
+#: environments/snake_pass.env.json
+msgid "Overcast"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Valley mist & fog"
+msgstr ""
+
+#: environments/dawlish_sea_wall.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json
+#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
+#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
+msgid "Thunderstorm"
+msgstr ""
+
 #: environments/dome_car_1955.env.json
 msgid "Turquoise"
 msgstr ""
@@ -6903,34 +7055,6 @@ msgstr ""
 msgid "Touring coach lounge"
 msgstr ""
 
-#: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
-#: environments/snake_pass.env.json
-msgid "Saddle & Burr Walnut"
-msgstr ""
-
-#: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
-#: environments/snake_pass.env.json
-msgid "Charcoal & Dark Walnut"
-msgstr ""
-
-#: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
-#: environments/snake_pass.env.json
-msgid "Oxblood & Dark Walnut"
-msgstr ""
-
-#: environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json
-#: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json
-#: environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json
-#: environments/snake_pass.env.json
-msgid "Linen & Dark Walnut"
-msgstr ""
-
 #: environments/enchanted_forest.env.json
 msgid "Endless dusk"
 msgstr ""
@@ -6951,77 +7075,10 @@ msgstr ""
 msgid "East (to Porlock)"
 msgstr ""
 
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Spring"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Summer"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Autumn"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Winter"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json environments/hope_valley.env.json
-#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
-#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Morning"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json environments/hope_valley.env.json
-#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
-#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Afternoon"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json environments/hope_valley.env.json
-#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
-#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/orbital_ring.env.json environments/settle_carlisle.env.json
-#: environments/snake_pass.env.json
-msgid "Golden hour"
-msgstr ""
-
 #: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json environments/kirkstone_pass.env.json
 #: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
 #: environments/north_york_moors.env.json environments/snake_pass.env.json
 msgid "Progress with drive"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Mixed (British drive)"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hartside_winter.env.json environments/hope_valley.env.json
-#: environments/kirkstone_pass.env.json environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json
-#: environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Overcast"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Valley mist & fog"
-msgstr ""
-
-#: environments/exmoor_coast.env.json environments/garden_drive.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
-#: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json
-#: environments/north_york_moors.env.json environments/settle_carlisle.env.json environments/snake_pass.env.json
-msgid "Thunderstorm"
 msgstr ""
 
 #: environments/flagship.env.json
@@ -7074,38 +7131,6 @@ msgstr ""
 
 #: environments/hope_valley.env.json
 msgid "East (to Sheffield)"
-msgstr ""
-
-#: environments/hope_valley.env.json
-msgid "Stopping"
-msgstr ""
-
-#: environments/hope_valley.env.json
-msgid "Fast"
-msgstr ""
-
-#: environments/hope_valley.env.json
-msgid "Every station"
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Line speed"
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Arrive as the film ends"
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "First-class saloon"
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Private sleeping car"
-msgstr ""
-
-#: environments/hope_valley.env.json environments/settle_carlisle.env.json
-msgid "Progress with journey"
 msgstr ""
 
 #: environments/ice_cinema.env.json environments/jet_1964.env.json
