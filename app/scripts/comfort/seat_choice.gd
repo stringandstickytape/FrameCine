@@ -124,7 +124,14 @@ func _restore() -> void:
 	elif env != null:
 		_put(env, Transform3D())
 		_placed = {"env_id": main.env_id, "xf": Transform3D(), "name": ""}
-		_keep_turn(at_home)
+		if _owns_screen() and main.screen_fixed() and not env.has_meta("assistant_apply"):
+			# No seat chosen in a room that hangs its own screen: the screen at the room's own place, as a seat
+			# chosen puts it. main.gd's placement is straight ahead of the viewer, which is beside the room's
+			# screen wherever that is not straight ahead of the seat (a carriage's, 0.3 m to the right), and it
+			# stayed there until a seat was chosen (the user, 2026-11-29).
+			home_screen()
+		else:
+			_keep_turn(at_home)
 
 
 ## After a rebuild that left the screen where it was: a room's own screen still at home faces its own way again.
