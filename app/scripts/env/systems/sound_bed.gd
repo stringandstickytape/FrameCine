@@ -33,7 +33,7 @@ const SOUNDS: Array[String] = ["silence", "projector", "wall_rumble", "cicadas",
 		"foghorn", "ocean_surf", "bamboo_clack", "rain_tin", "grand_clock",
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "bridge_whoosh", "thunder_roll",
 		"rain_panel", "rain_hard", "rain_soft",
-		"train_running", "train_tunnel", "train_idle", "train_horn", "train_doors"]
+		"train_running", "train_wheels", "train_tunnel", "train_idle", "train_horn", "train_doors"]
 ## Each sound's designed level: dBFS RMS on Environment at the slider's default (-18 dB), full level, no film; a
 ## one-shot's loudest second. The level check's target is -38 dBFS; every bed is 12 dB or more under it.
 const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "moped": -52.0, "train": -52.0,
@@ -56,7 +56,7 @@ const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "mo
 		"gt_w12": -54.0, "rain_roof": -53.0, "rain_windscreen": -54.0, "wiper_swish": -58.0,
 		"bridge_whoosh": -53.0, "thunder_roll": -52.0,
 		"rain_panel": -52.0, "rain_hard": -53.0, "rain_soft": -56.0,
-		"train_running": -51.0, "train_tunnel": -49.0, "train_idle": -58.0, "train_horn": -52.0, "train_doors": -55.0}
+		"train_running": -51.0, "train_wheels": -51.0, "train_tunnel": -49.0, "train_idle": -58.0, "train_horn": -52.0, "train_doors": -55.0}
 ## The states in which the film plays: the bed sits film_db lower.
 const FILM_STATES: Array[String] = ["starting", "playing", "credits"]
 ## Under this linear gain a bed stops its players.

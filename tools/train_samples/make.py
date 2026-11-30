@@ -1,18 +1,24 @@
 """The railway rooms' recorded sounds (app/environments/sounds/, docs/environments/sound.md "Recorded beds").
 
-Cuts, filters and loops lengths of five CC0 recordings from BigSoundBank.com (each page says "License CC0 (public
-domain)"; the authors are named in app/environments/CREDITS.md):
-  0635  a train's carriage at speed, inside     https://bigsoundbank.com/eurostar-car-s0635.html
-  0636  the same carriage in a long tunnel      https://bigsoundbank.com/eurostar-car-in-a-tunnel-s0636.html
-  2727  a train's carriage: a stop at a station https://bigsoundbank.com/train-car-s2727.html
-  2846  a train's horn, 100 m off               https://bigsoundbank.com/train-horn-2-s2846.html
-  3343  a train's door: its beeps, its closing  https://bigsoundbank.com/train-door-beeps-s3343.html
-Get them as https://bigsoundbank.com/UPLOAD/bwf-en/<number>.wav (0635, 0636) and
-https://bigsoundbank.com/UPLOAD/flac/<number>.flac (the others) into a folder, then:
+Cuts, filters and loops lengths of CC0 and public-domain recordings (the authors are named in
+app/environments/CREDITS.md). Each page states its licence: Freesound "Creative Commons 0", Wikimedia Commons
+{{CC-Zero}}, BigSoundBank.com "License CC0 (public domain)".
+  189701  a regional train's empty carriage at speed       https://freesound.org/people/felix.blume/sounds/189701/
+  stuk    wheels knocking over rail joints, from a carriage
+          https://commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg
+  753796  a train through a tunnel, from a seat (binaural)  https://freesound.org/people/Sadiquecat/sounds/753796/
+  556395  a train standing at a station, inside            https://freesound.org/people/Anya_Media/sounds/556395/
+  2846    a train's horn, 100 m off                         https://bigsoundbank.com/train-horn-2-s2846.html
+  3343    a train's door: its beeps, its closing            https://bigsoundbank.com/train-door-beeps-s3343.html
+Get them into a folder, each file's name holding its key above (Freesound's without a login is the page's
+"-hq.ogg" preview, https://cdn.freesound.org/previews/<first three digits>/<number>_<user>-hq.ogg; BigSoundBank's
+https://bigsoundbank.com/UPLOAD/flac/<number>.flac), then:
   python tools/train_samples/make.py <that folder> app/environments/sounds
 Needs ffmpeg, numpy and scipy. Each file: mono 16-bit PCM with a plain header (env_synth.gd _recorded() reads no
 other), at the app's reference level (-20 dBFS RMS; a one-shot's loudest second). A loop's level is held even over
-its length and its end is faded into its start; a one-shot is faded in and out.
+its length and its end is faded into its start; a one-shot is faded in and out. The lengths were chosen blind, by
+measure (no speech-like modulation of the 300-3400 Hz band, a steady level); the first set (2026-11-29, a
+high-speed train's carriage and a stop with people talking) was judged bad by ear and replaced on 2026-11-30.
 """
 import glob, subprocess, sys, wave
 import numpy as np
@@ -22,13 +28,17 @@ SRC, OUT = sys.argv[1], sys.argv[2]
 RATE = 24000
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
-    # At speed: the steadiest stretch, the rush and rumble with no wheel beat.
-    "train_running": ("0635", 12.0, 40.0, 30.0, 9000.0),
-    # In a tunnel: the same carriage, the roar closed in.
-    "train_tunnel": ("0636", 96.0, 40.0, 30.0, 9000.0),
+    # At speed: an empty carriage, the rush and rumble of the ride.
+    "train_running": ("189701", 1.0, 38.0, 30.0, 9000.0),
+    # The wheels over the rail joints: the knock of each pair of axles.
+    "train_wheels": ("stuk", 2.0, 36.0, 60.0, 9000.0),
+    # In a tunnel: the roar closed in.
+    "train_tunnel": ("753796", 19.5, 20.0, 30.0, 9000.0),
     # Standing at a platform: the quiet of the carriage, its ventilation.
-    "train_idle": ("2727", 66.0, 40.0, 40.0, 8000.0),
+    "train_idle": ("556395", 188.0, 38.0, 40.0, 8000.0),
 }
+# The loops whose length is trimmed (by up to a second and a half) so that the end falls on the beat of the start.
+ON_THE_BEAT = ["train_wheels"]
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 SHOTS = {
     # The horn before a tunnel: from outside and far off, cut to what a carriage's body lets through.
@@ -40,7 +50,7 @@ FADE = 1.5
 
 
 def read(rec, start, seconds):
-    paths = glob.glob(f"{SRC}/*{rec}.*")
+    paths = glob.glob(f"{SRC}/*{rec}*")
     if not paths:
         sys.exit(f"no recording {rec} in {SRC}")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(seconds), "-i", paths[0], "-ac", "1",
@@ -69,13 +79,20 @@ def write(name, x):
 
 
 for name, (rec, start, seconds, hp, lp) in LOOPS.items():
-    x = band(read(rec, start, seconds + FADE), hp, lp)
+    x = band(read(rec, start, seconds + 2.0 * FADE), hp, lp)
     # Hold the level even: divide by the RMS over 6 s either side.
     win = int(RATE * 6.0)
     env = np.sqrt(np.maximum(signal.fftconvolve(x * x, np.ones(win) / win, mode="same"), 1e-12))
     edge = np.sqrt(np.maximum(signal.fftconvolve(np.ones(len(x)), np.ones(win) / win, mode="same"), 1e-9))
     x = x / np.maximum(env / edge, 1e-6)
     n, f = int(RATE * seconds), int(RATE * FADE)
+    if name in ON_THE_BEAT:
+        # The length at which the knocks after the end best match the knocks at the start.
+        e = np.abs(signal.hilbert(x))
+        e = signal.sosfiltfilt(signal.butter(2, 30.0, "lowpass", fs=RATE, output="sos"), e)[::40]
+        head = e[:f // 40 * 2] - e[:f // 40 * 2].mean()
+        best = max(range(n // 40 - f // 40, n // 40 + 1), key=lambda k: float(np.dot(head, e[k:k + len(head)] - e[k:k + len(head)].mean())))
+        n = best * 40
     t = np.linspace(0.0, np.pi / 2.0, f)
     loop = x[:n].copy()
     loop[:f] = x[:f] * np.sin(t) + x[n:n + f] * np.cos(t)

@@ -448,10 +448,13 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   **CC0 1.0** (https://bigsoundbank.com/licenses.html). `tools/rain_samples/make.py` makes the loops from them.
 - **Railway carriage** (`m1_grand_tour/rail_saloon_interior.glb`): a first-class open saloon, original unbranded
   model, built in code (`tools/gt_blender/rail_saloon.py`) for the railway rooms. CC0 1.0.
-- **Train sounds** (`sounds/train_running.wav`, `sounds/train_tunnel.wav`, `sounds/train_idle.wav`,
-  `sounds/train_horn.wav`, `sounds/train_doors.wav`): cut from five field recordings on BigSoundBank.com: sounds 0635
-  (a carriage at speed) and 0636 (the same in a tunnel) by Joseph Sardin, 2727 (a carriage, a stop at a station) by
-  Joseph Sardin, 2846 (a train's horn) by Joseph Sardin, 3343 (a train's door) by Joseph Sardin and Axeline T.,
+- **Train sounds** (`sounds/train_running.wav`, `sounds/train_wheels.wav`, `sounds/train_tunnel.wav`,
+  `sounds/train_idle.wav`, `sounds/train_horn.wav`, `sounds/train_doors.wav`): cut from six field recordings.
+  Freesound: 189701 "On a train in Belgium, inside an empty wagon" by felix.blume (a carriage at speed), 753796
+  "Train going though tunnel" by Sadiquecat (a tunnel), 556395 "High Speed Train - 3 int high speed train entering
+  station doors cu" by Anya_Media (a carriage standing), each **CC0 1.0** (each sound's page). Wikimedia Commons:
+  "Стук колёс поезда" (wheels over rail joints, from a carriage) by Ural-66, **CC0 1.0** (the file's page).
+  BigSoundBank.com: 2846 (a train's horn) by Joseph Sardin, 3343 (a train's door) by Joseph Sardin and Axeline T.,
   **CC0 1.0** (each sound's page; https://bigsoundbank.com/licenses.html). `tools/train_samples/make.py` makes them.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
