@@ -134,6 +134,35 @@ const ALL := {
 		"house_walls": [[0.50, 0.49, 0.46, 1.0], [0.42, 0.42, 0.40, 1.0], [0.80, 0.79, 0.74, 0.0]],
 		"house_roofs": [[0.30, 0.30, 0.31], [0.26, 0.27, 0.29]],
 	},
+	# The Hope Valley line (a railway), Sheffield to Manchester: gritstone edges and bracken above Grindleford and
+	# Hathersage, limestone pasture by Hope, the peat and heather of Kinder over Edale, then the red brick of
+	# Stockport and Manchester.
+	"hope": {
+		"from": 40.0,
+		"wall_below": 2000.0,
+		"fell_above": 330.0,
+		"wall_stone": [0.24, 0.22, 0.19, 0.50, 0.46, 0.39],
+		"fell": [["heather_drift", 0.3], ["bracken_b", 0.24], ["grass_drift", 0.2], ["bilberry", 0.12], ["cotton_grass", 0.08],
+				["rushes", 0.06]],
+		"pasture": [["grass_drift", 0.42], ["buttercup_drift", 0.18], ["thistle", 0.1], ["dock", 0.08], ["nettle", 0.1],
+				["cow_parsley", 0.12]],
+		"bank": [["grass_drift", 0.26], ["bramble", 0.18], ["cow_parsley", 0.14], ["nettle", 0.12], ["bracken_b", 0.12],
+				["foxglove", 0.1], ["dock", 0.08]],
+		"field_share": [0.55, 0.3, 0.15],
+		"trees_low": [["tree_sycamore", 0.28], ["tree_oak", 0.24], ["tree_ash", 0.2], ["tree_birch", 0.16], ["tree_hawthorn", 0.12]],
+		"trees_high": [["tree_birch", 0.35], ["tree_rowan", 0.25], ["tree_larch", 0.2], ["tree_sitka", 0.2]],
+		"tree_high_above": 280.0,
+		"trees_roadside": [["tree_sycamore", 0.3], ["tree_birch", 0.3], ["tree_ash", 0.2], ["tree_hawthorn", 0.2]],
+		"roadside_trees": 0.05,
+		"house_walls": [[0.42, 0.37, 0.30, 1.0], [0.46, 0.22, 0.17, 1.0], [0.36, 0.33, 0.29, 1.0]],
+		"house_roofs": [[0.24, 0.25, 0.27], [0.28, 0.27, 0.27]],
+		# The calling points of the two services (the first and last stations are always called at).
+		"services": {
+			"stopping": ["Dore and Totley", "Grindleford", "Hathersage", "Bamford", "Hope", "Edale", "Chinley", "Stockport",
+					"Manchester Piccadilly"],
+			"fast": ["Stockport", "Manchester Piccadilly"],
+		},
+	},
 	# The A169 over the North York Moors in August, the heather in flower: Pickering, the Hole of Horcum,
 	# Fylingdales Moor, Blue Bank down to Sleights.
 	"moors": {

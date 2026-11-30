@@ -81,6 +81,8 @@ var _mat_tunnel: ShaderMaterial
 var _mat_stone: ShaderMaterial
 ## The stops: the seconds left to stand, the station stood at (or -1), the last one left.
 var dwell := 0.0
+## The stations the train calls at, by name (none: every one). The line's first and last are always called at.
+var calls := {}
 var at_station := -1
 var _left := -1
 var _tunnel_now := 0.0
@@ -799,13 +801,18 @@ func next_station(s: float, dir: float) -> int:
 	var best := -1
 	var best_d := 1e18
 	for k in stations.size():
-		if k == _left:
+		if k == _left or not calls_at(k):
 			continue
 		var d := (int(stations[k][1]) * step - s) * dir
 		if d > -3.0 and d < best_d:
 			best_d = d
 			best = k
 	return best
+
+
+## The train stops at station k.
+func calls_at(k: int) -> bool:
+	return calls.is_empty() or k == 0 or k == stations.size() - 1 or calls.has(str(stations[k][0]))
 
 
 ## The first and last stations' places (metres along): the train runs between them.

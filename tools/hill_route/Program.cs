@@ -111,6 +111,14 @@ switch (routeName)
         rail = true;
         (MinLat, MaxLat, MinLon, MaxLon) = (53.99, 54.40, -2.55, -2.10);
         break;
+    case "hope":
+        // Sheffield to Manchester Oxford Road by the Hope Valley: Totley tunnel, Grindleford, Edale, Cowburn tunnel,
+        // Chinley, the chord to Hazel Grove, Stockport and its viaduct, Manchester Piccadilly's through platforms.
+        via = [(53.3783, -1.4622), (53.3056, -1.6262), (53.3650, -1.8166), (53.4055, -2.1630), (53.4766, -2.2296),
+            (53.4740, -2.2420)];
+        rail = true;
+        (MinLat, MaxLat, MinLon, MaxLon) = (53.25, 53.53, -2.31, -1.40);
+        break;
     case "vyrnwy":
         // Round Lake Vyrnwy by its shore road (B4393): the dam, the north shore, the head of the lake, the south
         // shore, the dam again.
@@ -302,7 +310,78 @@ var path = new List<long>();
 // The kind of the way that reaches each of the path's points (a railway's: 0 open, 1 tunnel, 2 bridge).
 var pathKind = new List<byte>();
 var names = new List<string>();
-for (int leg = 0; leg + 1 < via.Length; leg++)
+bool through = rail && via.Length > 2;
+if (through)
+{
+    // A railway by way of places: one search from end to end that must come within ViaReach of each place in turn,
+    // on whichever track. (A leg to a place's nearest point could end on the other track, and the way on from there
+    // was by the next crossover and back: the first bake of the Settle line, 49 km for 33.) A train does not turn
+    // sharply where two tracks meet: no way on that turns more than 50 degrees.
+    const double ViaReach = 90.0;
+    int last = via.Length - 2;
+    long from = Nearest(via[0]), to = Nearest(via[^1]);
+    var viaNear = new HashSet<long>[via.Length];
+    for (int k = 1; k <= last; k++)
+    {
+        viaNear[k] = adj.Keys.Where(id => Geo.Metres(nodes[id], via[k]) < ViaReach).ToHashSet();
+        Console.WriteLine("  place " + k + ": " + viaNear[k].Count + " points of track within " + ViaReach + " m");
+        if (viaNear[k].Count == 0) return 3;
+    }
+    var dist = new Dictionary<(long, int), double> { [(from, 0)] = 0.0 };
+    var prev = new Dictionary<(long, int), (long Node, int Layer, int Road)>();
+    var pq = new PriorityQueue<(long, int), double>();
+    pq.Enqueue((from, 0), 0.0);
+    while (pq.TryDequeue(out var st, out double du))
+    {
+        var (u, layer) = st;
+        if (u == to && layer == last) break;
+        if (du > dist[st]) continue;
+        bool came = prev.TryGetValue(st, out var pu);
+        foreach (var (v, m, road) in adj[u])
+        {
+            if (came)
+            {
+                var a = nodes[pu.Node];
+                var b = nodes[u];
+                var c = nodes[v];
+                double k = Math.Cos(b.Lat * Math.PI / 180.0);
+                double ax = (b.Lon - a.Lon) * k, az = b.Lat - a.Lat, bx = (c.Lon - b.Lon) * k, bz = c.Lat - b.Lat;
+                double la = Math.Sqrt(ax * ax + az * az), lb = Math.Sqrt(bx * bx + bz * bz);
+                if (la > 1e-9 && lb > 1e-9 && (ax * bx + az * bz) / (la * lb) < 0.64) continue;
+            }
+            int nl = layer;
+            while (nl < last && viaNear[nl + 1].Contains(v)) nl++;
+            double nd = du + m;
+            if (!dist.TryGetValue((v, nl), out double old) || nd < old)
+            {
+                dist[(v, nl)] = nd;
+                prev[(v, nl)] = (u, layer, road);
+                pq.Enqueue((v, nl), nd);
+            }
+        }
+    }
+    if (!prev.ContainsKey((to, last)))
+    {
+        Console.Error.WriteLine("no railway through the places");
+        return 3;
+    }
+    var partNames = new List<string>();
+    for (var at = (to, last); at != (from, 0); at = (prev[at].Node, prev[at].Layer))
+    {
+        path.Add(at.Item1);
+        partNames.Add(roads[prev[at].Road].Name);
+        pathKind.Add(roadKind[prev[at].Road]);
+    }
+    path.Add(from);
+    pathKind.Add(0);
+    path.Reverse();
+    partNames.Reverse();
+    pathKind.Reverse();
+    foreach (string nm in partNames)
+        if (names.Count == 0 || names[^1] != nm) names.Add(nm);
+    Console.WriteLine("through the places: " + (dist[(to, last)] / 1000.0).ToString("F2") + " km (service tracks count four times)");
+}
+for (int leg = 0; !through && leg + 1 < via.Length; leg++)
 {
     long from = Nearest(via[leg]), to = Nearest(via[leg + 1]);
     var dist = new Dictionary<long, double> { [from] = 0.0 };
@@ -606,7 +685,9 @@ if (rail)
     {
         var q = Local((st.Lat, st.Lon));
         var (d, i, _) = OnLine(q.X, q.Z);
-        if (d > 80.0 || stations.Any(o => (string)o[0] == st.Name)) continue;
+        // Within 80 m of the line, or 170 m (a city station's place on the map is its concourse's, far from its
+        // outer platforms); not on the 500 m the line runs on past its ends.
+        if (d > 170.0 || stations.Any(o => (string)o[0] == st.Name) || i * Step < 300.0 || (n - 1 - i) * Step < 300.0) continue;
         // The platform: the mapped one nearest the line within 250 m of the station along it; its side and its
         // extent along the line. Else 120 m on the left.
         int plat = -1, i0 = i - 12, i1 = i + 12;

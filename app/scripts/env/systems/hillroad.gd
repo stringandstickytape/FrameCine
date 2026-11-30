@@ -42,7 +42,7 @@ const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 
 const ROUTE_DIR := "res://environments/routes/"
 const ROUTES: Array[String] = ["kirkstone", "snake", "fosse", "exmoor", "moors", "llanberis", "newforest", "hartside",
-		"norfolk", "wye", "settle"]
+		"norfolk", "wye", "settle", "hope"]
 ## What differs by route (anything not given is Kirkstone's, the constants below): the height dry-stone walls stop
 ## at, and what grows. Snake Pass is peat moor: heather and moor grass, little bracken, conifer plantations in the
 ## valleys either side.
@@ -374,6 +374,9 @@ static func spec() -> Dictionary:
 					"description": "how bright the car's own beams are when dusk, night, fog or rain calls for them"},
 			"ride_height": {"type": "float", "min": 0.1, "max": 2.5, "default": SEAT_OVER_ROAD,
 					"description": "the cabin floor's height over the road, metres (a car 0.32, a coach's deck 1.2)"},
+			"service": {"type": "enum", "values": ["all", "stopping", "fast"], "default": "all", "live": true,
+					"description": "a railway: which stations the train calls at (all of them, or the route's own "
+					+ "stopping or fast service: hillroad_profiles.gd \"services\")"},
 			"seat_left": {"type": "float", "min": -2.0, "max": 2.0, "default": 0.0,
 					"description": "a railway: how far left of its track's middle the seat is, metres (a window seat on the left of a carriage 0.93)"},
 			"lamps_ahead": {"type": "float", "min": 0.5, "max": 12.0, "default": 2.1,
@@ -478,7 +481,19 @@ func _reset_traffic() -> void:
 	_traffic.call("reset", _s, _dir, _traffic_density)
 
 
+## A railway's calling points from the route's profile and the service asked for.
+func _set_service() -> void:
+	if _rail == null:
+		return
+	var names: Array = ((PROFILES.get(str(params.get("route", "")), {}) as Dictionary).get("services", {}) as Dictionary).get(str(params.get("service", "all")), [])
+	_rail.calls = {}
+	for nm: String in names:
+		_rail.calls[nm] = true
+
+
 func _param_changed(param: String, _value: Variant) -> void:
+	if param == "service":
+		_set_service()
 	if param == "traffic" and _n > 0:
 		_reset_traffic()
 	if param in ["time_mode", "weather_mode", "season", "headlights"]:
@@ -557,6 +572,7 @@ func _load(path: String) -> bool:
 		if off.has("sides"):
 			_rail.read_sides(raw, int(off["sides"]))
 		_lane = float(params.get("seat_left", 0.0))
+		_set_service()
 	_make_materials(raw, off)
 	_build_far(raw, off)
 	_build_near(raw, off)
@@ -2004,6 +2020,8 @@ func tick(delta: float) -> void:
 		var vals: Dictionary = host.signals.values
 		vals["journey.speed"] = clampf(_speed / maxf(cruise, 0.1), 0.0, 1.0)
 		vals["journey.progress"] = clampf(_s / maxf(_length, 1.0), 0.0, 1.0)
+		# The day that reaches the cabin: the hour's and the weather's, none in a tunnel.
+		vals["journey.daylight"] = smoothstep(0.03, 0.85, _day_level) * (1.0 - _rail.tunnel_level() if _rail != null else 1.0)
 		if _rail != null:
 			vals["journey.tunnel"] = _rail.tunnel_level()
 			vals["journey.bridge"] = _rail.bridge_level()

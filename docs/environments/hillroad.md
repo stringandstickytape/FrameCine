@@ -81,7 +81,8 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
   across, whatever the road's angle).
 - **A train on the other track** comes the other way every 4 to 9 minutes: four plain carriages at 24 m/s.
 - **Planting** keeps off the formation: the bank from 10.6 m, trees from 16 m, on the strip's sides.
-- **Signals** (unit): `journey.tunnel`, `journey.bridge`, `journey.station` (standing at one), `journey.passing`
+- **Signals** (unit): `journey.daylight` (the day that reaches the cabin: the hour's and the weather's, none in a
+  tunnel; a railway room binds its light system's `daylight` to it, so the carriage is dark in a tunnel), `journey.tunnel`, `journey.bridge`, `journey.station` (standing at one), `journey.passing`
   (the other train going by). The system plays the room's sound beds `train_horn` (350 m before a tunnel's mouth) and
   `train_doors` (7 s before leaving a station) where the room has beds of those ids.
 - **Parameters:** `seat_left` (the seat's place left of its track's middle: the carriage's body is about the track),

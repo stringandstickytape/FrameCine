@@ -35,6 +35,9 @@ static func spec() -> Dictionary:
 					"description": "the fill from below"},
 			"baked_fill": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.15,
 					"description": "how much of the fill stays once a lightmap is on"},
+			"daylight": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
+					"description": "how much of the fill is there now (a carriage's daylight: none in a tunnel, "
+					+ "little at night; bind it to journey.daylight)"},
 			"spill": {"type": "float", "min": 0.0, "max": 6.0, "default": 3.0,
 					"description": "how much the surfaces catch the screen's light (the unlit rooms' is 1)"},
 			"lamp_colour": {"type": "color", "default": [1.0, 0.68, 0.42],
@@ -134,7 +137,7 @@ func library(material_id: String, colour: Color, options := {}, instanced := fal
 		m.shader = MaterialLibrary.SHADER_HOUSE
 		m.set_shader_parameter("tint", colour)
 	# The fill again, as vectors: duplicate() loses a Color set on a vec3 uniform.
-	_set_fill(m, 1.0)
+	_set_fill(m, float(params["baked_fill"]) if _baked and not instanced else 1.0)
 	m.set_shader_parameter("house_reference", float(room.get("ambient_level")))
 	m.set_shader_parameter("contact_strength", 0.0)
 	_set_caustics(m)
@@ -166,6 +169,7 @@ func from_param(m: Dictionary, instanced := false) -> ShaderMaterial:
 
 
 func _set_fill(m: ShaderMaterial, k: float) -> void:
+	k *= clampf(float(params.get("daylight", 1.0)), 0.0, 1.0)
 	var t := _fill_top()
 	var b := _fill_bottom()
 	m.set_shader_parameter("sky_top", Vector3(t.r, t.g, t.b) * k)
@@ -230,6 +234,11 @@ func _param_changed(param: String, _value: Variant) -> void:
 	elif param in ["glow_colour", "glow_mix"]:
 		for e: Array in _lamp_materials:
 			(e[0] as ShaderMaterial).set_shader_parameter("colour", _shown_colour(e[3], str(e[2])))
+	elif param == "daylight":
+		for m in _static_materials:
+			_set_fill(m, float(params["baked_fill"]) if _baked else 1.0)
+		for m in _seat_materials:
+			_set_fill(m, 1.0)
 	elif param in ["caustics", "caustic_colour", "caustic_speed"]:
 		for m in _static_materials + _seat_materials:
 			_set_caustics(m)
