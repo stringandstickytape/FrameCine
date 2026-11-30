@@ -735,7 +735,7 @@ msgstr ""
 msgid "%.1f s"
 msgstr ""
 
-#: scripts/env/room_settings.gd:213 ui/library_view.gd:228 ui/library_view.gd:425 ui/room_tab.gd:317
+#: scripts/env/room_settings.gd:213 ui/library_view.gd:241 ui/library_view.gd:444 ui/room_tab.gd:317
 #, c-format
 msgid "%d min"
 msgstr ""
@@ -751,7 +751,7 @@ msgstr ""
 msgid "Put back"
 msgstr ""
 
-#: scripts/library/library_index.gd:21
+#: scripts/library/library_index.gd:29
 msgid "Library"
 msgstr ""
 
@@ -2744,44 +2744,76 @@ msgstr ""
 msgid "Start without voice"
 msgstr ""
 
-#: ui/library_view.gd:73
+#: ui/library_view.gd:74
 msgid "TV shows"
 msgstr ""
 
-#: ui/library_view.gd:76
+#: ui/library_view.gd:77
 msgid "Films"
 msgstr ""
 
-#: ui/library_view.gd:191
+#: ui/library_view.gd:80
+msgid "Music videos"
+msgstr ""
+
+#: ui/library_view.gd:199
+#, c-format
+msgid "%d album"
+msgid_plural "%d albums"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/library_view.gd:201
+#, c-format
+msgid "%d track"
+msgid_plural "%d tracks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/library_view.gd:203
 #, c-format
 msgid "%d season"
 msgid_plural "%d seasons"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library_view.gd:217
+#: ui/library_view.gd:230
 #, c-format
 msgid "Season %d"
 msgstr ""
 
-#: ui/library_view.gd:219
+#: ui/library_view.gd:232
 msgid "Specials"
 msgstr ""
 
-#: ui/library_view.gd:237 ui/library_view.gd:241 ui/pane_ui.gd:55 ui/pane_ui.gd:731
+#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:55 ui/pane_ui.gd:731
 msgid "Play"
 msgstr ""
 
-#: ui/library_view.gd:414 ui/library_view.gd:421
+#: ui/library_view.gd:427 ui/library_view.gd:440
 msgid "Watched"
 msgstr ""
 
-#: ui/library_view.gd:417
+#: ui/library_view.gd:430
 #, c-format
 msgid "%d of %d"
 msgstr ""
 
-#: ui/library_view.gd:419
+#: ui/library_view.gd:434
+#, c-format
+msgid "%d video"
+msgid_plural "%d videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/library_view.gd:436
+#, c-format
+msgid "%d version"
+msgid_plural "%d versions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/library_view.gd:438
 #, c-format
 msgid "%d episode"
 msgid_plural "%d episodes"

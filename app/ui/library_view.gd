@@ -69,13 +69,17 @@ func draw(data: Dictionary) -> void:
 func _draw_home(data: Dictionary) -> void:
 	var shows: Array = data["shows"]
 	var films: Array = data["films"]
+	var artists: Array = data.get("artists", [])
 	if not shows.is_empty():
 		tab.add_library_control(W.section("TV shows"))
 		_grid(shows)
 	if not films.is_empty():
 		tab.add_library_control(W.section("Films"))
 		_grid(films)
-	if shows.is_empty() and films.is_empty() and (data["plain"] as Array).is_empty():
+	if not artists.is_empty():
+		tab.add_library_control(W.section("Music videos"))
+		_grid(artists)
+	if shows.is_empty() and films.is_empty() and artists.is_empty() and (data["plain"] as Array).is_empty():
 		var l := _plot(tr(EMPTY_TEXT) % tab.current, HERO_PLOT_LINES)
 		l.custom_minimum_size.y = PaneStyle.constant(&"row_height") * 2
 		tab.add_library_control(l)
@@ -115,7 +119,8 @@ func _grid(cards: Array) -> void:
 			line.add_child(_mouseless(W.ellipsis(W.label(str(c["title"])))))
 			var mark := _mouseless(W.label("", &"MutedLabel"))
 			line.add_child(mark)
-			_marks.append({"keys": c["keys"], "label": mark, "bar": null, "year": int(c["year"]), "show": c["kind"] == "show"})
+			_marks.append({"keys": c["keys"], "label": mark, "bar": null, "year": int(c["year"]),
+					"show": c["kind"] in ["show", "artist"], "unit": "video" if c["kind"] == "artist" else "episode"})
 			tab.add_library_row(b, {"kind": "dir", "path": str(c["path"]), "text": str(c["title"])})
 		return
 	var grid := W.flow()
@@ -147,7 +152,8 @@ func _card(grid: Control, c: Dictionary) -> void:
 	line.visible = captioned
 	b.add_child(line)
 	var bar := _bar(b, Rect2(0, size.y - 3, size.x, 3))
-	_marks.append({"keys": c["keys"], "label": line, "bar": bar, "year": int(c["year"]), "show": c["kind"] == "show"})
+	_marks.append({"keys": c["keys"], "label": line, "bar": bar, "year": int(c["year"]),
+			"show": c["kind"] in ["show", "artist"], "unit": "video" if c["kind"] == "artist" else "episode"})
 	tab.add_library_row(b, {"kind": "dir", "path": str(c["path"]), "text": str(c["title"])}, grid)
 
 
@@ -187,7 +193,13 @@ func _draw_show(data: Dictionary) -> void:
 	var facts: PackedStringArray = []
 	if int(c["year"]) > 0:
 		facts.append(str(c["year"]))
-	if seasons.size() > 0:
+	if str(c["kind"]) == "artist":
+		# An artist's page: the rows are albums and tracks with versions.
+		if int(data.get("albums", 0)) > 0:
+			facts.append(tr_n("%d album", "%d albums", int(data["albums"])) % int(data["albums"]))
+		if int(data.get("tracks", 0)) > 0:
+			facts.append(tr_n("%d track", "%d tracks", int(data["tracks"])) % int(data["tracks"]))
+	elif seasons.size() > 0:
 		facts.append(tr_n("%d season", "%d seasons", seasons.size()) % seasons.size())
 	for g: String in (c["genre"] as Array).slice(0, 2):
 		facts.append(g)
@@ -201,7 +213,8 @@ func _draw_show(data: Dictionary) -> void:
 		line.add_child(_mouseless(W.ellipsis(W.label(season))))
 		var mark := _mouseless(W.label("", &"MutedLabel"))
 		line.add_child(mark)
-		_marks.append({"keys": s["keys"], "label": mark, "bar": null, "show": true, "year": 0})
+		_marks.append({"keys": s["keys"], "label": mark, "bar": null, "show": true, "year": 0,
+				"unit": str(s.get("unit", "episode"))})
 		tab.add_library_row(b, {"kind": "dir", "path": str(s["path"]), "text": season})
 	_files(data["episodes"])
 
@@ -416,7 +429,13 @@ func update_marks() -> void:
 				# Episodes watched of the show's or the season's.
 				words = tr("%d of %d") % [seen, total]
 			elif text == "" and total > 0:
-				words = tr_n("%d episode", "%d episodes", total) % total
+				match str(m.get("unit", "episode")):
+					"video":
+						words = tr_n("%d video", "%d videos", total) % total
+					"version":
+						words = tr_n("%d version", "%d versions", total) % total
+					_:
+						words = tr_n("%d episode", "%d episodes", total) % total
 		elif seen > 0:
 			words = tr("Watched")
 		elif position > 0.0:

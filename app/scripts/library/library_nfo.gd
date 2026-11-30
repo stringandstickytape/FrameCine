@@ -15,10 +15,10 @@ extends RefCounted
 ## Bigger than this is not an NFO.
 const MAX_BYTES := 1048576
 const TEXT_MAX := 4000
-const ROOTS := ["tvshow", "episodedetails", "movie"]
+const ROOTS := ["tvshow", "episodedetails", "movie", "musicvideo", "artist", "album"]
 const FIELDS := ["title", "showtitle", "originaltitle", "sorttitle", "plot", "outline", "tagline", "premiered", "aired",
 		"year", "runtime", "season", "episode", "displayseason", "displayepisode", "mpaa", "genre", "studio",
-		"namedseason"]
+		"namedseason", "artist", "album", "track", "name", "biography", "review"]
 ## Repeated elements, kept as lists.
 const LISTS := ["genre", "studio"]
 

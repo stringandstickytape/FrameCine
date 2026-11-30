@@ -36,6 +36,26 @@ Movies/<Title> (<Year>)/fanart.jpg
 
 `runtime` is in minutes. Write plots in your own words, short: the viewer reads them on a small panel.
 
+**Music videos** need no NFO at all; the folders say what they are:
+
+```
+Music Videos/<Artist>/<Track>/<any name>.<ext>
+Music Videos/<Artist>/<Album> (<Year>)/01 - <Title>.<ext>
+Music Videos/<Artist>/<Artist> - <Track>.<ext>
+Music Videos/<Artist>/folder.jpg, fanart.jpg, artist.nfo        (optional)
+```
+
+- A **track's** folder is named for the track and holds every version of it: name each file for the track and what
+  the version is, e.g. `<Track> (Official Video)`, `<Track> - Live at <Place> <Year>`. One file is fine too.
+- An **album's** folder holds one file a track, numbered: `01 - <Title>`, or `1-01 <Title>` with a disc. The year in
+  the folder's name sorts the albums.
+- The player tells the two apart by the files: different track numbers, or files not named after their folder, make
+  an album; files that all carry the folder's name are one track's versions. To be sure of an album, put an
+  `album.nfo` in it (`<album><title>Album</title><year>2014</year></album>`).
+- Optional: `artist.nfo` (`<artist><name>Artist</name><genre>Pop</genre><biography>A few sentences.</biography></artist>`),
+  a file's own `.nfo` (`<musicvideo><title>Title</title><track>3</track><runtime>4</runtime></musicvideo>`), and
+  `<file>-thumb.jpg`.
+
 **Filling it.** Which way depends on where the file is:
 
 - **From a network share, always through the player.** It holds the login and you never need it. Never mount a share,

@@ -53,14 +53,14 @@ static func ensure(tree: SceneTree) -> Node:
 	return n
 
 
-## Why `to` may not be written, or "". It must name a file under TV Shows or Movies of the Library, by the layout's plain
+## Why `to` may not be written, or "". It must name a file under TV Shows, Movies or Music Videos of the Library, by the layout's plain
 ## folder names: nothing can climb out of the Library, land on a hidden file, or be a program.
 static func to_refusal(to: String) -> String:
 	if to == "" or to.begins_with("/") or to.begins_with("~") or to.contains("\\") or to.contains("://"):
 		return "to: a path inside the Library, e.g. TV Shows/Show (2001)/Season 01/Show - S01E01 - Title.mkv"
 	var parts := to.split("/")
-	if not parts[0] in [LibraryIndex.TV_SHOWS, LibraryIndex.MOVIES]:
-		return "to: starts with %s/ or %s/" % [LibraryIndex.TV_SHOWS, LibraryIndex.MOVIES]
+	if not parts[0] in [LibraryIndex.TV_SHOWS, LibraryIndex.MOVIES, LibraryIndex.MUSIC_VIDEOS]:
+		return "to: starts with %s/, %s/ or %s/" % [LibraryIndex.TV_SHOWS, LibraryIndex.MOVIES, LibraryIndex.MUSIC_VIDEOS]
 	if parts.size() < 2 or parts.size() > MAX_DEPTH:
 		return "to: at most %d levels: TV Shows/<Show (Year)>/Season 01/<file>" % MAX_DEPTH
 	for part in parts:

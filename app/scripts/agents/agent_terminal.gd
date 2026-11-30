@@ -119,6 +119,8 @@ its .nfo and artwork. Do that without asking what they mean.
 - Episode: `TV Shows/<Show> (<Year>)/Season 01/<Show> - S01E01 - <Title>.<ext>`, and beside it `<same name>.nfo` and
   `<same name>-thumb.jpg`.
 - Film: `Movies/<Title> (<Year>)/<Title> (<Year>).<ext>`, `<Title> (<Year>).nfo`, `poster.jpg`, `fanart.jpg`.
+- Music video: `Music Videos/<Artist>/<Track>/<any name>.<ext>` (a track's folder holds every version of it), or
+  `Music Videos/<Artist>/<Album> (<Year>)/01 - <Title>.<ext>` (an album: a file a track). No info files are needed.
 - Look the year up; never guess it.
 
 Network shares go through the player only, with the login it holds. Never mount a share, never use gio, smbclient or

@@ -128,7 +128,7 @@ func _nfo_checks() -> void:
 	_check("a URL line after the XML is ignored", hybrid.get("title") == "Kept")
 	_check("a URL alone is no NFO", _parse("https://example.invalid/movie/1\n").is_empty())
 	_check("empty and rubbish", _parse("").is_empty() and _parse("\u0000\u0001<<<>").is_empty())
-	_check("another root is no NFO", _parse("<musicvideo><title>x</title></musicvideo>").is_empty())
+	_check("another root is no NFO", _parse("<set><title>x</title></set>").is_empty())
 	var broken := _parse("<movie><title>Got this far</title><plot>and then the file st")
 	_check("a cut file gives what was read (%s)" % str(broken), broken.get("title") == "Got this far")
 	var bom := PackedByteArray([0xEF, 0xBB, 0xBF])
@@ -206,6 +206,67 @@ func _index_checks() -> void:
 	_check("two episodes in one file (%s, %s)" % [two["label"], two["title"]], two["label"] == "S02E01-E02"
 			and two["title"] == "Double Bill / Second Half")
 	_check("the walk looked at no network path", not str(LibraryIndex.read(root_dir)).contains("smb://"))
+	_music_checks(home)
+
+
+## Music videos: artist, then an album (a file a track) or a track (its versions).
+func _music_checks(home: Dictionary) -> void:
+	var mv := root_dir.path_join("Music Videos")
+	var band := mv.path_join("The Tide Tables")
+	var artists: Array = (home["artists"] as Array).map(func(c: Dictionary) -> String: return c["title"])
+	_check("home: the artists as cards, without the leading The (%s)" % str(artists), artists == ["Marrow", "The Tide Tables"])
+	_check("an artist's folder with no video is a plain folder", (home["plain"] as Array).any(func(c: Dictionary) -> bool:
+		return c["name"] == "Not Yet"))
+	var shelf := LibraryIndex.read(mv)
+	_check("the Music Videos folder is a shelf of artists", shelf["view"] == "shelf" and (shelf["cards"] as Array).size() == 2
+			and shelf["cards"][1]["kind"] == "artist" and (shelf["cards"][1]["keys"] as Array).size() == 12
+			and str(shelf["cards"][1]["poster"]).ends_with("folder.jpg"))
+	var artist := LibraryIndex.read(band)
+	var rows: Array = (artist["seasons"] as Array).map(func(s: Dictionary) -> String: return "%s:%s" % [s["title"], s["unit"]])
+	_check("an artist: albums by year, then the tracks with versions (%s)" % str(rows), artist["view"] == "show"
+			and artist["card"]["kind"] == "artist" and rows == ["Neap (2009):video", "Low Water (2014):video",
+			"99 Gulls:version", "Harbour Song:version"])
+	var singles: Array = (artist["episodes"] as Array).map(func(e: Dictionary) -> String: return e["title"])
+	_check("its tracks of one file, by title: a folder's name, a loose file's, an NFO's (%s)" % str(singles),
+			singles == ["Anchor (Dawn Mix)", "Breakwater"] and artist["albums"] == 2 and artist["tracks"] == 4)
+	_check("the artist's name and words from artist.nfo", artist["title"] == "The Tide Tables"
+			and str(artist["card"]["plot"]).begins_with("Four friends") and artist["card"]["genre"] == ["Pop"])
+	var album := LibraryIndex.read(band.path_join("Low Water (2014)"))
+	var tracks: Array = (album["episodes"] as Array).map(func(e: Dictionary) -> String: return "%s %s" % [e["label"], e["title"]])
+	_check("an album: its tracks by number, the artist and album taken off the names (%s)" % str(tracks),
+			album["view"] == "season" and album["title"] == "Low Water" and album["show"] == "The Tide Tables"
+			and tracks == ["01 Slack Tide", "02 Low Water", "10 Spring Tide"])
+	var discs: Array = (LibraryIndex.read(band.path_join("Neap (2009)"))["episodes"] as Array).map(
+			func(e: Dictionary) -> String: return "%s %s" % [e["label"], e["title"]])
+	_check("a disc and a track number (%s)" % str(discs), discs == ["01 Flood", "02 Ebb"])
+	var versions: Array = (LibraryIndex.read(band.path_join("Harbour Song"))["episodes"] as Array).map(
+			func(e: Dictionary) -> String: return e["title"])
+	_check("a track: its versions by what each adds to the track's name (%s)" % str(versions),
+			versions == ["Live at the Pier", "Harbour Song", "Official Video"])
+	_check("a track whose name begins with a number is not an album",
+			not LibraryIndex.read(band.path_join("99 Gulls"))["album"])
+	var unnumbered := LibraryIndex.read(mv.path_join("Marrow/Small Hours"))
+	_check("files not named after their folder: an album, though not numbered, though one track has the album's name",
+			unnumbered["album"] and (unnumbered["episodes"] as Array).size() == 3)
+	var live := band.path_join("Harbour Song/Harbour Song - Live at the Pier.mkv")
+	_check("the overlay's title: artist, track, version (%s)" % LibraryIndex.title_for(live),
+			LibraryIndex.title_for(live) == "The Tide Tables: Harbour Song (Live at the Pier)"
+			and LibraryIndex.title_for(band.path_join("Harbour Song/Harbour Song.mkv")) == "The Tide Tables: Harbour Song"
+			and LibraryIndex.title_for(band.path_join("Low Water (2014)/02 - Low Water.mkv")) == "The Tide Tables: Low Water"
+			and LibraryIndex.title_for(band.path_join("Breakwater/video.mkv")) == "The Tide Tables: Breakwater"
+			and LibraryIndex.title_for(band.path_join("The Tide Tables - Anchor.mkv")) == "The Tide Tables: Anchor (Dawn Mix)")
+	var d := LibraryIndex.details_for(band.path_join("Low Water (2014)/The Tide Tables - Low Water - 10 - Spring Tide.mkv"))
+	_check("a file's details (%s)" % str(d), d["kind"] == "musicvideo" and d["album"] == "Low Water" and d["track"] == 10
+			and d["title"] == "Spring Tide")
+	var next: Array = Array(LibraryIndex.playlist_for(band.path_join("Low Water (2014)/02 - Low Water.mkv"))).map(
+			func(f: String) -> String: return f.get_file())
+	_check("an album plays in its order (%s)" % str(next), next == ["01 - Slack Tide.mkv", "02 - Low Water.mkv",
+			"The Tide Tables - Low Water - 10 - Spring Tide.mkv"])
+	var after: Array = Array(LibraryIndex.playlist_for(live)).map(func(f: String) -> String: return f.get_file())
+	_check("after a track the artist's next track, each by one version: the one playing, or its first (%s)" % str(after),
+			after == ["99 Gulls (Acoustic).mkv", "The Tide Tables - Anchor.mkv", "video.mkv", "Harbour Song - Live at the Pier.mkv"])
+	_check("a copy may go there", LibraryCopy.to_refusal("Music Videos/The Tide Tables/Low Water (2014)/03 - Ebb.mkv") == ""
+			and LibraryCopy.to_refusal("Music/x.mkv") != "")
 
 
 func _view_checks() -> void:

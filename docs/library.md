@@ -30,6 +30,10 @@ Movies/<Title> (<Year>)/<Title> (<Year>).<ext>
 Movies/<Title> (<Year>)/<Title> (<Year>).nfo
 Movies/<Title> (<Year>)/poster.jpg
 Movies/<Title> (<Year>)/fanart.jpg
+Music Videos/<Artist>/<Track>/<any name>.<ext>                  a track: one file, or several versions
+Music Videos/<Artist>/<Album> (<Year>)/01 - <Title>.<ext>       an album: a file a track
+Music Videos/<Artist>/<Artist> - <Track>.<ext>                  a track with no folder of its own
+Music Videos/<Artist>/folder.jpg (or poster.jpg), fanart.jpg, artist.nfo     optional
 ```
 
 The place is always listed in Files, and opening it makes the folders. A folder with no NFO shows as a plain folder and
@@ -44,6 +48,10 @@ lists like any other.
 | A show | Its fanart, poster, year, genres and plot; a row per season, with how much was watched |
 | A season | A row per episode: thumbnail, S01E01, title, short plot, watched or how far |
 | A film | Its fanart, poster, year, length, genres and plot; Play |
+| `Music Videos` | The artists as a grid (also a section of the first page) |
+| An artist | Its picture, genres and words; a row per album ("3 videos") and per track that has versions ("2 versions"), then a row per track of one file |
+| An album | A row per track, by its number |
+| A track | A row per version, named by what it adds to the track's name ("Live at the Pier") |
 
 Watched comes from the resume data (`user://resume.cfg`): "Watched", the position with a thin bar, or for a show or
 season "2 of 6". The resume data keeps its 500 newest files, so very old ones lose the mark. `<playcount>` and `<watched>`
@@ -53,6 +61,21 @@ Opening an episode or film from the Library, by any route, shows the NFO's title
 "Show S01E02: Title", "Title (2019)". `/state` also has `library`, with what the NFO says. Without an NFO the name of the
 file gives the numbers and title. Next and previous follow the season by episode number. Posters and thumbnails sit
 beside the videos, so the playlist of a Library file takes videos only.
+
+## Music videos
+
+Music videos need no NFO (since 2026-11-30; the user: "music video -> artist -> track name -> files (more than one
+version, possibly) and mv -> artist -> album -> files"). Every folder of `Music Videos` with a video somewhere in it is
+an artist. Of an artist's folders, `library_index.gd _is_album()` says which is an album and which one track's
+versions: an `album.nfo` makes an album; so do different track numbers on the files (`01 - Title`, `03. Title`,
+`1-03 Title`, also after `Artist - ` and `Album - `); otherwise several files that all carry the folder's name are
+versions of that track, and files that do not are an album without numbers. One file in a folder is a track.
+
+The overlay and `/state` say "Artist: Track" and, for one of several versions, "Artist: Track (Live at the Pier)".
+Next and previous: an album plays in its order; from any other track the artist's tracks follow by title, each by
+one version (the one playing, or its first). Watched marks are the same resume data. Read from NFOs when they are
+there: `artist.nfo` (`name`, `genre`, `biography`), `album.nfo` (`title`, `year`), a file's own (`title`, `track`,
+`runtime`, `plot`).
 
 ## NFO files
 
@@ -79,7 +102,7 @@ URLs are not read, nested elements are skipped, entities are not expanded, and f
 `copy_to_library {from, to}` (control level) copies a file from a saved SMB host into the Library, on a worker, with
 `download`-style events (`library_copy`), a card with Cancel, a `.part` file, and 2 GB of the disk kept free. There is no
 SMB mount on the headset and no smbclient, and an agent must never see the login, so the app reads the file with the login
-it holds. `to` must be a plain path under `TV Shows/` or `Movies/`, and a video, an NFO, a picture or subtitles.
+it holds. `to` must be a plain path under `TV Shows/`, `Movies/` or `Music Videos/`, and a video, an NFO, a picture or subtitles.
 
 `fetch` takes `to` as well, for what an assistant serves from its own machine. `list_dir` with `all=true` lists every
 file of a folder, so an NFO or picture already on a share can be found and copied.
@@ -99,9 +122,9 @@ godot --headless --xr-mode off --path app --script res://tests/test_library.gd
 ROOM_SNAPSHOT_OUT=dir godot --display-driver x11 --rendering-driver vulkan --xr-mode off --path app --script res://tests/test_library_view.gd
 ```
 
-`test_library.gd` (115 checks): NFOs (entities, CDATA, nested elements, several episodes, a cut file, rubbish, an external
+`test_library.gd` (131 checks): NFOs (entities, CDATA, nested elements, several episodes, a cut file, rubbish, an external
 entity, a byte order mark, UTF-16, an oversized file); the views; episode order; titles on the overlay and in `/state`; next
-and previous; watched marks; the picture cache, rubbish pictures, one texture a frame; finding a file on a share through
+and previous; music videos (artists, albums, versions, their titles and order); watched marks; the picture cache, rubbish pictures, one texture a frame; finding a file on a share through
 `list_dir`; `copy_to_library` with its refusals, a failed read, the disk, cancel, one at a time; the engine's read in
 pieces on a 70 MiB local file; the guide. `test_library_view.gd`: the four views fit the panel, the cost of building the
 wall, and the pictures. `test_local_agents.gd` covers the marked block.

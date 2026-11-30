@@ -2045,6 +2045,17 @@ msgstr "电视剧"
 msgid "Films"
 msgstr "电影"
 
+msgid "Music videos"
+msgstr "音乐视频"
+
+msgid "%d album"
+msgid_plural "%d albums"
+msgstr[0] "%d 张专辑"
+
+msgid "%d track"
+msgid_plural "%d tracks"
+msgstr[0] "%d 首曲目"
+
 msgid "%d season"
 msgid_plural "%d seasons"
 msgstr[0] "%d 季"
@@ -2063,6 +2074,14 @@ msgstr "已看"
 
 msgid "%d of %d"
 msgstr "已看 %d/%d"
+
+msgid "%d video"
+msgid_plural "%d videos"
+msgstr[0] "%d 个视频"
+
+msgid "%d version"
+msgid_plural "%d versions"
+msgstr[0] "%d 个版本"
 
 msgid "%d episode"
 msgid_plural "%d episodes"

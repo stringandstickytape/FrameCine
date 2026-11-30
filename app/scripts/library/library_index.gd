@@ -6,11 +6,19 @@ extends RefCounted
 ##   <root>/TV Shows/<Show> (<Year>)/tvshow.nfo, poster.jpg, fanart.jpg
 ##   <root>/TV Shows/<Show> (<Year>)/Season 01/<Show> - S01E01 - <Title>.<ext>, .nfo, -thumb.jpg
 ##   <root>/Movies/<Title> (<Year>)/<Title> (<Year>).<ext>, .nfo, poster.jpg, fanart.jpg
+##   <root>/Music Videos/<Artist>/<Track>/<any name>.<ext>         a track: one file, or several versions of it
+##   <root>/Music Videos/<Artist>/<Album> (<Year>)/01 - <Title>.<ext>   an album: a file a track
+##   <root>/Music Videos/<Artist>/<Artist> - <Track>.<ext>         a track with no folder of its own (Kodi's way)
+##   (optional there: artist.nfo, album.nfo, <file>.nfo, poster.jpg or folder.jpg, fanart.jpg, <file>-thumb.jpg)
+## Music videos need no NFO: the folders say what they are. Which of an artist's folders is an album and which a
+## track with versions is worked out from the files (_is_album()).
 ##
 ## read() runs on a worker thread (the file tab's): it reads the NFOs and the folders, and touches nothing shared. What
 ## it gives is plain data; ui/library_view.gd draws it. A folder with no NFO is a plain folder, listed as any other.
 ##
 ##   read(path) -> {view: home | shelf | show | season | movie | plain, title, parent, ...}
+##       (an artist is a "show" whose card's kind is "artist": its albums and its tracks with versions are the rows,
+##       its other tracks the files; an album or a track's versions is a "season")
 ##   title_for(path), details_for(path): what the player shows for a file of the library
 ##   playlist_for(path): the file's folder in playing order (videos only: posters and thumbnails sit beside them)
 
@@ -21,6 +29,9 @@ const FileKey := preload("res://scripts/play/file_key.gd")
 const FOLDER_NAME := "Library" # i18n
 const TV_SHOWS := "TV Shows"
 const MOVIES := "Movies"
+const MUSIC_VIDEOS := "Music Videos"
+const ARTIST_NFO := "artist.nfo"
+const ALBUM_NFO := "album.nfo"
 const SHOW_NFO := "tvshow.nfo"
 const MOVIE_NFO := "movie.nfo"
 const IMAGES := ["jpg", "jpeg", "png", "webp"]
@@ -44,7 +55,17 @@ static func root() -> String:
 ## Makes the folders the first time the place opens.
 static func ensure_root() -> bool:
 	return DirAccess.make_dir_recursive_absolute(root().path_join(TV_SHOWS)) == OK \
-			and DirAccess.make_dir_recursive_absolute(root().path_join(MOVIES)) == OK
+			and DirAccess.make_dir_recursive_absolute(root().path_join(MOVIES)) == OK \
+			and DirAccess.make_dir_recursive_absolute(music_root()) == OK
+
+
+static func music_root() -> String:
+	return root().path_join(MUSIC_VIDEOS)
+
+
+## Inside an artist's folder of the music videos (the artist's folder itself, or deeper).
+static func in_music(path: String) -> bool:
+	return path.begins_with(music_root() + "/")
 
 
 static func is_inside(path: String) -> bool:
@@ -59,6 +80,12 @@ static func read(path: String) -> Dictionary:
 		return _home(p)
 	if p.get_base_dir() == root() and p.get_file() in [TV_SHOWS, MOVIES]:
 		return _shelf(p)
+	if p == music_root():
+		return _music_shelf(p)
+	if p.get_base_dir() == music_root():
+		return _artist(p)
+	if p.get_base_dir().get_base_dir() == music_root() and not _videos(p).is_empty():
+		return _music_folder(p)
 	if FileAccess.file_exists(p.path_join(SHOW_NFO)):
 		return _show(p)
 	if FileAccess.file_exists(p.get_base_dir().path_join(SHOW_NFO)):
@@ -72,12 +99,14 @@ static func read(path: String) -> Dictionary:
 static func _home(p: String) -> Dictionary:
 	var shows: Dictionary = _shelf(p.path_join(TV_SHOWS))
 	var films: Dictionary = _shelf(p.path_join(MOVIES))
-	var plain: Array = (shows["plain"] as Array) + (films["plain"] as Array)
+	var music: Dictionary = _music_shelf(music_root())
+	var plain: Array = (shows["plain"] as Array) + (films["plain"] as Array) + (music["plain"] as Array)
 	for d: String in _folders(p):
-		if not d.get_file() in [TV_SHOWS, MOVIES]:
+		if not d.get_file() in [TV_SHOWS, MOVIES, MUSIC_VIDEOS]:
 			plain.append({"name": d.get_file(), "path": d})
 	return {"view": "home", "title": FOLDER_NAME, "parent": "", "shows": shows["cards"], "films": films["cards"],
-			"plain": plain, "files": (_episodes(p) + (shows["files"] as Array) + (films["files"] as Array))}
+			"artists": music["cards"], "plain": plain,
+			"files": (_episodes(p) + (shows["files"] as Array) + (films["files"] as Array) + (music["files"] as Array))}
 
 
 ## One of the two top folders: its shows and films as cards. A folder with neither NFO stays a plain folder.
@@ -215,6 +244,246 @@ static func _episode(f: String, show := "") -> Dictionary:
 			"key": _key(f)}
 
 
+# --- Music videos ------------------------------------------------------------------------------------------------------
+
+## The artists as cards. A folder with no video anywhere in it stays a plain folder.
+static func _music_shelf(p: String) -> Dictionary:
+	var cards: Array = []
+	var plain: Array = []
+	for d: String in _folders(p):
+		var card := _artist_card(d)
+		if (card["keys"] as Array).is_empty():
+			plain.append({"name": d.get_file(), "path": d})
+		else:
+			cards.append(card)
+	cards.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a["sort"]).naturalnocasecmp_to(str(b["sort"])) < 0)
+	var files: Array = []
+	for f: String in _videos(p):
+		files.append(_music_file(f, "", f.get_basename().get_file(), -1))
+	return {"view": "shelf", "title": p.get_file(), "parent": p.get_base_dir(), "cards": cards, "plain": plain,
+			"files": files}
+
+
+static func _artist_name(d: String) -> String:
+	var nfo := LibraryNfo.read(d.path_join(ARTIST_NFO))
+	return str(nfo.get("name", nfo.get("title", d.get_file())))
+
+
+static func _artist_card(d: String) -> Dictionary:
+	var nfo := LibraryNfo.read(d.path_join(ARTIST_NFO))
+	var title := str(nfo.get("name", nfo.get("title", d.get_file())))
+	var keys: Array = []
+	for folder: String in [d] + _folders(d):
+		for f: String in _videos(folder):
+			keys.append(_key(f))
+	var poster := _image(d, "poster")
+	for stem: String in ["folder", "artist", "thumb"]:
+		if poster == "":
+			poster = _image(d, stem)
+	return {"kind": "artist", "path": d, "title": title, "sort": _sort_name(nfo, title), "year": 0,
+			"plot": str(nfo.get("biography", nfo.get("plot", ""))), "genre": nfo.get("genre", []), "poster": poster,
+			"fanart": _image(d, "fanart"), "keys": keys}
+
+
+## An artist's page: the albums (by year, then name) and the tracks that have several versions as rows; the tracks
+## with one file, in a folder of their own or loose in the artist's, as files by title.
+static func _artist(p: String) -> Dictionary:
+	var card := _artist_card(p)
+	var artist := str(card["title"])
+	var albums: Array = []
+	var versioned: Array = []
+	var tracks: Array = []
+	for d: String in _folders(p):
+		var vids := _videos(d)
+		if vids.is_empty():
+			continue
+		var keys: Array = []
+		for f: String in vids:
+			keys.append(_key(f))
+		if _is_album(d, vids, artist):
+			var nfo := LibraryNfo.read(d.path_join(ALBUM_NFO))
+			var y := LibraryNfo.year(nfo)
+			albums.append({"path": d, "number": -1, "title": str(nfo.get("title", _clean_name(d.get_file()))),
+					"year": y if y > 0 else _folder_year(d.get_file()), "keys": keys, "unit": "video"})
+		elif vids.size() > 1:
+			versioned.append({"path": d, "number": -1, "title": d.get_file(), "year": 0, "keys": keys, "unit": "version"})
+		else:
+			var e := _music_file(vids[0], artist, d.get_file(), -1)
+			if str(e["thumb"]) == "":
+				for stem: String in ["thumb", "poster", "folder"]:
+					if str(e["thumb"]) == "":
+						e["thumb"] = _image(d, stem)
+			tracks.append(e)
+	for f: String in _videos(p):
+		tracks.append(_music_file(f, artist, _track_title(f.get_basename().get_file(), artist, "")[1], -1))
+	albums.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["year"]) != int(b["year"]):
+			return int(a["year"]) < int(b["year"])
+		return str(a["title"]).naturalnocasecmp_to(str(b["title"])) < 0)
+	versioned.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a["title"]).naturalnocasecmp_to(str(b["title"])) < 0)
+	tracks.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a["title"]).naturalnocasecmp_to(str(b["title"])) < 0)
+	for a: Dictionary in albums:
+		if int(a["year"]) > 0:
+			a["title"] = "%s (%d)" % [a["title"], a["year"]]
+	return {"view": "show", "title": artist, "parent": p.get_base_dir(), "card": card, "seasons": albums + versioned,
+			"episodes": tracks, "albums": albums.size(), "tracks": versioned.size() + tracks.size()}
+
+
+## An album's tracks in their order, or a track's versions by name.
+static func _music_folder(p: String) -> Dictionary:
+	var artist_dir := p.get_base_dir()
+	var artist := _artist_name(artist_dir)
+	var vids := _videos(p)
+	var album := _is_album(p, vids, artist)
+	var folder := _clean_name(p.get_file()) if album else p.get_file()
+	var out: Array = []
+	for f: String in vids:
+		var stem := f.get_basename().get_file()
+		if album:
+			var t := _track_title(stem, artist, folder)
+			out.append(_music_file(f, artist, str(t[1]), int(t[0])))
+		else:
+			out.append(_music_file(f, artist, _version_name(stem, artist, folder), -1))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["episode"]) != int(b["episode"]):
+			return _order(a) < _order(b)
+		return str(a["path"]).naturalnocasecmp_to(str(b["path"])) < 0)
+	var title := str(LibraryNfo.read(p.path_join(ALBUM_NFO)).get("title", folder)) if album else folder
+	return {"view": "season", "title": title, "number": -1, "show": artist, "parent": artist_dir,
+			"fanart": _image(artist_dir, "fanart"), "episodes": out, "album": album}
+
+
+## A music video as the views' rows have a file: its number in an album as the label, the title given unless its own
+## NFO has one.
+static func _music_file(f: String, artist: String, title: String, number: int) -> Dictionary:
+	var nfo := LibraryNfo.read(f.get_basename() + ".nfo")
+	var n := LibraryNfo.number(nfo, "track")
+	if n < 0:
+		n = number
+	return {"path": f, "season": 0 if n >= 0 else -1, "episode": n, "label": "%02d" % n if n >= 0 else "",
+			"title": str(nfo.get("title", title)), "show": artist, "plot": LibraryNfo.summary(nfo),
+			"aired": str(nfo.get("premiered", "")), "runtime": maxi(LibraryNfo.number(nfo, "runtime"), 0),
+			"thumb": _image_named(f.get_basename() + "-thumb"), "key": _key(f)}
+
+
+## Whether an artist's folder is an album (a file a track) and not one track's versions: it has an album.nfo; or its
+## files carry different track numbers; or, of several files, not every name has the folder's own name in it (a
+## track's versions are named after the track; an album's tracks are not named after the album).
+static func _is_album(d: String, vids: Array[String], artist: String) -> bool:
+	if FileAccess.file_exists(d.path_join(ALBUM_NFO)):
+		return true
+	if vids.size() < 2:
+		return false
+	var folder := _clean_name(d.get_file())
+	var numbers := {}
+	var named := 0
+	for f: String in vids:
+		var stem := f.get_basename().get_file()
+		var n := int(_track_title(stem, artist, folder)[0])
+		if n >= 0:
+			numbers[n] = true
+		if _plain(stem).contains(_plain(folder)):
+			named += 1
+	if numbers.size() >= maxi(2, (vids.size() + 1) / 2):
+		return true
+	return named < vids.size()
+
+
+## [the track's number or -1, its title] from a file's name: "Artist - Album - 03 - Title", "03 - Title",
+## "03. Title", "1-03 Title", "Artist - Title".
+static func _track_title(stem: String, artist: String, album: String) -> Array:
+	var s := stem.strip_edges()
+	for lead: String in [artist, album, artist]:
+		if lead != "" and s.to_lower().begins_with(lead.to_lower()):
+			var rest := s.substr(lead.length()).strip_edges()
+			if rest.begins_with("-") or rest.begins_with("\u2013") or rest.begins_with("_"):
+				s = rest.substr(1).strip_edges()
+	var m := RegEx.create_from_string("^(?:\\d{1,2}-)?(\\d{1,3})(?:\\s*[-._)]\\s*|\\s+)(\\S.*)$").search(s)
+	if m != null:
+		return [m.get_string(1).to_int(), m.get_string(2).strip_edges()]
+	return [-1, s]
+
+
+## What a version of a track is called: its file's name without the artist and the track ("Live at the Dome",
+## "Official Video"); the track's own name for the one that says no more.
+static func _version_name(stem: String, artist: String, track: String) -> String:
+	var s := str(_track_title(stem, artist, "")[1])
+	var at := s.to_lower().find(track.to_lower())
+	if at >= 0 and track != "":
+		var rest := (s.substr(0, at) + " " + s.substr(at + track.length())).strip_edges()
+		rest = RegEx.create_from_string("^[\\s\\-_.,:]+|[\\s\\-_.,:]+$").sub(rest, "", true)
+		if rest.begins_with("(") and rest.ends_with(")") and rest.count("(") == 1:
+			rest = rest.substr(1, rest.length() - 2).strip_edges()
+		if rest.begins_with("[") and rest.ends_with("]") and rest.count("[") == 1:
+			rest = rest.substr(1, rest.length() - 2).strip_edges()
+		return rest if rest != "" else track
+	return s
+
+
+## A name for comparing: lower case, letters and digits only.
+static func _plain(s: String) -> String:
+	return RegEx.create_from_string("[^\\p{L}\\p{N}]+").sub(s.to_lower(), "", true)
+
+
+## {artist, title, album, track, version} for a file of the music videos, {} for another.
+static func _music_details(path: String) -> Dictionary:
+	if not in_music(path):
+		return {}
+	var dir := path.get_base_dir()
+	var stem := path.get_basename().get_file()
+	if dir == music_root():
+		return {}
+	if dir.get_base_dir() == music_root():
+		var a := _artist_name(dir)
+		var e := _music_file(path, a, str(_track_title(stem, a, "")[1]), -1)
+		return {"kind": "musicvideo", "artist": a, "title": e["title"], "album": "", "track": -1, "version": "",
+				"plot": e["plot"]}
+	if dir.get_base_dir().get_base_dir() != music_root():
+		return {}
+	var artist := _artist_name(dir.get_base_dir())
+	var vids := _videos(dir)
+	if _is_album(dir, vids, artist):
+		var folder := _clean_name(dir.get_file())
+		var t := _track_title(stem, artist, folder)
+		var e := _music_file(path, artist, str(t[1]), int(t[0]))
+		return {"kind": "musicvideo", "artist": artist, "title": e["title"],
+				"album": str(LibraryNfo.read(dir.path_join(ALBUM_NFO)).get("title", folder)), "track": e["episode"],
+				"version": "", "plot": e["plot"]}
+	var version := _version_name(stem, artist, dir.get_file()) if vids.size() > 1 else ""
+	var own := _music_file(path, artist, dir.get_file(), -1)
+	return {"kind": "musicvideo", "artist": artist, "title": dir.get_file() if version != "" else own["title"],
+			"album": "", "track": -1, "version": "" if version == dir.get_file() else version, "plot": own["plot"]}
+
+
+## What plays after a music video: an album in its order; else the artist's tracks by title, each track with
+## versions by the one given if it is one of them, by its first otherwise.
+static func _music_playlist(path: String) -> Array[String]:
+	var dir := path.get_base_dir()
+	var artist_dir := dir if dir.get_base_dir() == music_root() else dir.get_base_dir()
+	var artist := _artist_name(artist_dir)
+	if dir != artist_dir and _is_album(dir, _videos(dir), artist):
+		var out: Array[String] = []
+		for e: Dictionary in _music_folder(dir)["episodes"]:
+			out.append(str(e["path"]))
+		return out
+	var entries: Array = []
+	for d: String in _folders(artist_dir):
+		var vids := _videos(d)
+		if vids.is_empty() or _is_album(d, vids, artist):
+			continue
+		entries.append([d.get_file(), path if vids.has(path) else vids[0]])
+	for f: String in _videos(artist_dir):
+		entries.append([str(_track_title(f.get_basename().get_file(), artist, "")[1]), f])
+	entries.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).naturalnocasecmp_to(str(b[0])) < 0)
+	var tracks: Array[String] = []
+	for e: Array in entries:
+		tracks.append(str(e[1]))
+	return tracks
+
+
 # --- A file of the library -------------------------------------------------------------------------------------------
 
 ## {kind, title, show, season, episode, label, year, plot} for a file in the library, or {} when nothing says more than
@@ -222,6 +491,8 @@ static func _episode(f: String, show := "") -> Dictionary:
 static func details_for(path: String) -> Dictionary:
 	if not is_inside(path) or path == root():
 		return {}
+	if in_music(path):
+		return _music_details(path)
 	var dir := path.get_base_dir()
 	var show_dir := ""
 	if FileAccess.file_exists(dir.path_join(SHOW_NFO)):
@@ -253,11 +524,17 @@ static func title_for(path: String) -> String:
 			return "%s: %s" % [name, d["title"]] if str(d["title"]) != "" else name
 		"movie":
 			return "%s (%d)" % [d["title"], d["year"]] if int(d["year"]) > 0 else str(d["title"])
+		"musicvideo":
+			# "Artist: Track (Live at the Dome)".
+			var track := "%s (%s)" % [d["title"], d["version"]] if str(d["version"]) != "" else str(d["title"])
+			return "%s: %s" % [d["artist"], track]
 	return ""
 
 
 ## The videos of the file's folder: episodes by the numbers in their names, others by name.
 static func playlist_for(path: String) -> Array[String]:
+	if in_music(path) and path.get_base_dir() != music_root():
+		return _music_playlist(path)
 	var vids := _videos(path.get_base_dir())
 	var key := func(f: String) -> int:
 		var n: Array = episode_numbers(f.get_file())

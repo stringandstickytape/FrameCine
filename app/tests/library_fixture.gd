@@ -63,6 +63,29 @@ static func make(root: String) -> void:
 	_text(root, weekend + "/movie.nfo", "<movie><title>The Long Weekend</title><year>1987</year></movie>")
 	_video(root, "Movies/Holiday Clips/beach")
 	_text(root, "Movies/Holiday Clips/notes.txt", "not a film")
+	# Music videos (made-up names): an artist with an album (a file a track), a track with three versions, a track
+	# in a folder of its own, a loose track; an artist whose album's files are not numbered; an empty folder.
+	var band := "Music Videos/The Tide Tables"
+	_text(root, band + "/artist.nfo", "<artist><name>The Tide Tables</name><genre>Pop</genre><biography>Four friends from a harbour town.</biography></artist>")
+	_art(root, band + "/folder.jpg", Vector2i(600, 900), [Color("#3d2a1f"), Color("#e0b060")], "TIDE")
+	_video(root, band + "/Low Water (2014)/01 - Slack Tide")
+	_video(root, band + "/Low Water (2014)/02 - Low Water")
+	_video(root, band + "/Low Water (2014)/The Tide Tables - Low Water - 10 - Spring Tide")
+	_video(root, band + "/Neap (2009)/1-02 Ebb")
+	_video(root, band + "/Neap (2009)/1-01 Flood")
+	_video(root, band + "/Harbour Song/The Tide Tables - Harbour Song (Official Video)")
+	_video(root, band + "/Harbour Song/Harbour Song - Live at the Pier")
+	_video(root, band + "/Harbour Song/Harbour Song")
+	_video(root, band + "/99 Gulls/99 Gulls")
+	_video(root, band + "/99 Gulls/99 Gulls (Acoustic)")
+	_video(root, band + "/Breakwater/video")
+	_video(root, band + "/The Tide Tables - Anchor")
+	_text(root, band + "/The Tide Tables - Anchor.nfo", "<musicvideo><title>Anchor (Dawn Mix)</title><artist>The Tide Tables</artist><runtime>4</runtime></musicvideo>")
+	var solo := "Music Videos/Marrow"
+	_video(root, solo + "/Small Hours/Lamp")
+	_video(root, solo + "/Small Hours/Kettle")
+	_video(root, solo + "/Small Hours/Small Hours")
+	DirAccess.make_dir_recursive_absolute(root.path_join("Music Videos/Not Yet"))
 	DirAccess.make_dir_recursive_absolute(root.path_join("Odds and Ends"))
 	_video(root, "Loose Episode")
 
