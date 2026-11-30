@@ -198,6 +198,10 @@ func setup(p_road: Node) -> void:
 	var head: Dictionary = road._head["rail"]
 	spans = head.get("spans", [])
 	stations = head.get("stations", [])
+	# A line that never was writes its own names on the real line's stations (the profile's "station_names").
+	var renamed: Dictionary = (road.PROFILES.get(str(road.params.get("route", "")), {}) as Dictionary).get("station_names", {})
+	for st: Array in stations:
+		st[0] = renamed.get(str(st[0]), st[0])
 	over = head.get("over", [])
 	var n: int = road._n
 	kind.resize(n)

@@ -10,7 +10,7 @@ const HillRoad := preload("res://scripts/env/systems/hillroad.gd")
 
 
 ## The routes that are railways.
-const RAILWAYS: Array[String] = ["settle", "hope", "dawlish"]
+const RAILWAYS: Array[String] = ["settle", "hope", "dawlish", "cambrian", "conwy", "berwick", "heartwales"]
 
 
 func run_tests() -> void:

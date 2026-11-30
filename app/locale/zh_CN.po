@@ -3742,6 +3742,9 @@ msgstr "深海球舱"
 msgid "Bookshop loft"
 msgstr "书店阁楼"
 
+msgid "Cambrian Coast Line"
+msgstr "坎布里亚海岸铁路"
+
 msgid "Cenote cavern"
 msgstr "溶洞天坑"
 
@@ -3753,6 +3756,9 @@ msgstr "云端神殿"
 
 msgid "Coach trip 1988"
 msgstr "长途客车 1988"
+
+msgid "Conwy Valley Line"
+msgstr "康威河谷铁路"
 
 #. The Room tab: a room, a Moon base's cinema under a geodesic glass dome.
 msgid "Crater"
@@ -3767,6 +3773,9 @@ msgstr "玻璃顶观景车 1955"
 #. A room: a drive-in cinema of 1958, seen from a car (the room list).
 msgid "Drive-in - 1958"
 msgstr "汽车影院 - 1958"
+
+msgid "Durham to Berwick"
+msgstr "达勒姆至贝里克"
 
 msgid "Enchanted Forest"
 msgstr "魔法森林"
@@ -3837,6 +3846,9 @@ msgstr "午夜玻璃花房"
 
 msgid "Night sleeper 1929"
 msgstr "夜行卧铺 1929"
+
+msgid "Night Train to Evermere"
+msgstr "开往永湖的夜车"
 
 msgid "North Norfolk Coast"
 msgstr "北诺福克海岸"
@@ -3962,6 +3974,9 @@ msgstr "海底的玻璃圆顶：探照灯下的海带和珊瑚、成群的鱼、
 msgid "Warm timber mezzanine overlooking a two-storey antique bookshop on a rainy night: Chesterfield armchairs, glowing banker's lamps, rolling brass ladders, dormers, and a tall oak clock."
 msgstr "雨夜俯望两层古旧书店的温暖木质阁楼：真皮扶手椅、台灯微光、滑轨黄铜书梯、阁楼天窗与高大橡木落地钟。"
 
+msgid "Machynlleth to Pwllheli along Cardigan Bay: the Dovey's estuary, the cliffs at Friog, Barmouth Bridge over the Mawddach, Harlech under its castle, Porthmadog and Criccieth, from a window seat."
+msgstr "沿卡迪根湾从马汉莱斯到普尔赫利：多维河口、弗里奥格的悬崖、横跨马瑟赫河的巴茅斯大桥、城堡下的哈莱克、波斯马多格和克里基厄斯，尽在靠窗座位。"
+
 msgid "An underground limestone sinkhole and crystal grotto cinema: turquoise cenote water, glowing mineral crystals, warm cave lanterns, and a jungle oculus open to the tropical night sky."
 msgstr "地下石灰岩天坑与水晶溶洞影院：碧绿地下湖、微光水晶簇、暖色岩洞灯笼，以及通向热带夜空的丛林天窗。"
 
@@ -3977,6 +3992,9 @@ msgstr "悬浮在无边金色暮色云海之上的露天白大理石神殿：十
 msgid "An overnight touring coach in 1988: swirly moquette, overhead 4:3 CRT and flashing video deck, drawn cab curtain, sodium-lit motorway night and glowing intermission services."
 msgstr "1988 年夜行长途客车：花纹绒面地毯、顶挂 4:3 显像管电视与闪烁录像机、拉上的驾驶室布帘、钠灯高速路与中场亮灯服务区。"
 
+msgid "Llandudno to Blaenau Ffestiniog: the Conwy's estuary under the castle, up the valley to Llanrwst and Betws-y-Coed, the Lledr's gorge, and the long tunnel to the slate town, from a window seat."
+msgstr "从兰迪德诺到布莱奈费斯蒂尼奥格：城堡下的康威河口，沿河谷到兰鲁斯特和贝图瑟科伊德，莱德尔河峡谷，再穿过长隧道到板岩小镇，尽在靠窗座位。"
+
 msgid "A Moon base's cinema under a geodesic glass dome: Earth turns slowly over the screen, the crater's peaks catch the sun, and the Milky Way comes out when the lights go down."
 msgstr "月球基地里网格玻璃圆顶下的影院：地球在银幕上方缓缓转动，环形山的峰顶映着阳光，灯光暗下时银河显现。"
 
@@ -3988,6 +4006,9 @@ msgstr "穿越月色大峡谷荒漠的上层不锈钢观景车厢：沙漠暮色
 
 msgid "A drive-in lot at dusk, seen from a convertible's bench seat: the stars come out over the film, moths in the beam, mesas on the horizon."
 msgstr "黄昏时的汽车影院，从敞篷车的长椅上观看：星星在影片上方出现，光束里有飞蛾，地平线上是平顶山。"
+
+msgid "The East Coast main line north: Durham's viaduct, over the Tyne into Newcastle, Morpeth's curve, Alnmouth, the coast by Lindisfarne, the Royal Border Bridge at Berwick, from a window seat."
+msgstr "东海岸干线北行：达勒姆高架桥、跨过泰恩河进入纽卡斯尔、莫珀斯弯道、阿尔恩茅斯、林迪斯法恩附近的海岸、贝里克的皇家边境大桥，尽在靠窗座位。"
 
 msgid "A forest that never was, at an endless dusk, on the real line of the Wye Valley road: immense old trees, mushrooms as tall as trees, plants that shine with their own light, standing stones and ruins."
 msgstr "一片从未存在过的森林，停在永远的黄昏里，路线取自真实的瓦伊河谷公路：巨大的古树、像树一样高的大伞菌、自己发光的植物、立石和废墟。"
@@ -4057,6 +4078,9 @@ msgstr "午夜细雨中的铁艺玻璃花房：拱形玻璃屋顶、红砖陶瓦
 
 msgid "A 1929 Art Deco marquetry sleeping compartment crossing a snowy alpine night: flakes drift past the window under the Moon, a tabletop 16 mm projector hums, and rosy dawn rises with the credits."
 msgstr "穿越高山雪夜的 1929 年装饰艺术拼花卧铺包厢：月色下雪花掠过车窗，桌上 16 毫米放映机轻声作响，玫瑰色晨光随片尾字幕升起。"
+
+msgid "A night train that never was, at an endless dusk, on the real line of the Heart of Wales: shining forests, mushrooms as tall as trees, standing stones, a great viaduct and a tunnel under the summit."
+msgstr "一列从未存在过的夜车，行驶在无尽的黄昏里，走的是威尔士腹地铁路的真实线路：发光的森林、如树一般高的蘑菇、立石、一座大高架桥和山顶下的隧道。"
 
 msgid "The A149 along the North Norfolk coast in July: salt marsh and reed beds to seaward, barley and poppies inland, flint villages, pines and windmills under a great sky."
 msgstr "七月的北诺福克海岸 A149 公路：靠海一侧是盐沼和大片水草，内陆是麦田和红色野花，还有石头村庄、松树和风车，头顶是开阔的天空。"
@@ -4195,6 +4219,30 @@ msgstr "阅读台灯"
 msgid "Grandfather clock"
 msgstr "落地摆钟"
 
+msgid "Direction"
+msgstr "行驶方向"
+
+msgid "Service"
+msgstr "班次"
+
+msgid "Speed (mph)"
+msgstr "速度（英里/小时）"
+
+msgid "Journey"
+msgstr "行程"
+
+msgid "Carriage"
+msgstr "车厢"
+
+msgid "Carriage trim"
+msgstr "车厢内饰"
+
+msgid "Season"
+msgstr "季节"
+
+msgid "Weather"
+msgstr "天气"
+
 msgid "Sky and shaft"
 msgstr "天窗光柱"
 
@@ -4234,30 +4282,6 @@ msgstr "高速天气"
 #. The Crater's setting: how fast Earth turns in the sky.
 msgid "Earth's speed"
 msgstr "地球转速"
-
-msgid "Direction"
-msgstr "行驶方向"
-
-msgid "Service"
-msgstr "班次"
-
-msgid "Speed (mph)"
-msgstr "速度（英里/小时）"
-
-msgid "Journey"
-msgstr "行程"
-
-msgid "Carriage"
-msgstr "车厢"
-
-msgid "Carriage trim"
-msgstr "车厢内饰"
-
-msgid "Season"
-msgstr "季节"
-
-msgid "Weather"
-msgstr "天气"
 
 msgid "Dome coves"
 msgstr "车顶灯槽"
@@ -4513,6 +4537,36 @@ msgstr "落在阁楼斜顶天窗外并沿玻璃流下的夜雨。"
 msgid "The slow pendulum tick of the carved oak grandfather clock against the aft mezzanine wall."
 msgstr "后墙雕花橡木落地钟缓慢沉稳的钟摆滴答声。"
 
+msgid "Which way the train goes first; at the end of the line it comes back."
+msgstr "列车先往哪个方向开；到达线路终点后原路返回。"
+
+msgid "Stopping: the larger stations, Aberdyfi to Penychain. Fast: Tywyn, Barmouth, Harlech, Porthmadog and Criccieth. Every station: the request halts too."
+msgstr "慢车：停靠从阿伯多维到佩尼海恩的较大车站。快车：停靠泰温、巴茅斯、哈莱克、波斯马多格和克里基厄斯。站站停：招呼站也停。"
+
+msgid "The line speed between stations."
+msgstr "站与站之间的行驶速度。"
+
+msgid "Line speed: the train keeps its speed and turns back at the end of the line. Arrive as the film ends: it paces itself, by one run of the line or more, to pull into a terminus as the film finishes."
+msgstr "线路速度：列车保持其速度，在线路终点折返。影片结束时到站：列车自行调整速度，跑完一趟或多趟线路，在影片结束时驶入终点站。"
+
+msgid "A small map of the line on the table, with the train's place on it."
+msgstr "桌上的一张线路小地图，标有列车所在的位置。"
+
+msgid "What you ride in: a window seat in a first-class saloon, or the bed of a private sleeping car, walnut and brass, with the screen at its foot."
+msgstr "您乘坐的车厢：头等座车厢的靠窗座位，或私人卧铺车厢的床铺，胡桃木与黄铜装饰，屏幕就在床尾。"
+
+msgid "The saloon's seats and tables: the hide and the wood."
+msgstr "头等座车厢的座椅和桌子：皮革与木饰。"
+
+msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
+msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。"
+
+msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
+msgstr "从早晨到深夜的固定光照，或随旅程平滑变化。"
+
+msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
+msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨雾、细雨或雷雨。"
+
 msgid "The light pouring through the overhead jungle oculus: silver moonlight, warm tropical dusk, or quiet starlight."
 msgstr "从头顶丛林天窗洒下的天光：银色月光、温暖热带黄昏，或宁静星光。"
 
@@ -4552,38 +4606,14 @@ msgstr "过道地面与头顶行李架下方柔和的夜行灯带。"
 msgid "Light night motorway drizzle on the coach glass, steady rain, or a clear autumn night."
 msgstr "客车车窗上的夜间高速小雨、细雨，或晴朗秋夜。"
 
+msgid "Stopping: Deganwy, Llandudno Junction, North Llanrwst, Llanrwst, Betws-y-Coed and Dolwyddelan. Fast: Llandudno Junction and Betws-y-Coed. Every station: the halts too."
+msgstr "慢车：停靠德甘威、兰迪德诺枢纽、北兰鲁斯特、兰鲁斯特、贝图瑟科伊德和多尔威泽兰。快车：停靠兰迪德诺枢纽和贝图瑟科伊德。站站停：小站也停。"
+
 msgid "How fast Earth turns in the sky. At 1 x it turns once in two hours, about once a film."
 msgstr "地球在天空中转动的速度。1 倍时两小时转一圈，大约一部影片转一圈。"
 
-msgid "Which way the train goes first; at the end of the line it comes back."
-msgstr "列车先往哪个方向开；到达线路终点后原路返回。"
-
 msgid "Stopping: Starcross, Dawlish Warren, Dawlish and Teignmouth. Fast: Dawlish and Teignmouth only. Every station: Exeter's suburban ones too."
 msgstr "慢车：停靠斯塔克罗斯、道利什沃伦、道利什和廷茅斯。快车：只停道利什和廷茅斯。站站停：埃克塞特的郊区车站也停。"
-
-msgid "The line speed between stations."
-msgstr "站与站之间的行驶速度。"
-
-msgid "Line speed: the train keeps its speed and turns back at the end of the line. Arrive as the film ends: it paces itself, by one run of the line or more, to pull into a terminus as the film finishes."
-msgstr "线路速度：列车保持其速度，在线路终点折返。影片结束时到站：列车自行调整速度，跑完一趟或多趟线路，在影片结束时驶入终点站。"
-
-msgid "A small map of the line on the table, with the train's place on it."
-msgstr "桌上的一张线路小地图，标有列车所在的位置。"
-
-msgid "What you ride in: a window seat in a first-class saloon, or the bed of a private sleeping car, walnut and brass, with the screen at its foot."
-msgstr "您乘坐的车厢：头等座车厢的靠窗座位，或私人卧铺车厢的床铺，胡桃木与黄铜装饰，屏幕就在床尾。"
-
-msgid "The saloon's seats and tables: the hide and the wood."
-msgstr "头等座车厢的座椅和桌子：皮革与木饰。"
-
-msgid "The time of year: the leaves on the trees, the flowers on the verges, the crops in the fields."
-msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。"
-
-msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
-msgstr "从早晨到深夜的固定光照，或随旅程平滑变化。"
-
-msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
-msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨雾、细雨或雷雨。"
 
 msgid "Recessed dome valance and aisle floor-guide lighting along the observation deck."
 msgstr "观景车顶嵌入式灯槽与过道地面引导灯。"
@@ -4593,6 +4623,9 @@ msgstr "头顶完整的沙漠银河与流星、安静星光，或淡淡的星座
 
 msgid "The film's sound from the little speaker hung on the car's window: tinny, mono, a little rattle."
 msgstr "影片声音来自挂在车窗上的小扬声器：单薄、单声道，略带杂音。"
+
+msgid "Stopping: Chester-le-Street, Newcastle, Cramlington, Morpeth and Alnmouth. Fast: Newcastle and Alnmouth. Every station: the small ones too."
+msgstr "慢车：停靠切斯特勒斯特里特、纽卡斯尔、克拉姆灵顿、莫珀斯和阿尔恩茅斯。快车：停靠纽卡斯尔和阿尔恩茅斯。站站停：小站也停。"
 
 msgid "Which way to drive the road."
 msgstr "沿这条路朝哪个方向行驶。"
@@ -4743,6 +4776,9 @@ msgstr "掠过包厢车窗的冬雪：轻柔小雪、漫天大雪，或晴朗星
 
 msgid "Subtle 16 mm home-projector weave, dust, lamp flicker and vignette, or a clean picture."
 msgstr "细微的 16 毫米家用放映机画面抖动、微尘、灯泡闪烁与暗角，或清晰画面。"
+
+msgid "Stopping: Starfall Summit, Hollow Oak, Silverwater and Moonbridge Road. Fast: Hollow Oak only. Every station: the halts too."
+msgstr "慢车：停靠星落峰、空心橡树、银水和月桥路。快车：只停空心橡树。站站停：小站也停。"
 
 msgid "Lighting inside the rotating cylinder: glowing night cities, sunlit golden valleys, or rose-violet twilight."
 msgstr "旋转圆筒生态城内的光景：万家灯火夜城、金色阳光山谷，或玫瑰紫暮色。"
@@ -4959,71 +4995,11 @@ msgstr "晴朗夜晚"
 msgid "Soft tick"
 msgstr "轻柔滴答"
 
-msgid "Moonlight shaft"
-msgstr "月光光柱"
+msgid "North (to Pwllheli)"
+msgstr "向北（往普尔赫利）"
 
-msgid "Dusk emerald"
-msgstr "暮色翠光"
-
-msgid "Starlight grotto"
-msgstr "星光岩洞"
-
-msgid "Bioluminescent cyan"
-msgstr "荧光青蓝"
-
-msgid "Amethyst crystal"
-msgstr "紫水晶"
-
-msgid "Lanterns only"
-msgstr "仅留灯笼"
-
-msgid "Soft mist"
-msgstr "轻柔薄雾"
-
-msgid "Clear air"
-msgstr "清澈空气"
-
-msgid "Ruby cove"
-msgstr "红宝石灯槽"
-
-msgid "Newsreel print"
-msgstr "新闻片质感"
-
-msgid "Clean picture"
-msgstr "清晰画面"
-
-msgid "Sunset to stars"
-msgstr "日落入星空"
-
-msgid "Eternal golden dusk"
-msgstr "永恒金色黄昏"
-
-msgid "Starlight clouds"
-msgstr "星光云海"
-
-msgid "Lit flames"
-msgstr "明亮火焰"
-
-msgid "Low embers"
-msgstr "微亮余烬"
-
-msgid "Soft shafts"
-msgstr "柔和光束"
-
-msgid "1988 rental tape"
-msgstr "1988 租借录像带"
-
-msgid "1988 CRT"
-msgstr "1988 显像管"
-
-msgid "Retro teal"
-msgstr "复古青绿"
-
-msgid "West (to Newton Abbot)"
-msgstr "向西（往牛顿阿伯特）"
-
-msgid "East (to Exeter)"
-msgstr "向东（往埃克塞特）"
+msgid "South (to Machynlleth)"
+msgstr "向南（往马汉莱斯）"
 
 msgid "Stopping"
 msgstr "慢车"
@@ -5094,6 +5070,78 @@ msgstr "河谷薄雾与浓雾"
 msgid "Thunderstorm"
 msgstr "雷雨"
 
+msgid "Moonlight shaft"
+msgstr "月光光柱"
+
+msgid "Dusk emerald"
+msgstr "暮色翠光"
+
+msgid "Starlight grotto"
+msgstr "星光岩洞"
+
+msgid "Bioluminescent cyan"
+msgstr "荧光青蓝"
+
+msgid "Amethyst crystal"
+msgstr "紫水晶"
+
+msgid "Lanterns only"
+msgstr "仅留灯笼"
+
+msgid "Soft mist"
+msgstr "轻柔薄雾"
+
+msgid "Clear air"
+msgstr "清澈空气"
+
+msgid "Ruby cove"
+msgstr "红宝石灯槽"
+
+msgid "Newsreel print"
+msgstr "新闻片质感"
+
+msgid "Clean picture"
+msgstr "清晰画面"
+
+msgid "Sunset to stars"
+msgstr "日落入星空"
+
+msgid "Eternal golden dusk"
+msgstr "永恒金色黄昏"
+
+msgid "Starlight clouds"
+msgstr "星光云海"
+
+msgid "Lit flames"
+msgstr "明亮火焰"
+
+msgid "Low embers"
+msgstr "微亮余烬"
+
+msgid "Soft shafts"
+msgstr "柔和光束"
+
+msgid "1988 rental tape"
+msgstr "1988 租借录像带"
+
+msgid "1988 CRT"
+msgstr "1988 显像管"
+
+msgid "Retro teal"
+msgstr "复古青绿"
+
+msgid "South (to Blaenau Ffestiniog)"
+msgstr "向南（往布莱奈费斯蒂尼奥格）"
+
+msgid "North (to Llandudno)"
+msgstr "向北（往兰迪德诺）"
+
+msgid "West (to Newton Abbot)"
+msgstr "向西（往牛顿阿伯特）"
+
+msgid "East (to Exeter)"
+msgstr "向东（往埃克塞特）"
+
 msgid "Turquoise"
 msgstr "松石绿"
 
@@ -5111,6 +5159,12 @@ msgstr "安静星空"
 
 msgid "Constellations"
 msgstr "星座连线"
+
+msgid "North (to Berwick)"
+msgstr "向北（往贝里克）"
+
+msgid "South (to Durham)"
+msgstr "向南（往达勒姆）"
 
 msgid "North (up the valley)"
 msgstr "向北（往河谷上游）"
@@ -5381,6 +5435,12 @@ msgstr "大雪"
 
 msgid "1929 home print"
 msgstr "1929 家用胶片"
+
+msgid "To Evermere"
+msgstr "往永湖"
+
+msgid "To Lanternwick"
+msgstr "往灯芯镇"
 
 msgid "East (to Cley)"
 msgstr "向东（去克莱）"

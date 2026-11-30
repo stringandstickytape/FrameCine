@@ -29,6 +29,8 @@ extends RefCounted
 ##   marsh_below, marsh   ground lower than this (metres) is marsh and grows this table (a salt-marsh coast)
 ##   fill              [r, g, b]: light the land has at any hour (an enchanted forest is never black)
 ##   twilight          [[r, g, b] overhead, [r, g, b] at the horizon]: the sky's own colours at dusk and night
+##   services          a railway's: {"stopping": [station, ...], "fast": [...]}, the calling points between its ends
+##   station_names     a railway's: {the map's name: the name written}, for a line that never was
 const ALL := {
 	"snake": {
 		"wall_below": 300.0,
@@ -160,6 +162,126 @@ const ALL := {
 		"services": {
 			"stopping": ["Starcross", "Dawlish Warren", "Dawlish", "Teignmouth"],
 			"fast": ["Dawlish", "Teignmouth"],
+		},
+	},
+	# The Cambrian Coast (a railway), Machynlleth to Pwllheli: salt marsh and reeds on the estuaries, gorse and thrift
+	# on the cliffs, sheep pasture under grey stone walls, grey stone and white render under slate.
+	"cambrian": {
+		"from": 40.0,
+		"sea": 0.7,
+		"wall_below": 2000.0,
+		"fell_above": 180.0,
+		"wall_stone": [0.25, 0.26, 0.27, 0.55, 0.56, 0.55],
+		"fell": [["gorse", 0.26], ["bracken_b", 0.24], ["heather_drift", 0.2], ["grass_drift", 0.2], ["rushes", 0.1]],
+		"pasture": [["grass_drift", 0.4], ["rushes", 0.16], ["marsh_grass_drift", 0.12], ["buttercup_drift", 0.12], ["thistle", 0.08],
+				["dock", 0.06], ["cow_parsley", 0.06]],
+		"bank": [["grass_drift", 0.24], ["gorse", 0.18], ["thrift_drift", 0.16], ["bramble", 0.14], ["bracken_b", 0.12],
+				["marsh_grass_drift", 0.1], ["foxglove", 0.06]],
+		"field_share": [0.55, 0.25, 0.15],
+		"trees_low": [["tree_oak", 0.3], ["tree_sycamore", 0.2], ["tree_ash", 0.16], ["tree_hawthorn", 0.14], ["tree_birch", 0.1],
+				["tree_pine", 0.1]],
+		"trees_high": [["tree_sitka", 0.4], ["tree_larch", 0.2], ["tree_birch", 0.2], ["tree_rowan", 0.2]],
+		"tree_high_above": 200.0,
+		"trees_roadside": [["tree_hawthorn", 0.4], ["tree_sycamore", 0.25], ["tree_oak", 0.2], ["tree_pine", 0.15]],
+		"roadside_trees": 0.02,
+		"house_walls": [[0.42, 0.42, 0.42, 1.0], [0.84, 0.83, 0.79, 0.0], [0.50, 0.48, 0.45, 1.0]],
+		"house_roofs": [[0.22, 0.24, 0.28], [0.26, 0.26, 0.30]],
+		"services": {
+			"stopping": ["Dovey Junction", "Aberdyfi", "Tywyn", "Llwyngwril", "Fairbourne", "Barmouth", "Dyffryn Ardudwy", "Harlech",
+					"Talsarnau", "Penrhyndeudraeth", "Minffordd", "Porthmadog", "Criccieth", "Penychain"],
+			"fast": ["Tywyn", "Barmouth", "Harlech", "Porthmadog", "Criccieth"],
+		},
+	},
+	# The Conwy Valley (a railway), Llandudno to Blaenau Ffestiniog: the estuary's marsh, oak woods and bracken up the
+	# valley, heather and rock above, blue-grey slate in every wall and roof.
+	"conwy": {
+		"from": 40.0,
+		"sea": 0.7,
+		"wall_below": 2000.0,
+		"fell_above": 200.0,
+		"wall_stone": [0.20, 0.22, 0.27, 0.46, 0.49, 0.56],
+		"fell": [["heather_drift", 0.3], ["bracken_b", 0.26], ["grass_drift", 0.18], ["bilberry", 0.12], ["rushes", 0.08],
+				["gorse", 0.06]],
+		"pasture": [["grass_drift", 0.42], ["buttercup_drift", 0.16], ["rushes", 0.14], ["thistle", 0.08], ["dock", 0.08],
+				["cow_parsley", 0.12]],
+		"bank": [["grass_drift", 0.22], ["bracken_b", 0.2], ["bramble", 0.16], ["foxglove", 0.14], ["fern_wood", 0.12],
+				["cow_parsley", 0.1], ["gorse", 0.06]],
+		"wood_floor": [["fern_wood", 0.4], ["bluebell_drift", 0.25], ["bracken_b", 0.2], ["bramble", 0.15]],
+		"field_share": [0.55, 0.3, 0.25],
+		"trees_low": [["tree_oak", 0.36], ["tree_ash", 0.18], ["tree_birch", 0.18], ["tree_sycamore", 0.14], ["tree_hawthorn", 0.14]],
+		"trees_high": [["tree_sitka", 0.4], ["tree_larch", 0.25], ["tree_birch", 0.2], ["tree_rowan", 0.15]],
+		"tree_high_above": 220.0,
+		"trees_roadside": [["tree_oak", 0.35], ["tree_birch", 0.25], ["tree_ash", 0.2], ["tree_hawthorn", 0.2]],
+		"roadside_trees": 0.06,
+		"house_walls": [[0.36, 0.38, 0.42, 1.0], [0.82, 0.81, 0.78, 0.0], [0.44, 0.44, 0.45, 1.0]],
+		"house_roofs": [[0.20, 0.22, 0.27], [0.24, 0.25, 0.30]],
+		"services": {
+			"stopping": ["Deganwy", "Llandudno Junction", "North Llanrwst", "Llanrwst", "Betws-y-Coed", "Dolwyddelan"],
+			"fast": ["Llandudno Junction", "Betws-y-Coed"],
+		},
+	},
+	# The East Coast main line (a railway), Durham to Berwick: barley and pasture behind hawthorn hedges, buff
+	# sandstone walls and farms, Tyneside's brick, dunes and marsh grass by the sea.
+	"berwick": {
+		"from": 40.0,
+		"sea": 0.7,
+		"wall_below": 2000.0,
+		"fell_above": 2000.0,
+		"wall_stone": [0.36, 0.31, 0.22, 0.66, 0.60, 0.46],
+		"fell": [["grass_drift", 0.4], ["gorse", 0.25], ["bracken_b", 0.2], ["thistle", 0.15]],
+		"pasture": [["barley_drift", 0.3], ["grass_drift", 0.3], ["poppy_drift", 0.06], ["buttercup_drift", 0.1], ["thistle", 0.08],
+				["dock", 0.06], ["cow_parsley", 0.1]],
+		"bank": [["grass_drift", 0.26], ["cow_parsley", 0.18], ["bramble", 0.16], ["hedge_row", 0.12], ["nettle", 0.1],
+				["marsh_grass_drift", 0.1], ["gorse", 0.08]],
+		"field_share": [0.6, 0.3, 0.15],
+		"trees_low": [["tree_ash", 0.26], ["tree_sycamore", 0.26], ["tree_oak", 0.2], ["tree_hawthorn", 0.18], ["tree_pine", 0.1]],
+		"trees_high": [["tree_pine", 0.4], ["tree_sitka", 0.3], ["tree_birch", 0.3]],
+		"tree_high_above": 200.0,
+		"trees_roadside": [["tree_hawthorn", 0.4], ["tree_ash", 0.25], ["tree_sycamore", 0.25], ["tree_pine", 0.1]],
+		"roadside_trees": 0.03,
+		"house_walls": [[0.62, 0.56, 0.44, 1.0], [0.50, 0.26, 0.20, 1.0], [0.56, 0.52, 0.44, 1.0]],
+		"house_roofs": [[0.26, 0.27, 0.30], [0.42, 0.24, 0.18]],
+		"services": {
+			"stopping": ["Chester-le-Street", "Newcastle", "Cramlington", "Morpeth", "Alnmouth"],
+			"fast": ["Newcastle", "Alnmouth"],
+		},
+	},
+	# The Night Train to Evermere (a railway that never was) on the Heart of Wales line, Llandovery to Llandrindod:
+	# the enchanted forest's plants, trees, stones and twilight (as "wye"), the stations under invented names.
+	"heartwales": {
+		"from": 40.0,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"wall_stone": [0.14, 0.17, 0.16, 0.34, 0.40, 0.36],
+		"wall_ivy": 0.55,
+		"bank": [["glow_fern", 0.2], ["fern_wood", 0.18], ["lantern_flower", 0.14], ["moon_lily", 0.12],
+				["mushroom_cluster", 0.12], ["star_moss_drift", 0.14], ["ivy_mound", 0.06], ["crystal", 0.04]],
+		"pasture": [["star_moss_drift", 0.34], ["bluebell_drift", 0.2], ["fern_wood", 0.16], ["moon_lily", 0.1],
+				["glow_fern", 0.1], ["mushroom_blue", 0.06], ["crystal", 0.04]],
+		"wood_floor": [["star_moss_drift", 0.26], ["fern_wood", 0.24], ["glow_fern", 0.16], ["bluebell_drift", 0.16],
+				["mushroom_cluster", 0.1], ["mushroom_blue", 0.08]],
+		"field_share": [0.4, 0.4, 0.4],
+		"spacing": 0.3,
+		"trees_low": [["tree_ancient", 0.2], ["tree_dark_fir", 0.26], ["tree_silver", 0.14], ["tree_mushroom", 0.1],
+				["tree_willow_glow", 0.1], ["tree_blossom_glow", 0.08], ["tree_beech", 0.12]],
+		"trees_high": [["tree_dark_fir", 0.5], ["tree_ancient", 0.2], ["tree_silver", 0.15], ["tree_beech", 0.15]],
+		"tree_high_above": 200.0,
+		"trees_roadside": [["tree_mushroom", 0.24], ["tree_blossom_glow", 0.2], ["tree_willow_glow", 0.18],
+				["tree_silver", 0.2], ["tree_ancient", 0.18]],
+		"roadside_trees": 0.07,
+		"specimens": [["standing_stone", 130, 14.0, 24.0], ["stone_arch", 420, 18.0, 40.0], ["crystal", 150, 12.0, 18.0]],
+		"ruins": 0.8,
+		"house_walls": [[0.36, 0.38, 0.36, 1.0], [0.42, 0.40, 0.36, 1.0]],
+		"house_roofs": [[0.16, 0.20, 0.22], [0.20, 0.18, 0.24]],
+		"land_mix": [0.05, 0.16, 0.13, 0.7],
+		"fill": [0.035, 0.055, 0.08],
+		"twilight": [[0.26, 0.16, 0.56], [0.22, 0.62, 0.70]],
+		"station_names": {"Llandovery": "Lanternwick", "Cynghordy": "Mothlight Halt", "Sugar Loaf": "Starfall Summit",
+				"Llanwrtyd": "Hollow Oak", "Llangammarch": "Fernhollow Halt", "Garth": "Silverwater",
+				"Cilmeri": "Stonecircle Halt", "Builth Road": "Moonbridge Road", "Llandrindod": "Evermere"},
+		"services": {
+			"stopping": ["Starfall Summit", "Hollow Oak", "Silverwater", "Moonbridge Road"],
+			"fast": ["Hollow Oak"],
 		},
 	},
 	# The Hope Valley line (a railway), Sheffield to Manchester: gritstone edges and bracken above Grindleford and

@@ -99,6 +99,12 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
 - **A line by the sea** (the route `dawlish`, Exeter to Newton Abbot): the profile's `sea` floods the land below
   it, so the estuaries and the open sea lie beside the line; no lineside wall stands on a side whose land
   45 m out is under the sea.
+- **More lines** (the routes `cambrian`, `conwy`, `berwick`, `heartwales`): Machynlleth to Pwllheli, Llandudno to
+  Blaenau Ffestiniog, Durham to Berwick-upon-Tweed, Llandovery to Llandrindod. A terminus whose rails end at
+  its buffers keeps its station (the bake tool: a station is dropped only where the line runs on 500 m past its
+  end); the tool's `skipStations` leaves out another railway's stations beside the line, `stationNames` writes a
+  shorter name. A profile's `station_names` writes invented names on the stations (the Night Train to Evermere,
+  a line that never was, on the Heart of Wales line with the enchanted forest's plants and twilight).
 - **Signals and mileposts** (`_place_signals()`, `_build_lineside()`): colour-light signals for a train each
   way along our track, 250 m before each station, at each platform's far end, 80 m before each tunnel and
   about every mile between; all green but the last before the end of the line (yellow). A yellow milepost

@@ -43,6 +43,10 @@ string snapRef = "";
 int roundWater = 0;
 // A railway: the line is the map's rails, with its tunnels, bridges and stations (the header's "rail").
 bool rail = false;
+// A railway's stations the map has near the line that are not the line's own (a narrow-gauge railway's, a metro's),
+// and the names to write for the map's (a name in two languages).
+string[] skipStations = [];
+var stationNames = new Dictionary<string, string>();
 double MinLat, MaxLat, MinLon, MaxLon;
 switch (routeName)
 {
@@ -126,6 +130,37 @@ switch (routeName)
         rail = true;
         (MinLat, MaxLat, MinLon, MaxLon) = (50.47, 50.78, -3.68, -3.36);
         break;
+    case "cambrian":
+        // The Cambrian Coast line: Machynlleth, the Dovey's estuary, Aberdovey, Tywyn, the cliffs at Friog, Barmouth
+        // Bridge over the Mawddach, Harlech under its castle, Porthmadog, Criccieth, Pwllheli.
+        via = [(52.5952, -3.8546), (52.8878, -4.4167)];
+        rail = true;
+        skipStations = ["Tywyn Wharf", "Fairbourne (FR)", "Porthmadog (WHHR)", "Gelert's Farm"];
+        (MinLat, MaxLat, MinLon, MaxLon) = (52.50, 52.98, -4.52, -3.78);
+        break;
+    case "conwy":
+        // The Conwy Valley line: Llandudno, Deganwy, Llandudno Junction, up the Conwy's estuary and valley to
+        // Betws-y-Coed, the Lledr valley, the long tunnel to Blaenau Ffestiniog.
+        via = [(53.3210, -3.8270), (53.2840, -3.8090), (52.9945, -3.9385)];
+        rail = true;
+        stationNames["Gogledd Llanrwst / North Llanrwst"] = "North Llanrwst";
+        (MinLat, MaxLat, MinLon, MaxLon) = (52.94, 53.37, -4.06, -3.68);
+        break;
+    case "berwick":
+        // The East Coast main line, Durham to Berwick-upon-Tweed: Durham's viaduct, the Tyne at Newcastle, Morpeth's
+        // curve, Alnmouth, the coast by Lindisfarne, the Royal Border Bridge over the Tweed.
+        via = [(54.7794, -1.5817), (55.7743, -2.0107)];
+        rail = true;
+        skipStations = ["Central Station", "Chillingham Road"];
+        (MinLat, MaxLat, MinLon, MaxLon) = (54.72, 55.83, -2.14, -1.36);
+        break;
+    case "heartwales":
+        // The Heart of Wales line, Llandovery to Llandrindod: Cynghordy viaduct, Sugar Loaf tunnel and summit,
+        // Llanwrtyd, Garth, Builth Road. The line of a night train that never was (its profile).
+        via = [(51.9953, -3.8030), (52.2423, -3.3790)];
+        rail = true;
+        (MinLat, MaxLat, MinLon, MaxLon) = (51.93, 52.31, -3.92, -3.26);
+        break;
     case "vyrnwy":
         // Round Lake Vyrnwy by its shore road (B4393): the dam, the north shore, the head of the lake, the south
         // shore, the dam again.
@@ -184,7 +219,8 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
                 nodes[nd.Id!.Value] = (la, lo);
                 if (rail && nd.Tags is not null && nd.Tags.TryGetValue("railway", out string? rk))
                 {
-                    if (rk is "station" or "halt" && nd.Tags.TryGetValue("name", out string? sn)) stationNodes.Add((la, lo, sn));
+                    if (rk is "station" or "halt" && nd.Tags.TryGetValue("name", out string? sn) && !skipStations.Contains(sn))
+                        stationNodes.Add((la, lo, stationNames.GetValueOrDefault(sn, sn)));
                     if (rk == "level_crossing") crossingNodes.Add((la, lo));
                 }
                 if (nd.Tags is not null && nd.Tags.TryGetValue("name", out string? pn) && pn.Length > 0)
@@ -473,6 +509,8 @@ for (int leg = 0; !through && leg + 1 < via.Length; leg++)
     Console.WriteLine("leg " + leg + ": " + (dist[to] / 1000.0).ToString("F2") + " km");
 }
 Console.WriteLine("along: " + string.Join(" > ", names));
+// How far a railway's line runs on past each of its two places (a terminus's rails end at its buffers).
+double runOnStart = 0.0, runOnEnd = 0.0;
 if (rail)
 {
     // The line runs on past the first and last stations: the straightest way on, 500 m each end.
@@ -502,6 +540,8 @@ if (rail)
             }
             if (best < 0) break;
             left -= Geo.Metres(pa, nodes[best]);
+            if (atEnd) runOnEnd += Geo.Metres(pa, nodes[best]);
+            else runOnStart += Geo.Metres(pa, nodes[best]);
             if (atEnd)
             {
                 path.Add(best);
@@ -729,8 +769,10 @@ if (rail)
         var q = Local((st.Lat, st.Lon));
         var (d, i, _) = OnLine(q.X, q.Z);
         // Within 80 m of the line, or 170 m (a city station's place on the map is its concourse's, far from its
-        // outer platforms); not on the 500 m the line runs on past its ends.
-        if (d > 170.0 || stations.Any(o => (string)o[0] == st.Name) || i * Step < 300.0 || (n - 1 - i) * Step < 300.0) continue;
+        // outer platforms); not on the 500 m the line runs on past its ends (a terminus, where the line cannot run
+        // on: not within 45 m of the buffers).
+        double keepStart = runOnStart > 250.0 ? 300.0 : 45.0, keepEnd = runOnEnd > 250.0 ? 300.0 : 45.0;
+        if (d > 170.0 || stations.Any(o => (string)o[0] == st.Name) || i * Step < keepStart || (n - 1 - i) * Step < keepEnd) continue;
         // The platform: the mapped one nearest the line within 250 m of the station along it; its side and its
         // extent along the line. Else 120 m on the left.
         int plat = -1, i0 = i - 12, i1 = i + 12;

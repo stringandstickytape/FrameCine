@@ -42,7 +42,7 @@ const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
 
 const ROUTE_DIR := "res://environments/routes/"
 const ROUTES: Array[String] = ["kirkstone", "snake", "fosse", "exmoor", "moors", "llanberis", "newforest", "hartside",
-		"norfolk", "wye", "settle", "hope", "dawlish"]
+		"norfolk", "wye", "settle", "hope", "dawlish", "cambrian", "conwy", "berwick", "heartwales"]
 ## What differs by route (anything not given is Kirkstone's, the constants below): the height dry-stone walls stop
 ## at, and what grows. Snake Pass is peat moor: heather and moor grass, little bracken, conifer plantations in the
 ## valleys either side.
