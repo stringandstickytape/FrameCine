@@ -41,6 +41,10 @@ const ACCEL := 0.42
 const DWELL := 26.0
 const END_DWELL := 40.0
 const CHUNK := 80
+## The overhead wires: a mast every so many points, the contact wire's height over the rail, the beam's.
+const MAST_EVERY := 10
+const WIRE_HIGH := 4.9
+const WIRE_BEAM := 6.3
 ## Where the file's sides stand, metres out from the line (tools/hill_route sideAt), and the land's reach to them.
 const SIDE_AT: Array[float] = [12.0, 17.0, 22.0, 27.0]
 ## What the track shader draws, by a vertex's colour (red x 10).
@@ -81,6 +85,14 @@ var _mat_tunnel: ShaderMaterial
 var _mat_stone: ShaderMaterial
 ## The stops: the seconds left to stand, the station stood at (or -1), the last one left.
 var dwell := 0.0
+## The other tracks beside ours and the formation's extra width (read_beside()).
+var beside := PackedByteArray()
+var wider := PackedFloat32Array()
+## How many metres of track there are besides our two (tests).
+var extra_track_m := 0.0
+## The wires' masts and the large stations' other platforms that were built (tests).
+var masts := 0
+var platforms_more := 0
 ## The stations the train calls at, by name (none: every one). The line's first and last are always called at.
 var calls := {}
 var at_station := -1
@@ -194,6 +206,47 @@ func setup(p_road: Node) -> void:
 							holes[Vector2i(a, b)] = true
 
 
+## Reads the file's other tracks and its formation's extra width (hillroad.gd _load()): a city's approaches, a
+## junction, a station's loops. `beside`: eight a point, metres right of ours in quarters, signed (0: none);
+## `wider`: left then right, metres.
+func read_beside(raw: PackedByteArray, at_beside: int, at_wider: int) -> void:
+	var n := int(road._n)
+	beside = raw.slice(at_beside, at_beside + n * 8)
+	var w := raw.slice(at_wider, at_wider + n * 2)
+	wider.resize(n * 2)
+	for i in n * 2:
+		wider[i] = w[i] * 0.25
+
+
+## How much wider than a two-track line's the formation (or a bridge's deck) is at a point, on a side (-1 left, 1
+## right), metres.
+func wide(i: int, sd: float) -> float:
+	if wider.is_empty():
+		return 0.0
+	return wider[clampi(i, 0, int(road._n) - 1) * 2 + (0 if sd < 0.0 else 1)]
+
+
+func wide_at(f: float, sd: float) -> float:
+	var i := int(floorf(f))
+	return lerpf(wide(i, sd), wide(i + 1, sd), f - i)
+
+
+## The tracks at a point besides our two: metres right of ours. None in a tunnel.
+func tracks_at(i: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if beside.is_empty() or i < 0 or i >= int(road._n) or kind_at(i) == 1:
+		return out
+	for k in 8:
+		var b := int(beside[i * 8 + k])
+		if b == 0:
+			break
+		var off := (b - 256 if b > 127 else b) * 0.25
+		if absf(off - other * APART) < 2.2 or absf(off) < 2.2:
+			continue
+		out.append(off)
+	return out
+
+
 ## Reads the file's sides (hillroad.gd _load()).
 func read_sides(raw: PackedByteArray, at: int) -> void:
 	sides = raw.slice(at, at + int(road._n) * 8 * 4).to_float32_array()
@@ -203,6 +256,7 @@ func read_sides(raw: PackedByteArray, at: int) -> void:
 ## right; 9.3 to 27 m), or the land's where there is no side there.
 func side_y(i: int, sd: float, o: float, x: float, z: float) -> float:
 	var at := i * 8 + (0 if sd < 0.0 else 4)
+	o -= wide(i, sd)
 	if sides.size() < at + 4 or is_nan(sides[at]) or o >= SIDE_AT[3]:
 		return float(road.ground(x, z))
 	var inner := float(road._py[i]) - 0.62
@@ -266,6 +320,9 @@ func build() -> void:
 		_build_station(k)
 	for o: Array in over:
 		_build_over(int(o[0]))
+	for w: Array in road._head["rail"].get("wires", []):
+		for c0 in range(int(w[0]), int(w[1]), CHUNK):
+			_build_wires(c0, mini(c0 + CHUNK, int(w[1])))
 	_build_passer()
 	road.triangles += triangles
 
@@ -301,14 +358,17 @@ func _build_track(c0: int, c1: int) -> void:
 	var prev: Array = []
 	var prev_rails: Array = []
 	var prev_side: Array = []
+	var prev_extra := PackedFloat32Array()
 	var have_sides: bool = sides.size() >= int(road._n) * 8
 	for i in range(c0, c1 + 1):
 		var open := _open(i)
-		var offs := [-9.3, -9.3, lo - BALLAST - 0.9, lo - BALLAST, hi + BALLAST, hi + BALLAST + 0.9, 9.3, 9.3]
+		var wl := wide(i, -1.0)
+		var wr := wide(i, 1.0)
+		var offs := [-9.3 - wl, -9.3 - wl, lo - BALLAST - 0.9, lo - BALLAST, hi + BALLAST, hi + BALLAST + 0.9, 9.3 + wr, 9.3 + wr]
 		var ys := [-0.62, -0.62, -0.6, -0.2, -0.2, -0.6, -0.62, -0.62]
 		if not open:
 			# In a bore or on a deck: the bed from wall to wall, no more.
-			offs = [c - BORE, c - BORE, c - BORE, lo - BALLAST, hi + BALLAST, c + BORE, c + BORE, c + BORE]
+			offs = [c - BORE - wl, c - BORE - wl, c - BORE - wl, lo - BALLAST, hi + BALLAST, c + BORE + wr, c + BORE + wr, c + BORE + wr]
 			ys = [-0.45, -0.45, -0.45, -0.2, -0.2, -0.45, -0.45, -0.45]
 		var row: Array = []
 		for r in 8:
@@ -318,9 +378,10 @@ func _build_track(c0: int, c1: int) -> void:
 		if have_sides and open and not is_nan(sides[i * 8]):
 			var rail_y := float(road._py[i])
 			for sd: float in [-1.0, 1.0]:
-				var col: Array = [_pt(float(i), sd * 9.3, -0.62, ox, oz)]
+				var w := wide(i, sd)
+				var col: Array = [_pt(float(i), sd * (9.3 + w), -0.62, ox, oz)]
 				for k in 4:
-					col.append(_pt(float(i), sd * SIDE_AT[k], sides[i * 8 + (0 if sd < 0.0 else 4) + k] - rail_y, ox, oz))
+					col.append(_pt(float(i), sd * (SIDE_AT[k] + w), sides[i * 8 + (0 if sd < 0.0 else 4) + k] - rail_y, ox, oz))
 				side.append(col)
 		if not prev_side.is_empty() and not side.is_empty():
 			for e in 2:
@@ -335,10 +396,18 @@ func _build_track(c0: int, c1: int) -> void:
 				var x := tc + sd * GAUGE * 0.5
 				rails.append([_pt(float(i), x - 0.05, -0.17, ox, oz), _pt(float(i), x - 0.035, 0.0, ox, oz),
 						_pt(float(i), x + 0.035, 0.0, ox, oz), _pt(float(i), x + 0.05, -0.17, ox, oz)])
+		var extra := tracks_at(i)
 		if not prev.is_empty():
 			var v0 := (i - 1) * step
 			var v1 := i * step
 			var lit := (day[i - 1] + day[i]) * 0.5
+			# The other tracks: each from where it was at the point before.
+			for off: float in extra:
+				for was: float in prev_extra:
+					if absf(was - off) < 1.3:
+						_extra_track(s, i - 1, was, i, off, v0, v1, lit, ox, oz)
+						extra_track_m += step
+						break
 			var p_offs: Array = prev[1]
 			var p_row: Array = prev[0]
 			for r in 7:
@@ -356,21 +425,50 @@ func _build_track(c0: int, c1: int) -> void:
 			# A dry-stone wall each side, at the formation's edge.
 			if _walled(i) and _walled(i - 1):
 				for sd: float in [-1.0, 1.0]:
-					var a0 := _pt(float(i - 1), sd * 8.7, -0.8, ox, oz)
-					var a1 := _pt(float(i), sd * 8.7, -0.8, ox, oz)
-					var b0 := _pt(float(i - 1), sd * 9.1, -0.8, ox, oz)
-					var b1 := _pt(float(i), sd * 9.1, -0.8, ox, oz)
+					var a0 := _pt(float(i - 1), sd * (8.7 + wide(i - 1, sd)), -0.8, ox, oz)
+					var a1 := _pt(float(i), sd * (8.7 + wide(i, sd)), -0.8, ox, oz)
+					var b0 := _pt(float(i - 1), sd * (9.1 + wide(i - 1, sd)), -0.8, ox, oz)
+					var b1 := _pt(float(i), sd * (9.1 + wide(i, sd)), -0.8, ox, oz)
+					# In a town a brick wall, higher: no dry stone there.
+					if road.cover_at(a1.x + ox, a1.z + oz) == road.BUILT:
+						var high := Vector3(0.0, 2.1, 0.0)
+						s.quad(a0, a1, a1 + high, a0 + high, Vector2(v0, 0), Vector2(v1, 0), Vector2(v1, 2.1), Vector2(v0, 2.1), C_BRICK)
+						s.quad(a0 + high, a1 + high, b1 + high, b0 + high, Vector2(v0, 0), Vector2(v1, 0), Vector2(v1, 0.4), Vector2(v0, 0.4), C_BRICK)
+						s.quad(b0, b1, b1 + high, b0 + high, Vector2(v0, 0), Vector2(v1, 0), Vector2(v1, 2.1), Vector2(v0, 2.1), C_BRICK)
+						continue
 					var up := Vector3(0.0, 1.35, 0.0)
 					walls.quad(a0, a1, a1 + up, a0 + up, Vector2(v0, 0), Vector2(v1, 0), Vector2(v1, 1), Vector2(v0, 1))
 					walls.quad(a0 + up, a1 + up, b1 + up, b0 + up, Vector2(v0, 1), Vector2(v1, 1), Vector2(v1, 1), Vector2(v0, 1))
 					walls.quad(b0, b1, b1 + up, b0 + up, Vector2(v0, 0), Vector2(v1, 0), Vector2(v1, 1), Vector2(v0, 1))
 		prev = [row, offs]
 		prev_rails = rails
+		prev_extra = extra
 	var mesh := ArrayMesh.new()
 	triangles += s.commit(mesh, _mat_track)
 	triangles += walls.commit(mesh, road._mat_wall)
 	triangles += land.commit(mesh, road._mat_land)
 	road._add(mesh, ox, oz, "Track_%d" % c0)
+
+
+## A track besides our two, from the point i0 (`off0` metres right of ours) to i1 (`off1`): its ballast, a little
+## proud of the cess, and its rails.
+func _extra_track(s: Surf, i0: int, off0: float, i1: int, off1: float, v0: float, v1: float, lit: float, ox: float, oz: float) -> void:
+	var across := [-BALLAST - 0.9, -BALLAST, BALLAST, BALLAST + 0.9]
+	var high := [-0.6, -0.2, -0.2, -0.6]
+	for r in 3:
+		s.quad(_pt(float(i0), off0 + across[r], high[r], ox, oz), _pt(float(i1), off1 + across[r], high[r], ox, oz),
+				_pt(float(i1), off1 + across[r + 1], high[r + 1], ox, oz), _pt(float(i0), off0 + across[r + 1], high[r + 1], ox, oz),
+				Vector2(across[r], v0), Vector2(across[r], v1), Vector2(across[r + 1], v1), Vector2(across[r + 1], v0),
+				C_BALLAST if r == 1 else C_CESS, lit)
+	for sd: float in [-1.0, 1.0]:
+		var x := sd * GAUGE * 0.5
+		var a := [_pt(float(i0), off0 + x - 0.05, -0.17, ox, oz), _pt(float(i0), off0 + x - 0.035, 0.0, ox, oz),
+				_pt(float(i0), off0 + x + 0.035, 0.0, ox, oz), _pt(float(i0), off0 + x + 0.05, -0.17, ox, oz)]
+		var b := [_pt(float(i1), off1 + x - 0.05, -0.17, ox, oz), _pt(float(i1), off1 + x - 0.035, 0.0, ox, oz),
+				_pt(float(i1), off1 + x + 0.035, 0.0, ox, oz), _pt(float(i1), off1 + x + 0.05, -0.17, ox, oz)]
+		for f in 3:
+			s.quad(a[f], b[f], b[f + 1], a[f + 1], Vector2(0, v0), Vector2(0, v1), Vector2(1, v1), Vector2(1, v0),
+					C_RAIL if f == 1 else C_RAIL_SIDE, lit)
 
 
 ## A piece of the land's own surface (its material: the land's colour by its place, seen from above).
@@ -500,15 +598,17 @@ func _build_bridge(i0: int, i1: int) -> void:
 		var v0 := i * step
 		var v1 := (i + 1) * step
 		for sd: float in [-1.0, 1.0]:
-			var x_in := c + sd * BORE
-			var x_out := c + sd * (BORE + 0.45)
+			var in0 := c + sd * (BORE + wide(i, sd))
+			var in1 := c + sd * (BORE + wide(i + 1, sd))
+			var out0 := in0 + sd * 0.45
+			var out1 := in1 + sd * 0.45
 			var f0 := float(i)
 			var f1 := float(i + 1)
-			s.quad(_pt(f0, x_in, -0.45, ox, oz), _pt(f1, x_in, -0.45, ox, oz), _pt(f1, x_in, 1.1, ox, oz), _pt(f0, x_in, 1.1, ox, oz),
+			s.quad(_pt(f0, in0, -0.45, ox, oz), _pt(f1, in1, -0.45, ox, oz), _pt(f1, in1, 1.1, ox, oz), _pt(f0, in0, 1.1, ox, oz),
 					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, 1.55 / STONE), Vector2(v0, 1.55 / STONE))
-			s.quad(_pt(f0, x_in, 1.1, ox, oz), _pt(f1, x_in, 1.1, ox, oz), _pt(f1, x_out, 1.1, ox, oz), _pt(f0, x_out, 1.1, ox, oz),
+			s.quad(_pt(f0, in0, 1.1, ox, oz), _pt(f1, in1, 1.1, ox, oz), _pt(f1, out1, 1.1, ox, oz), _pt(f0, out0, 1.1, ox, oz),
 					Vector2(v0, 1.0), Vector2(v1, 1.0), Vector2(v1, 1.0), Vector2(v0, 1.0))
-			s.quad(_pt(f0, x_out, -1.7, ox, oz), _pt(f1, x_out, -1.7, ox, oz), _pt(f1, x_out, 1.1, ox, oz), _pt(f0, x_out, 1.1, ox, oz),
+			s.quad(_pt(f0, out0, -1.7, ox, oz), _pt(f1, out1, -1.7, ox, oz), _pt(f1, out1, 1.1, ox, oz), _pt(f0, out0, 1.1, ox, oz),
 					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, 2.8 / STONE), Vector2(v0, 2.8 / STONE))
 	var length := (i1 - i0) * step
 	var deep := 0.0
@@ -528,8 +628,11 @@ func _build_bridge(i0: int, i1: int) -> void:
 			var mid := (f0 + f1) * 0.5
 			var g0 := minf(_ground_rel(f0, c), spring) - 1.5
 			var g1 := minf(_ground_rel(f1, c), spring) - 1.5
+			# This arch's faces stand at the deck's width at its middle.
+			var face_l := face + wide_at(mid, -1.0)
+			var face_r := face + wide_at(mid, 1.0)
 			for sd: float in [-1.0, 1.0]:
-				var x := c + sd * face
+				var x := c + sd * (face_l if sd < 0.0 else face_r)
 				# The piers' halves either end of this arch, from the deck to the ground.
 				s.quad(_pt(f0, x, g0, ox, oz), _pt(f0 + pier, x, g0, ox, oz), _pt(f0 + pier, x, -1.7, ox, oz), _pt(f0, x, -1.7, ox, oz),
 						Vector2(f0 * step, g0 / STONE), Vector2((f0 + pier) * step, g0 / STONE), Vector2((f0 + pier) * step, 0.0), Vector2(f0 * step, 0.0))
@@ -553,27 +656,201 @@ func _build_bridge(i0: int, i1: int) -> void:
 				var y1 := spring + radius * sqrt(maxf(1.0 - u1 * u1, 0.0))
 				var fa := mid + u0 * radius / step
 				var fb := mid + u1 * radius / step
-				s.quad(_pt(fa, c - face, y0, ox, oz), _pt(fb, c - face, y1, ox, oz), _pt(fb, c + face, y1, ox, oz), _pt(fa, c + face, y0, ox, oz),
-						Vector2(0.0, fa * step / STONE), Vector2(0.0, fb * step / STONE), Vector2(face * 2.0, fb * step / STONE),
-						Vector2(face * 2.0, fa * step / STONE))
+				s.quad(_pt(fa, c - face_l, y0, ox, oz), _pt(fb, c - face_l, y1, ox, oz), _pt(fb, c + face_r, y1, ox, oz), _pt(fa, c + face_r, y0, ox, oz),
+						Vector2(0.0, fa * step / STONE), Vector2(0.0, fb * step / STONE), Vector2(face_l + face_r, fb * step / STONE),
+						Vector2(face_l + face_r, fa * step / STONE))
 			for e: Array in [[f0 + pier, g0], [f1 - pier, g1]]:
 				var fp: float = e[0]
 				var gp: float = e[1]
-				s.quad(_pt(fp, c - face, gp, ox, oz), _pt(fp, c + face, gp, ox, oz), _pt(fp, c + face, spring, ox, oz), _pt(fp, c - face, spring, ox, oz),
-						Vector2(0.0, gp / STONE), Vector2(face * 2.0, gp / STONE), Vector2(face * 2.0, spring / STONE), Vector2(0.0, spring / STONE))
+				s.quad(_pt(fp, c - face_l, gp, ox, oz), _pt(fp, c + face_r, gp, ox, oz), _pt(fp, c + face_r, spring, ox, oz), _pt(fp, c - face_l, spring, ox, oz),
+						Vector2(0.0, gp / STONE), Vector2(face_l + face_r, gp / STONE), Vector2(face_l + face_r, spring / STONE), Vector2(0.0, spring / STONE))
 	else:
 		# A short bridge: a wall down to the ground either side.
 		for i in range(i0, i1):
 			for sd: float in [-1.0, 1.0]:
-				var x := c + sd * face
+				var x := c + sd * (face + wide(i, sd))
+				var xb := c + sd * (face + wide(i + 1, sd))
 				var g0 := minf(_ground_rel(float(i), x), -1.7) - 1.0
-				var g1 := minf(_ground_rel(float(i + 1), x), -1.7) - 1.0
-				s.quad(_pt(float(i), x, g0, ox, oz), _pt(float(i + 1), x, g1, ox, oz), _pt(float(i + 1), x, -1.7, ox, oz),
+				var g1 := minf(_ground_rel(float(i + 1), xb), -1.7) - 1.0
+				s.quad(_pt(float(i), x, g0, ox, oz), _pt(float(i + 1), xb, g1, ox, oz), _pt(float(i + 1), xb, -1.7, ox, oz),
 						_pt(float(i), x, -1.7, ox, oz), Vector2(i * step, g0 / STONE), Vector2((i + 1) * step, g1 / STONE),
 						Vector2((i + 1) * step, 0.0), Vector2(i * step, 0.0))
 	var mesh := ArrayMesh.new()
 	triangles += s.commit(mesh, _mat_stone)
 	road._add(mesh, ox, oz, "Bridge_%d" % i0)
+
+
+## The overhead wires from the point c0 to c1: a mast each side every MAST_EVERY points with a beam between them
+## (none in a tunnel), and over each track a contact wire with the wire it hangs from above it.
+func _build_wires(c0: int, c1: int) -> void:
+	var ox := float(road._px[c0])
+	var oz := float(road._pz[c0])
+	var s := Surf.new()
+	var lo := minf(other * APART, 0.0)
+	var hi := maxf(other * APART, 0.0)
+	var first := int(ceilf(float(c0) / MAST_EVERY)) * MAST_EVERY
+	for i in range(first, c1 + 1, MAST_EVERY):
+		if kind_at(i) == 1:
+			continue
+		var xl := lo - 3.1 - wide(i, -1.0)
+		var xr := hi + 3.1 + wide(i, 1.0)
+		var along := (_pt(float(i) + 0.2, 0.0, 0.0, ox, oz) - _pt(float(i), 0.0, 0.0, ox, oz)).normalized()
+		var across := Vector3(-along.z, 0.0, along.x)
+		for x: float in [xl, xr]:
+			s.box(_pt(float(i), x, 3.0, ox, oz), along * 0.1, Vector3(0, 3.6, 0), across * 0.1, C_METAL)
+		var mid := (_pt(float(i), xl, WIRE_BEAM, ox, oz) + _pt(float(i), xr, WIRE_BEAM, ox, oz)) * 0.5
+		s.box(mid, along * 0.07, Vector3(0, 0.12, 0), across * ((xr - xl) * 0.5), C_METAL)
+		masts += 1
+	# The wires: a ribbon each, on edge. The upper one sags between the masts.
+	for i in range(c0, c1):
+		# Each track from this point to the next: [metres right here, there].
+		var runs: Array = [[0.0, 0.0], [other * APART, other * APART]]
+		var next := tracks_at(i + 1)
+		for off: float in tracks_at(i):
+			for o2: float in next:
+				if absf(o2 - off) < 1.3:
+					runs.append([off, o2])
+					break
+		for run: Array in runs:
+			var a_off: float = run[0]
+			var b_off: float = run[1]
+			var p0 := _pt(float(i), a_off, WIRE_HIGH, ox, oz)
+			var p1 := _pt(float(i + 1), b_off, WIRE_HIGH, ox, oz)
+			var up := Vector3(0, 0.03, 0)
+			s.quad(p0, p1, p1 + up, p0 + up, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_METAL)
+			if kind_at(i) != 1:
+				var t0 := fposmod(float(i), MAST_EVERY) / MAST_EVERY
+				var t1 := t0 + 1.0 / MAST_EVERY
+				var sag0 := 1.1 * (1.0 - 4.0 * t0 * (1.0 - t0) * 0.75)
+				var sag1 := 1.1 * (1.0 - 4.0 * t1 * (1.0 - t1) * 0.75)
+				var q0 := p0 + Vector3(0, sag0, 0)
+				var q1 := p1 + Vector3(0, sag1, 0)
+				s.quad(q0, q1, q1 + up, q0 + up, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_METAL)
+	var mesh := ArrayMesh.new()
+	triangles += s.commit(mesh, _mat_track)
+	road._add(mesh, ox, oz, "Wires_%d" % c0)
+
+
+## Every track at a point, metres right of ours: ours, the second, the others.
+func all_tracks(i: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array([0.0, other * APART])
+	out.append_array(tracks_at(i))
+	return out
+
+
+## A large station's platforms from the file's own list: each a slab in the gap between the tracks either side of
+## it (its edges 1.45 m from their middles, wherever they run), lamps down its middle, the name on boards and, at
+## a station of four platforms or more, a canopy over its middle part. Returns whether one stands beside our track.
+func _build_more_platforms(k: int, s: Surf, group: Node3D, ox: float, oz: float) -> bool:
+	var st: Array = stations[k]
+	var step: float = road._step
+	var all: Array = st[5]
+	var beside_ours := false
+	var done: Array = []
+	for pf: Array in all:
+		var off := float(pf[0]) * 0.1
+		var hw := clampf(float(pf[3]) * 0.1, 1.5, 8.0)
+		var p0 := int(pf[1])
+		var p1 := int(pf[2])
+		if kind_at((p0 + p1) / 2) == 1 or p1 - p0 < 6:
+			continue
+		# Its edges at each point: against the track on each side where one runs within reach, the map's own
+		# width where none does.
+		var lefts := PackedFloat32Array()
+		var rights := PackedFloat32Array()
+		var by_ours := 0
+		for i in range(p0, p1 + 1):
+			var lo_e := off - hw
+			var hi_e := off + hw
+			var ta := -1e9
+			var tb := 1e9
+			for t: float in all_tracks(i):
+				if t <= off:
+					ta = maxf(ta, t)
+				else:
+					tb = minf(tb, t)
+			if off - ta < hw + 3.2:
+				lo_e = ta + 1.45
+				if absf(ta) < 0.01:
+					by_ours += 1
+			if tb - off < hw + 3.2:
+				hi_e = tb - 1.45
+				if absf(tb) < 0.01:
+					by_ours += 1
+			lefts.append(lo_e)
+			rights.append(hi_e)
+		var m := lefts.size() / 2
+		var centre := (lefts[m] + rights[m]) * 0.5
+		var clash := rights[m] - lefts[m] < 1.8
+		for d: float in done:
+			if absf(d - centre) < 2.5:
+				clash = true
+		if clash:
+			continue
+		done.append(centre)
+		platforms_more += 1
+		if by_ours > lefts.size() / 2:
+			beside_ours = true
+		var count := lefts.size()
+		for j in count - 1:
+			if rights[j] - lefts[j] < 1.2 or rights[j + 1] - lefts[j + 1] < 1.2:
+				continue
+			var f0 := float(p0 + j)
+			var f1 := f0 + 1.0
+			# A ramp down at each end.
+			var h0 := PLATFORM if j > 0 else -0.5
+			var h1 := PLATFORM if j + 1 < count - 1 else -0.5
+			var v0 := f0 * step
+			var v1 := f1 * step
+			var c0 := (lefts[j] + rights[j]) * 0.5
+			var c1 := (lefts[j + 1] + rights[j + 1]) * 0.5
+			for e: Array in [[lefts[j], lefts[j + 1]], [rights[j], rights[j + 1]]]:
+				var e0: float = e[0]
+				var e1: float = e[1]
+				# From each edge to the middle, so each edge has its white line.
+				s.quad(_pt(f0, e0, h0, ox, oz), _pt(f1, e1, h1, ox, oz), _pt(f1, c1, h1, ox, oz), _pt(f0, c0, h0, ox, oz),
+						Vector2(0.0, v0), Vector2(0.0, v1), Vector2(absf(c1 - e1), v1), Vector2(absf(c0 - e0), v0), C_PLATFORM)
+				s.quad(_pt(f0, e0, -0.62, ox, oz), _pt(f1, e1, -0.62, ox, oz), _pt(f1, e1, h1, ox, oz), _pt(f0, e0, h0, ox, oz),
+						Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, h1 + 0.62), Vector2(v0, h0 + 0.62), C_BRICK)
+		var covered := all.size() >= 4
+		var j0 := int(count * 0.2)
+		var j1 := count - 1 - int(count * 0.2)
+		for j in range(2, count - 2, 4):
+			if rights[j] - lefts[j] < 2.4:
+				continue
+			var c := (lefts[j] + rights[j]) * 0.5
+			var foot := _pt(float(p0 + j), c, PLATFORM, ox, oz)
+			var along := (_pt(float(p0 + j) + 0.2, c, PLATFORM, ox, oz) - foot).normalized()
+			var across := Vector3(-along.z, 0.0, along.x)
+			if covered and j >= j0 and j <= j1:
+				# A canopy's post, and a lamp under it.
+				s.box(foot + Vector3(0, 1.8, 0), along * 0.09, Vector3(0, 1.8, 0), across * 0.09, C_METAL)
+				s.box(foot + Vector3(0, 3.45, 0), along * 0.5, Vector3(0, 0.04, 0), across * 0.12, C_LAMP)
+			else:
+				s.box(foot + Vector3(0, 2.1, 0), along * 0.05, Vector3(0, 2.1, 0), across * 0.05, C_METAL)
+				s.box(foot + Vector3(0, 4.2, 0), along * 0.12, Vector3(0, 0.05, 0), across * 0.5, C_LAMP)
+		if covered:
+			# The canopy: a shallow valley roof a little narrower than the platform, a fascia at each edge.
+			for j in range(j0, j1):
+				if rights[j] - lefts[j] < 2.4 or rights[j + 1] - lefts[j + 1] < 2.4:
+					continue
+				var f0 := float(p0 + j)
+				var f1 := f0 + 1.0
+				var c0 := (lefts[j] + rights[j]) * 0.5
+				var c1 := (lefts[j + 1] + rights[j + 1]) * 0.5
+				for e: Array in [[lefts[j] + 0.5, lefts[j + 1] + 0.5], [rights[j] - 0.5, rights[j + 1] - 0.5]]:
+					var e0: float = e[0]
+					var e1: float = e[1]
+					s.quad(_pt(f0, c0, PLATFORM + 3.6, ox, oz), _pt(f1, c1, PLATFORM + 3.6, ox, oz), _pt(f1, e1, PLATFORM + 3.95, ox, oz),
+							_pt(f0, e0, PLATFORM + 3.95, ox, oz), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_PAINT)
+					s.quad(_pt(f0, e0, PLATFORM + 3.6, ox, oz), _pt(f1, e1, PLATFORM + 3.6, ox, oz), _pt(f1, e1, PLATFORM + 3.95, ox, oz),
+							_pt(f0, e0, PLATFORM + 3.95, ox, oz), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_METAL)
+		# The name, facing our train.
+		if absf(centre) < 14.0 and absf(centre) > 0.5:
+			for share: float in [0.3, 0.7]:
+				var j := int(count * share)
+				_name_board(group, str(st[0]), float(p0 + j), (lefts[j] + rights[j]) * 0.5, -signf(centre), ox, oz)
+	return beside_ours
 
 
 ## A station: a platform outside each track, a stone shelter on each, lamps along the back, the name on boards.
@@ -593,6 +870,11 @@ func _build_station(k: int) -> void:
 	road._chunks.append([group, ox, oz])
 	# [the edge by the track, the back], from our track's middle.
 	var plats := [[-other * 1.45, -other * 5.2], [other * (APART + 1.45), other * (APART + 1.45 + 5.4)]]
+	# A large station is built from the map's own platforms; our own (outside our track) only if none of those
+	# stands beside our track.
+	var large := st.size() > 5 and (st[5] as Array).size() >= 3
+	if large:
+		plats = [] if _build_more_platforms(k, s, group, ox, oz) else [plats[0]]
 	for pl: Array in plats:
 		var edge: float = pl[0]
 		var back: float = pl[1]
@@ -622,7 +904,8 @@ func _build_station(k: int) -> void:
 			s.box(foot + Vector3(0, 4.07, 0) + across * 0.8, along * 0.2, Vector3(0, 0.05, 0), across * 0.11, C_LAMP)
 		# A stone shelter at the middle, its long side to the track.
 		var at := _pt(float(mid), back - out * 2.2, 0.0, 0.0, 0.0)
-		road._add_house([at.x, at.z, 5.0, 1.7, road._heading[mid], at.y + PLATFORM])
+		if not large:
+			road._add_house([at.x, at.z, 5.0, 1.7, road._heading[mid], at.y + PLATFORM])
 		# The name: a board near each end and one by the shelter, facing the track.
 		for f: float in [float(i0) + 2.5, float(mid) - 3.5, float(i1) - 2.5]:
 			_name_board(group, str(st[0]), f, back - out * 0.3, -out, ox, oz)
@@ -683,8 +966,10 @@ func _build_over(i: int) -> void:
 	var c := centre()
 	var ox := float(road._px[i])
 	var oz := float(road._pz[i])
-	var arch := _arch(5.3, 3.0, 5.6, -0.7)
-	var half := 15.0
+	# Wide enough for every track there.
+	var more := maxf(wide(i, -1.0), wide(i, 1.0))
+	var arch := _arch(5.3 + more, 3.0, 5.6 + minf(more * 0.15, 1.2), -0.7)
+	var half := 15.0 + more
 	var top := 7.7
 	var deck := 6.6
 	var f0 := float(i) - 0.7

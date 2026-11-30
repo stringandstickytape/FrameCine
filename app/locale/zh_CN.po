@@ -3765,6 +3765,9 @@ msgstr "巨人书房"
 msgid "Hartside in Snow"
 msgstr "雪中的哈特赛德"
 
+msgid "Hope Valley Line"
+msgstr "霍普谷铁路线"
+
 msgid "Ice cinema"
 msgstr "冰雪影院"
 
@@ -3978,6 +3981,9 @@ msgstr "化作十厘米小人坐在雨夜巨人红木书桌上：巨型皮面精
 
 msgid "The A686 over Hartside in deep winter: from Melmerby up the hairpins to the summit and down the long fell road to Alston, snow lying and the road ploughed."
 msgstr "隆冬时节翻越哈特赛德的 A686 公路：从梅尔默比沿发夹弯上到山顶，再顺着长长的山路下到奥尔斯顿，遍地积雪，路面已经铲过。"
+
+msgid "Sheffield to Manchester by the Hope Valley: Totley tunnel, Grindleford, Edale under Kinder, Cowburn tunnel, Stockport viaduct, Piccadilly and Oxford Road, from a window seat."
+msgstr "经霍普谷从谢菲尔德到曼彻斯特：托特利隧道、格林德尔福德、金德山下的伊代尔、考本隧道、斯托克波特高架桥、皮卡迪利和牛津路，坐在靠窗的座位上。"
 
 msgid "An ice hotel's cinema of sawn blocks and carvings under an ice vault: candles glowing inside the ice, hides on ice benches, the polar night and the northern lights outside."
 msgstr "冰酒店里的影院，由切割的冰块和冰雕砌成，顶上也是冰：烛光在冰中闪烁，冰凳上铺着兽皮，窗外是极夜和北极光。"
@@ -4249,6 +4255,12 @@ msgstr "书桌台灯"
 msgid "Pocket watch"
 msgstr "黄铜怀表"
 
+msgid "Service"
+msgstr "班次"
+
+msgid "Carriage trim"
+msgstr "车厢内饰"
+
 msgid "Aurora"
 msgstr "极光"
 
@@ -4363,9 +4375,6 @@ msgstr "画面抖动与倾斜"
 
 msgid "Wall lamps in the film"
 msgstr "影片中的壁灯"
-
-msgid "Carriage trim"
-msgstr "车厢内饰"
 
 msgid "Player piano"
 msgstr "自动钢琴"
@@ -4578,6 +4587,24 @@ msgstr "巨型书堆旁黄铜怀表低沉舒缓的滴答声。"
 msgid "Winter weather over the pass: clear and cold, grey, freezing fog, falling snow, or showers that come and go."
 msgstr "山口的冬季天气：晴冷、阴天、冻雾、下雪，或者时下时停的阵雪。"
 
+msgid "Which way the train goes first; at the end of the line it comes back."
+msgstr "列车先往哪个方向开；到达线路终点后原路返回。"
+
+msgid "Stopping: the Hope Valley stations, Stockport and Manchester. Fast: Stockport and Manchester only. Every station: the suburban ones too."
+msgstr "慢车：停靠霍普谷各站、斯托克波特和曼彻斯特。快车：只停斯托克波特和曼彻斯特。每站都停：郊区小站也停。"
+
+msgid "The line speed between stations."
+msgstr "站与站之间的行驶速度。"
+
+msgid "A small map of the line on the table, with the train's place on it."
+msgstr "桌上的一张线路小地图，标有列车所在的位置。"
+
+msgid "The hide of the seats and the wood of the tables."
+msgstr "座椅的皮革和桌子的木料。"
+
+msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
+msgstr "从早晨到深夜的固定光照，或随旅程平滑变化。"
+
 msgid "The northern lights in the window and the skylights: lively before the film and swelling in its quiet scenes, glowing all the time, or staying away."
 msgstr "窗外和天窗里的北极光：影片开始前活跃，在安静的场景中增强；或一直发光，或不出现。"
 
@@ -4728,21 +4755,6 @@ msgstr "旧拷贝在片门中漂移的程度，以及放映机歪斜的程度。
 
 msgid "How bright the brass wall lamps stay once the film has started."
 msgstr "影片开始后黄铜壁灯保持的亮度。"
-
-msgid "Which way the train goes first; at the end of the line it comes back."
-msgstr "列车先往哪个方向开；到达线路终点后原路返回。"
-
-msgid "The line speed between stations."
-msgstr "站与站之间的行驶速度。"
-
-msgid "A small map of the line on the table, with the train's place on it."
-msgstr "桌上的一张线路小地图，标有列车所在的位置。"
-
-msgid "The hide of the seats and the wood of the tables."
-msgstr "座椅的皮革和桌子的木料。"
-
-msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
-msgstr "从早晨到深夜的固定光照，或随旅程平滑变化。"
 
 msgid "A player piano by the screen plays along with the film. Off: no piano."
 msgstr "银幕旁的自动钢琴随影片弹奏。关：没有钢琴。"
@@ -5096,6 +5108,24 @@ msgstr "晴冷"
 msgid "Freezing fog"
 msgstr "冻雾"
 
+msgid "West (to Manchester)"
+msgstr "向西（往曼彻斯特）"
+
+msgid "East (to Sheffield)"
+msgstr "向东（往谢菲尔德）"
+
+msgid "Stopping"
+msgstr "慢车"
+
+msgid "Fast"
+msgstr "快车"
+
+msgid "Every station"
+msgstr "每站都停"
+
+msgid "Progress with journey"
+msgstr "随旅程推进"
+
 msgid "In quiet scenes"
 msgstr "安静场景中"
 
@@ -5357,9 +5387,6 @@ msgstr "向北（往加斯代尔）"
 
 msgid "South (to Settle)"
 msgstr "向南（往塞特尔）"
-
-msgid "Progress with journey"
-msgstr "随旅程推进"
 
 msgid "Amber night"
 msgstr "琥珀夜色"

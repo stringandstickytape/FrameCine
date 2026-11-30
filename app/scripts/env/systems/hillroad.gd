@@ -571,6 +571,8 @@ func _load(path: String) -> bool:
 		_rail.setup(self)
 		if off.has("sides"):
 			_rail.read_sides(raw, int(off["sides"]))
+		if off.has("beside") and off.has("wider"):
+			_rail.read_beside(raw, int(off["beside"]), int(off["wider"]))
 		_lane = float(params.get("seat_left", 0.0))
 		_set_service()
 	_make_materials(raw, off)
@@ -998,13 +1000,23 @@ func _read_houses(raw: PackedByteArray, off: Dictionary) -> void:
 	var count := int(_head.get("buildings", 0))
 	if count == 0 or not off.has("buildings"):
 		return
-	var f := raw.slice(int(off["buildings"]), int(off["buildings"]) + count * 24).to_float32_array()
+	# Six numbers a building, or eight: its height (0: not known) and its kind too (tools/hill_route).
+	var per := int(_head.get("building_floats", 6))
+	var f := raw.slice(int(off["buildings"]), int(off["buildings"]) + count * per * 4).to_float32_array()
 	for b in count:
+		var at := b * per
 		# By a railway: none on the formation, the platforms or the cutting's sides (a station's own buildings are
 		# the railway's, hillroad_rail.gd).
-		if _rail != null and road_distance(f[b * 6], f[b * 6 + 1]) < minf(f[b * 6 + 2], f[b * 6 + 3]) + 14.0:
-			continue
-		_add_house([f[b * 6], f[b * 6 + 1], f[b * 6 + 2], f[b * 6 + 3], f[b * 6 + 4], f[b * 6 + 5]])
+		if _rail != null:
+			var near := _near_point(f[at], f[at + 1])
+			var wide: float = maxf(_rail.wide(near, -1.0), _rail.wide(near, 1.0))
+			if road_distance(f[at], f[at + 1]) < minf(f[at + 2], f[at + 3]) + 14.0 + wide:
+				continue
+		var h := [f[at], f[at + 1], f[at + 2], f[at + 3], f[at + 4], f[at + 5]]
+		if per >= 8 and (f[at + 6] > 0.0 or f[at + 7] > 0.0):
+			# [.., not a ruin, no ruin's height, the map's height, the map's kind]
+			h.append_array([0.0, 0.0, f[at + 6], f[at + 7]])
+		_add_house(h)
 
 
 ## A garden's ruins (the profile's "ruins" a kilometre): roofless shells set back from the road, a long nave and a
@@ -1081,6 +1093,11 @@ func _plan_far() -> Array:
 			out.append([arrays, float(e[4]), float(e[5]), "Far_%d_%d" % [int(e[0]), int(e[1])]])
 	return [FAR, out]
 
+
+## A town's buildings' colours: brick, a works' cladding, an office block's concrete.
+const TOWN_BRICK := [[0.44, 0.21, 0.16], [0.37, 0.18, 0.14], [0.50, 0.29, 0.21], [0.47, 0.41, 0.33], [0.30, 0.17, 0.14]]
+const TOWN_WORKS := [[0.50, 0.52, 0.53], [0.34, 0.40, 0.44], [0.42, 0.45, 0.38], [0.58, 0.56, 0.50], [0.40, 0.22, 0.17]]
+const TOWN_OFFICE := [[0.60, 0.59, 0.56], [0.48, 0.50, 0.52], [0.66, 0.62, 0.55], [0.36, 0.38, 0.41]]
 
 ## The houses' meshes, a HOUSE_CELL square at a time: [HOUSES, [[arrays, ox, oz, triangles], ...]]. Reads only what
 ## setup made, so it may run on a worker thread.
@@ -1176,8 +1193,53 @@ func _house(b: int, ox: float, oz: float, verts: PackedVector3Array, norms: Pack
 		bay_of = 3.6
 	var wall: Array = _house_walls[int(_rand(b, 13, 900) * _house_walls.size()) % _house_walls.size()]
 	var roof: Array = _house_roofs[int(_rand(b, 14, 900) * _house_roofs.size()) % _house_roofs.size()]
+	# A town's building, by what the map says of it (tools/hill_route: its height, its kind) and its size: 4 a
+	# brick block with a flat roof, 5 a works or a warehouse under a shallow metal roof, 6 an office block. The
+	# shader draws each kind's wall (env_hillroad_house.gdshader); the wall's part carries its height.
+	var town := 0
+	var roof_part := 1.0
+	if h.size() > 9 and not ruin:
+		var map_h := float(h[8])
+		var map_kind := int(h[9])
+		var area := 4.0 * hu * hv
+		if map_h > 15.0 and map_kind != 4:
+			# Nothing so high is a shed.
+			town = 6 if (_rand(b, 17, 900) < 0.5 or map_h > 30.0) else 4
+		elif map_kind == 4 or (map_kind == 0 and area > 1500.0):
+			town = 5
+		elif map_kind == 5:
+			town = 6 if (map_h > 12.0 or area > 800.0) else 4
+		elif map_kind == 3 or map_kind == 6:
+			town = 4
+		elif map_h > 11.0:
+			town = 6 if _rand(b, 17, 900) < 0.4 else 4
+		elif map_kind == 0 and area > 420.0:
+			town = 4
+		if town != 0:
+			shed = false
+			big = true
+			if town == 5:
+				ridge = minf(hv * 0.14, 3.0)
+				eaves = maxf((map_h if map_h > 0.0 else lerpf(6.5, 10.5, seed)) - ridge, 4.0)
+				bay_of = 6.0
+				wall = TOWN_WORKS[int(_rand(b, 13, 900) * TOWN_WORKS.size()) % TOWN_WORKS.size()]
+				roof = [0.40, 0.42, 0.44]
+				roof_part = 8.0
+			else:
+				ridge = 0.0
+				eaves = map_h if map_h > 0.0 else (lerpf(9.0, 16.0, seed) if town == 6 else lerpf(6.5, 12.5, seed))
+				bay_of = 3.2 if town == 6 else 3.0
+				var table: Array = TOWN_OFFICE if town == 6 else TOWN_BRICK
+				wall = table[int(_rand(b, 13, 900) * table.size()) % table.size()]
+				roof = [0.22, 0.22, 0.23]
+				roof_part = 7.0
+			eaves = clampf(eaves, 3.5, 140.0)
+			wall_part = float(town) + eaves / 1000.0
+		elif map_h > 2.5 and map_h < 11.0 and not shed:
+			# A house whose height the map gives.
+			eaves = maxf(map_h - ridge * 0.6, 2.6)
 	var tone := lerpf(0.88, 1.08, _rand(b, 15, 900))
-	var wc := Color(float(wall[0]) * tone, float(wall[1]) * tone, float(wall[2]) * tone, float(wall[3]))
+	var wc := Color(float(wall[0]) * tone, float(wall[1]) * tone, float(wall[2]) * tone, float(wall[3]) if wall.size() > 3 else 1.0)
 	var rc := Color(float(roof[0]) * tone, float(roof[1]) * tone, float(roof[2]) * tone, 0.0)
 	var c := Vector3(cx - ox, 0.0, cz - oz)
 	var foot := lo - 0.6
@@ -1209,7 +1271,7 @@ func _house(b: int, ox: float, oz: float, verts: PackedVector3Array, norms: Pack
 			# A gable over a short wall.
 			var top := c + out * depth + Vector3(0.0, y1 + ridge, 0.0)
 			_house_quad(Vector3(a.x, y1, a.z), Vector3(bb.x, y1, bb.z), Vector3(top.x, top.y, top.z),
-					Vector3(top.x, top.y, top.z), 0.0, 0.0, eaves, eaves + ridge, 0.0 if not ruin else 3.0, seed, wc,
+					Vector3(top.x, top.y, top.z), 0.0, 0.0, eaves, eaves + ridge, (wall_part if town != 0 else 0.0) if not ruin else 3.0, seed, wc,
 					verts, norms, uvs, uv2s, cols, idx)
 	if ruin:
 		return
@@ -1223,7 +1285,7 @@ func _house(b: int, ox: float, oz: float, verts: PackedVector3Array, norms: Pack
 		var drop := ridge * over / maxf(hv, 0.5)
 		var slope := Vector2(hv + over, ridge + drop).length()
 		_house_quad(Vector3(e0.x, y1 - drop, e0.z), Vector3(e1.x, y1 - drop, e1.z), Vector3(r1.x, y1 + ridge, r1.z),
-				Vector3(r0.x, y1 + ridge, r0.z), 0.0, 2.0 * hu, 0.0, slope, 1.0, seed, rc, verts, norms, uvs, uv2s, cols, idx)
+				Vector3(r0.x, y1 + ridge, r0.z), 0.0, 2.0 * hu, 0.0, slope, roof_part, seed, rc, verts, norms, uvs, uv2s, cols, idx)
 	if not shed and not big:
 		# A chimney at one end of the ridge.
 		var end := -1.0 if _rand(b, 16, 900) < 0.5 else 1.0
@@ -1313,6 +1375,25 @@ func road_distance(x: float, z: float, own := -1000, but := 0) -> float:
 				if d < best:
 					best = d
 	return sqrt(best) if best < 1e17 else 1e9
+
+
+## The road's point nearest a place (within 50 to 100 m), or 0.
+func _near_point(x: float, z: float) -> int:
+	var cx := floori(x / 50.0)
+	var cz := floori(z / 50.0)
+	var best := 1e18
+	var at := 0
+	for a in range(cx - 1, cx + 2):
+		for b in range(cz - 1, cz + 2):
+			var cell: Variant = _road_cells.get(Vector2i(a, b))
+			if cell == null:
+				continue
+			for i: int in cell:
+				var d := (_px[i] - x) * (_px[i] - x) + (_pz[i] - z) * (_pz[i] - z)
+				if d < best:
+					best = d
+					at = i
+	return at
 
 
 static func _rand(a: int, b: int, salt: int) -> float:
@@ -1669,6 +1750,8 @@ func _plan_strip(c0: int) -> Array:
 		for side in 2:
 			var sd := -1.0 if side == 0 else 1.0
 			var walled := alt <= _wall_below
+			# A railway's formation is wider where more tracks run beside ours.
+			var rw: float = _rail.wide(i, sd) if railway else 0.0
 			# The verge between the paving and the wall (or the open fell's edge).
 			for n in (0 if railway else 5):
 				if _rand(i, side, 1 + n * 200) > 0.9:
@@ -1687,7 +1770,7 @@ func _plan_strip(c0: int) -> Array:
 					continue
 				var o := lerpf(4.4 + _widen, 9.0, _rand(i, side, 6100 + n))
 				if railway:
-					o = lerpf(10.6, 16.0, _rand(i, side, 6100 + n))
+					o = rw + lerpf(10.6, 16.0, _rand(i, side, 6100 + n))
 				var along := (_rand(i, side, 6200 + n) - 0.5) * _step
 				var cov_b := cover_at(_px[i] + right.x * sd * o, _pz[i] + right.z * sd * o)
 				var table: Array = _bank
@@ -1699,7 +1782,7 @@ func _plan_strip(c0: int) -> Array:
 					o = maxf(o, WALL_OUT + _widen + float(CARDS[what][0]) * 0.5 + 0.2)
 				var x := _px[i] + right.x * sd * o - right.z * along
 				var z := _pz[i] + right.z * sd * o + right.x * along
-				if road_distance(x, z, i, 14) < minf(o, 9.0) - 0.5 or in_house(x, z) or not _room(taken, what, x, z, 1.0):
+				if road_distance(x, z, i, 14) < minf(o, 9.0 + rw) - 0.5 or in_house(x, z) or not _room(taken, what, x, z, 1.0):
 					continue
 				_put(low, what, x - ox, _rail.side_y(i, sd, o, x, z) - 0.05 if railway else _verge_y(i, sd, minf(o, 15.9)), z - oz,
 						_rand(i, side, 6400 + n))
@@ -1721,7 +1804,7 @@ func _plan_strip(c0: int) -> Array:
 			# A tree by the road, more of them through a wood.
 			var o_tree := lerpf(5.6 + _widen, 8.6, _rand(i, side, 50))
 			if railway:
-				o_tree = lerpf(16.0, 26.0, _rand(i, side, 50))
+				o_tree = rw + lerpf(16.0, 26.0, _rand(i, side, 50))
 			var tx := _px[i] + right.x * sd * o_tree
 			var tz := _pz[i] + right.z * sd * o_tree
 			var chance := 0.3 if cover_at(tx, tz) == WOOD else (_roadside_trees if alt < 300.0 else 0.0)
@@ -1733,7 +1816,7 @@ func _plan_strip(c0: int) -> Array:
 			# may be what shows, so a plant there stands on the higher of it and the land.
 			for n in FIELD_SLOTS:
 				var r := _rand(i, side, 1000 + n)
-				var o := (11.0 if railway else 9.0) + (FIELD_TO - 9.0) * pow(r, 1.6)
+				var o := (11.0 + rw if railway else 9.0) + (FIELD_TO - 9.0) * pow(r, 1.6)
 				# Thinner towards the far edge, so the cover ends in scattered plants and not along a line.
 				if _rand(i, side, 7000 + n) < smoothstep(0.55, 1.0, o / FIELD_TO):
 					continue
@@ -1760,7 +1843,7 @@ func _plan_strip(c0: int) -> Array:
 				if road_distance(x, z) < minf(o, 24.0) - 1.5:
 					continue
 				var y := ground(x, z)
-				if railway and o < 27.0:
+				if railway and o < 27.0 + rw:
 					y = _rail.side_y(i, sd, o, x, z)
 				if in_water(x, z, y if o >= 16.0 else 1.0e9) or in_house(x, z):
 					continue

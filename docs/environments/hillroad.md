@@ -81,6 +81,21 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
   across, whatever the road's angle).
 - **A train on the other track** comes the other way every 4 to 9 minutes: four plain carriages at 24 m/s.
 - **Planting** keeps off the formation: the bank from 10.6 m, trees from 16 m, on the strip's sides.
+- **A city's approaches** (a route baked since 2026-11-30; the Hope Valley line): the file's `beside` section gives
+  the other tracks at each point (up to eight, metres right of ours) and `wider` how much wider than two tracks'
+  the formation is each side; the strip, the cutting's sides, the lineside walls, a bridge's deck and parapets, a
+  road bridge's arch and the planting all stand that much further out, and each other track is drawn with its own
+  ballast and rails. The header's `wires` are the stretches under overhead wires (a portal every 50 m, a contact
+  wire and its catenary over each track). A station's sixth element lists its mapped platforms; a station of
+  three or more is built from them (each slab in the gap between the tracks either side, a canopy at four or
+  more). In a town (land cover built, which the bake also gives to railway and industrial land and to land with
+  three buildings within 45 m) the lineside wall is brick. Buildings carry the map's height and kind
+  (`building_floats` 8): a brick block, a works or an office block, drawn by `env_hillroad_house.gdshader`.
+- **Through places**: a railway route with more than two places is found in one search that must come within 90 m
+  of each in turn and turns no more than 50 degrees; running against a way's drawn direction costs more, so the
+  line keeps to the left-hand track.
+- **Services**: `service` (`all`, `stopping`, `fast`) picks the calling points from the route's profile
+  (`hillroad_profiles.gd` `services`); the line's two ends are always called at.
 - **Signals** (unit): `journey.daylight` (the day that reaches the cabin: the hour's and the weather's, none in a
   tunnel; a railway room binds its light system's `daylight` to it, so the carriage is dark in a tunnel), `journey.tunnel`, `journey.bridge`, `journey.station` (standing at one), `journey.passing`
   (the other train going by). The system plays the room's sound beds `train_horn` (350 m before a tunnel's mouth) and
