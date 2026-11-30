@@ -99,6 +99,10 @@ var pace_runs := 0
 var signal_list: Array = []
 var signals := 0
 var mileposts := 0
+## The stations' footbridges, benches and buildings that were built (tests).
+var footbridges := 0
+var benches := 0
+var buildings := 0
 var _pace_times: Array = []
 var _pace_bend := -1.0
 ## The knocks to sound now, each its level (dB against the bed's own); those to come, [seconds from now, level];
@@ -883,6 +887,9 @@ func _build_more_platforms(k: int, s: Surf, group: Node3D, ox: float, oz: float)
 	var all: Array = st[5]
 	var beside_ours := false
 	var done: Array = []
+	# The footbridge: across every platform it finds 30 m past the station's middle, a lift tower on each.
+	var over_at := int(st[1]) + 6
+	var over_x: Array[float] = []
 	for pf: Array in all:
 		var off := float(pf[0]) * 0.1
 		var hw := clampf(float(pf[3]) * 0.1, 1.5, 8.0)
@@ -928,6 +935,8 @@ func _build_more_platforms(k: int, s: Surf, group: Node3D, ox: float, oz: float)
 		if by_ours > lefts.size() / 2:
 			beside_ours = true
 		var count := lefts.size()
+		if over_at > p0 + 2 and over_at < p1 - 2 and rights[over_at - p0] - lefts[over_at - p0] > 3.2:
+			over_x.append((lefts[over_at - p0] + rights[over_at - p0]) * 0.5)
 		for j in count - 1:
 			if rights[j] - lefts[j] < 1.2 or rights[j + 1] - lefts[j + 1] < 1.2:
 				continue
@@ -986,7 +995,67 @@ func _build_more_platforms(k: int, s: Surf, group: Node3D, ox: float, oz: float)
 			for share: float in [0.3, 0.7]:
 				var j := int(count * share)
 				_name_board(group, str(st[0]), float(p0 + j), (lefts[j] + rights[j]) * 0.5, -signf(centre), ox, oz)
+	if over_x.size() >= 2:
+		over_x.sort()
+		_footbridge(s, float(over_at), over_x, false, 1.0, ox, oz)
 	return beside_ours
+
+
+## Whether the wires hang over a point.
+func _wired(i: int) -> bool:
+	for w: Array in road._head["rail"].get("wires", []):
+		if i >= int(w[0]) and i <= int(w[1]):
+			return true
+	return false
+
+
+## A footbridge across the line at the point `f`, from the first of `at` (metres right of our track) to the last,
+## clear of the wires where they hang. `stairs`: an open deck, and at each of `at` a flight of stairs down to the
+## platform, towards `to` along the line; without, a covered deck with lit windows and a lift tower at each.
+func _footbridge(s: Surf, f: float, at: Array[float], stairs: bool, to: float, ox: float, oz: float) -> void:
+	var step: float = road._step
+	var high := 6.9 if _wired(int(f)) else 5.3
+	var x0: float = at[0]
+	var x1: float = at[at.size() - 1]
+	var a := _pt(f, x0, high, ox, oz)
+	var b := _pt(f, x1, high, ox, oz)
+	var across := (b - a).normalized()
+	var along := Vector3(across.z, 0.0, -across.x)
+	var mid := (a + b) * 0.5
+	var half := a.distance_to(b) * 0.5 + 1.1
+	var up := Vector3.UP
+	s.box(mid, along * 1.1, up * 0.1, across * half, C_METAL)
+	if stairs:
+		for sd: float in [-1.0, 1.0]:
+			s.box(mid + along * sd * 1.1 + up * 0.65, along * 0.04, up * 0.65, across * half, C_PAINT)
+	else:
+		# Covered: walls with a band of windows, a roof.
+		for sd: float in [-1.0, 1.0]:
+			var w := mid + along * sd * 1.1
+			s.box(w + up * 0.55, along * 0.05, up * 0.55, across * half, C_PAINT)
+			s.box(w + up * 1.55, along * 0.04, up * 0.45, across * half, C_LAMP)
+			s.box(w + up * 2.25, along * 0.05, up * 0.25, across * half, C_PAINT)
+		s.box(mid + up * 2.56, along * 1.25, up * 0.06, across * (half + 0.1), C_METAL)
+	for x: float in at:
+		var rise := high - PLATFORM
+		if not stairs:
+			s.box(_pt(f, x, PLATFORM + (rise + 2.6) * 0.5, ox, oz), along * 1.2, up * ((rise + 2.6) * 0.5), across * 1.2, C_BRICK)
+			continue
+		for d: float in [-0.9, 0.9]:
+			s.box(_pt(f, x, PLATFORM + rise * 0.5, ox, oz) + along * d * -to, along * 0.08, up * (rise * 0.5), across * 0.08, C_METAL)
+		# The flight: its treads as one slope, a panel each side, a post under its landing.
+		var run := rise * 1.9
+		var top := _pt(f + to * 1.1 / step, x, high, ox, oz)
+		var foot := _pt(f + to * (1.1 + run) / step, x, PLATFORM, ox, oz)
+		var w := across * 0.8
+		s.quad(top - w, top + w, foot + w, foot - w, Vector2(0, 0), Vector2(1.6, 0), Vector2(1.6, run), Vector2(0, run), 8.0)
+		for sd: float in [-1.0, 1.0]:
+			var e := w * sd
+			s.quad(top + e - up * 0.15, foot + e - up * 0.15, foot + e + up * 1.1, top + e + up * 1.1, Vector2(0, 0), Vector2(run, 0),
+					Vector2(run, 1.25), Vector2(0, 1.25), C_PAINT)
+		var half_way := (top + foot) * 0.5
+		s.box(half_way - up * (rise * 0.25 + 0.1), along * 0.07, up * (rise * 0.25), across * 0.07, C_METAL)
+	footbridges += 1
 
 
 ## A station: a platform outside each track, a stone shelter on each, lamps along the back, the name on boards.
@@ -1038,13 +1107,48 @@ func _build_station(k: int) -> void:
 			s.box(foot + Vector3(0, 2.1, 0), along * 0.05, Vector3(0, 2.1, 0), across * 0.05, C_METAL)
 			s.box(foot + Vector3(0, 4.15, 0) + across * 0.45, along * 0.04, Vector3(0, 0.03, 0), across * 0.45, C_METAL)
 			s.box(foot + Vector3(0, 4.07, 0) + across * 0.8, along * 0.2, Vector3(0, 0.05, 0), across * 0.11, C_LAMP)
+		# A white fence along the back: two rails and a post at each point.
+		s.more = 5.0
+		for i in range(i0, i1):
+			for y: float in [0.5, 1.0]:
+				var r0 := _pt(float(i), back, PLATFORM + y, ox, oz)
+				var r1 := _pt(float(i + 1), back, PLATFORM + y, ox, oz)
+				s.quad(r0, r1, r1 + Vector3(0, 0.09, 0), r0 + Vector3(0, 0.09, 0), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_METAL)
+			var fp := _pt(float(i), back, PLATFORM + 0.56, ox, oz)
+			s.quad(fp + Vector3(0, -0.56, 0), _pt(float(i) + 0.02, back, PLATFORM, ox, oz), _pt(float(i) + 0.02, back, PLATFORM + 1.12, ox, oz),
+					fp + Vector3(0, 0.56, 0), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_METAL)
+		s.more = 0.0
+		# Benches against the fence: a seat and a back.
+		for bf: float in [float(mid) - 7.5, float(mid) + 7.5, float(i1) - 5.5]:
+			if bf < float(i0) + 5.0 or bf > float(i1) - 1.5:
+				continue
+			var bp := _pt(bf, back - out * 0.55, PLATFORM, ox, oz)
+			var b_along := (_pt(bf + 0.2, back - out * 0.55, PLATFORM, ox, oz) - bp).normalized()
+			var b_across := (_pt(bf, edge, PLATFORM, ox, oz) - _pt(bf, back, PLATFORM, ox, oz)).normalized()
+			s.box(bp + Vector3(0, 0.45, 0), b_along * 0.9, Vector3(0, 0.03, 0), b_across * 0.22, C_PAINT)
+			s.box(bp + Vector3(0, 0.7, 0) - b_across * 0.22, b_along * 0.9, Vector3(0, 0.2, 0), b_across * 0.025, C_PAINT)
+			for leg: float in [-0.75, 0.75]:
+				s.box(bp + Vector3(0, 0.21, 0) + b_along * leg, b_along * 0.03, Vector3(0, 0.21, 0), b_across * 0.2, C_METAL)
+			benches += 1
 		# A stone shelter at the middle, its long side to the track.
 		var at := _pt(float(mid), back - out * 2.2, 0.0, 0.0, 0.0)
 		if not large:
 			road._add_house([at.x, at.z, 5.0, 1.7, road._heading[mid], at.y + PLATFORM])
+			# The station's building behind our own platform, where the land is near the platform's level.
+			var bf2 := float(mid) + 5.0
+			var rel := _ground_rel(bf2, back + out * 3.6)
+			if pl == plats[0] and rel > -1.4 and rel < 1.2:
+				var bat := _pt(bf2, back + out * 3.6, 0.0, 0.0, 0.0)
+				road._add_house([bat.x, bat.z, 8.5, 2.7, road._heading[mini(mid + 5, road._n - 1)], at.y + PLATFORM - 0.1])
+				buildings += 1
 		# The name: a board near each end and one by the shelter, facing the track.
 		for f: float in [float(i0) + 2.5, float(mid) - 3.5, float(i1) - 2.5]:
 			_name_board(group, str(st[0]), f, back - out * 0.3, -out, ox, oz)
+	# A footbridge near the station's first end, stairs down each platform towards its middle.
+	if not large and i1 - i0 >= 14:
+		var fx: Array[float] = [-other * 4.3, other * (APART + 4.3)]
+		fx.sort()
+		_footbridge(s, float(i0) + 2.6, fx, true, 1.0, ox, oz)
 	var mesh := ArrayMesh.new()
 	triangles += s.commit(mesh, _mat_track)
 	road._add(mesh, ox, oz, "Platforms_%d" % k)

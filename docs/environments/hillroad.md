@@ -101,6 +101,10 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
   about every mile between; all green but the last before the end of the line (yellow). A yellow milepost
   each quarter mile. Both stand outside our track, in the open only. The track's shader draws the lamps
   (the vertex colour's blue).
+- **Station furniture**: a small station has a white fence and benches along each platform's back, a footbridge
+  near its first end with stairs down each platform (`_footbridge()`; higher under the wires) and, where the
+  land is near the platform's level, a building behind our platform. A large station has a covered footbridge
+  across its platforms, a lift tower on each.
 - **Pace**: `pace` `film` has the train arrive as the film ends. From the film's time left
   (`film.minutes`, `film.progress`) `hillroad_rail.gd` `pace_speed()` picks a number of runs of the line and
   the cruise speed for them (0.4 to 1.5 times `cruise_mph`, 90 mph at most; the bends, the stops and the

@@ -68,6 +68,13 @@ func run_tests() -> void:
 	for sg: Array in (rail.signal_list as Array).slice(0, 14):
 		kms += " %.2f" % (float(sg[0]) * float(hr._step) / 1000.0)
 	print("  signals at km", kms)
+	check("the stations: footbridges (%d), benches (%d), buildings behind the platform (%d)" % [int(rail.footbridges),
+			int(rail.benches), int(rail.buildings)], int(rail.footbridges) >= 10 and int(rail.footbridges) <= 17
+			and int(rail.benches) > 30 and int(rail.buildings) >= 3)
+	var where := ""
+	for st: Array in rail.stations:
+		where += " %s %.2f;" % [str(st[0]), int(st[1]) * float(hr._step) / 1000.0]
+	print("  STATIONS", where)
 	check("signals each way along the line (%d) and a milepost each quarter mile in the open (%d)" % [int(rail.signals),
 			int(rail.mileposts)], int(rail.signals) > 60 and int(rail.signals) < 220 and int(rail.mileposts) > 90
 			and int(rail.mileposts) < 176)
