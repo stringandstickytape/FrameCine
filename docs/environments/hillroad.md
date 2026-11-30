@@ -96,6 +96,11 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
   line keeps to the left-hand track.
 - **Services**: `service` (`all`, `stopping`, `fast`) picks the calling points from the route's profile
   (`hillroad_profiles.gd` `services`); the line's two ends are always called at.
+- **Signals and mileposts** (`_place_signals()`, `_build_lineside()`): colour-light signals for a train each
+  way along our track, 250 m before each station, at each platform's far end, 80 m before each tunnel and
+  about every mile between; all green but the last before the end of the line (yellow). A yellow milepost
+  each quarter mile. Both stand outside our track, in the open only. The track's shader draws the lamps
+  (the vertex colour's blue).
 - **Pace**: `pace` `film` has the train arrive as the film ends. From the film's time left
   (`film.minutes`, `film.progress`) `hillroad_rail.gd` `pace_speed()` picks a number of runs of the line and
   the cruise speed for them (0.4 to 1.5 times `cruise_mph`, 90 mph at most; the bends, the stops and the

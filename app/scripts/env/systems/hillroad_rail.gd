@@ -95,6 +95,10 @@ var _mat_brick: ShaderMaterial
 var dwell := 0.0
 ## Pacing by the film (pace_speed()): the runs of the line still to make, this one counted (0: none chosen).
 var pace_runs := 0
+## The signals ([point, way, what it shows]; _place_signals()); how many, and the mileposts built (tests).
+var signal_list: Array = []
+var signals := 0
+var mileposts := 0
 var _pace_times: Array = []
 var _pace_bend := -1.0
 ## The knocks to sound now, each its level (dB against the bed's own); those to come, [seconds from now, level];
@@ -141,6 +145,9 @@ class Surf:
 	var uv := PackedVector2Array()
 	var c := PackedColorArray()
 	var idx := PackedInt32Array()
+	## What the faces added next are besides their code (the colour's blue x 10; the track's shader): 1 to 3 a
+	## signal's face showing green, yellow, red; 4 a milepost's yellow paint; 5 white paint.
+	var more := 0.0
 
 	func quad(a: Vector3, b: Vector3, cc: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2,
 			code := 0.0, light := 1.0) -> void:
@@ -153,7 +160,7 @@ class Surf:
 		v.append_array(PackedVector3Array([a, b, cc, d]))
 		n.append_array(PackedVector3Array([nn, nn, nn, nn]))
 		uv.append_array(PackedVector2Array([ua, ub, uc, ud]))
-		var col := Color(code / 10.0, light, 0.0, 1.0)
+		var col := Color(code / 10.0, light, more / 10.0, 1.0)
 		c.append_array(PackedColorArray([col, col, col, col]))
 		idx.append_array(PackedInt32Array([k, k + 1, k + 2, k, k + 2, k + 3]))
 
@@ -344,6 +351,9 @@ func build() -> void:
 		_build_station(k)
 	for o: Array in over:
 		_build_over(int(o[0]))
+	_place_signals()
+	for c0 in range(0, n - 1, CHUNK):
+		_build_lineside(c0, mini(c0 + CHUNK, n - 1))
 	for w: Array in road._head["rail"].get("wires", []):
 		for c0 in range(int(w[0]), int(w[1]), CHUNK):
 			_build_wires(c0, mini(c0 + CHUNK, int(w[1])))
@@ -703,6 +713,107 @@ func _build_bridge(i0: int, i1: int) -> void:
 	var mid_p := _pt(float((i0 + i1) / 2), 0.0, 0.0, 0.0, 0.0)
 	triangles += s.commit(mesh, _mat_brick if road.cover_at(mid_p.x, mid_p.z) == road.BUILT else _mat_stone)
 	road._add(mesh, ox, oz, "Bridge_%d" % i0)
+
+
+## Where the signals stand, for a train each way along our track: one 250 m before each station, one at each
+## platform's far end, one 80 m before each tunnel, and between those one every mile or so. Each is
+## [point, way (1 with the points, -1 against), what it shows (1 green, 2 yellow)]: yellow is the last before the
+## end of the line.
+func _place_signals() -> void:
+	signal_list = []
+	var step: float = road._step
+	var e := ends()
+	for way: float in [1.0, -1.0]:
+		var at: Array[float] = []
+		var last := stations.size() - 1
+		for k in stations.size():
+			var st: Array = stations[k]
+			var near := float(int(st[3]) if way > 0.0 else int(st[4])) * step
+			var far := float(int(st[4]) if way > 0.0 else int(st[3])) * step
+			at.append(near - way * 250.0)
+			if not ((k == last and way > 0.0) or (k == 0 and way < 0.0)):
+				at.append(far + way * 12.0)
+		for sp: Array in spans:
+			if int(sp[0]) == 1:
+				at.append(float(int(sp[1]) if way > 0.0 else int(sp[2])) * step - way * 80.0)
+		at.sort()
+		var all: Array[float] = []
+		for j in at.size():
+			all.append(at[j])
+			if j + 1 < at.size() and at[j + 1] - at[j] > 2400.0:
+				var parts := int(ceilf((at[j + 1] - at[j]) / 1700.0))
+				for q in range(1, parts):
+					all.append(lerpf(at[j], at[j + 1], float(q) / parts))
+		var home := (float(int(stations[last][3])) * step - 250.0) if way > 0.0 else (float(int(stations[0][4])) * step + 250.0)
+		for m: float in all:
+			if m < e.x - 300.0 or m > e.y + 300.0 or m < 20.0 or m > road._length - 20.0:
+				continue
+			var i := int(m / step)
+			if not _lineside_clear(i):
+				continue
+			signal_list.append([m / step, way, 2 if (not stations.is_empty() and absf(m - home) < 1.0) else 1])
+	signals = signal_list.size()
+
+
+## Whether a post can stand beside the line at a point: in the open and not at a platform.
+func _lineside_clear(i: int) -> bool:
+	if not _open(i) or not _open(i + 1):
+		return false
+	for st: Array in stations:
+		if i >= int(st[3]) - 1 and i <= int(st[4]) + 1:
+			return false
+	return true
+
+
+## The line's furniture from the point c0 to c1, on the outside of our track: the signals (a post, a black head,
+## its face with the three lamps, one lit) and a yellow milepost every quarter mile.
+func _build_lineside(c0: int, c1: int) -> void:
+	var ox := float(road._px[c0])
+	var oz := float(road._pz[c0])
+	var step: float = road._step
+	var s := Surf.new()
+	var side := -other
+	for sg: Array in signal_list:
+		var f: float = sg[0]
+		if f < float(c0) or f >= float(c1):
+			continue
+		var way: float = sg[1]
+		var x := side * (2.55 + wide(int(f), side))
+		var foot := _pt(f, x, -0.3, ox, oz)
+		var along := (_pt(f + 0.2, x, -0.3, ox, oz) - foot).normalized()
+		var across := Vector3(-along.z, 0.0, along.x)
+		# The face looks at the train that comes to it.
+		var face := -along * way
+		s.box(foot + Vector3(0, 2.2, 0), along * 0.07, Vector3(0, 2.2, 0), across * 0.07, C_METAL)
+		var head := foot + Vector3(0, 4.95, 0)
+		s.box(head, along * 0.13, Vector3(0, 0.62, 0), across * 0.21, C_METAL)
+		# A backboard a little wider, and a hood's lip over the face.
+		s.box(head - face * 0.14, along * 0.01, Vector3(0, 0.74, 0), across * 0.33, C_METAL)
+		s.more = 3.0 if int(sg[2]) == 3 else float(sg[2])
+		var c := head + face * 0.135
+		var w := across * 0.19
+		var h := Vector3(0, 0.57, 0)
+		s.quad(c - w - h, c + w - h, c + w + h, c - w + h, Vector2(0, 0), Vector2(1, 0), Vector2(1, 3), Vector2(0, 3), C_METAL)
+		s.more = 0.0
+	var every := 402.336 / step
+	for q in range(int(ceilf(float(c0) / every)), int(ceilf(float(c1) / every))):
+		var f := q * every
+		if q == 0 or not _lineside_clear(int(f)):
+			continue
+		var x := side * (2.3 + wide(int(f), side))
+		var foot := _pt(f, x, -0.35, ox, oz)
+		var along := (_pt(f + 0.2, x, -0.35, ox, oz) - foot).normalized()
+		var across := Vector3(-along.z, 0.0, along.x)
+		s.more = 4.0
+		s.box(foot + Vector3(0, 0.6, 0), along * 0.05, Vector3(0, 0.6, 0), across * 0.05, C_METAL)
+		s.box(foot + Vector3(0, 1.3, 0), along * 0.17, Vector3(0, 0.13, 0), across * 0.02, C_METAL)
+		s.more = 0.0
+		mileposts += 1
+	if s.idx.is_empty():
+		return
+	var mesh := ArrayMesh.new()
+	triangles += s.commit(mesh, _mat_track)
+	road._add(mesh, ox, oz, "Lineside_%d" % c0)
 
 
 ## The overhead wires from the point c0 to c1: a mast each side every MAST_EVERY points with a beam between them

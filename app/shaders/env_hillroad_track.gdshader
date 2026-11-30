@@ -3,6 +3,8 @@
 // 0 ballast (UV.x metres across from our track's middle, UV.y metres along), 1 a rail's top, 2 a rail's side,
 // 3 cess, 4 a platform's top (UV.x metres back from its edge), 5 brick, 6 a lamp (and a carriage's windows),
 // 7 dark metal, 8 tarmac, 9 earth, 10 a carriage's paint.
+// The colour's blue (x 10) says more: 1 to 3 a signal's face (UV: one lamp to each unit up, red, yellow, green from
+// the bottom), the green, the yellow or the red lit; 4 a milepost's yellow paint; 5 white paint.
 // The colour's green is the daylight that reaches the place (0 deep in a tunnel: lit by the carriage's windows).
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_disabled;
@@ -88,6 +90,22 @@ void fragment() {
 		float g = grain(near_xz / 0.8) * 0.6 + grain(near_xz / 5.0) * 0.4;
 		base = vec3(0.22, 0.29, 0.14) * (0.75 + 0.5 * g);
 	}
+	int more = int(floor(COLOR.b * 10.0 + 0.5));
+	vec3 lamp = vec3(0.0);
+	if (more >= 1 && more <= 3) {
+		// A signal's face: three lamps, the lit one bright by day and by night.
+		float cell = floor(UV.y);
+		float r = length(vec2(UV.x, fract(UV.y)) - 0.5);
+		float disc = 1.0 - smoothstep(0.30, 0.37, r);
+		float lit_cell = more == 1 ? 2.0 : (more == 2 ? 1.0 : 0.0);
+		vec3 hue = more == 1 ? vec3(0.10, 1.0, 0.45) : (more == 2 ? vec3(1.0, 0.72, 0.08) : vec3(1.0, 0.08, 0.05));
+		base = mix(base, vec3(0.025), disc);
+		lamp = hue * disc * float(abs(cell - lit_cell) < 0.5) * (1.0 - smoothstep(0.0, 0.37, r) * 0.45);
+	} else if (more == 4) {
+		base = vec3(0.80, 0.62, 0.08);
+	} else if (more == 5) {
+		base = vec3(0.84, 0.84, 0.80);
+	}
 	// Snow lies on what is level, but for the rails; wet darkens the rest.
 	float level_part = smoothstep(0.6, 0.85, n.y) * float(what != 1 && what != 2 && what != 6);
 	float lying = snow * level_part * (what == 0 ? 0.75 : 1.0);
@@ -99,5 +117,5 @@ void fragment() {
 	lit = mix(base * (vec3(0.012) + vec3(1.0, 0.86, 0.66) * (0.16 * by_train) + hill_beams(room_p)), lit, daylight);
 	// A lamp is lit when the day is not (shine: none by day).
 	lit = mix(lit, vec3(1.0, 0.9, 0.7) * 1.6, glow * shine);
-	ALBEDO = mix(lit, hill_haze(lit, dist), daylight);
+	ALBEDO = mix(lit, hill_haze(lit, dist), daylight) + lamp * 1.7;
 }

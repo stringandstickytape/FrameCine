@@ -64,6 +64,13 @@ func run_tests() -> void:
 			widest > 12.0 and country < 2.0)
 	check("no other track in a tunnel", (rail.tracks_at(int(rail.spans.filter(func(sp: Array) -> bool: return int(sp[0]) == 1 and int(sp[2]) - int(sp[1]) > 600)[0][1]) + 200) as PackedFloat32Array).is_empty())
 	check("wires and their masts from Hazel Grove to Manchester (%d masts)" % int(rail.masts), int(rail.masts) > 200 and int(rail.masts) < 420)
+	var kms := ""
+	for sg: Array in (rail.signal_list as Array).slice(0, 14):
+		kms += " %.2f" % (float(sg[0]) * float(hr._step) / 1000.0)
+	print("  signals at km", kms)
+	check("signals each way along the line (%d) and a milepost each quarter mile in the open (%d)" % [int(rail.signals),
+			int(rail.mileposts)], int(rail.signals) > 60 and int(rail.signals) < 220 and int(rail.mileposts) > 90
+			and int(rail.mileposts) < 176)
 	check("the large stations' other platforms (%d)" % int(rail.platforms_more), int(rail.platforms_more) >= 8)
 	var town := 0
 	var tall := 0.0
