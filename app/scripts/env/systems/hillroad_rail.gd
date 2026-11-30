@@ -41,6 +41,11 @@ const ACCEL := 0.42
 const DWELL := 26.0
 const END_DWELL := 40.0
 const CHUNK := 80
+## The wheels' knock: a joint in the rails every so far, a bogie's two axles this far apart, a carriage's two
+## bogies this far apart. Each axle knocks as it crosses a joint, so the beat is the train's speed.
+const RAIL_LENGTH := 18.29
+const AXLES := 2.6
+const BOGIES := 16.0
 ## The overhead wires: a mast every so many points, the contact wire's height over the rail, the beam's.
 const MAST_EVERY := 10
 const WIRE_HIGH := 4.9
@@ -86,6 +91,12 @@ var _mat_stone: ShaderMaterial
 var _mat_brick: ShaderMaterial
 ## The stops: the seconds left to stand, the station stood at (or -1), the last one left.
 var dwell := 0.0
+## The knocks to sound now, each its level (dB against the bed's own); those to come, [seconds from now, level];
+## the joint the train is on; how many have sounded (tests).
+var knocks: Array[float] = []
+var knock_count := 0
+var _knock_due: Array = []
+var _joint := -1000000
 ## The other tracks beside ours and the formation's extra width (read_beside()).
 var beside := PackedByteArray()
 var wider := PackedFloat32Array()
@@ -1131,6 +1142,23 @@ func want_speed(want: float, s: float, dir: float) -> float:
 ## line, turns back.
 func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
 	var i := clampi(int(s / road._step), 0, kind.size() - 1)
+	# The wheels over the joints: the bogie under the seat, then (fainter) the carriage's other one.
+	var joint := floori(s / RAIL_LENGTH)
+	if joint != _joint:
+		if _joint != -1000000 and speed > 0.6:
+			var loud := lerpf(-10.0, 0.0, clampf(speed / 24.0, 0.0, 1.0))
+			_knock_due.append([0.0, loud])
+			_knock_due.append([AXLES / speed, loud - 1.0])
+			if speed > 4.0:
+				_knock_due.append([BOGIES / speed, loud - 6.0])
+				_knock_due.append([(BOGIES + AXLES) / speed, loud - 7.0])
+		_joint = joint
+	for k in range(_knock_due.size() - 1, -1, -1):
+		_knock_due[k][0] = float(_knock_due[k][0]) - dt
+		if float(_knock_due[k][0]) <= 0.0:
+			knocks.append(float(_knock_due[k][1]))
+			knock_count += 1
+			_knock_due.remove_at(k)
 	_tunnel_now = move_toward(_tunnel_now, 1.0 if kind[i] == 1 else 0.0, dt / 0.6)
 	_bridge_now = move_toward(_bridge_now, 1.0 if kind[i] == 2 else 0.0, dt / 0.5)
 	# The horn before a tunnel: once for each, as its mouth comes within 350 m.
@@ -1166,6 +1194,13 @@ func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
 		dwell = END_DWELL if (k == 0 or k == stations.size() - 1) else DWELL
 		_doors_done = false
 	return 0
+
+
+## The knocks since the last call (and none are kept).
+func take_knocks() -> Array[float]:
+	var out := knocks
+	knocks = []
+	return out
 
 
 ## The events since the last call (and none are kept).

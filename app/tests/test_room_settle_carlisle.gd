@@ -134,6 +134,10 @@ func run_tests() -> void:
 	check("the tunnel's signal comes on (%.2f) and the bridge's (%.2f)" % [tunnel_seen, bridge_seen], tunnel_seen > 0.99 and bridge_seen > 0.99)
 	check("minutes in the dark (2 to 4: %.1f)" % (tunnel_s / 60.0), tunnel_s > 120.0 and tunnel_s < 240.0)
 	check("trains pass on the other track (%d)" % int(rail.passes), int(rail.passes) >= 2)
+	# Four knocks a joint (two bogies of two axles) at speed, a joint every 18.29 m.
+	var joints := float(last_s - int(rail.stations[0][1]) * 5.0) / 18.29
+	check("the wheels knock over the joints by the distance run (%d knocks over %.0f joints)" % [int(rail.knock_count), joints],
+			float(rail.knock_count) > joints * 3.2 and float(rail.knock_count) < joints * 4.05)
 	check("the horn sounds before each tunnel (%d) and the doors before each start (%d)" % [int(rail.horns), int(rail.door_calls)],
 			int(rail.horns) == 3 and int(rail.door_calls) == 5)
 	for id: String in ["running", "joints", "idle", "tunnel", "passing", "train_horn", "train_doors"]:

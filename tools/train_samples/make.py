@@ -10,6 +10,7 @@ app/environments/CREDITS.md). Each page states its licence: Freesound "Creative 
   556395  a train standing at a station, inside            https://freesound.org/people/Anya_Media/sounds/556395/
   2846    a train's horn, 100 m off                         https://bigsoundbank.com/train-horn-2-s2846.html
   3343    a train's door: its beeps, its closing            https://bigsoundbank.com/train-door-beeps-s3343.html
+(train_knock, one wheel over one rail joint, is the mean of the knocks in "stuk".)
 Get them into a folder, each file's name holding its key above (Freesound's without a login is the page's
 "-hq.ogg" preview, https://cdn.freesound.org/previews/<first three digits>/<number>_<user>-hq.ogg; BigSoundBank's
 https://bigsoundbank.com/UPLOAD/flac/<number>.flac), then:
@@ -47,6 +48,10 @@ SHOTS = {
     "train_doors": ("3343", 0.0, 6.8, 120.0, 4200.0),
 }
 FADE = 1.5
+# One wheel's knock over a rail joint: the mean of every knock that begins a group in the first 95 s of the wheels'
+# recording, lined up on their peaks (what is not the knock, the carriage's rumble, averages away). The railway
+# plays it once for each axle over each joint, so the beat follows the train's speed (hillroad_rail.gd).
+KNOCK = ("train_knock", "stuk", 2.0, 95.0, 0.02, 0.20)
 
 
 def read(rec, start, seconds):
@@ -97,6 +102,22 @@ for name, (rec, start, seconds, hp, lp) in LOOPS.items():
     loop = x[:n].copy()
     loop[:f] = x[:f] * np.sin(t) + x[n:n + f] * np.cos(t)
     write(name, loop)
+name, rec, start, seconds, before, after = KNOCK
+x = read(rec, start, seconds)
+env = np.abs(signal.hilbert(band(x, 200.0, 4000.0)))
+env = signal.sosfiltfilt(signal.butter(2, 60.0, "lowpass", fs=RATE, output="sos"), env)
+slow = signal.sosfiltfilt(signal.butter(2, 1.0, "lowpass", fs=RATE, output="sos"), env)
+peaks, _ = signal.find_peaks(env / np.maximum(slow, 1e-9), height=1.8, distance=int(0.05 * RATE))
+firsts = [p for i, p in enumerate(peaks) if (i == 0 or p - peaks[i - 1] > 0.3 * RATE) and p > RATE and p + RATE < len(x)]
+a, b = int(before * RATE), int(after * RATE)
+knock = band(np.stack([x[p - a:p + b] for p in firsts]).mean(axis=0), 90.0, 7000.0)
+knock[:a // 2] *= np.linspace(0.0, 1.0, a // 2)
+tail = int(0.12 * RATE)
+knock[-tail:] *= np.linspace(1.0, 0.0, tail) ** 2
+SHOTS[name] = None
+print(f"{name}: the mean of {len(firsts)} knocks")
+write(name, knock)
+del SHOTS[name]
 for name, (rec, start, seconds, hp, lp) in SHOTS.items():
     x = band(read(rec, start, seconds), hp, lp)
     a, b = int(RATE * 0.03), int(RATE * 0.5)

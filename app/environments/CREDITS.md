@@ -453,7 +453,7 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Railway carriage** (`m1_grand_tour/rail_saloon_interior.glb`): a first-class open saloon, original unbranded
   model, built in code (`tools/gt_blender/rail_saloon.py`) for the railway rooms. CC0 1.0.
 - **Train sounds** (`sounds/train_running.wav`, `sounds/train_wheels.wav`, `sounds/train_tunnel.wav`,
-  `sounds/train_idle.wav`, `sounds/train_horn.wav`, `sounds/train_doors.wav`): cut from six field recordings.
+  `sounds/train_idle.wav`, `sounds/train_knock.wav`, `sounds/train_horn.wav`, `sounds/train_doors.wav`): cut from six field recordings.
   Freesound: 189701 "On a train in Belgium, inside an empty wagon" by felix.blume (a carriage at speed), 753796
   "Train going though tunnel" by Sadiquecat (a tunnel), 556395 "High Speed Train - 3 int high speed train entering
   station doors cu" by Anya_Media (a carriage standing), each **CC0 1.0** (each sound's page). Wikimedia Commons:

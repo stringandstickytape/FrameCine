@@ -2083,6 +2083,11 @@ func tick(delta: float) -> void:
 			var sb: Node = host.system(e) if host != null else null
 			if sb != null and sb.has_method("act"):
 				sb.call("act", "play", {})
+		# The wheels over the rail joints: the room's "joints" bed where it is a one-shot (a knock).
+		var knock: Node = host.system("joints") if host != null else null
+		for level: float in _rail.take_knocks():
+			if knock != null and knock.has_method("act"):
+				knock.call("act", "play", {"gain_db": level})
 	if _traffic != null:
 		if turned:
 			_reset_traffic()
