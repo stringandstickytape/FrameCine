@@ -21,6 +21,9 @@ uniform mat4 room_inv;
 
 // The car's dipped beams at a point of the room: a cone ahead of the lamps, little above them.
 vec3 hill_beams(vec3 room_p) {
+	if (head <= 0.001) {
+		return vec3(0.0);
+	}
 	vec3 d = room_p - beam_at;
 	float r = max(length(d), 0.5);
 	float cone = smoothstep(0.78, 0.985, -d.z / r) * (1.0 - smoothstep(-0.02, 0.22, d.y / r));
