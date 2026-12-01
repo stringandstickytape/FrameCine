@@ -48,6 +48,12 @@ const RAIL_LENGTH := 18.29
 const PACE_SPEEDS := [7.0, 10.0, 13.0, 16.0, 20.0, 24.0, 28.0, 32.0, 36.0, 41.0]
 const AXLES := 2.6
 const BOGIES := 16.0
+## Speed range (mph) over which the regular 18.29 m joint beat fades into welded-rail running, by track kind.
+const JOINT_FADE_MPH := {"welded": Vector2(35.0, 55.0), "mixed": Vector2(50.0, 75.0), "jointed": Vector2(65.0, 85.0)}
+## Metres between occasional irregular knocks (a weld or points) once the regular joint beat has faded.
+const WELD_EVERY := Vector2(120.0, 340.0)
+## Extra dB on the `running` bed to carry the sense of speed once the joint beat fades out.
+const RUNNING_BOOST_DB := 3.0
 ## The overhead wires: a mast every so many points, the contact wire's height over the rail, the beam's.
 const MAST_EVERY := 10
 const WIRE_HIGH := 4.9
@@ -111,6 +117,11 @@ var knocks: Array[float] = []
 var knock_count := 0
 var _knock_due: Array = []
 var _joint := -1000000
+var _fade_lo := 50.0 * 0.44704
+var _fade_hi := 75.0 * 0.44704
+var _knock_rng := RandomNumberGenerator.new()
+var _weld_left := 180.0
+var _running_boost := 0.0
 ## The other tracks beside ours and the formation's extra width (read_beside()).
 var beside := PackedByteArray()
 var wider := PackedFloat32Array()
@@ -199,9 +210,16 @@ func setup(p_road: Node) -> void:
 	spans = head.get("spans", [])
 	stations = head.get("stations", [])
 	# A line that never was writes its own names on the real line's stations (the profile's "station_names").
-	var renamed: Dictionary = (road.PROFILES.get(str(road.params.get("route", "")), {}) as Dictionary).get("station_names", {})
+	var prof: Dictionary = road.PROFILES.get(str(road.params.get("route", "")), {})
+	var renamed: Dictionary = prof.get("station_names", {})
 	for st: Array in stations:
 		st[0] = renamed.get(str(st[0]), st[0])
+	var track_kind := str(prof.get("rail_track", "mixed"))
+	var fade_mph: Vector2 = JOINT_FADE_MPH.get(track_kind, JOINT_FADE_MPH["mixed"])
+	_fade_lo = fade_mph.x * 0.44704
+	_fade_hi = fade_mph.y * 0.44704
+	_knock_rng.seed = 1959
+	_weld_left = _knock_rng.randf_range(WELD_EVERY.x, WELD_EVERY.y)
 	over = head.get("over", [])
 	var n: int = road._n
 	kind.resize(n)
@@ -1465,21 +1483,34 @@ func _pace_build(bend: float) -> void:
 		_pace_times.append(times)
 
 
+func _queue_knock(speed: float, loud: float, rear_chance := 1.0) -> void:
+	_knock_due.append([0.0, loud + _knock_rng.randf_range(-1.6, 1.6)])
+	_knock_due.append([AXLES / speed, loud - 1.0 + _knock_rng.randf_range(-1.6, 1.6)])
+	if speed > 4.0 and (rear_chance >= 1.0 or _knock_rng.randf() < rear_chance):
+		_knock_due.append([BOGIES / speed, loud - 6.0 + _knock_rng.randf_range(-1.6, 1.6)])
+		_knock_due.append([(BOGIES + AXLES) / speed, loud - 7.0 + _knock_rng.randf_range(-1.6, 1.6)])
+
+
 ## Runs the stops (the film playing, or the pre-show). Returns 1 when the train, having stood at an end of the
 ## line, turns back.
 func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
 	var i := clampi(int(s / road._step), 0, kind.size() - 1)
-	# The wheels over the joints: the bogie under the seat, then (fainter) the carriage's other one.
+	# The wheels over the joints: the regular 18.29 m beat fades out at high speed (welded rail) while the running
+	# sound rises to carry the speed, leaving only occasional irregular knocks (welds, points) at random distances.
+	var beat_fade := clampf((speed - _fade_lo) / maxf(_fade_hi - _fade_lo, 0.1), 0.0, 1.0)
+	_running_boost = move_toward(_running_boost, beat_fade * RUNNING_BOOST_DB, dt * 1.5)
 	var joint := floori(s / RAIL_LENGTH)
 	if joint != _joint:
-		if _joint != -1000000 and speed > 0.6:
-			var loud := lerpf(-10.0, 0.0, clampf(speed / 24.0, 0.0, 1.0))
-			_knock_due.append([0.0, loud])
-			_knock_due.append([AXLES / speed, loud - 1.0])
-			if speed > 4.0:
-				_knock_due.append([BOGIES / speed, loud - 6.0])
-				_knock_due.append([(BOGIES + AXLES) / speed, loud - 7.0])
+		if _joint != -1000000 and speed > 0.6 and beat_fade < 0.99:
+			var loud := lerpf(-10.0, 0.0, clampf(speed / 24.0, 0.0, 1.0)) - 18.0 * beat_fade * beat_fade
+			_queue_knock(speed, loud)
 		_joint = joint
+	if speed > 0.6 and beat_fade >= 0.5:
+		_weld_left -= speed * dt
+		if _weld_left <= 0.0:
+			_weld_left = _knock_rng.randf_range(WELD_EVERY.x, WELD_EVERY.y)
+			var weld_db := lerpf(-5.5, -1.5, _knock_rng.randf())
+			_queue_knock(speed, weld_db, 0.5)
 	for k in range(_knock_due.size() - 1, -1, -1):
 		_knock_due[k][0] = float(_knock_due[k][0]) - dt
 		if float(_knock_due[k][0]) <= 0.0:
@@ -1556,3 +1587,8 @@ func tunnel_level() -> float:
 
 func bridge_level() -> float:
 	return _bridge_now
+
+
+## Extra dB for the carriage's running bed where the regular rail-joint beat has faded out at speed.
+func running_boost_db() -> float:
+	return _running_boost

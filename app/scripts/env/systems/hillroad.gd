@@ -356,7 +356,7 @@ static func spec() -> Dictionary:
 			"route": {"type": "enum", "values": ROUTES, "default": "kirkstone", "description": "which bundled route"},
 			"direction": {"type": "enum", "values": ["north", "south"], "default": "north", "live": true,
 					"description": "which way along the route"},
-			"cruise_mph": {"type": "float", "min": 5.0, "max": 90.0, "default": 30.0, "live": true,
+			"cruise_mph": {"type": "float", "min": 5.0, "max": 125.0, "default": 30.0, "live": true,
 					"description": "the speed on the straights"},
 			"bend_g": {"type": "float", "min": 0.5, "max": 4.0, "default": 2.0, "live": true,
 					"description": "the most sideways acceleration in a bend, m/s2: the car slows to keep to it"},
@@ -491,6 +491,7 @@ var paced_mph := 0.0
 var pace_hold := false
 var _pace_cruise := 0.0
 var _pace_wait := 0.0
+var _running_base_db := NAN
 
 ## A railway's calling points from the route's profile and the service asked for.
 func _set_service() -> void:
@@ -2120,6 +2121,15 @@ func tick(delta: float) -> void:
 		for level: float in _rail.take_knocks():
 			if knock != null and knock.has_method("act"):
 				knock.call("act", "play", {"gain_db": level})
+		# Where the regular joint beat fades out at speed, lift the running bed to carry the pace.
+		var run_bed: Node = host.system("running") if host != null else null
+		if run_bed != null and run_bed.has_method("set_param"):
+			var cur_db := float((run_bed.get("params") as Dictionary).get("gain_db", 0.0))
+			if is_nan(_running_base_db):
+				_running_base_db = cur_db
+			var want_db := clampf(_running_base_db + float(_rail.running_boost_db()), -30.0, 6.0)
+			if absf(want_db - cur_db) > 0.05:
+				run_bed.call("set_param", "gain_db", want_db)
 	if _traffic != null:
 		if turned:
 			_reset_traffic()

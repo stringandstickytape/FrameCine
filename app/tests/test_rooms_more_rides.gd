@@ -74,11 +74,14 @@ func _ride(ride: Array) -> void:
 	var stops: Array = []
 	var at_was := -1
 	var last_s := float(hr.car_pose()["s"])
+	var start_s := last_s
+	var max_boost := 0.0
 	var turned := false
 	while t < 4.0 * 3600.0 and not turned:
 		hr.tick(dt)
 		t += dt
 		var pose: Dictionary = hr.car_pose()
+		max_boost = maxf(max_boost, float(rail.running_boost_db()))
 		if int(rail.at_station) != at_was:
 			at_was = int(rail.at_station)
 			if at_was >= 0 and t > 2.0:
@@ -91,5 +94,16 @@ func _ride(ride: Array) -> void:
 	check("%s: it calls at the stopping service's stations and the far end (%s)" % [id, stops], stops == want)
 	check("%s: having stood at %s it comes back (%.1f minutes)" % [id, ride[6], t / 60.0], turned and t > 20.0 * 60.0
 			and t < float(ride[8]) * 60.0)
+	var joints := (last_s - start_s) / Rail.RAIL_LENGTH
+	if id == "durham_berwick":
+		# Welded main line at 90 mph: regular 18.29 m beat fades out above 55 mph, leaving occasional irregular knocks
+		# and lifting the running bed to carry the speed.
+		check("%s: welded rail fades regular beat at speed (%d knocks over %.0f joints, boost %.1f dB)" % [
+				id, int(rail.knock_count), joints, max_boost],
+				int(rail.knock_count) > 100 and float(rail.knock_count) < joints * 1.2 and max_boost > 2.5)
+	elif id == "conwy_valley":
+		# Jointed branch line at 40 mph: keeps its regular wheel beat.
+		check("%s: branch line keeps its wheel beat (%d knocks over %.0f joints)" % [id, int(rail.knock_count), joints],
+				float(rail.knock_count) > joints * 3.0 and float(rail.knock_count) < joints * 4.1)
 	room.queue_free()
 	await process_frame

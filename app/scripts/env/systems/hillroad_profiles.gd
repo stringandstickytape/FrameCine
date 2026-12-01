@@ -31,6 +31,8 @@ extends RefCounted
 ##   twilight          [[r, g, b] overhead, [r, g, b] at the horizon]: the sky's own colours at dusk and night
 ##   services          a railway's: {"stopping": [station, ...], "fast": [...]}, the calling points between its ends
 ##   station_names     a railway's: {the map's name: the name written}, for a line that never was
+##   rail_track        a railway's track: "welded" (fast main line: regular joint beat fades out 35-55 mph),
+##                     "mixed" (default: fades 50-75 mph), or "jointed" (branch line: keeps beat up to 65-85 mph)
 const ALL := {
 	"snake": {
 		"wall_below": 300.0,
@@ -169,6 +171,7 @@ const ALL := {
 	"cambrian": {
 		"from": 40.0,
 		"sea": 0.7,
+		"rail_track": "jointed",
 		"wall_below": 2000.0,
 		"fell_above": 180.0,
 		"wall_stone": [0.25, 0.26, 0.27, 0.55, 0.56, 0.55],
@@ -197,6 +200,7 @@ const ALL := {
 	"conwy": {
 		"from": 40.0,
 		"sea": 0.7,
+		"rail_track": "jointed",
 		"wall_below": 2000.0,
 		"fell_above": 200.0,
 		"wall_stone": [0.20, 0.22, 0.27, 0.46, 0.49, 0.56],
@@ -225,6 +229,7 @@ const ALL := {
 	"berwick": {
 		"from": 40.0,
 		"sea": 0.7,
+		"rail_track": "welded",
 		"wall_below": 2000.0,
 		"fell_above": 2000.0,
 		"wall_stone": [0.36, 0.31, 0.22, 0.66, 0.60, 0.46],
@@ -250,6 +255,7 @@ const ALL := {
 	# the enchanted forest's plants, trees, stones and twilight (as "wye"), the stations under invented names.
 	"heartwales": {
 		"from": 40.0,
+		"rail_track": "jointed",
 		"wall_below": -1000.0,
 		"fell_above": 9999.0,
 		"wall_stone": [0.14, 0.17, 0.16, 0.34, 0.40, 0.36],
@@ -289,6 +295,7 @@ const ALL := {
 	# Stockport and Manchester.
 	"hope": {
 		"from": 40.0,
+		"rail_track": "welded",
 		"wall_below": 2000.0,
 		"fell_above": 330.0,
 		"wall_stone": [0.24, 0.22, 0.19, 0.50, 0.46, 0.39],
