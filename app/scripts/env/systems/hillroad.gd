@@ -2581,8 +2581,22 @@ func going_forward() -> bool:
 
 
 ## The places along the way, in order: [name, kind (city, town, village, hamlet, peak, saddle), metres along,
-## metres to the side, x, z] each (tools/hill_route). [] for a file baked before places were kept.
+## metres to the side, x, z] each (tools/hill_route). On a railway, returns the line's stations with any
+## profile station_names applied (termini and fast stops first so the map never drops them).
 func places() -> Array:
+	if _rail != null and not (_rail.stations as Array).is_empty():
+		var out: Array = []
+		var sts: Array = _rail.stations
+		var services: Dictionary = (PROFILES.get(str(params.get("route", "")), {}) as Dictionary).get("services", {})
+		var fast: Array = services.get("fast", [])
+		var stopping: Array = services.get("stopping", [])
+		for k in sts.size():
+			var st: Array = sts[k]
+			var nm := str(st[0])
+			var pt := clampi(int(st[1]), 0, _n - 1)
+			var kind := "town" if (k == 0 or k == sts.size() - 1 or fast.has(nm)) else ("village" if stopping.has(nm) else "hamlet")
+			out.append([nm, kind, float(pt) * _step, 0.0, float(_px[pt]), float(_pz[pt])])
+		return out
 	return _head.get("places", [])
 
 

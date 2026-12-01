@@ -125,3 +125,40 @@ func run_tests() -> void:
 				and not (panel.get_parent() as Node3D).visible)
 		room.queue_free()
 		await process_frame
+	await _rail_maps()
+
+
+## Railways show their stations on the map, with any profile station_names applied: Night Train to Evermere must never
+## leak the real Welsh place names from the underlying Heart of Wales bake.
+func _rail_maps() -> void:
+	for cfg: Array in [
+		["night_train_evermere", ["Lanternwick", "Evermere"], ["Llandovery", "Llandrindod", "Builth", "Llanwrtyd", "Cynghordy", "Garth", "Cilmeri", "Llangammarch", "Sugar Loaf"]],
+		["settle_carlisle", ["Settle", "Garsdale"], []],
+	]:
+		var id := str(cfg[0])
+		var must_have: Array = cfg[1]
+		var must_not: Array = cfg[2]
+		var r: Dictionary = EnvDoc.load_file("res://environments/%s.env.json" % id)
+		check("%s reads (%s)" % [id, r["errors"]], (r["errors"] as Array).is_empty())
+		var room: Node3D = EnvRoom.new()
+		room.doc = r["doc"]
+		root.add_child(room)
+		room.host.auto = false
+		await process_frame
+		var road: Node = room.host.system("motorway")
+		var panel := room.find_child("RouteMapPanel", true, false) as MeshInstance3D
+		check("%s: map panel built" % id, panel != null and road != null)
+		if panel != null and road != null:
+			var place_names: Array = (road.call("places") as Array).map(func(p: Array) -> String: return str(p[0]))
+			var labels: Array[String] = []
+			for c: Node in panel.get_parent().get_children():
+				if c is Label3D and (c as Label3D).text != "":
+					labels.append((c as Label3D).text)
+			for nm: String in must_have:
+				check("%s: map shows station %s (%s)" % [id, nm, labels], labels.has(nm))
+			for bad: String in must_not:
+				var leaked := place_names.any(func(s: String) -> bool: return s.contains(bad)) \
+						or labels.any(func(s: String) -> bool: return s.contains(bad))
+				check("%s: map does not leak real name %s" % [id, bad], not leaked)
+		room.queue_free()
+		await process_frame
