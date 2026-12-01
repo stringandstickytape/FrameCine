@@ -49,9 +49,14 @@ void fragment() {
 		float from_track = min(abs(UV.x), abs(UV.x - other_at));
 		base = vec3(0.36, 0.34, 0.32) * (0.82 + 0.3 * stones + 0.1 * grain(UV * 0.7));
 		base *= mix(1.0, 0.72, 1.0 - smoothstep(0.5, 1.1, from_track));
-		float sleeper = step(from_track, 1.25) * step(fract(UV.y / 0.65), 0.38);
+		float fw_x = max(fwidth(UV.x), 0.002);
+		float fw_y = max(fwidth(UV.y), 0.002);
+		float sy = mod(UV.y, 0.65);
+		float sleeper_x = 1.0 - smoothstep(1.25 - fw_x, 1.25 + fw_x, from_track);
+		float sleeper_y = smoothstep(0.0, fw_y, sy) * (1.0 - smoothstep(0.247 - fw_y, 0.247 + fw_y, sy));
+		float sleeper = sleeper_x * sleeper_y;
 		// From far off the sleepers are one tone with the stones between them (no shimmer).
-		base = mix(base, vec3(0.50, 0.49, 0.46) * (0.92 + 0.08 * stones), sleeper * near * 0.9 + step(from_track, 1.25) * (1.0 - near) * 0.34);
+		base = mix(base, vec3(0.50, 0.49, 0.46) * (0.92 + 0.08 * stones), sleeper * near * 0.9 + sleeper_x * (1.0 - near) * 0.34);
 	} else if (what == 1) {
 		// A rail's running top: bright steel that takes the sky.
 		base = vec3(0.52, 0.53, 0.55) + sky_colour * 0.35;
@@ -65,15 +70,22 @@ void fragment() {
 		// A platform: paving slabs 0.6 m square, a white line at the edge and a yellow one 0.9 m back.
 		vec2 slab = UV / 0.6;
 		vec2 f = fract(slab);
-		float joint = 1.0 - smoothstep(0.0, 0.04, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+		float jw = max(0.04, length(fwidth(slab)));
+		float joint = (1.0 - smoothstep(0.0, jw, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)))) * (0.04 / jw);
 		base = vec3(0.43, 0.43, 0.42) * (0.9 + 0.12 * hash(floor(slab))) * (1.0 - 0.35 * joint * near);
-		base = mix(base, vec3(0.86, 0.86, 0.82), step(0.04, UV.x) * step(UV.x, 0.19));
-		base = mix(base, vec3(0.82, 0.66, 0.12), step(0.9, UV.x) * step(UV.x, 1.0));
+		float fw_px = max(fwidth(UV.x), 0.002);
+		float white_line = smoothstep(0.04 - fw_px, 0.04 + fw_px, UV.x) * (1.0 - smoothstep(0.19 - fw_px, 0.19 + fw_px, UV.x))
+				* clamp(0.075 / fw_px, 0.0, 1.0);
+		float yellow_line = smoothstep(0.90 - fw_px, 0.90 + fw_px, UV.x) * (1.0 - smoothstep(1.00 - fw_px, 1.00 + fw_px, UV.x))
+				* clamp(0.05 / fw_px, 0.0, 1.0);
+		base = mix(base, vec3(0.86, 0.86, 0.82), white_line);
+		base = mix(base, vec3(0.82, 0.66, 0.12), yellow_line);
 	} else if (what == 5) {
 		// Brick in courses.
 		float row = floor(UV.y / 0.075);
 		vec2 f = vec2(fract(UV.x / 0.225 + 0.5 * mod(row, 2.0)), fract(UV.y / 0.075));
-		float joint = 1.0 - smoothstep(0.0, 0.12, min(min(f.x, 1.0 - f.x) * 3.0, min(f.y, 1.0 - f.y)));
+		float bw = max(0.12, fwidth(UV.y / 0.075));
+		float joint = (1.0 - smoothstep(0.0, bw, min(min(f.x, 1.0 - f.x) * 3.0, min(f.y, 1.0 - f.y)))) * (0.12 / bw);
 		base = mix(vec3(0.30, 0.17, 0.13), vec3(0.40, 0.24, 0.18), hash(vec2(floor(UV.x / 0.225 + 0.5 * mod(row, 2.0)), row)));
 		base *= 1.0 - 0.45 * joint * near;
 	} else if (what == 6) {

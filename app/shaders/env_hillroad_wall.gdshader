@@ -36,8 +36,9 @@ void fragment() {
 	float tone = hash(stone);
 	vec3 base = mix(stone_dark, stone_light, tone * tone);
 	base = mix(base, vec3(0.24, 0.30, 0.18), step(0.8, hash(stone + 17.0)) * 0.7);
-	// The joints, lost with distance so the wall does not shimmer.
-	float joint = 1.0 - smoothstep(0.0, 0.08, min(min(f.x, 1.0 - f.x) * 2.4, min(f.y, 1.0 - f.y)));
+	// The joints, lost with distance and filtered by screen derivative (energy-preserved so walls don't darken).
+	float jw = max(0.08, length(fwidth(vec2(UV.x * 2.5, UV.y * height / 0.16))));
+	float joint = (1.0 - smoothstep(0.0, jw, min(min(f.x, 1.0 - f.x) * 2.4, min(f.y, 1.0 - f.y)))) * (0.08 / jw);
 	float near = 1.0 - smoothstep(25.0, 90.0, dist);
 	base *= 1.0 - 0.6 * joint * near;
 	base = mix(mix(stone_dark, stone_light, 0.42), base, 0.35 + 0.65 * near);

@@ -22,6 +22,12 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+// Derivative-filtered thin bar/mullion of half-width half_w centred at d = 0.
+float aa_bar(float d, float half_w, float fw) {
+	float w = max(fw, 0.002);
+	return (1.0 - smoothstep(max(half_w - w, 0.0), half_w + w, abs(d))) * clamp(half_w / w, 0.0, 1.0);
+}
+
 void vertex() {
 	n_land = NORMAL;
 	room_p = (room_inv * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -34,8 +40,9 @@ void fragment() {
 	vec3 base = COLOR.rgb;
 	vec3 glow = vec3(0.0);
 	if (UV2.x > 6.5) {
-		// A flat roof's felt and gravel, or a works' ribbed sheet.
-		float ribs = UV2.x > 7.5 ? 0.86 + 0.14 * step(0.5, fract(UV.x / 0.9)) : 0.92 + 0.16 * hash(floor(UV * 1.4));
+		// A flat roof's felt and gravel, or a works' ribbed sheet (faded when ribs are sub-pixel).
+		float rib_vis = 1.0 - smoothstep(0.25, 0.75, fwidth(UV.x / 0.9));
+		float ribs = UV2.x > 7.5 ? 0.86 + 0.14 * mix(0.5, step(0.5, fract(UV.x / 0.9)), rib_vis) : 0.92 + 0.16 * hash(floor(UV * 1.4));
 		base *= mix(1.0, ribs, near);
 		base = mix(base, SNOW_WHITE, snow);
 	} else if (UV2.x > 3.5) {
@@ -47,6 +54,8 @@ void fragment() {
 		float up = UV.y - storey * floor_h;
 		float bay = floor(UV.x);
 		float across = (fract(UV.x) - 0.5) * bay_w;
+		float fw_x = fwidth(UV.x) * bay_w;
+		float fw_y = fwidth(UV.y);
 		// No window where the storey would run past the eaves, nor below the ground.
 		float in_wall = step(0.0, UV.y) * step(0.001, UV.x) * step((storey + 1.0) * floor_h, high + 0.4);
 		float win = 0.0;
@@ -61,7 +70,7 @@ void fragment() {
 			base = mix(base, vec3(0.62, 0.58, 0.50), step(up, 0.22) * step(0.5, storey) * near * 0.7);
 			win = in_wall * step(abs(across), 0.55) * step(0.95, up) * step(up, 2.55);
 			door = in_wall * step(storey, 0.5) * step(hash(vec2(bay, UV2.y * 13.0)), 0.3) * step(abs(across), 0.6) * step(up, 2.3);
-			bars = step(abs(across), 0.03) + step(abs(up - 1.75), 0.03);
+			bars = aa_bar(across, 0.03, fw_x) + aa_bar(up - 1.75, 0.03, fw_y);
 		} else if (town == 5) {
 			// A works: brick to 2.4 m, ribbed cladding over it, a strip of lights under the eaves in some bays, a
 			// roller door in one bay in five.
@@ -69,18 +78,19 @@ void fragment() {
 			float row = floor(UV.y / 0.075);
 			float brick = hash(vec2(floor(UV.x * bay_w / 0.225 + 0.5 * mod(row, 2.0)), row));
 			vec3 lower = vec3(0.40, 0.22, 0.17) * (0.85 + 0.3 * brick * near);
-			float rib = 0.9 + 0.1 * step(0.5, fract(UV.x * bay_w / 0.3));
+			float rib_vis = 1.0 - smoothstep(0.25, 0.75, fw_x / 0.3);
+			float rib = 0.9 + 0.1 * mix(0.5, step(0.5, fract(UV.x * bay_w / 0.3)), rib_vis);
 			base = mix(base * mix(1.0, rib, near), lower, brickwork);
 			win = step(0.001, UV.x) * step(high - 1.5, UV.y) * step(UV.y, high - 0.5) * step(abs(across), 2.5)
 					* step(hash(vec2(bay, UV2.y * 7.0)), 0.55);
-			bars = step(abs(fract(across / 1.25) - 0.5), 0.02);
+			bars = aa_bar((fract(across / 1.25) - 0.5) * 1.25, 0.025, fw_x);
 			door = step(0.001, UV.x) * step(0.0, UV.y) * step(UV.y, min(4.2, high - 1.8)) * step(abs(across), 2.1)
 					* step(hash(vec2(bay, UV2.y * 29.0)), 0.2);
 		} else {
 			// An office block: a band of glass in every storey between concrete, a mullion each 1.6 m.
 			base *= 0.94 + 0.1 * hash(vec2(storey, bay));
 			win = in_wall * step(0.9, up) * step(up, 2.7) * step(abs(across), bay_w * 0.5 - 0.12);
-			bars = step(abs(fract(across / 1.6) - 0.5), 0.025);
+			bars = aa_bar((fract(across / 1.6) - 0.5) * 1.6, 0.04, fw_x);
 			// The ground floor: glass to the pavement.
 			win = max(win, in_wall * step(storey, 0.5) * step(0.25, up) * step(up, 2.7) * step(abs(across), bay_w * 0.5 - 0.12));
 		}
@@ -147,8 +157,10 @@ void fragment() {
 				* step(abs(across), 0.48) * step(up, 2.05);
 		float frame = max(win, door) * (1.0 - step(abs(across), 0.43) * step(0.92, up) * step(up, 2.03));
 		vec3 glass = mix(vec3(0.05, 0.06, 0.08), sky_colour * 0.5, 0.5);
-		// Glazing bars.
-		float bars = step(abs(across), 0.03) + step(abs(up - 1.48), 0.03);
+		// Glazing bars (derivative-filtered so thin bars don't crawl).
+		float fw_cx = fwidth(UV.x) * 2.7;
+		float fw_cy = fwidth(UV.y);
+		float bars = aa_bar(across, 0.03, fw_cx) + aa_bar(up - 1.48, 0.03, fw_cy);
 		glass = mix(glass, vec3(0.85, 0.85, 0.82), clamp(bars, 0.0, 1.0) * near);
 		base = mix(base, glass, win * (1.0 - door));
 		base = mix(base, mix(vec3(0.16, 0.2, 0.17), vec3(0.3, 0.1, 0.08), step(0.5, hash(vec2(UV2.y, 8.0)))), door);
