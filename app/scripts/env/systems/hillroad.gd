@@ -35,6 +35,7 @@ const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
 const HOUSE_SHADER := preload("res://shaders/env_hillroad_house.gdshader")
+const RUIN_SHADER := preload("res://shaders/env_hillroad_ruin.gdshader")
 const CARD_SHADER := preload("res://shaders/env_hillroad_card.gdshader")
 const TREE_SHADER := preload("res://shaders/env_hillroad_tree.gdshader")
 const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
@@ -182,6 +183,7 @@ var _chunks: Array = []
 var _mat_land: ShaderMaterial
 var _mat_road: ShaderMaterial
 var _mat_house: ShaderMaterial
+var _mat_ruin: ShaderMaterial
 # The houses: [x, z, half length, half depth, bearing, the land's height] each, and which stand in each 20 m cell
 # (in_house()).
 var _houses: Array = []
@@ -624,6 +626,8 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	_mat_road.set_shader_parameter("width", _road_half * 2.0)
 	_mat_house = ShaderMaterial.new()
 	_mat_house.shader = HOUSE_SHADER
+	_mat_ruin = ShaderMaterial.new()
+	_mat_ruin.shader = RUIN_SHADER
 	_mat_water = ShaderMaterial.new()
 	_mat_water.shader = LAND_SHADER
 	_mat_water.set_shader_parameter("flat_colour", Vector3(0.16, 0.26, 0.34))
@@ -637,7 +641,7 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 		_mat_wall.set_shader_parameter("stone_dark", Vector3(float(ws[0]), float(ws[1]), float(ws[2])))
 		_mat_wall.set_shader_parameter("stone_light", Vector3(float(ws[3]), float(ws[4]), float(ws[5])))
 	_mat_wall.set_shader_parameter("ivy", float(prof.get("wall_ivy", 0.0)))
-	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_water, _mat_wall, _mat_house]:
+	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_water, _mat_wall, _mat_house, _mat_ruin]:
 		_light_material(m)
 
 
@@ -1111,8 +1115,9 @@ const TOWN_BRICK := [[0.44, 0.21, 0.16], [0.37, 0.18, 0.14], [0.50, 0.29, 0.21],
 const TOWN_WORKS := [[0.50, 0.52, 0.53], [0.34, 0.40, 0.44], [0.42, 0.45, 0.38], [0.58, 0.56, 0.50], [0.40, 0.22, 0.17]]
 const TOWN_OFFICE := [[0.60, 0.59, 0.56], [0.48, 0.50, 0.52], [0.66, 0.62, 0.55], [0.36, 0.38, 0.41]]
 
-## The houses' meshes, a HOUSE_CELL square at a time: [HOUSES, [[arrays, ox, oz, triangles], ...]]. Reads only what
-## setup made, so it may run on a worker thread.
+## The houses' meshes, a HOUSE_CELL square at a time: [HOUSES, [[house_arrays, ruin_arrays, ox, oz, triangles], ...]].
+## Ordinary buildings and ruins are kept on separate surfaces so buildings stay opaque with back-face culling. Reads
+## only what setup made, so it may run on a worker thread.
 func _plan_houses() -> Array:
 	var cells := {}
 	for b in _houses.size():
@@ -1125,34 +1130,54 @@ func _plan_houses() -> Array:
 	for key: Vector2i in cells:
 		var ox := (key.x + 0.5) * HOUSE_CELL
 		var oz := (key.y + 0.5) * HOUSE_CELL
-		var verts := PackedVector3Array()
-		var norms := PackedVector3Array()
-		var uvs := PackedVector2Array()
-		var uv2s := PackedVector2Array()
-		var cols := PackedColorArray()
-		var idx := PackedInt32Array()
+		var h_verts := PackedVector3Array()
+		var h_norms := PackedVector3Array()
+		var h_uvs := PackedVector2Array()
+		var h_uv2s := PackedVector2Array()
+		var h_cols := PackedColorArray()
+		var h_idx := PackedInt32Array()
+		var r_verts := PackedVector3Array()
+		var r_norms := PackedVector3Array()
+		var r_uvs := PackedVector2Array()
+		var r_uv2s := PackedVector2Array()
+		var r_cols := PackedColorArray()
+		var r_idx := PackedInt32Array()
 		for b: int in cells[key]:
-			_house(b, ox, oz, verts, norms, uvs, uv2s, cols, idx)
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = verts
-		arrays[Mesh.ARRAY_NORMAL] = norms
-		arrays[Mesh.ARRAY_TEX_UV] = uvs
-		arrays[Mesh.ARRAY_TEX_UV2] = uv2s
-		arrays[Mesh.ARRAY_COLOR] = cols
-		arrays[Mesh.ARRAY_INDEX] = idx
-		out.append([arrays, ox, oz, idx.size() / 3])
+			var h: Array = _houses[b]
+			var is_ruin := h.size() > 7 and float(h[6]) > 0.5
+			if is_ruin:
+				_house(b, ox, oz, r_verts, r_norms, r_uvs, r_uv2s, r_cols, r_idx)
+			else:
+				_house(b, ox, oz, h_verts, h_norms, h_uvs, h_uv2s, h_cols, h_idx)
+		var h_arrays := []
+		if not h_idx.is_empty():
+			h_arrays.resize(Mesh.ARRAY_MAX)
+			h_arrays[Mesh.ARRAY_VERTEX] = h_verts
+			h_arrays[Mesh.ARRAY_NORMAL] = h_norms
+			h_arrays[Mesh.ARRAY_TEX_UV] = h_uvs
+			h_arrays[Mesh.ARRAY_TEX_UV2] = h_uv2s
+			h_arrays[Mesh.ARRAY_COLOR] = h_cols
+			h_arrays[Mesh.ARRAY_INDEX] = h_idx
+		var r_arrays := []
+		if not r_idx.is_empty():
+			r_arrays.resize(Mesh.ARRAY_MAX)
+			r_arrays[Mesh.ARRAY_VERTEX] = r_verts
+			r_arrays[Mesh.ARRAY_NORMAL] = r_norms
+			r_arrays[Mesh.ARRAY_TEX_UV] = r_uvs
+			r_arrays[Mesh.ARRAY_TEX_UV2] = r_uv2s
+			r_arrays[Mesh.ARRAY_COLOR] = r_cols
+			r_arrays[Mesh.ARRAY_INDEX] = r_idx
+		out.append([h_arrays, r_arrays, ox, oz, (h_idx.size() + r_idx.size()) / 3])
 	return [HOUSES, out]
 
 
-## One flat piece of a house: four corners (a, b along the foot; c above b, d above a), or three (d == c).
+## One flat piece of a house, wound clockwise from outside (Godot front face): four corners (a, b along the foot;
+## c above b, d above a), or three (d == c). For CW triangles in Godot, (c - a) x (b - a) is the outward normal.
 ## u0, u1: UV.x at a and b; v0, v1: metres over the floor at the foot and the top. part: 0 wall, 1 roof.
 static func _house_quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, u0: float, u1: float, v0: float, v1: float,
 		part: float, seed: float, col: Color, verts: PackedVector3Array, norms: PackedVector3Array,
 		uvs: PackedVector2Array, uv2s: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
-	var n := (b - a).cross(c - a).normalized()
-	if n.y < -0.01:
-		n = -n
+	var n := (c - a).cross(b - a).normalized()
 	var k := verts.size()
 	verts.append_array(PackedVector3Array([a, b, c, d]))
 	norms.append_array(PackedVector3Array([n, n, n, n]))
@@ -1287,7 +1312,7 @@ func _house(b: int, ox: float, oz: float, verts: PackedVector3Array, norms: Pack
 					verts, norms, uvs, uv2s, cols, idx)
 	if ruin:
 		return
-	# The roof: two slopes from the eaves (a little out past the walls) to the ridge.
+	# The roof: two slopes from the eaves (a little out past the walls) to the ridge, both wound CW from above.
 	var over := 0.3
 	for sv: float in [-1.0, 1.0]:
 		var e0 := c + v * (sv * (hv + over)) - u * (hu + over)
@@ -1296,10 +1321,14 @@ func _house(b: int, ox: float, oz: float, verts: PackedVector3Array, norms: Pack
 		var r1 := c + u * (hu + over)
 		var drop := ridge * over / maxf(hv, 0.5)
 		var slope := Vector2(hv + over, ridge + drop).length()
-		_house_quad(Vector3(e0.x, y1 - drop, e0.z), Vector3(e1.x, y1 - drop, e1.z), Vector3(r1.x, y1 + ridge, r1.z),
-				Vector3(r0.x, y1 + ridge, r0.z), 0.0, 2.0 * hu, 0.0, slope, roof_part, seed, rc, verts, norms, uvs, uv2s, cols, idx)
+		if sv < 0.0:
+			_house_quad(Vector3(e0.x, y1 - drop, e0.z), Vector3(e1.x, y1 - drop, e1.z), Vector3(r1.x, y1 + ridge, r1.z),
+					Vector3(r0.x, y1 + ridge, r0.z), 0.0, 2.0 * hu, 0.0, slope, roof_part, seed, rc, verts, norms, uvs, uv2s, cols, idx)
+		else:
+			_house_quad(Vector3(e1.x, y1 - drop, e1.z), Vector3(e0.x, y1 - drop, e0.z), Vector3(r0.x, y1 + ridge, r0.z),
+					Vector3(r1.x, y1 + ridge, r1.z), 0.0, 2.0 * hu, 0.0, slope, roof_part, seed, rc, verts, norms, uvs, uv2s, cols, idx)
 	if not shed and not big:
-		# A chimney at one end of the ridge.
+		# A chimney at one end of the ridge, capped at its top so back-face culling leaves no open tube.
 		var end := -1.0 if _rand(b, 16, 900) < 0.5 else 1.0
 		var m := c + u * (end * (hu - 0.55))
 		var q := 0.32
@@ -1312,6 +1341,12 @@ func _house(b: int, ox: float, oz: float, verts: PackedVector3Array, norms: Pack
 			var b2 := m + out2 * q + dir2 * q
 			_house_quad(Vector3(a2.x, cy0, a2.z), Vector3(b2.x, cy0, b2.z), Vector3(b2.x, cy1, b2.z),
 					Vector3(a2.x, cy1, a2.z), 0.0, 0.0, 20.0, 21.0, 0.0, seed, wc, verts, norms, uvs, uv2s, cols, idx)
+		var c00 := m + (-u - v) * q
+		var c10 := m + (u - v) * q
+		var c11 := m + (u + v) * q
+		var c01 := m + (-u + v) * q
+		_house_quad(Vector3(c00.x, cy1, c00.z), Vector3(c10.x, cy1, c10.z), Vector3(c11.x, cy1, c11.z),
+				Vector3(c01.x, cy1, c01.z), 0.0, 0.0, 20.0, 21.0, 0.0, seed, wc, verts, norms, uvs, uv2s, cols, idx)
 
 
 ## Whether a place is water, or shore within a hand of the water's level (nothing is planted there): inside a
@@ -1885,10 +1920,18 @@ func _keep_strip(r: Array) -> void:
 	if c0 == HOUSES:
 		for e: Array in r[1]:
 			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, e[0])
-			mesh.surface_set_material(0, _mat_house)
-			triangles += int(e[3])
-			_add(mesh, float(e[1]), float(e[2]), "Houses_%d" % _chunks.size())
+			var h_arr: Array = e[0]
+			var r_arr: Array = e[1]
+			if not h_arr.is_empty():
+				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, h_arr)
+				mesh.surface_set_material(mesh.get_surface_count() - 1, _mat_house)
+			if not r_arr.is_empty():
+				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, r_arr)
+				mesh.surface_set_material(mesh.get_surface_count() - 1, _mat_ruin)
+			if mesh.get_surface_count() == 0:
+				continue
+			triangles += int(e[4])
+			_add(mesh, float(e[2]), float(e[3]), "Houses_%d" % _chunks.size())
 			((_chunks[_chunks.size() - 1] as Array)[0] as MeshInstance3D).visibility_range_end = HOUSE_REACH
 		return
 	if c0 == WOODS:

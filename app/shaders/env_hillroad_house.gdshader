@@ -2,15 +2,15 @@
 // their stone, windows and slates drawn here, lit by the sun and sky in the land's own frame, into haze with
 // distance. After dark some windows are lit.
 // UV: on a wall, x counts window bays along it (whole numbers at the piers) and y is metres over the floor; on a roof,
-// metres along and up the slope. UV2.x: 0 wall, 1 roof; 2 and a bit a ruin's wall (the bit: its height in
-// hundredths of a metre: its top is broken and its windows are open arches), 3 a ruin's gable. UV2.y: the house's own random number. COLOR: the wall's or
-// the roof's colour; a: how much coursed stone shows (0: render or whitewash).
+// metres along and up the slope. UV2.x: 0 wall, 1 roof. UV2.y: the house's own random number. COLOR: the wall's or
+// the roof's colour; a: how much coursed stone shows (0: render or whitewash). Ruins use env_hillroad_ruin.gdshader
+// so ordinary buildings stay opaque with back-face culling.
 // A town's building (the map's height and kind, hillroad.gd _house()): UV2.x 4, 5 or 6 and its height in
 // thousandths of a metre: 4 a brick block (a window in every bay of every storey), 5 a works (brick below,
 // ribbed cladding above, a strip of lights under the eaves, a roller door), 6 an office block (bands of glass);
 // their bays are 3, 6 and 3.2 m. 7 a flat roof, 8 a works' ribbed metal roof.
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_disabled, depth_prepass_alpha;
+render_mode unshaded, cull_back, shadows_disabled, specular_disabled, fog_disabled;
 
 #include "res://shaders/env_hillroad_light.gdshaderinc"
 
@@ -105,31 +105,6 @@ void fragment() {
 		float lit = step(town == 6 ? 0.45 : 0.6, hash(vec2((town == 6 ? floor(bay / 3.0) : bay) + storey * 7.0, UV2.y * 91.0)));
 		glow = (town == 6 ? vec3(0.95, 0.92, 0.8) : vec3(1.0, 0.72, 0.38))
 				* (win * (1.0 - door) * (1.0 - clamp(bars, 0.0, 1.0)) * lit * dark * (town == 5 ? 0.5 : 0.9));
-	} else if (UV2.x > 1.5) {
-		// A ruin: coursed stone, ivy climbing it, its top broken, tall pointed windows open to the sky.
-		float high = UV2.x > 2.5 ? 1000.0 : fract(UV2.x) * 100.0;
-		float row = floor(UV.y / 0.3);
-		float along = UV.x * 3.6 / mix(0.4, 0.8, hash(vec2(row, 5.0))) + hash(vec2(row, 2.0)) * 5.0;
-		float tone = hash(vec2(floor(along), row));
-		base *= mix(1.0, 0.7 + 0.5 * tone, near);
-		float u = UV.x * 3.6;
-		// The broken top: whole at the corners, bitten down between.
-		float bite = 0.5 + 0.5 * sin(u * 0.37 + UV2.y * 40.0) * sin(u * 0.13 + UV2.y * 17.0);
-		float top = high * (0.55 + 0.45 * bite) + 0.35 * sin(u * 2.3) + 0.2 * step(0.5, hash(vec2(floor(u / 0.8), 6.0)));
-		float gone = step(top, UV.y) * step(high, 999.0);
-		// A lancet in each bay: 1.3 m wide, from 1.6 m up to two thirds of the wall, its head pointed.
-		float across = (fract(UV.x) - 0.5) * 3.6;
-		float arch_top = high * 0.66;
-		float arch = arch_top - 1.6 * abs(across) * abs(across) / 0.42;
-		float lancet = step(0.001, UV.x) * step(abs(across), 0.65) * step(1.6, UV.y) * step(UV.y, arch) * step(high, 999.0);
-		if (gone + lancet > 0.5) {
-			discard;
-		}
-		float climb = sin(u * 0.5 + UV2.y * 9.0) * 0.5 + 0.5;
-		float ivy_cover = smoothstep(0.35, 0.7, climb * 1.2 - UV.y / (UV2.x > 2.5 ? 16.0 : max(high, 6.0)) + 0.25 * sin(u * 2.1 + UV.y * 1.3));
-		vec2 leaf = vec2(u / 0.1, UV.y / 0.1);
-		float lt = hash(floor(leaf));
-		base = mix(base, mix(vec3(0.05, 0.13, 0.05), vec3(0.16, 0.30, 0.10), lt), ivy_cover * mix(1.0, step(0.15, lt), near));
 	} else if (UV2.x > 0.5) {
 		// Slates in courses 0.3 m up the slope, each a little its own tone.
 		float row = floor(UV.y / 0.3);

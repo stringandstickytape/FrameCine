@@ -107,4 +107,101 @@ func run_tests() -> void:
 	for i in 1500:
 		hr.tick(dt)
 	check("speed 10: at most 10 mph (%.1f)" % float(hr.speed_mph()), float(hr.speed_mph()) <= 10.05)
+	_check_house_split_and_winding(hr)
 	done(room)
+
+
+## Item 1.6: ordinary houses are opaque with back-face culling (no discard, no depth pre-pass), ruins use their own
+## shader, and every non-degenerate house triangle is independently verified against its own building's centre
+## (walls/gables/chimneys point outward from the centre, roofs face upward) so neither winding nor normals are circular.
+func _check_house_split_and_winding(hr: Node) -> void:
+	var hm: ShaderMaterial = hr.get("_mat_house")
+	var rm: ShaderMaterial = hr.get("_mat_ruin")
+	check("houses and ruins use separate shaders", hm != null and rm != null and hm.shader != rm.shader)
+	if hm == null or rm == null:
+		return
+	var hcode: String = hm.shader.code
+	check("house shader uses cull_back with no discard and no depth_prepass_alpha",
+			hcode.contains("cull_back") and not hcode.contains("cull_disabled")
+			and not hcode.contains("depth_prepass_alpha") and not hcode.contains("discard"))
+	var house_surfs := 0
+	var ruin_surfs := 0
+	var leaked_ruin := 0
+	for ch: Array in hr.get("_chunks"):
+		var nd: Node = ch[0]
+		if not (nd is MeshInstance3D) or not nd.name.begins_with("Houses_"):
+			continue
+		var mesh := (nd as MeshInstance3D).mesh
+		for si in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(si)
+			if mat == rm:
+				ruin_surfs += 1
+				continue
+			if mat != hm:
+				continue
+			house_surfs += 1
+			var arr := mesh.surface_get_arrays(si)
+			var uv2s: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+			for uv2: Vector2 in uv2s:
+				if uv2.x > 1.5 and uv2.x < 3.5:
+					leaked_ruin += 1
+	check("garden drive built both house (%d) and ruin (%d) surfaces with no leaked ruins (%d)" % [
+			house_surfs, ruin_surfs, leaked_ruin], house_surfs > 0 and ruin_surfs > 0 and leaked_ruin == 0)
+	var houses: Array = hr.get("_houses")
+	var checked_buildings := 0
+	var checked_walls := 0
+	var checked_roofs := 0
+	var bad_wall := 0
+	var bad_roof := 0
+	var bad_chimney := 0
+	for b in houses.size():
+		var h: Array = houses[b]
+		if h.size() > 7 and float(h[6]) > 0.5:
+			continue
+		checked_buildings += 1
+		var verts := PackedVector3Array()
+		var norms := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var uv2s := PackedVector2Array()
+		var cols := PackedColorArray()
+		var idx := PackedInt32Array()
+		hr.call("_house", b, float(h[0]), float(h[1]), verts, norms, uvs, uv2s, cols, idx)
+		var chim_sum := Vector2.ZERO
+		var chim_n := 0
+		for v_i in verts.size():
+			if is_equal_approx(uv2s[v_i].x, 0.0) and uvs[v_i].y >= 19.5:
+				chim_sum += Vector2(verts[v_i].x, verts[v_i].z)
+				chim_n += 1
+		var chim_xz := chim_sum / maxf(float(chim_n), 1.0)
+		for t in range(0, idx.size(), 3):
+			var i0 := idx[t]
+			var a := verts[i0]
+			var bb := verts[idx[t + 1]]
+			var c := verts[idx[t + 2]]
+			var geo := (c - a).cross(bb - a)
+			if geo.length_squared() < 1e-10:
+				continue
+			var n := norms[i0]
+			var mid := (a + bb + c) / 3.0
+			var part := uv2s[i0].x
+			if is_equal_approx(part, 1.0) or part > 6.5:
+				checked_roofs += 1
+				if geo.y <= 0.0 or n.y <= 0.0:
+					bad_roof += 1
+			elif is_equal_approx(part, 0.0) and uvs[i0].y >= 19.5:
+				if absf(geo.y) > absf(geo.x) + absf(geo.z):
+					if geo.y <= 0.0 or n.y <= 0.0:
+						bad_chimney += 1
+				else:
+					var out := Vector2(mid.x, mid.z) - chim_xz
+					if Vector2(geo.x, geo.z).dot(out) <= 0.0 or Vector2(n.x, n.z).dot(out) <= 0.0:
+						bad_chimney += 1
+			else:
+				checked_walls += 1
+				var out := Vector2(mid.x, mid.z)
+				if Vector2(geo.x, geo.z).dot(out) <= 0.0 or Vector2(n.x, n.z).dot(out) <= 0.0:
+					bad_wall += 1
+	check("all %d houses (%d walls, %d roofs) face outward from own centre (bad wall %d, roof %d, chimney %d)" % [
+			checked_buildings, checked_walls, checked_roofs, bad_wall, bad_roof, bad_chimney],
+			checked_buildings > 20 and checked_walls > 100 and checked_roofs > 40
+			and bad_wall == 0 and bad_roof == 0 and bad_chimney == 0)
