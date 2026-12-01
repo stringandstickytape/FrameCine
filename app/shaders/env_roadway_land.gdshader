@@ -3,8 +3,9 @@
 // same grid with the same numbers and hashes, so the hedges stand on these fields' edges), each field
 // pasture, rough grass, stubble, ploughed or drilled by its hash and by how green the land cover is there; grass
 // margins at their edges; the cuttings' and embankments' grass, chalk where the route says. UV: the point's absolute
-// east and north (metres); COLOR: the land cover's colour; UV2.x the kind (0 land, 1 earthworks, 2 chalk), UV2.y how
-// much it is earthworks; CUSTOM0.rgb the street lamps' light, CUSTOM0.a metres from the road's middle.
+// east and north (metres); COLOR.rgb: the land cover's colour, COLOR.a: mown-strip share (1 at paving edge, 0 at 2.5 m);
+// UV2.x the kind (0 land, 1 earthworks, 2 chalk), UV2.y how much it is earthworks; CUSTOM0.rgb the street lamps' light,
+// CUSTOM0.a metres from the road's middle.
 shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled, specular_disabled, fog_disabled;
 
@@ -152,11 +153,13 @@ void fragment() {
 	// The region's own colour from the land cover, a little.
 	col = mix(col, data * vec3(1.0, 1.05, 0.95), 0.25);
 	// Earthworks and verges: rough grass in tussocks, chalk where the cutting is in chalk.
+	float g_fine = mix(0.5, rw_noise(vec2(u, v) * 3.1), fine);
 	vec3 grass = mix(vec3(0.31, 0.40, 0.18), vec3(0.42, 0.45, 0.24), rw_noise(vec2(u, v) * 0.6));
-	grass *= 0.88 + 0.24 * mix(0.5, rw_noise(vec2(u, v) * 3.1), fine);
-	if (custom0.a < 30.0) {
-		// The mown strip by the road.
-		grass = mix(grass, vec3(0.33, 0.44, 0.19), 1.0 - smoothstep(0.0, 4.0, custom0.a - 0.0) * 0.0);
+	grass *= 0.88 + 0.24 * g_fine;
+	if (COLOR.a > 0.001) {
+		// The mown strip beside the paving edge (COLOR.a: 1 at the channel, 0 at the 2.5 m verge column), keeping subtle blade grain.
+		vec3 mown_col = vec3(0.33, 0.44, 0.19) * (0.94 + 0.12 * g_fine);
+		grass = mix(grass, mown_col, smoothstep(0.0, 1.0, COLOR.a) * 0.75);
 	}
 	if (kind > 1.5) {
 		float patch = smoothstep(0.35, 0.65, rw_noise(vec2(u, v) * 0.35));

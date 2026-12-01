@@ -580,6 +580,8 @@ func _build_land(land: MeshKit, s0: float, s1: float, lod: int) -> void:
 				elif earth > 0.05:
 					kind = 2.0 if chalk and h < g - 0.5 else 1.0
 				var col := _land_colour(sr, x)
+				# Alpha carries the mown-strip share beside the paving edge (1 at the channel, 0 at the +2.5 m column).
+				col.a = clampf(1.0 - maxf(ax - e, 0.0) / 2.5, 0.0, 1.0)
 				var p := route.point(sr, x) as PackedFloat64Array
 				row.append([Vector3(p[0] - _o[0], h - _o[1], p[1] - _o[2]), ax, kind, earth, col, p[0], p[1], urban])
 			grid.append(row)
