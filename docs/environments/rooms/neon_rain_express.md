@@ -38,7 +38,8 @@ places are the Durham to Berwick line's (route `berwick`); the city, the light a
 | When | What |
 |---|---|
 | The way out | a great koi of cyan and magenta light swims in the air 20 to 60 m off, once |
-| The way back | as the way out (no change) |
+| The way back | a white cat sitting under a small glowing translucent magenta umbrella, 10 to 34 m from the line, once |
+| Later runs (the third leg on) | a hovering machine with four rotors and glowing cyan and magenta lights, 10 to 24 m from the line, once |
 | Paused, intermission, credits, ended | a neon tube buzzes by the window; lit drops hang in the air; the cabin's light cyan |
 | Credits | the koi (if it has not yet shown) |
 
@@ -71,12 +72,14 @@ packed: `tower_cyan`, `tower_magenta`, `tower_amber`, `neon_sign_post`, `street_
 `fern_wet_drift`, `umbrella_stall`, `holo_koi`. The signs are plain shapes (a ring, a square, a chevron, a
 triangle): no writing, no brand.
 
+Added for the way back and the later runs (made and checked the same way): `neon_cat`, `neon_drone`.
+
 ## Not done
 
 - The city is cards on open land: no streets, no elevated line between towers, no traffic below.
 - The sky has no magenta glow at its foot: the rain's overcast takes the afterglow away (seen in the test).
 - The neon does not flicker; nothing is mirrored in the wet land.
-- No change beyond a tunnel; no later-run change.
+- No change beyond a tunnel.
 - The same koi serves both tellings.
 
 ## To judge in the headset

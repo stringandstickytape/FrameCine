@@ -43,8 +43,8 @@ The direction **To Frosthaven** starts beyond the tunnels: the full aurora from 
 | When | What |
 |---|---|
 | The way out | the aurora grows tunnel by tunnel; a white stag with antlers of ice stands 14 to 40 m from the line, once |
-| The way back | the full aurora all the way |
-| Later legs | as the way back |
+| The way back | the full aurora all the way; a white arctic fox sitting on snow, 8 to 18 m from the line, once |
+| Later runs (the third leg on) | as the way back; a snowy owl perched on a block of clear ice, 8 to 18 m from the line, once |
 | Paused, intermission, credits, ended | ice crystals in the air round the train (110 points); the fjord's ice cracking far off; chimes; the cabin's light turns green |
 | Credits | the stag (if it has not yet shown) |
 | At a stand | still water lapping |
@@ -83,6 +83,8 @@ Eight made for this room by an image model from written descriptions (`tools/flo
 packed: `tree_pine_crystal`, `tree_spruce_crystal`, `tree_birch_ice`, `ice_spire`, `ice_shards`, `obsidian_rock`,
 `iceberg`, `frost_stag`. The winter road's: `snow_tussock`, `rushes_snow`, `heather_snow`, `boulder_snow`,
 `tree_bare_snow`.
+
+Added for the way back and the later runs (made and checked the same way): `fjord_fox`, `fjord_owl`.
 
 ## The budget
 

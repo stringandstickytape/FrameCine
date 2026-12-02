@@ -43,7 +43,7 @@ func run_tests() -> void:
 		if float(HillRoad.GLOW.get(key, 0.0)) < 0.5:
 			dull.append(key)
 	check("every card of the profile is known and packed (%d cards; missing %s)" % [cards.size(), missing],
-			cards.size() == 12 and missing.is_empty())
+			cards.size() == 14 and missing.is_empty())
 	check("every card glows with its own light (not: %s)" % [dull], dull.is_empty())
 	var room: Node3D = EnvRoom.new()
 	room.doc = doc

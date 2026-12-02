@@ -33,7 +33,8 @@ the works and the names are this room's own (the profile `rim`). The shared piec
 | When | What |
 |---|---|
 | The way out | a great white sea bird stands on a rock 7 to 16 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a white deer with pale blue antlers standing in grass, 9 to 20 m from the road, once |
+| Later runs (the third leg on) | a sleek white hovering machine with a glowing cyan ring, 10 to 24 m from the road, once |
 | Paused, intermission, credits, ended | gulls call; bright points drift in; the cabin's light cyan |
 | Credits | the sea bird (if it has not yet shown) |
 
@@ -61,6 +62,8 @@ No synth is used. The gulls were recorded at a harbour pier: other harbour sound
 Eight made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed: `relay_pylon`, `relay_dish`, `habitat_white`, `tree_umbrella`, `tree_blue_palm`, `grass_emerald_drift`,
 `flower_cyan_drift`, `sea_bird_white`. None has writing.
+
+Added for the way back and the later runs (made and checked the same way): `white_deer`, `ring_drone`.
 
 ## Not done
 

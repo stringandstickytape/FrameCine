@@ -4,15 +4,15 @@ Written 2026-12-02 at the end of the overnight run. All **24** journeys of [`fan
 
 ## The run
 
-- **Time:** about 5 hours 15 minutes of the 8 hours.
-- **Image calls:** 228 (the limit was 500).
-- **Commits:** 25, one a journey after the first (which also carries the shared pieces), `eb26fe9` to `e0481ad`.
+- **Time:** about 6 hours 40 minutes of the 8 hours.
+- **Image calls:** 272 (the limit was 500).
+- **Commits:** 27, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `9d25544`.
 - **Worked alone:** no agents.
 - **Order:** Amber Autumn, Cloud-Sea, Lantern Sea, Bioluminescent, Sakura, then the catalogue, The Giant's Meadow last.
 
 ## What every journey has
 
-Its own room file; a profile (land, sky, water, ambient life); card art made through `tools/flora` with the image API, each card looked at on a contact sheet before it was packed, each credited in `app/environments/CREDITS.md`; a sighting on the way out (some have one on the way back, or a change beyond a tunnel that is kept on later runs); a pause and credits show; two tellings (Amber Autumn has three); invented names and a map skin; a cabin trim and accent light; sounds; a test that also checks the draw budget against the base room and that the cabin's light is eased; renders of each moment; a page in `docs/environments/rooms`.
+Its own room file; a profile (land, sky, water, ambient life); card art made through `tools/flora` with the image API, each card looked at on a contact sheet before it was packed, each credited in `app/environments/CREDITS.md`; a sighting on the way out, another on the way back and a third kept for the later runs (the third leg on; `test_journey_moments` checks all twenty-four), and on some a change beyond a tunnel; a pause and credits show; two tellings (Amber Autumn has three); invented names and a map skin; a cabin trim and accent light; sounds; a test that also checks the draw budget against the base room and that the cabin's light is eased; renders of each moment; a page in `docs/environments/rooms`.
 
 Renders: `build/out/journey-renders/<room>/` (not in git).
 
@@ -22,10 +22,44 @@ Renders: `build/out/journey-renders/<room>/` (not in git).
 - **Nothing was judged in VR.** The renders are 960 pixels wide from one seat.
 - **Most journeys after the fifth are a base road or line with a new skin:** the same land shape, houses and road, new cards, colours, sky, names and sounds. They are finished by the list, but several are thin against their idea. The thinnest: Rim Road (no ring), Red Canyon and Aqueduct (a Welsh pass's shape), Lunar Mare (a road, not a maglev), Martian Canyon (pinnacle forests).
 - **Sky-Whale Canyon's whale was seen in one render only**, after a late change (a sighting may now ask for the low side of the line). It is small in the window there.
-- **Starlight Archipelago's sea is a thin dark band in the renders:** the lighthouses show; the stacks, islets, boats and whale were not made out.
+- **Starlight Archipelago's sea is a thin dark band in the renders:** the lighthouses show; the stacks, islets and boats were not made out. The whale was brought nearer and made larger in the second pass: its tail then showed over a roof, 299 m off.
 - **The Giant's Meadow is cards, not meshes**, against the ideas page's own advice. It looked good in the renders; the headset may show it soft and flat.
-- **Sightings are still cards.** Nothing swims, flies or turns.
-- **Later-run moments** exist only on the journeys with tunnel curtains or a second sighting; on the others the way back and later runs are the same as the way out.
+- **Sightings are still cards.** Nothing swims, flies or turns. Close ones are two crossed cards: the white deer and the ice swan read as two animals in the renders.
+- **The return and later-run sightings were added in a second pass** (44 cards, one image call each, all looked at). Each was rendered up to three times. 33 of the 44 can be made out; the others stood behind a seat, the screen or the cabin lamp from the render's one seat, or were too small or too dark to tell. The list is below.
+- **The frame-rate budget** is checked in each room's test against its base room's allowance (draws, triangles, blended layers), not on the headset. **The comfort checks** are the eased cabin light in each room's test and the base rooms' own speed and motion settings, which no journey changes.
+
+## The second pass: moments made out in the renders
+
+Renders: `build/out/journey-renders/<room>/back_<card>.png` and `later_<card>.png`, with `_side` and `_side2` for the second and third tries. "Seen" means the thing can be told in a 960-pixel render from one seat; "not made out" means it was placed (the engine said where) but the render does not show it.
+
+| Journey | The way back | Later runs |
+|---|---|---|
+| Amber Autumn Valley | the stag (first pass) | owl: seen on its stump by a wall, small |
+| Cloud-Sea Sky Railway | the whale's tail (first pass) | eagle: seen well on its cairn |
+| Lantern Sea Express | heron: seen | seal: its lantern seen, the seal not |
+| Bioluminescent Exoplanet Drive | drifter: seen, small | strider: seen on the skyline |
+| Sakura Blossom Line | fox: seen | deer: seen |
+| Glass Fjord Aurora Line | fox: seen | owl: seen, small |
+| Mushroom Hollow Road | hedgehog: not made out (lost among the mushrooms) | badger: not made out (the same) |
+| Paper-Lantern Mountain Pass | crane: seen beside a stone lantern | deer: seen, dark |
+| Coral Highway | the jellyfish (first pass) | turtle: not made out in three renders (behind the corals; lifted to 7 m, still not seen) |
+| Midnight Clockwork Express | owl: not made out | fox: seen through the far window, behind the table lamp |
+| Red Canyon Road | tortoise: not made out | coyote: seen, small |
+| Winter Glass Kingdom | hare: not made out | ice swan: seen, lit |
+| Solarpunk Valley Road | hare: not made out | balloon: seen |
+| Salt Flats of a Dying Star | llama: seen, faint against the red | fox: seen, pale against the red |
+| Lunar Mare | lander: seen, between rocks | telescope: seen |
+| Obsidian Caldera | fire bird: seen, the best of them | goat: not made out in three renders (black on black; its glow was doubled, still not seen) |
+| Martian Canyon | rover: seen | lander: seen |
+| Starlight Archipelago | seal: seen, dark | swan: seen |
+| Ancient Aqueduct Road | tortoise: seen on its marble block | hoopoe: seen, small |
+| Petrified Jungle | butterfly: seen | feathered runner: seen |
+| Rim Road | white deer: seen (reads as two) | drone: seen, large, over the grass |
+| Neon Rain Express | cat: seen through the rain, 36 m off | drone and lantern: seen |
+| Sky-Whale Canyon | the goat (first pass) | whale calf: seen over the valley, 229 m off, after it was given the low side of the line as the whale has |
+| The Giant's Meadow | bumblebee: not made out in three renders (the meadow's own giant plants stand in front) | grasshopper: not made out (the same) |
+
+Judge the "not made out" ones in the headset first: some are hidden only from the render's seat, some are too small or too dark and need a larger scale or more glow.
 
 ## Tests at the end
 
@@ -33,7 +67,8 @@ Run one at a time after the last commit.
 
 | Test | Checks | Result |
 |---|---|---|
-| `test_hillroad_profiles` | 786 | all passed |
+| `test_journey_moments` | 268 | all passed |
+| `test_hillroad_profiles` | 874 | all passed |
 | `test_room_amber_autumn` | 44 | all passed |
 | `test_room_cloud_sea` | 34 | all passed |
 | `test_room_lantern_sea` | 48 | all passed |
@@ -58,25 +93,24 @@ Run one at a time after the last commit.
 | `test_room_neon_rain_express` | 24 | all passed |
 | `test_room_sky_whale_canyon` | 29 | all passed |
 | `test_room_giants_meadow` | 22 | all passed |
-| `test_environments` | 1091 | 15 FAILED |
+| `test_environments` | 1091 | 14 FAILED |
 
-`test_environments` (every room in the app; 1091 checks) has 15 failing checks, all of one kind: a room's build time against a limit of 4.0. Fourteen are railway rooms; the base railway rooms fail it too (Hope Valley, Durham to Berwick, Settle and Carlisle, Cambrian Coast, Conwy Valley, Dawlish, Night Train to Evermere), so it was failing before this run and the journeys on those lines inherit it. The fifteenth is new and marginal: **Solarpunk Valley Road at 4.2** (the measure is relative to the PC's speed in that run; the Fosse Way's other rooms passed). Not chased. The lines:
+`test_environments` (every room in the app; 1091 checks) has 14 failing checks, all of one kind: a railway room's build time against a limit of 4.0. The base railway rooms fail it too (Hope Valley, Durham to Berwick, Settle and Carlisle, Cambrian Coast, Conwy Valley, Dawlish, Night Train to Evermere), so it was failing before this run; the seven journeys on those lines inherit it. The check has a waiver list (`EnvChecks.BUILD_WAIVED`); no room was added to it: that is a judgement for the owner. Solarpunk Valley Road failed it by a little (4.2) in the first pass; its low plants were spaced a little wider (0.3 to 0.4) and it now passes. The lines:
 
-- `FAIL: cambrian_coast.env.json: builds in 36.0 (2316 ms here), at most 4.0`
-- `FAIL: clockwork_express.env.json: builds in 33.2 (2131 ms here), at most 4.0`
-- `FAIL: cloud_sea.env.json: builds in 12.1 (778 ms here), at most 4.0`
-- `FAIL: conwy_valley.env.json: builds in 19.8 (1273 ms here), at most 4.0`
-- `FAIL: dawlish_sea_wall.env.json: builds in 13.4 (860 ms here), at most 4.0`
-- `FAIL: durham_berwick.env.json: builds in 74.4 (4780 ms here), at most 4.0`
-- `FAIL: glass_fjord.env.json: builds in 35.7 (2295 ms here), at most 4.0`
-- `FAIL: hope_valley.env.json: builds in 33.3 (2137 ms here), at most 4.0`
-- `FAIL: lantern_sea.env.json: builds in 13.3 (852 ms here), at most 4.0`
-- `FAIL: neon_rain_express.env.json: builds in 74.5 (4786 ms here), at most 4.0`
-- `FAIL: night_train_evermere.env.json: builds in 16.4 (1056 ms here), at most 4.0`
-- `FAIL: sakura_line.env.json: builds in 19.9 (1281 ms here), at most 4.0`
-- `FAIL: settle_carlisle.env.json: builds in 11.9 (763 ms here), at most 4.0`
-- `FAIL: sky_whale_canyon.env.json: builds in 12.3 (793 ms here), at most 4.0`
-- `FAIL: solarpunk_valley.env.json: builds in 4.2 (271 ms here), at most 4.0`
+- `FAIL: cambrian_coast.env.json: builds in 36.1 (2334 ms here), at most 4.0`
+- `FAIL: clockwork_express.env.json: builds in 32.5 (2100 ms here), at most 4.0`
+- `FAIL: cloud_sea.env.json: builds in 12.3 (798 ms here), at most 4.0`
+- `FAIL: conwy_valley.env.json: builds in 19.4 (1257 ms here), at most 4.0`
+- `FAIL: dawlish_sea_wall.env.json: builds in 13.0 (838 ms here), at most 4.0`
+- `FAIL: durham_berwick.env.json: builds in 74.5 (4816 ms here), at most 4.0`
+- `FAIL: glass_fjord.env.json: builds in 35.9 (2320 ms here), at most 4.0`
+- `FAIL: hope_valley.env.json: builds in 33.2 (2145 ms here), at most 4.0`
+- `FAIL: lantern_sea.env.json: builds in 13.0 (842 ms here), at most 4.0`
+- `FAIL: neon_rain_express.env.json: builds in 73.8 (4770 ms here), at most 4.0`
+- `FAIL: night_train_evermere.env.json: builds in 17.5 (1129 ms here), at most 4.0`
+- `FAIL: sakura_line.env.json: builds in 19.6 (1269 ms here), at most 4.0`
+- `FAIL: settle_carlisle.env.json: builds in 11.9 (772 ms here), at most 4.0`
+- `FAIL: sky_whale_canyon.env.json: builds in 12.2 (785 ms here), at most 4.0`
 
 ## The journeys
 
@@ -94,12 +128,14 @@ Room `amber_autumn`; page [`amber_autumn.md`](environments/rooms/amber_autumn.md
 
 **Not done, or done another way**
 
-- Three sounds are synths, not recordings: the wind, the tawny owl and the small bird (no recording was fitted on this first journey).
 - No passing-train livery, no postcards (the shared ideas page lists both).
 
 **Recordings** (each page's licence line read as Creative Commons 0 when it was fetched)
 
 - `leaves_rustle`: Freesound 378725 by lunchmoney, https://freesound.org/people/lunchmoney/sounds/378725/
+- `mountain_wind`: Freesound 797666 by HenKonen, https://freesound.org/people/HenKonen/sounds/797666/
+- `owl_hoots`: Freesound 745208 by Patrick_Corra, https://freesound.org/people/Patrick_Corra/sounds/745208/
+- `spring_birds` (a spring recording in an autumn room: listen for it): Freesound 566147 by jakubp.jp, https://freesound.org/people/jakubp.jp/sounds/566147/
 - `leaf_gust` (cut and registered, not yet played by this room): Freesound 848978 by gsparrysound, https://freesound.org/people/gsparrysound/sounds/848978/
 - `wind_chimes` (cut and registered for the halts of later journeys): Freesound 644684 by Cigaro30, https://freesound.org/people/Cigaro30/sounds/644684/
 
@@ -273,7 +309,6 @@ Room `lantern_pass`; page [`lantern_pass.md`](environments/rooms/lantern_pass.md
 
 - The lanterns do not take the chevrons' places: they stand all along the road, and the chevron signs stay.
 - No floating lanterns over the road, and no lanterns let go by the trigger ("Something to touch").
-- The way back has no moment of its own.
 
 **Recordings** (each page's licence line read as Creative Commons 0 when it was fetched)
 
@@ -513,7 +548,7 @@ Room `starlight_archipelago`; page [`starlight_archipelago.md`](environments/roo
 
 - The star grass: bright white against a black land. Too bright round a film? Too even?
 - The sea: how often is it seen, and do the islets, stacks and boats read? (Not seen in the renders.)
-- The whale: is it seen at 120 to 420 m?
+- The whale: is it seen at 80 to 300 m?
 - The bell buoy in the surf loop: does its ring get tiresome under a film?
 - Lamplighting's green-gold sky.
 
@@ -523,8 +558,9 @@ Room `starlight_archipelago`; page [`starlight_archipelago.md`](environments/roo
 - The lighthouses' beams do not turn.
 - The stars are not mirrored in the sea.
 - In the test renders the sea is a thin dark band beyond the marsh: the lighthouses show well (two seen at once
-  at one place), but the stacks, the islets, the boats and the whale were not made out. The whale was placed 306 m
-  off in the last render and not seen.
+  at one place), but the stacks, the islets and the boats were not made out. The whale was brought nearer and
+  made larger (80 to 300 m, 1.6 times); in the next render its tail showed over a roof, 299 m off. The boats
+  were brought in to 40 to 220 m; not rendered again.
 
 **Recordings** (each page's licence line read as Creative Commons 0 when it was fetched)
 
@@ -621,7 +657,7 @@ Room `neon_rain_express`; page [`neon_rain_express.md`](environments/rooms/neon_
 - The city is cards on open land: no streets, no elevated line between towers, no traffic below.
 - The sky has no magenta glow at its foot: the rain's overcast takes the afterglow away (seen in the test).
 - The neon does not flicker; nothing is mirrored in the wet land.
-- No change beyond a tunnel; no later-run change.
+- No change beyond a tunnel.
 - The same koi serves both tellings.
 
 **Recordings** (each page's licence line read as Creative Commons 0 when it was fetched)
@@ -699,11 +735,11 @@ Room `giants_meadow`; page [`giants_meadow.md`](environments/rooms/giants_meadow
 | https://freesound.org/people/Filmscore/sounds/825476/ | Starlight Archipelago |
 | https://freesound.org/people/Fission9/sounds/504641/ | Coral Highway |
 | https://freesound.org/people/HECKFRICKER/sounds/723696/ | Neon Rain Express |
-| https://freesound.org/people/HenKonen/sounds/797666/ | Cloud-Sea Sky Railway, Bioluminescent Exoplanet Drive, Glass Fjord Aurora Line, Paper-Lantern Mountain Pass, Winter Glass Kingdom, Sky-Whale Canyon |
+| https://freesound.org/people/HenKonen/sounds/797666/ | Amber Autumn Valley, Cloud-Sea Sky Railway, Bioluminescent Exoplanet Drive, Glass Fjord Aurora Line, Paper-Lantern Mountain Pass, Winter Glass Kingdom, Sky-Whale Canyon |
 | https://freesound.org/people/Jim-Bretherick/sounds/618013/ | Obsidian Caldera |
 | https://freesound.org/people/MarekWojtaszek/sounds/315966/ | Solarpunk Valley Road |
 | https://freesound.org/people/Nick-Nac/sounds/108249/ | Midnight Clockwork Express |
-| https://freesound.org/people/Patrick_Corra/sounds/745208/ | Mushroom Hollow Road |
+| https://freesound.org/people/Patrick_Corra/sounds/745208/ | Amber Autumn Valley, Mushroom Hollow Road |
 | https://freesound.org/people/RebekahDay/sounds/171945/ | Coral Highway, Starlight Archipelago, Sky-Whale Canyon |
 | https://freesound.org/people/SamuelGremaud/sounds/459392/ | Obsidian Caldera |
 | https://freesound.org/people/TRP/sounds/570994/ | Bioluminescent Exoplanet Drive, Mushroom Hollow Road, Midnight Clockwork Express |
@@ -720,7 +756,7 @@ Room `giants_meadow`; page [`giants_meadow.md`](environments/rooms/giants_meadow
 | https://freesound.org/people/felix.blume/sounds/676675/ | Petrified Jungle |
 | https://freesound.org/people/ganapataye/sounds/390202/ | Lantern Sea Express, Sakura Blossom Line, Paper-Lantern Mountain Pass |
 | https://freesound.org/people/gsparrysound/sounds/848978/ | Amber Autumn Valley |
-| https://freesound.org/people/jakubp.jp/sounds/566147/ | Sakura Blossom Line, Solarpunk Valley Road |
+| https://freesound.org/people/jakubp.jp/sounds/566147/ | Amber Autumn Valley, Sakura Blossom Line, Solarpunk Valley Road |
 | https://freesound.org/people/jhumbucker/sounds/193822/ | Coral Highway |
 | https://freesound.org/people/ktandry/sounds/484391/ | Winter Glass Kingdom |
 | https://freesound.org/people/kyles/sounds/453496/ | Neon Rain Express |

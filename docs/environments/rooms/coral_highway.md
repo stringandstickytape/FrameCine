@@ -38,6 +38,7 @@ are described in [`docs/environments/hillroad.md`](../hillroad.md), "Journeys th
 |---|---|
 | The way out | a manta ray glides 22 to 70 m from the road, once |
 | The way back | a great jellyfish hangs 9 to 26 m from the road, once |
+| Later runs (the third leg on) | a green sea turtle swimming 7 m up, 9 to 24 m from the road, once |
 | Paused, intermission, credits, ended | the deep's sound; a whale's low song far off every 38 s or so; the cabin's light brighter |
 | Credits | the manta ray (if it has not yet shown) |
 
@@ -68,6 +69,8 @@ is not known from the page: judge it by ear.
 Ten made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed: `kelp_tall`, `kelp_glow`, `coral_spire`, `coral_fan`, `coral_brain`, `anemone_drift`, `seagrass_drift`,
 `tube_sponges`, `manta_ray`, `jellyfish`.
+
+Added for the way back and the later runs (made and checked the same way): `sea_turtle`.
 
 ## Not done
 

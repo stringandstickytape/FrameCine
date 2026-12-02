@@ -38,7 +38,8 @@ pieces are described in [`docs/environments/hillroad.md`](../hillroad.md), "Jour
 | When | What |
 |---|---|
 | The way out | the two curtains; a great stag of brass clockwork, lit from within, 9 to 18 m from the line, once |
-| The way back | the last sky all the way (midnight, or first light) |
+| The way back | the last sky all the way (midnight, or first light); a mechanical owl made of brass with glowing amber eyes, 8 to 16 m from the line, once |
+| Later runs (the third leg on) | a mechanical fox made of copper and brass with glowing amber eyes, 8 to 16 m from the line, once |
 | A station | the cabin's light warmer; a clock's bell chimes far off |
 | Paused, intermission, credits, ended | the sparks rise; the carriage clock ticks |
 | Credits | the stag (if it has not yet shown) |
@@ -72,6 +73,8 @@ Nine made for this room by an image model from written descriptions (`tools/flor
 packed: `tree_fir_night`, `tree_copperleaf`, `lamp_gas`, `astrolabe`, `clock_tower`, `gear_half`,
 `grass_bronze_drift`, `thistle_brass`, `brass_stag`. From the Sakura line: `moss_rock`. The astrolabe's ring has
 small numerals and signs on it (a real astrolabe's); the clock face has plain marks.
+
+Added for the way back and the later runs (made and checked the same way): `brass_owl`, `brass_fox`.
 
 ## The budget
 

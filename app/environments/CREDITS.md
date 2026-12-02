@@ -672,6 +672,31 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   each **CC0 1.0** (each page says "Creative Commons 0"): 529670 "french meadow on the ground" by bruno.auzet
   (https://freesound.org/people/bruno.auzet/sounds/529670/), 647661, a bumblebee passing close, by ValentinPetiteau
   (https://freesound.org/people/ValentinPetiteau/sounds/647661/). Made by `tools/journey_samples/make.py`.
+- **The journeys' return and later-run sightings** (one card each, `tools/flora`): pictures made for this app by an image model from written descriptions, each looked at before it was packed. The owner's; **CC0 1.0**.
+  - Amber Autumn Valley: `flora/cards/amber_owl.mtex` (a tawny owl perched on a mossy stump among fallen leaves, later runs)
+  - Cloud-Sea Sky Railway: `flora/cards/cloud_eagle.mtex` (a golden eagle perched on a cairn of stones, later runs)
+  - Lantern Sea Express: `flora/cards/lantern_heron.mtex` (a grey heron standing on a stone with a small glowing paper lantern at its feet, the way back); `flora/cards/lantern_seal.mtex` (a seal resting on a rock beside a small glowing paper lantern, later runs)
+  - Bioluminescent Exoplanet Drive: `flora/cards/lumen_drifter.mtex` (an alien creature like a floating bell with long trailing tendrils, the way back); `flora/cards/lumen_strider.mtex` (a tall thin four-legged alien creature with a glowing cyan crest and spots along its back, later runs)
+  - Sakura Blossom Line: `flora/cards/sakura_fox.mtex` (a red fox sitting among fallen cherry petals, the way back); `flora/cards/sakura_deer.mtex` (a spotted sika deer standing among fallen cherry petals, later runs)
+  - Glass Fjord Aurora Line: `flora/cards/fjord_fox.mtex` (a white arctic fox sitting on snow, the way back); `flora/cards/fjord_owl.mtex` (a snowy owl perched on a block of clear ice, later runs)
+  - Mushroom Hollow Road: `flora/cards/hollow_hedgehog.mtex` (a hedgehog beside two small softly glowing mushrooms, the way back); `flora/cards/hollow_badger.mtex` (a badger beside a softly glowing mushroom, later runs)
+  - Paper-Lantern Mountain Pass: `flora/cards/pass_crane.mtex` (a white crane standing in the rain beside a small glowing paper lantern, the way back); `flora/cards/pass_deer.mtex` (a small dark mountain deer standing beside a small glowing stone lantern, later runs)
+  - Coral Highway: `flora/cards/sea_turtle.mtex` (a green sea turtle swimming, later runs)
+  - Midnight Clockwork Express: `flora/cards/brass_owl.mtex` (a mechanical owl made of brass with glowing amber eyes, the way back); `flora/cards/brass_fox.mtex` (a mechanical fox made of copper and brass with glowing amber eyes, later runs)
+  - Red Canyon Road: `flora/cards/canyon_tortoise.mtex` (a desert tortoise on a flat red rock, the way back); `flora/cards/canyon_coyote.mtex` (a coyote sitting on a red rock, later runs)
+  - Winter Glass Kingdom: `flora/cards/winter_hare.mtex` (a white mountain hare sitting upright on snow, the way back); `flora/cards/ice_swan.mtex` (a swan carved from clear ice, later runs)
+  - Solarpunk Valley Road: `flora/cards/meadow_hare.mtex` (a brown hare sitting upright among wildflowers, the way back); `flora/cards/white_balloon.mtex` (a white and leaf-green hot-air balloon with a wicker basket, later runs)
+  - Salt Flats of a Dying Star: `flora/cards/salt_llama.mtex` (a white llama standing on the salt, the way back); `flora/cards/salt_fox.mtex` (a small pale desert fox with large ears, later runs)
+  - Lunar Mare: `flora/cards/lunar_lander.mtex` (a small landing craft on four legs wrapped in gold foil, the way back); `flora/cards/lunar_telescope.mtex` (a silver telescope dish on a tripod with a small lit panel, later runs)
+  - Obsidian Caldera: `flora/cards/fire_bird.mtex` (a bird with feathers of glowing orange and gold fire, the way back); `flora/cards/ember_goat.mtex` (a black goat with horns that glow like embers, later runs)
+  - Martian Canyon: `flora/cards/mars_rover.mtex` (a small six-wheeled rover with a solar panel deck and a camera mast, the way back); `flora/cards/mars_lander.mtex` (a silver landing craft on three legs with a dusty hull, later runs)
+  - Starlight Archipelago: `flora/cards/star_seal.mtex` (a seal on a rock, the way back); `flora/cards/star_swan.mtex` (a white swan whose feathers shine softly with points of starlight, later runs)
+  - Ancient Aqueduct Road: `flora/cards/marble_tortoise.mtex` (a tortoise on a fallen block of marble, the way back); `flora/cards/hoopoe_capital.mtex` (a hoopoe bird with its crest raised, later runs)
+  - Petrified Jungle: `flora/cards/butterfly_giant.mtex` (a giant butterfly with iridescent blue wings resting on a mossy stone, the way back); `flora/cards/feather_runner.mtex` (a small feathered dinosaur with green and russet plumage, later runs)
+  - Rim Road: `flora/cards/white_deer.mtex` (a white deer with pale blue antlers standing in grass, the way back); `flora/cards/ring_drone.mtex` (a sleek white hovering machine with a glowing cyan ring, later runs)
+  - Neon Rain Express: `flora/cards/neon_cat.mtex` (a white cat sitting under a small glowing translucent magenta umbrella, the way back); `flora/cards/neon_drone.mtex` (a hovering machine with four rotors and glowing cyan and magenta lights, later runs)
+  - Sky-Whale Canyon: `flora/cards/whale_calf.mtex` (a small translucent pale whale calf with long trailing fins, later runs)
+  - The Giant's Meadow: `flora/cards/giant_bumblebee.mtex` (a huge bumblebee on a huge pink clover flower, the way back); `flora/cards/giant_grasshopper.mtex` (a huge green grasshopper clinging to a thick grass stem, later runs)
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

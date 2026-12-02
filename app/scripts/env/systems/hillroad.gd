@@ -230,7 +230,19 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		# Sky-Whale Canyon.
 		"gorge_whale": [44.0, 44.0], "cliff_shrine": [5.0, 5.0], "prayer_flags": [8.0, 8.0], "moss_emerald_drift": [2.4, 1.2], "gentian_drift": [2.2, 1.1], "mountain_goat": [2.0, 2.0],
 		# The Giant's Meadow.
-		"giant_clover_drift": [7.0, 3.5], "giant_buttercup": [6.0, 6.0], "giant_toadstool": [16.0, 16.0], "giant_snail": [6.0, 6.0], "giant_ladybird": [12.0, 12.0], "giant_acorn": [4.4, 4.4]}
+		"giant_clover_drift": [7.0, 3.5], "giant_buttercup": [6.0, 6.0], "giant_toadstool": [16.0, 16.0], "giant_snail": [6.0, 6.0], "giant_ladybird": [12.0, 12.0], "giant_acorn": [4.4, 4.4],
+		# The journeys' return and later-run sightings.
+		"amber_owl": [1.6, 1.6], "cloud_eagle": [2.6, 2.6], "lantern_heron": [2.2, 2.2], "lantern_seal": [2.2, 2.2],
+		"lumen_drifter": [5.0, 5.0], "lumen_strider": [6.0, 6.0], "sakura_fox": [1.6, 1.6], "sakura_deer": [2.2, 2.2],
+		"fjord_fox": [1.5, 1.5], "fjord_owl": [1.6, 1.6], "hollow_hedgehog": [1.3, 1.3], "hollow_badger": [1.8, 1.8],
+		"pass_crane": [2.4, 2.4], "pass_deer": [2.2, 2.2], "sea_turtle": [3.4, 3.4], "brass_owl": [2.2, 2.2],
+		"brass_fox": [1.8, 1.8], "canyon_tortoise": [1.4, 1.4], "canyon_coyote": [1.8, 1.8], "winter_hare": [1.3, 1.3],
+		"ice_swan": [2.2, 2.2], "meadow_hare": [1.4, 1.4], "white_balloon": [22.0, 22.0], "salt_llama": [2.4, 2.4],
+		"salt_fox": [1.3, 1.3], "lunar_lander": [5.0, 5.0], "lunar_telescope": [5.0, 5.0], "fire_bird": [2.4, 2.4],
+		"ember_goat": [2.2, 2.2], "mars_rover": [3.0, 3.0], "mars_lander": [6.0, 6.0], "star_seal": [2.0, 2.0],
+		"star_swan": [2.0, 2.0], "marble_tortoise": [1.4, 1.4], "hoopoe_capital": [1.6, 1.6], "butterfly_giant": [3.0, 3.0],
+		"feather_runner": [2.2, 2.2], "white_deer": [2.4, 2.4], "ring_drone": [3.0, 3.0], "neon_cat": [1.8, 1.8],
+		"neon_drone": [3.0, 3.0], "whale_calf": [22.0, 22.0], "giant_bumblebee": [7.0, 7.0], "giant_grasshopper": [9.0, 9.0]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
 const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
 		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct",
@@ -251,7 +263,15 @@ const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column"
 		"relay_pylon", "relay_dish", "habitat_white", "sea_bird_white",
 		"tower_cyan", "tower_magenta", "tower_amber", "neon_sign_post", "street_lamp_cyan", "umbrella_stall", "holo_koi",
 		"gorge_whale", "cliff_shrine", "prayer_flags", "mountain_goat",
-		"giant_toadstool", "giant_snail", "giant_ladybird", "giant_acorn"]
+		"giant_toadstool", "giant_snail", "giant_ladybird", "giant_acorn",
+		"amber_owl", "cloud_eagle", "lantern_heron", "lantern_seal", "lumen_drifter", "lumen_strider",
+		"sakura_fox", "sakura_deer", "fjord_fox", "fjord_owl", "hollow_hedgehog", "hollow_badger",
+		"pass_crane", "pass_deer", "sea_turtle", "brass_owl", "brass_fox", "canyon_tortoise",
+		"canyon_coyote", "winter_hare", "ice_swan", "meadow_hare", "white_balloon", "salt_llama",
+		"salt_fox", "lunar_lander", "lunar_telescope", "fire_bird", "ember_goat", "mars_rover",
+		"mars_lander", "star_seal", "star_swan", "marble_tortoise", "hoopoe_capital", "butterfly_giant",
+		"feather_runner", "white_deer", "ring_drone", "neon_cat", "neon_drone", "whale_calf",
+		"giant_bumblebee", "giant_grasshopper"]
 ## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
 ## picture are what shine.
 const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
@@ -282,7 +302,13 @@ const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 
 		"orchid_lantern": 0.7,
 		"relay_pylon": 0.5, "relay_dish": 0.3, "habitat_white": 0.4,
 		"tower_cyan": 1.0, "tower_magenta": 1.0, "tower_amber": 0.9, "neon_sign_post": 1.3, "street_lamp_cyan": 1.1, "tree_neon_wire": 0.9, "fern_wet_drift": 0.25, "umbrella_stall": 1.0, "holo_koi": 1.3,
-		"gorge_whale": 1.0, "cliff_shrine": 0.5}
+		"gorge_whale": 1.0, "cliff_shrine": 0.5,
+		"lantern_heron": 0.6, "lantern_seal": 0.6, "lumen_drifter": 1.2, "lumen_strider": 1.0, "fjord_fox": 0.3,
+		"fjord_owl": 0.3, "hollow_hedgehog": 0.5, "hollow_badger": 0.5, "pass_crane": 0.6, "pass_deer": 0.6,
+		"brass_owl": 0.9, "brass_fox": 0.9, "winter_hare": 0.3, "ice_swan": 0.8, "lunar_lander": 0.3,
+		"lunar_telescope": 0.4, "fire_bird": 1.2, "ember_goat": 1.6, "mars_rover": 0.2, "mars_lander": 0.2,
+		"star_seal": 0.6, "star_swan": 0.8, "butterfly_giant": 0.3, "ring_drone": 0.6, "neon_cat": 1.0,
+		"neon_drone": 1.2, "whale_calf": 1.0}
 ## The trees are cards too (the owner, 2026-11-29: the cards are better than the library's impostors): [the card's
 ## side, metres]. A tree's picture is square, the tree standing in its middle from the bottom edge to its top.
 ## Each is whole to TREE_REACH, never thinned, and is one quad from further off than a small plant is.

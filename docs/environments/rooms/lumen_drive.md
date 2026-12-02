@@ -44,8 +44,8 @@ were".
 | When | What |
 |---|---|
 | The way out | the wake; a tall grazer with glowing flanks stands 18 to 60 m from the road, once |
-| The way back | the valley remembers: the plants the car woke still glow faintly, and flare again as it passes |
-| Later legs | as the way back |
+| The way back | the valley remembers: the plants the car woke still glow faintly, and flare again as it passes; an alien creature like a floating bell with long trailing tendrils, 12 to 30 m from the road, once |
+| Later runs (the third leg on) | as the way back; a tall thin four-legged alien creature with a glowing cyan crest and spots along its back, 14 to 34 m from the road, once |
 | Paused, intermission, credits, ended | the spores; a deep tone and chimes; the night chorus louder |
 | Credits | the grazer (if it has not yet shown) |
 
@@ -75,6 +75,8 @@ The recordings (`tools/journey_samples/make.py`; each page says Creative Commons
 Twelve, each made by an image model from a written description (`tools/flora`), each looked at before it was packed:
 `lumen_fan`, `lumen_bulbs`, `lumen_spiral`, `lumen_moss_drift`, `lumen_reed_drift`, `lumen_cups`, `lumen_tendril`,
 `tree_lumen_umbrella`, `tree_lumen_spire`, `tree_lumen_coral`, `lumen_pillar`, `lumen_grazer`.
+
+Added for the way back and the later runs (made and checked the same way): `lumen_drifter`, `lumen_strider`.
 
 ## To judge in the headset
 

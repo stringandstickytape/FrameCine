@@ -37,7 +37,8 @@ described in [`docs/environments/hillroad.md`](../hillroad.md), "Journeys that n
 | When | What |
 |---|---|
 | The way out | the lanterns; a white fox sits 6 to 16 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a white crane standing in the rain beside a small glowing paper lantern, 8 to 18 m from the road, once |
+| Later runs (the third leg on) | a small dark mountain deer standing beside a small glowing stone lantern, 8 to 18 m from the road, once |
 | Paused, intermission, credits, ended | the sky lanterns rise; wind in bamboo; a bell far off every 17 s or so |
 | Credits | the fox (if it has not yet shown) |
 
@@ -69,11 +70,12 @@ packed (the gold pole was made twice: the first kept a haze behind it): `tree_ce
 `lantern_pole_red`, `lantern_pole_gold`, `wayside_shrine`, `fern_rain_drift`, `white_fox`. From the earlier
 journeys: `lantern_stone`, `moss_rock`, `sasa_drift`, `tree_bamboo_grove`, `tree_pine_cloud`, `tree_maple_fresh`.
 
+Added for the way back and the later runs (made and checked the same way): `pass_crane`, `pass_deer`.
+
 ## Not done
 
 - The lanterns do not take the chevrons' places: they stand all along the road, and the chevron signs stay.
 - No floating lanterns over the road, and no lanterns let go by the trigger ("Something to touch").
-- The way back has no moment of its own.
 
 ## To judge in the headset
 

@@ -32,8 +32,9 @@ profile `archipelago`). The shared pieces are described in [`docs/environments/h
 
 | When | What |
 |---|---|
-| The way out | a whale's tail, its skin full of stars, rises from the sea 120 to 420 m off, once |
-| The way back | as the way out (no change) |
+| The way out | a whale's tail, its skin full of stars, rises from the sea 80 to 300 m off, once |
+| The way back | a seal on a rock, 7 to 16 m from the road, once |
+| Later runs (the third leg on) | a white swan whose feathers shine softly with points of starlight, 7 to 16 m from the road, once |
 | Paused, intermission, credits, ended | water laps close by; a whale sings far off; points of light over the grass |
 | Credits | the whale (if it has not yet shown) |
 
@@ -65,19 +66,22 @@ Eight made for this room by an image model from written descriptions (`tools/flo
 packed: `lighthouse_white`, `sea_stack`, `island_pines`, `tree_pine_star`, `star_grass_drift`, `sea_thrift_night`,
 `fishing_boat_lamp`, `star_whale`.
 
+Added for the way back and the later runs (made and checked the same way): `star_seal`, `star_swan`.
+
 ## Not done
 
 - It is a road on one coast, not causeways from island to island: the sea is on one side only.
 - The lighthouses' beams do not turn.
 - The stars are not mirrored in the sea.
 - In the test renders the sea is a thin dark band beyond the marsh: the lighthouses show well (two seen at once
-  at one place), but the stacks, the islets, the boats and the whale were not made out. The whale was placed 306 m
-  off in the last render and not seen.
+  at one place), but the stacks, the islets and the boats were not made out. The whale was brought nearer and
+  made larger (80 to 300 m, 1.6 times); in the next render its tail showed over a roof, 299 m off. The boats
+  were brought in to 40 to 220 m; not rendered again.
 
 ## To judge in the headset
 
 - The star grass: bright white against a black land. Too bright round a film? Too even?
 - The sea: how often is it seen, and do the islets, stacks and boats read? (Not seen in the renders.)
-- The whale: is it seen at 120 to 420 m?
+- The whale: is it seen at 80 to 300 m?
 - The bell buoy in the surf loop: does its ring get tiresome under a film?
 - Lamplighting's green-gold sky.

@@ -37,7 +37,8 @@ There is no night telling: this journey is the bright one.
 | When | What |
 |---|---|
 | The way out | a white stork stands in the grass 8 to 18 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a brown hare sitting upright among wildflowers, 6 to 14 m from the road, once |
+| Later runs (the third leg on) | a white and leaf-green hot-air balloon with a wicker basket, 60 to 180 m from the road, once |
 | Paused, intermission, credits, ended | bees in the lavender; the turbines' low sound far off; the cabin's light a little warmer |
 | Credits | the stork (if it has not yet shown) |
 
@@ -69,6 +70,8 @@ Six made for this room by an image model from written descriptions (`tools/flora
 packed: `wind_turbine`, `eco_house`, `glass_dome`, `lavender_drift`, `tree_orchard`, `white_stork`. A poppy drift
 and a poplar were made too, but the library has its own cards of those names: the library's are used and the new
 ones were not kept.
+
+Added for the way back and the later runs (made and checked the same way): `meadow_hare`, `white_balloon`.
 
 ## Not done
 

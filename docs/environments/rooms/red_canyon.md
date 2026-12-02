@@ -34,7 +34,8 @@ light and the names are this room's own (the profile `canyon`). The shared piece
 | When | What |
 |---|---|
 | The way out | an ibex stands on its rock 8 to 16 m from the road, once |
-| The way back | as the way out, the sun behind (no change) |
+| The way back | a desert tortoise on a flat red rock, 6 to 14 m from the road, once |
+| Later runs (the third leg on) | a coyote sitting on a red rock, 8 to 18 m from the road, once |
 | Paused, intermission, credits, ended | a hawk cries far off every 31 s or so; the cabin's light warmer |
 | Credits | the ibex (if it has not yet shown) |
 
@@ -63,6 +64,8 @@ No synth is used. The wind is wind in cottonwood leaves: it may read as leaves m
 Eleven made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed: `tree_juniper_twisted`, `tree_palm_oasis`, `tree_cottonwood_gold`, `sandstone_arch`, `sandstone_spire`,
 `obelisk_ruin`, `sage_drift`, `agave`, `cactus_bloom`, `red_grass_drift`, `canyon_ibex`.
+
+Added for the way back and the later runs (made and checked the same way): `canyon_tortoise`, `canyon_coyote`.
 
 ## Not done
 

@@ -31,7 +31,8 @@ described in [`docs/environments/hillroad.md`](../hillroad.md), "Journeys that n
 | When | What |
 |---|---|
 | The way out | a giant dragonfly rests 7 to 15 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a giant butterfly with iridescent blue wings resting on a mossy stone, 7 to 15 m from the road, once |
+| Later runs (the third leg on) | a small feathered dinosaur with green and russet plumage, 7 to 16 m from the road, once |
 | Paused, intermission, credits, ended | a stream runs close by; the cabin's light warmer |
 | Credits | the dragonfly (if it has not yet shown) |
 
@@ -62,6 +63,8 @@ Nine made for this room by an image model from written descriptions (`tools/flor
 packed: `tree_fern_giant`, `tree_jungle_giant`, `tree_cycad`, `orchid_lantern`, `fern_emerald_drift`,
 `horsetail_drift`, `petrified_trunk`, `stone_idol`, `dragonfly_giant`. The carved stones have spirals only: no
 writing, no face.
+
+Added for the way back and the later runs (made and checked the same way): `butterfly_giant`, `feather_runner`.
 
 ## Not done
 

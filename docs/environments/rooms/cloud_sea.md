@@ -46,6 +46,7 @@ pieces are described in [`docs/environments/hillroad.md`](../hillroad.md), "Jour
 |---|---|
 | The way out (north) | drizzle from Lowmere to the tunnel; out of it above the cloud, the sun in the cabin, the spectre on the left |
 | The way back | a whale's tail stands out of the cloud, 320 to 1000 m off, once; then the tunnel, and the grey again |
+| Later runs (the third leg on) | a golden eagle perched on a cairn of stones, 9 to 22 m from the line, once |
 | From the third leg | above the cloud both ways, no drizzle: south of the tunnel the cloud goes down under the line with it |
 | Paused, intermission, credits, ended | the spectre at full strength; the cloud's wind is heard |
 | Credits | the whale (if it has not yet shown), whichever leg it is |
@@ -78,6 +79,8 @@ No synth is used by this room's own beds.
 Twelve, each made by an image model from a written description (`tools/flora`), each looked at before it was packed:
 `grass_silver_drift`, `meadow_gold_drift`, `edelweiss_drift`, `heather_white`, `thistle_silver`, `cotton_gold`,
 `tree_pine_wind`, `tree_birch_silver`, `tree_rowan_white`, `cairn`, `chime_post`, `sky_whale`.
+
+Added for the way back and the later runs (made and checked the same way): `cloud_eagle`.
 
 ## Measured
 

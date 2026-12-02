@@ -3,7 +3,7 @@ extends SceneTree
 ## Pictures of a journey room's moments (the journeys that never were: docs/fantasy-journeys-ideas.md), one for each
 ## entry of a list. Not a test (no test_ prefix): the pictures are judged by eye.
 ## JOURNEY_SHOTS: a JSON file {"doc": "res://environments/<room>.env.json", "tag": "<prefix>", "shots": [...]}.
-## A shot: {"name", "settings": {name: value}, "km": where on the line, "back": true (the return leg), "stage": n (the journey's stage, as a real way back keeps it),
+## A shot: {"name", "settings": {name: value}, "km": where on the line, "back": true (the return leg), "leg": n (the journey's leg: 2 is a later run), "stage": n (the journey's stage, as a real way back keeps it),
 ##   "state": "pre" | "film" | "paused" | "credits", "run": seconds driven before the picture, "sun": true (then on
 ##   to where the sun is on the train),
 ##   "look": [x, y, z] (from the seat; default ahead) or "sighting" (drives until one stands, then looks at it),
@@ -42,8 +42,12 @@ func _run() -> void:
 			host.set_setting(k, shot["settings"][k])
 		host.step(0.05)
 		var fx: RefCounted = hr.fantasy()
-		var back := bool(shot.get("back", false))
+		# "leg": n (0 the way out, 1 the way back, 2 a later run out...): the journey turned that many times.
+		var want_leg := int(shot.get("leg", -1))
+		var back := bool(shot.get("back", false)) or (want_leg >= 0 and want_leg % 2 == 1)
 		if shot.has("km"):
+			while want_leg >= 0 and int(fx.leg) < want_leg:
+				fx.turned()
 			if back and int(fx.leg) % 2 == 0:
 				fx.turned()
 			hr.set("_dir", -1.0 if back else 1.0)

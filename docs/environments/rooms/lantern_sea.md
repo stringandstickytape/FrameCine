@@ -41,7 +41,8 @@ are the sea wall line's (route `dawlish`); the night, the lanterns, the sea's li
 | When | What |
 |---|---|
 | The way out (west) | the wave of lanterns ahead; a lantern-hung ship off shore, once; each of tunnels 1, 3 and 5 opens on a richer sea |
-| The way back | the whole sea alight along the sea wall; the lanterns go out behind the train |
+| The way back | the whole sea alight along the sea wall; the lanterns go out behind the train; a grey heron standing on a stone with a small glowing paper lantern at its feet, 8 to 20 m from the line, once |
+| Later runs (the third leg on) | a seal resting on a rock beside a small glowing paper lantern, 8 to 20 m from the line, once |
 | From the third leg | every lantern lit and the whole sea alight, both ways |
 | Paused, intermission, credits, ended | sky lanterns rise over the sea (140 points of warm light); wind chimes |
 | Credits | the ship (if it has not yet shown) |
@@ -75,6 +76,8 @@ No synth is used by this room's own beds.
 
 Six, each made by an image model from a written description (`tools/flora`), each looked at before it was packed:
 `lantern_post`, `lantern_boat`, `lantern_raft`, `lantern_stone`, `tree_pine_lantern`, `lantern_ship`.
+
+Added for the way back and the later runs (made and checked the same way): `lantern_heron`, `lantern_seal`.
 
 ## Not done
 

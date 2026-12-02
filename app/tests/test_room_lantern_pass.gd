@@ -41,7 +41,7 @@ func run_tests() -> void:
 				or not FileAccess.file_exists(HillRoad.CARD_DIR + key + ".mtex"):
 			missing.append(key)
 	check("every card of the profile is known and packed (%d cards; missing %s)" % [cards.size(), missing],
-			cards.size() == 13 and missing.is_empty())
+			cards.size() == 15 and missing.is_empty())
 	for key: String in ["lantern_stone", "lantern_pole_red", "lantern_pole_gold", "wayside_shrine"]:
 		if float(HillRoad.GLOW.get(key, 0.0)) < 0.9:
 			dull.append(key)

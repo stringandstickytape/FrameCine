@@ -36,6 +36,7 @@ this room's own (the profile `skywhale`). The shared pieces are described in
 |---|---|
 | The way out, beyond the tunnel | a great pale whale with long fins, lit violet and gold, over the valley 130 to 260 m off, once |
 | The way back | a white goat stands on a rock 8 to 18 m from the line, once; the far side's sky all the way |
+| Later runs (the third leg on) | a whale calf, pale with long fins, over the valley 90 to 200 m off (beyond the tunnel, where the whale was), once |
 | A station | wind chimes |
 | Paused, intermission, credits, ended | a whale sings far off; seeds drift in the light |
 | Credits | the whale (if it has not yet shown) |
@@ -68,6 +69,8 @@ Eight made for this room by an image model from written descriptions (`tools/flo
 packed: `gorge_whale`, `cliff_shrine`, `prayer_flags`, `tree_mossy_pine`, `tree_rhododendron`,
 `moss_emerald_drift`, `gentian_drift`, `mountain_goat`. The flags are plain cloth: no writing. (The whale's card
 was first made as `sky_whale`; the Cloud-Sea Express has a card of that name, so this one was renamed.)
+
+Added for the way back and the later runs (made and checked the same way): `whale_calf`.
 
 ## Not done
 

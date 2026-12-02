@@ -42,7 +42,7 @@ func run_tests() -> void:
 				or not FileAccess.file_exists(HillRoad.CARD_DIR + key + ".mtex"):
 			missing.append(key)
 	check("every card of the profile is known and packed (%d cards; missing %s)" % [cards.size(), missing],
-			cards.size() == 10 and missing.is_empty())
+			cards.size() == 12 and missing.is_empty())
 	check("the gas lamps shine with their own light", float(HillRoad.GLOW.get("lamp_gas", 0.0)) > 0.5)
 	# The Hope Valley room's own count, to compare (the line is 70 km: its whole-line count is over the limit too).
 	var base_draws := 0

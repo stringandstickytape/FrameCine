@@ -35,7 +35,8 @@ light and the names are this room's own (the profile `saltflat`). The shared pie
 | When | What |
 |---|---|
 | The way out (east) | the red sky all round; a flamingo stands 8 to 18 m from the road, once |
-| The way back (west) | the car drives into the sun |
+| The way back (west) | the car drives into the sun; a white llama standing on the salt, 9 to 22 m from the road, once |
+| Later runs (the third leg on) | a small pale desert fox with large ears, 6 to 14 m from the road, once |
 | Paused, intermission, credits, ended | the salt dust lifts; the crust cracks far off; the cabin's light warmer |
 | Credits | the flamingo (if it has not yet shown) |
 
@@ -65,6 +66,8 @@ cracking, used for salt. No flamingo's call was found under CC0.
 Seven made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed (the salt ridge was made twice: the first had a red sun in it): `salt_spire`, `salt_ridge_drift`,
 `salt_crystals`, `brass_dish`, `tree_dead_white`, `shrub_red_salt`, `flamingo`.
+
+Added for the way back and the later runs (made and checked the same way): `salt_llama`, `salt_fox`.
 
 ## Not done
 

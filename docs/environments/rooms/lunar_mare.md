@@ -35,7 +35,8 @@ in [`docs/environments/hillroad.md`](../hillroad.md), "Journeys that never were"
 | When | What |
 |---|---|
 | The way out | a rover stands 8 to 18 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a small landing craft on four legs wrapped in gold foil, 14 to 36 m from the road, once |
+| Later runs (the third leg on) | a silver telescope dish on a tripod with a small lit panel, 14 to 36 m from the road, once |
 | Paused, intermission, credits, ended | the cabin's light a little brighter; nothing else: the Moon is silent |
 | Credits | the rover (if it has not yet shown) |
 
@@ -63,6 +64,8 @@ Seven made for this room by an image model from written descriptions (`tools/flo
 packed (the small rocks and the pinnacle were made twice: the first had flowers, and a tree): `moon_boulder`,
 `moon_rocks_drift`, `moon_spire`, `beacon_mast`, `habitat_dome`, `solar_array`, `lunar_rover`. None has writing or
 a flag.
+
+Added for the way back and the later runs (made and checked the same way): `lunar_lander`, `lunar_telescope`.
 
 ## Not done
 

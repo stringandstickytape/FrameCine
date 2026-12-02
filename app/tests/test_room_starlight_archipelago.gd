@@ -40,7 +40,7 @@ func run_tests() -> void:
 				or not FileAccess.file_exists(HillRoad.CARD_DIR + key + ".mtex"):
 			missing.append(key)
 	check("every card of the profile is known and packed (%d cards; missing %s)" % [cards.size(), missing],
-			cards.size() == 8 and missing.is_empty())
+			cards.size() == 10 and missing.is_empty())
 	for key: String in ["lighthouse_white", "fishing_boat_lamp", "star_grass_drift", "star_whale"]:
 		if float(HillRoad.GLOW.get(key, 0.0)) < 0.5:
 			dull.append(key)
@@ -96,8 +96,8 @@ func run_tests() -> void:
 		var g: Vector3 = seen
 		var at := int(float(fx.get("_sight_at")) / float(hr.get("_step")))
 		var off := Vector2(g.x - float(hr.get("_px")[at]), g.z - float(hr.get("_pz")[at])).length()
-		check("120.0 to 420.0 m from the road (%.0f m)" % off, off > 120.0 - 2.0
-				and off < 420.0 + 2.0)
+		check("80.0 to 300.0 m from the road (%.0f m)" % off, off > 80.0 - 2.0
+				and off < 300.0 + 2.0)
 	check("the cabin's light is eased: never faster than 0.75 of its range a second (%.2f)" % fastest, fastest < 0.75)
 	if motes_mode == "show":
 		room.host.snapshot_override = PAUSED

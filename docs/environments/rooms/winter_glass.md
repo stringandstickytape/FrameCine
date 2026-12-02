@@ -36,7 +36,8 @@ described in [`docs/environments/hillroad.md`](../hillroad.md), "Journeys that n
 | When | What |
 |---|---|
 | The way out | a reindeer stands in the snow 8 to 18 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a white mountain hare sitting upright on snow, 6 to 14 m from the road, once |
+| Later runs (the third leg on) | a swan carved from clear ice, 8 to 18 m from the road, once |
 | Paused, intermission, credits, ended | the snow comes down; ice chimes; sleigh bells far off every 29 s or so; the cabin's light turns warm |
 | Credits | the reindeer (if it has not yet shown) |
 
@@ -66,6 +67,8 @@ No synth is used.
 Five made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed: `ice_castle`, `ice_arch`, `tree_fir_lights`, `ice_lamp`, `reindeer`. From the Glass Fjord: `ice_spire`,
 `ice_shards`. The snowy plants and trees are the Hartside room's.
+
+Added for the way back and the later runs (made and checked the same way): `winter_hare`, `ice_swan`.
 
 ## Not done
 

@@ -32,7 +32,8 @@ pieces are described in [`docs/environments/hillroad.md`](../hillroad.md), "Jour
 | When | What |
 |---|---|
 | The way out | a great fire salamander lies on its rock 7 to 16 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a bird with feathers of glowing orange and gold fire, 8 to 18 m from the line, once |
+| Later runs (the third leg on) | a black goat with horns that glow like embers, 8 to 18 m from the line, once |
 | Paused, intermission, credits, ended | fire crackles close by; the cabin's light brighter |
 | Credits | the salamander (if it has not yet shown) |
 
@@ -62,6 +63,8 @@ more gain (0 dB) than the others: its level is a guess.
 Eight made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed: `lava_vent`, `basalt_columns`, `obsidian_shard`, `ember_grass_drift`, `tree_charred`, `lava_pool_drift`,
 `fire_lily`, `salamander`.
+
+Added for the way back and the later runs (made and checked the same way): `fire_bird`, `ember_goat`.
 
 ## Not done
 

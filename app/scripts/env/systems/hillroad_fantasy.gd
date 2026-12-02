@@ -365,7 +365,8 @@ func _step_sightings() -> void:
 		if _sight_done.has(k):
 			continue
 		var legs := str(s.get("legs", "back"))
-		var on_leg := legs == "all" or (legs == "out" and leg == 0) or (legs == "back" and leg == 1)
+		var on_leg := legs == "all" or (legs == "out" and leg == 0) or (legs == "back" and leg == 1) \
+				or (legs == "later" and leg >= 2)
 		if not on_leg and not (credits and bool(s.get("credits", false))):
 			continue
 		# Along this part of the line only (shares of its length, counted the way the journey goes).

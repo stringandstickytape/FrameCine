@@ -39,8 +39,8 @@ pieces are described in [`docs/environments/hillroad.md`](../hillroad.md), "Jour
 | When | What |
 |---|---|
 | The way out | the wake; an owl on a stump 6 to 16 m from the road, its eyes lit, once |
-| The way back | the wood remembers: the mushrooms the car woke still glow, and flare again as it passes |
-| Later legs | as the way back |
+| The way back | the wood remembers: the mushrooms the car woke still glow, and flare again as it passes; a hedgehog beside two small softly glowing mushrooms, 6 to 12 m from the road, once |
+| Later runs (the third leg on) | as the way back; a badger beside a softly glowing mushroom, 7 to 14 m from the road, once |
 | Paused, intermission, credits, ended | the spores; an owl hooting; leaves in the wind; the crickets louder |
 | Credits | the owl (if it has not yet shown) |
 
@@ -70,6 +70,8 @@ No synth is used.
 Nine made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed: `shroom_amber_cluster`, `shroom_teal_tall`, `shroom_shelf_stump`, `moss_glow_drift`, `fern_dusk_drift`,
 `tree_willow_roots`, `tree_shroom_giant`, `tree_oak_hollow`, `hollow_owl`. The Enchanted Forest's: `tree_ancient`.
+
+Added for the way back and the later runs (made and checked the same way): `hollow_hedgehog`, `hollow_badger`.
 
 ## Not done
 

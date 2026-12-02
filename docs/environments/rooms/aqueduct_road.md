@@ -32,7 +32,8 @@ pieces are described in [`docs/environments/hillroad.md`](../hillroad.md), "Jour
 | When | What |
 |---|---|
 | The way out | a white goat stands on a marble block 7 to 16 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a tortoise on a fallen block of marble, 6 to 14 m from the road, once |
+| Later runs (the third leg on) | a hoopoe bird with its crest raised, 6 to 14 m from the road, once |
 | Paused, intermission, credits, ended | water runs close by; gold dust in the light |
 | Credits | the goat (if it has not yet shown) |
 
@@ -62,6 +63,8 @@ Seven made for this room by an image model from written descriptions (`tools/flo
 packed: `aqueduct_arches`, `marble_colonnade`, `column_broken`, `tree_olive`, `tree_stone_pine`, `rosemary_drift`,
 `goat_white`. Two more cards made in the same way (a cypress, golden grass) were not used: the library has cards of
 those names already.
+
+Added for the way back and the later runs (made and checked the same way): `marble_tortoise`, `hoopoe_capital`.
 
 ## Not done
 

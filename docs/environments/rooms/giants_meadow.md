@@ -34,7 +34,8 @@ the meadow and the names are this room's own (the profile `giantmeadow`). The sh
 | When | What |
 |---|---|
 | The way out | a ladybird the size of a car climbs a stalk 9 to 20 m from the road, once |
-| The way back | as the way out (no change) |
+| The way back | a huge bumblebee on a huge pink clover flower, 14 to 30 m from the road, once |
+| Later runs (the third leg on) | a huge green grasshopper clinging to a thick grass stem, 12 to 26 m from the road, once |
 | Paused, intermission, credits, ended | a bumblebee passes close, about every 23 s; the cabin's light gold |
 | Credits | the ladybird (if it has not yet shown) |
 
@@ -63,6 +64,8 @@ No synth is used. The sounds are at their true size: nothing is slowed or deepen
 Ten made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed: `tree_giant_daisy`, `tree_giant_dandelion`, `tree_giant_grass`, `tree_giant_foxglove`,
 `giant_clover_drift`, `giant_buttercup`, `giant_toadstool`, `giant_snail`, `giant_ladybird`, `giant_acorn`.
+
+Added for the way back and the later runs (made and checked the same way): `giant_bumblebee`, `giant_grasshopper`.
 
 ## Not done
 

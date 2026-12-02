@@ -44,7 +44,7 @@ The setting **Telling** (`time_of_day`):
 |---|---|
 | The way out (leg 0) | a fox sits by the road on the left, 9 to 22 m off, once, between 20 % and 70 % of the line |
 | The way back (leg 1) | a stag stands on open ground at least 4 m above the road, 55 to 140 m off, once |
-| Later runs | neither comes again in the same sitting: the valley is as it was |
+| Later runs (the third leg on) | the fox and the stag do not come again; a tawny owl perched on a mossy stump among fallen leaves, 7 to 16 m from the road, once |
 | Paused, intermission, credits, ended | the leaves come down four times as thick (over 4 s) and the sound of leaves rises; back over 6 s when the film goes on |
 | Credits | the stag stands whichever leg it is (if it has not yet) |
 
@@ -59,14 +59,17 @@ written.
 | Bed | Sound | What |
 |---|---|---|
 | `gt_w12` | synth | the engine, as the Enchanted Forest's |
-| `valley_wind` | `wind` (synth) | the valley's air, low |
+| `valley_wind` | `mountain_wind` (recording) | the valley's air, low |
 | `leaves` | `leaves_rustle` (recording) | leaves in the wind about the car; at 35 % in the film, full on a pause |
-| `owl` | `tawny_owl` (synth) | under the harvest moon only; never over the film |
-| `birds` | `bird` (synth) | in the morning, and half as often in the golden hour; never over the film |
+| `owl` | `owl_hoots` (recording) | a tawny owl, under the harvest moon only; never over the film |
+| `birds` | `spring_birds` (recording) | birdsong in the morning, at half level in the golden hour; never over the film |
 
 The recordings (`tools/journey_samples/make.py`; each page says Creative Commons 0):
 
 - `leaves_rustle`: Freesound 378725 by lunchmoney, https://freesound.org/people/lunchmoney/sounds/378725/
+- `mountain_wind`: Freesound 797666 by HenKonen, https://freesound.org/people/HenKonen/sounds/797666/
+- `owl_hoots`: Freesound 745208 by Patrick_Corra, https://freesound.org/people/Patrick_Corra/sounds/745208/
+- `spring_birds` (a spring recording in an autumn room: listen for it): Freesound 566147 by jakubp.jp, https://freesound.org/people/jakubp.jp/sounds/566147/
 - `leaf_gust` (cut and registered, not yet played by this room): Freesound 848978 by gsparrysound,
   https://freesound.org/people/gsparrysound/sounds/848978/
 - `wind_chimes` (cut and registered for the halts of later journeys): Freesound 644684 by Cigaro30,
@@ -81,6 +84,8 @@ Twenty, each made by an image model from a written description (`tools/flora`), 
 `tree_aspen_gold`, `tree_rowan_autumn`, `tree_cherry_autumn`, `bracken_rust`, `fern_gold`, `leaf_drift`,
 `toadstools`, `grass_gold_drift`, `rosehip`, `bramble_autumn`, `dogwood_red`, `stag`, `fox`, `stone_mossy`,
 `aqueduct`.
+
+Added for the way back and the later runs (made and checked the same way): `amber_owl`.
 
 ## Measured
 

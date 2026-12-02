@@ -42,7 +42,7 @@ func run_tests() -> void:
 				or not FileAccess.file_exists(HillRoad.CARD_DIR + key + ".mtex"):
 			missing.append(key)
 	check("every card of the profile is known and packed (%d cards; missing %s)" % [cards.size(), missing],
-			cards.size() == 8 and missing.is_empty())
+			cards.size() == 9 and missing.is_empty())
 	check("the whale and the shrines' lamps shine", float(HillRoad.GLOW.get("gorge_whale", 0.0)) > 0.5
 			and float(HillRoad.GLOW.get("cliff_shrine", 0.0)) > 0.3)
 	# The Settle and Carlisle room's own count, to compare (the line is 70 km: its whole-line count is over the limit too).

@@ -36,7 +36,8 @@ described in [`docs/environments/hillroad.md`](../hillroad.md), "Journeys that n
 | When | What |
 |---|---|
 | The way out | a dust devil stands 24 to 70 m off over the plain, once |
-| The way back | as the way out (no change) |
+| The way back | a small six-wheeled rover with a solar panel deck and a camera mast, 9 to 22 m from the line, once |
+| Later runs (the third leg on) | a silver landing craft on three legs with a dusty hull, 16 to 44 m from the line, once |
 | Paused, intermission, credits, ended | the cabin's air plant hums; the cabin's light warmer |
 | Credits | the dust devil (if it has not yet shown) |
 
@@ -65,6 +66,8 @@ No synth is used and no new recording was cut: both are from earlier journeys.
 Eight made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
 packed: `mars_boulder`, `mars_rocks_drift`, `mars_mesa`, `mars_spire`, `mars_greenhouse`, `mars_habitat`,
 `mars_mast`, `dust_devil`. None has writing or a flag.
+
+Added for the way back and the later runs (made and checked the same way): `mars_rover`, `mars_lander`.
 
 ## Not done
 

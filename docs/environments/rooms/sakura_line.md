@@ -43,8 +43,8 @@ The direction **To Hanamachi** starts beyond the tunnel: the second form from th
 |---|---|
 | The way out | the blossom in the dusk; a crane stands 12 to 30 m from the line, once |
 | The long tunnel | the telling changes in the dark |
-| The way back | Blossom dusk: the lanterns' night, the moon over the valley. Spring morning: the clear day |
-| Later legs | as the way back |
+| The way back | Blossom dusk: the lanterns' night, the moon over the valley. Spring morning: the clear day; a red fox sitting among fallen cherry petals, 8 to 18 m from the line, once |
+| Later runs (the third leg on) | as the way back; a spotted sika deer standing among fallen cherry petals, 10 to 24 m from the line, once |
 | Paused, intermission, credits, ended | the petals come down thick; a nightingale (Blossom dusk), wind in bamboo |
 | Credits | the crane (if it has not yet shown) |
 | At a station | a bell |
@@ -84,6 +84,8 @@ packed (the gate was made twice: the first was seen from its side): `tree_sakura
 `tree_sakura_weeping`, `tree_maple_fresh`, `tree_bamboo_grove`, `tree_pine_cloud`, `azalea_pink`, `azalea_white`,
 `iris_violet_drift`, `petal_drift`, `sasa_drift`, `moss_rock`, `wood_gate`, `crane`. Two are the Lantern Sea's:
 `lantern_stone`, `lantern_raft`.
+
+Added for the way back and the later runs (made and checked the same way): `sakura_fox`, `sakura_deer`.
 
 ## Not done
 
