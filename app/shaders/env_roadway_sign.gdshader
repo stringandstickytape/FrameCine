@@ -27,8 +27,9 @@ void fragment() {
 		col = face * 2.2;
 	} else {
 		vec3 face = texture(sign_atlas, UV).rgb;
-		col = face * rw_irradiance(n, wpos, custom0.rgb) * 0.92;
-		col += rw_retro(face, wpos, n, COLOR.a > 0.5 ? 2.0 : 25.0);
+		float beam_e;
+		col = face * rw_irradiance_beam(n, wpos, custom0.rgb, beam_e) * 0.92;
+		col += rw_retro_beam(face, beam_e, COLOR.a > 0.5 ? 2.0 : 25.0);
 	}
 	ALBEDO = rw_fog(col, wpos, CAMERA_POSITION_WORLD);
 }

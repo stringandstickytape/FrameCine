@@ -77,7 +77,11 @@ void vertex() {
 	v_mpos = VERTEX;
 	v_mnorm = NORMAL;
 	v_glass = vec3(UV, UV2.y);
-	v_meye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+	if (code == 3.0) {
+		v_meye = transpose(mat3(MODEL_MATRIX)) * (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz);
+	} else {
+		v_meye = vec3(0.0);
+	}
 }
 
 void fragment() {

@@ -38,10 +38,13 @@ func run_tests() -> void:
 				check("%s: %s's shares add up to one (%.2f)" % [route, table, total], absf(total - 1.0) < 0.011)
 		check("%s: every card it names is known %s" % [route, unknown], unknown.is_empty())
 	for key: String in used:
-		check("the card %s has its picture" % key, FileAccess.file_exists(HillRoad.CARD_DIR + key + ".png"))
+		check("the card %s has its picture" % key,
+				FileAccess.file_exists(HillRoad.CARD_DIR + key + ".mtex")
+				or FileAccess.file_exists(HillRoad.CARD_DIR + key + ".png"))
 	var spare: Array[String] = []
 	for f: String in DirAccess.get_files_at(HillRoad.CARD_DIR):
-		if f.ends_with(".png") and not used.has(f.trim_suffix(".png")):
+		if (f.ends_with(".mtex") and not used.has(f.trim_suffix(".mtex"))) \
+				or (f.ends_with(".png") and not used.has(f.trim_suffix(".png"))):
 			spare.append(f)
 	check("no picture is shipped that no road uses %s" % [spare], spare.is_empty())
 	var rooms := 0

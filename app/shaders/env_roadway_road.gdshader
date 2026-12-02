@@ -4,7 +4,7 @@
 // 4 paint); UV2.y the surface's age (0 new, 1 old); CUSTOM0.rgb the street lamps' light, CUSTOM0.a where the lanes
 // end (metres from the middle). Asphalt with its grain, wheel tracks, patches and joints; wet from the weather.
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_disabled;
+render_mode unshaded, cull_back, shadows_disabled, specular_disabled, fog_disabled;
 
 #include "res://shaders/env_roadway_light.gdshaderinc"
 
@@ -35,7 +35,9 @@ void fragment() {
 		if (kind < 0.5) {
 			float lane_t = (uv.x - 1.8) / 3.65;
 			float f = fract(lane_t);
-			float track = exp(-pow((f - 0.27) / 0.07, 2.0)) + exp(-pow((f - 0.73) / 0.07, 2.0));
+			float t0 = (f - 0.27) / 0.07;
+			float t1 = (f - 0.73) / 0.07;
+			float track = exp(-(t0 * t0)) + exp(-(t1 * t1));
 			track *= step(uv.x, custom0.a);
 			albedo *= 1.0 - 0.16 * track * (0.4 + age);
 			gloss = 0.25 * track;
@@ -77,9 +79,10 @@ void fragment() {
 	float wet = rw_wet * (kind < 3.5 ? 1.0 : 0.3);
 	// Water lies in the wheel tracks first.
 	albedo *= 1.0 - 0.45 * wet;
-	vec3 col = albedo * rw_irradiance(n, wpos, lamp);
+	float beam_e;
+	vec3 col = albedo * rw_irradiance_beam(n, wpos, lamp, beam_e);
 	if (retro > 0.0) {
-		col += rw_retro(albedo, wpos, n, retro);
+		col += rw_retro_beam(albedo, beam_e, retro);
 	}
 	vec3 view = normalize(CAMERA_POSITION_WORLD - wpos);
 	col += rw_wet_mirror(n, view, lamp, wet * (0.55 + gloss * 2.0) + gloss * 0.15);

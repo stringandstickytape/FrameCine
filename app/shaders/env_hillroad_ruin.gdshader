@@ -12,6 +12,8 @@ render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_di
 varying vec3 n_land;
 varying float dist;
 varying vec3 room_p;
+varying vec3 world_p;
+varying float local_y;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -19,7 +21,9 @@ float hash(vec2 p) {
 
 void vertex() {
 	n_land = NORMAL;
-	room_p = (room_inv * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	local_y = VERTEX.y;
+	world_p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	room_p = hill_to_room(world_p);
 	dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 
@@ -54,6 +58,7 @@ void fragment() {
 	vec2 leaf = vec2(u / 0.1, UV.y / 0.1);
 	float lt = hash(floor(leaf));
 	base = mix(base, mix(vec3(0.05, 0.13, 0.05), vec3(0.16, 0.30, 0.10), lt), ivy_cover * mix(1.0, step(0.15, lt), near));
+	base *= mix(0.68, 1.0, smoothstep(0.0, 0.35, UV.y));
 	base *= 1.0 - 0.25 * wet;
-	ALBEDO = hill_haze(hill_lit(base, n, max(dot(n, sun_dir), 0.0) * 0.9 + 0.05, room_p), dist);
+	ALBEDO = hill_haze_ext(hill_lit(base, n, max(dot(n, sun_dir), 0.0) * 0.9 + 0.05, room_p), dist, world_p, local_y);
 }

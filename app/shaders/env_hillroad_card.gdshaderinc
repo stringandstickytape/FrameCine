@@ -1,93 +1,193 @@
-// The body of the card shaders (env_hillroad_card.gdshader, env_hillroad_tree.gdshader): CARD_ARRAY set, the
-// picture is a layer of an array (INSTANCE_CUSTOM.a says which).
+// The body of the card shaders (env_hillroad_card.gdshader, env_hillroad_tree.gdshader,
+// env_hillroad_card_array.gdshader):
+//   - default: single Texture2D `card`
+//   - CARD_ARRAY: Texture2DArray `cards`, layer from INSTANCE_CUSTOM.a (trees)
+//   - CARD_ARRAY + CARD_POOL: pooled ground-cover Texture2DArray `cards`, per-layer dimensions & flags in
+//     `card_dims[64]` and `card_flags[64]` indexed by INSTANCE_CUSTOM.a.
 
 #ifdef CARD_ARRAY
 uniform sampler2DArray cards : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-varying float layer;
 #else
 uniform sampler2D card : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 #endif
-uniform float sway = 0.04;
+
 // The season's cast on the plant (summer: none).
 uniform vec3 tint = vec3(1.0);
 #include "res://shaders/env_hillroad_light.gdshaderinc"
+
+uniform float lod_near = 25.0;
+uniform float lod_far = 40.0;
+
+#ifdef CARD_POOL
+// Per-layer pooled card properties:
+//   card_dims[i]  = (width, height, sway, foot_shade)
+//   card_flags[i] = (thin_near, thin_far, glow, height / width)
+uniform vec4 card_dims[64];
+uniform vec4 card_flags[64];
+#else
+uniform float sway = 0.04;
 // The card's width and height, metres (before the plant's own scale). The picture is square and as wide as the
 // card: a card lower than it is wide shows the picture's lower part.
 uniform float width = 1.5;
 uniform float height = 1.5;
 // How dark the foot is against the top (a low plant shades itself; a tree less).
 uniform float foot_shade = 0.55;
-uniform float lod_near = 25.0;
-uniform float lod_far = 40.0;
 // With distance fewer plants are drawn (by each one's seed) and those that are grow to cover the same ground:
 // all of them to thin_near, one in five from thin_far.
 uniform float thin_near = 90.0;
 uniform float thin_far = 380.0;
 // How strongly the picture's bright parts shine with their own light after dark (a tree's rides with it).
 uniform float glow = 0.0;
-varying float own_glow;
+#endif
 
-varying float dist;
-varying float tone;
-varying vec3 room_p;
+// Packed flat per-instance attributes: x = tone, y = own_glow, z = foot_shade, w = foliage translucency flag.
+varying flat vec4 v_meta;
+// Sun direction projected onto this card's orthonormal (across, up, front) world basis for 3D crown shading.
+varying flat vec3 v_sun_local;
+#ifdef CARD_ARRAY
+// x = array layer, y = height/width aspect (1.0 for square tree cards).
+varying flat vec2 v_arr;
+#endif
+// xyz = world position, w = view distance.
+varying vec4 v_world_dist;
+// xyz = room position (for headlamps), w = land-frame altitude (for valley mist).
+varying vec4 v_room_ly;
 
 void vertex() {
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	vec3 up = MODEL_MATRIX[1].xyz;
 	float scale = length(up);
-	up /= scale;
-	vec3 eye = CAMERA_POSITION_WORLD;
+	up /= max(scale, 0.0001);
+	// Cyclopean midpoint so both eyes see the exact same billboard orientation (zero binocular rivalry).
+	vec3 eye = hill_viewer_world.xyz;
 	float away = distance(foot, eye);
 	float far = smoothstep(lod_near, lod_far, away);
-	float kept = mix(1.0, 0.2, smoothstep(thin_near, thin_far, away));
+
+#if defined(CARD_POOL)
+	int idx = clamp(int(floor(INSTANCE_CUSTOM.a + 0.5)), 0, 63);
+	vec4 dims = card_dims[idx];
+	vec4 flags = card_flags[idx];
+	float wd = dims.x;
+	float h = dims.y;
+	float sw = dims.z;
+	float fs = dims.w;
+	float t_near = flags.x;
+	float t_far = flags.y;
+	float gl = flags.z;
+	float aspect_hw = flags.w;
+	float foliage = step(0.001, sw);
+	v_arr = vec2(float(idx), aspect_hw);
+#elif defined(CARD_ARRAY)
+	float wd = width;
+	float h = height;
+	// A tree's third number: its glow, or below zero a thing that does not sway (a windmill).
+	float sw_mask = step(-0.5, INSTANCE_CUSTOM.b);
+	float sw = sway * sw_mask;
+	float fs = foot_shade;
+	float t_near = thin_near;
+	float t_far = thin_far;
+	float gl = max(INSTANCE_CUSTOM.b, 0.0);
+	float foliage = step(0.001, sw);
+	v_arr = vec2(INSTANCE_CUSTOM.a, 1.0);
+#else
+	float wd = width;
+	float h = height;
+	float sw = sway;
+	float fs = foot_shade;
+	float t_near = thin_near;
+	float t_far = thin_far;
+	float gl = glow;
+	float foliage = step(0.001, sw);
+#endif
+
+	float kept = mix(1.0, 0.2, smoothstep(t_near, t_far, away));
 	// A plant that is not kept shrinks to nothing over a band of seeds, so none blinks out.
 	float here = 1.0 - smoothstep(kept, kept + 0.15, fract(INSTANCE_CUSTOM.r * 7.31));
-	scale *= here * mix(1.0, 1.6, smoothstep(thin_near, thin_far, away));
-	// This quad's own direction across, and the one that faces the eye (the same way round, so the picture never
-	// mirrors as it turns).
+	scale *= here * mix(1.0, 1.6, smoothstep(t_near, t_far, away));
+
+	// This quad's own direction across, and the one that faces the eye. Flip `own` to align with `facing` only on
+	// the primary quad (UV2.x <= 0.5) so distant billboards never mirror on bends and near quads flip only edge-on.
 	vec3 own = normalize((MODEL_MATRIX * vec4(UV2.x > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), 0.0)).xyz);
 	vec3 facing = cross(up, eye - foot);
 	facing = length(facing) > 0.0001 ? normalize(facing) : own;
-	if (dot(facing, own) < 0.0) {
-		facing = -facing;
+	if (UV2.x <= 0.5 && dot(own, facing) < 0.0) {
+		own = -own;
 	}
 	vec3 across = normalize(mix(own, facing, UV2.x > 0.5 ? 0.0 : far));
 	float narrow = UV2.x > 0.5 ? 1.0 - far : 1.0;
 	float rise = 1.0 - UV.y;
-	vec3 world = foot + across * ((UV.x - 0.5) * width * scale * narrow) + up * (rise * height * scale);
+	vec3 world = foot + across * ((UV.x - 0.5) * wd * scale * narrow) + up * (rise * h * scale);
 	// The tips move in the wind, the foot stays.
-#ifdef CARD_ARRAY
-	// A tree's third number: its glow, or below zero a thing that does not sway (a windmill).
-	layer = INSTANCE_CUSTOM.a;
-	own_glow = max(INSTANCE_CUSTOM.b, 0.0);
-	world += across * (sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sway * rise * rise * step(-0.5, INSTANCE_CUSTOM.b));
-#else
-	own_glow = glow;
-	world += across * (sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sway * rise * rise);
-#endif
-	tone = INSTANCE_CUSTOM.g;
-	room_p = (room_inv * vec4(world, 1.0)).xyz;
+	world += across * (sin(TIME * 1.4 + INSTANCE_CUSTOM.r * 40.0) * sw * rise * rise);
+
+	// Orthonormal card frame (across, up, front) for 3D spherical crown shading in world space.
+	vec3 front = cross(across, up);
+	if (dot(front, eye - foot) < 0.0) {
+		front = -front;
+	}
+	front = length(front) > 0.0001 ? normalize(front) : vec3(0.0, 0.0, 1.0);
+	v_sun_local = vec3(dot(across, hill_sun_world.xyz), dot(up, hill_sun_world.xyz), dot(front, hill_sun_world.xyz));
+	v_meta = vec4(INSTANCE_CUSTOM.g, gl, fs, foliage);
+
+	vec3 rp = hill_to_room(world);
+	// MultiMesh node sits at land Y = 0, and `up` is land +Y in world space -> exact land elevation.
+	float ly = dot(world - NODE_POSITION_WORLD, up);
 	vec4 view = VIEW_MATRIX * vec4(world, 1.0);
-	dist = length(view.xyz);
+	v_world_dist = vec4(world, length(view.xyz));
+	v_room_ly = vec4(rp, ly);
 	POSITION = PROJECTION_MATRIX * view;
 }
 
 void fragment() {
-	// A level sharper than the engine would choose: the headset's lenses and the cards' slant soften them.
-#ifdef CARD_ARRAY
-	vec4 t = texture(cards, vec3(UV, floor(layer + 0.5)), -0.5);
+	// Slight negative mip bias tuned for coverage-preserving ASTC mipmaps.
+#if defined(CARD_POOL)
+	vec4 t = texture(cards, vec3(UV.x, 1.0 - (1.0 - UV.y) * v_arr.y, floor(v_arr.x + 0.5)), -0.25);
+#elif defined(CARD_ARRAY)
+	vec4 t = texture(cards, vec3(UV, floor(v_arr.x + 0.5)), -0.25);
 #else
-	vec4 t = texture(card, vec2(UV.x, 1.0 - (1.0 - UV.y) * height / width), -1.0);
+	vec4 t = texture(card, vec2(UV.x, 1.0 - (1.0 - UV.y) * height / width), -0.35);
 #endif
+	// Early cutout before lighting and haze ALU.
+	if (t.a < 0.45) {
+		discard;
+	}
+
+	float tone = v_meta.x;
+	float own_glow = v_meta.y;
+	float fs = v_meta.z;
+	float foliage = v_meta.w;
+	vec3 world_p = v_world_dist.xyz;
+	float dist = v_world_dist.w;
+	vec3 room_p = v_room_ly.xyz;
+	float local_y = v_room_ly.w;
+
 	// Darker towards the foot, where the plant shades itself.
-	vec3 base = t.rgb * (1.0 + tone) * mix(foot_shade, 1.0, smoothstep(0.0, 0.7, 1.0 - UV.y));
+	vec3 base = t.rgb * (1.0 + tone) * mix(fs, 1.0, smoothstep(0.0, 0.7, 1.0 - UV.y));
 	base *= tint * (1.0 - 0.15 * wet);
-	// A plant takes the sun from every side: most of it whatever the card faces.
-	vec3 lit = hill_lit(base, vec3(0.0, 0.9, 0.0), 0.35 + 0.65 * max(sun_dir.y, 0.0), room_p);
-	// Its own light: the picture's bright and coloured parts, breathing slowly.
+
+	// Subtle 3D spherical crown normal variation across the card face.
+	vec2 c = vec2(UV.x * 2.0 - 1.0, (1.0 - UV.y) * 2.0 - 1.0);
+	vec3 cn = normalize(vec3(c.x * 0.48, 0.62 + 0.32 * c.y, 0.42));
+	float ndl = dot(cn, v_sun_local);
+	float wrap_sun = max((ndl + 0.45) / 1.45, 0.0);
+	float sun_part = mix(0.28 + 0.52 * max(sun_dir.y, 0.0), wrap_sun, 0.58);
+	vec3 lit = hill_lit(base, vec3(0.0, cn.y, 0.0), sun_part, room_p);
+
+	// Soft backlit sun translucency through foliage crowns when looking toward the sun.
+	if (foliage > 0.5) {
+		vec3 dv = world_p - hill_viewer_world.xyz;
+		float dlen = max(length(dv), 0.001);
+		float back_dot = max(dot(dv / dlen, hill_sun_world.xyz), 0.0);
+		float back_lobe = back_dot * back_dot * back_dot;
+		float edge_thin = smoothstep(0.15, 0.85, 1.0 - UV.y) * (0.45 + 0.55 * abs(c.x));
+		lit += base * sun_colour * (back_lobe * edge_thin * 0.32);
+	}
+
+	// Its own light: the picture's bright and coloured parts, after dark.
 	float bright = max(t.r, max(t.g, t.b));
 	lit += t.rgb * (own_glow * shine * smoothstep(0.3, 0.75, bright) * 1.15);
-	ALBEDO = hill_haze(lit, dist);
+
+	ALBEDO = hill_haze_ext(lit, dist, world_p, local_y);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 }

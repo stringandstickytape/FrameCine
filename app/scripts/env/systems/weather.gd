@@ -229,6 +229,7 @@ func _build_pane() -> void:
 	_pane.rotation.y = deg_to_rad(float(params["pane_yaw"]))
 	_pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pane.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_pane.visible = rain_amount() > 0.002 or wet_amount() > 0.002 or float(params["pane_salt"]) > 0.001
 	_pane.add_to_group(ScreenFrame.SEE_THROUGH)
 	own(_pane)
 
@@ -302,6 +303,7 @@ func _build_panes() -> void:
 	_pane.material_override = _pane_material
 	_pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pane.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_pane.visible = rain_amount() > 0.002 or wet_amount() > 0.002 or float(params["pane_salt"]) > 0.001
 	_pane.add_to_group(ScreenFrame.SEE_THROUGH)
 	own(_pane)
 
@@ -478,9 +480,15 @@ func _apply() -> void:
 		if p.emitting != on:
 			p.emitting = on
 	if _pane_material != null:
-		_pane_material.set_shader_parameter("rain", rain_amount())
-		_pane_material.set_shader_parameter("wet", wet_amount())
+		var r := rain_amount()
+		var w := wet_amount()
+		_pane_material.set_shader_parameter("rain", r)
+		_pane_material.set_shader_parameter("wet", w)
 		_pane_material.set_shader_parameter("drift", float(params["pane_drift"]))
+		if _pane != null:
+			var show := r > 0.002 or w > 0.002 or float(params["pane_salt"]) > 0.001
+			if _pane.visible != show:
+				_pane.visible = show
 	if _puddle_material != null:
 		_puddle_material.set_shader_parameter("rain", rain_amount())
 		_puddle_material.set_shader_parameter("strength", float(params["puddle_reflect"]))

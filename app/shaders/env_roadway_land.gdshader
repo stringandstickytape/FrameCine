@@ -12,6 +12,8 @@ render_mode unshaded, cull_back, shadows_disabled, specular_disabled, fog_disabl
 #include "res://shaders/env_roadway_light.gdshaderinc"
 
 const float FIELD_ANGLE = 0.42;
+const float FIELD_COS = 0.91308894;
+const float FIELD_SIN = 0.40776045;
 const float FIELD_W = 260.0;
 const float FIELD_WJ = 170.0;
 const float FIELD_H = 210.0;
@@ -69,8 +71,8 @@ void fragment() {
 	float earth = UV2.y;
 	float x_abs = UV.x;
 	float z_abs = -UV.y;
-	float c = cos(FIELD_ANGLE);
-	float s = sin(FIELD_ANGLE);
+	float c = FIELD_COS;
+	float s = FIELD_SIN;
 	vec2 uv0 = vec2(x_abs * c + z_abs * s, -x_abs * s + z_abs * c);
 	vec2 wp = uv0 / WARP_SCALE;
 	vec2 wo = vec2(value_noise(wp, 17) - 0.5, value_noise(wp, 4099) - 0.5) * (2.0 * WARP);

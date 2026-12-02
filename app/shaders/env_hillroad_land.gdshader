@@ -1,4 +1,4 @@
-// The hill road's land, verges and water (scripts/env/systems/hillroad.gd): the land's baked colour by its place,
+// The hill road's land and verges (scripts/env/systems/hillroad.gd): the land's baked colour by its place,
 // lit by a sun and the sky in the land's own frame (the land turns under the car), into haze with distance.
 shader_type spatial;
 render_mode unshaded, shadows_disabled, specular_disabled, fog_disabled;
@@ -12,6 +12,8 @@ varying vec3 n_land;
 varying float dist;
 varying vec2 near_xz;
 varying vec3 room_p;
+varying vec3 world_p;
+varying float local_y;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -28,7 +30,9 @@ void vertex() {
 	n_land = NORMAL;
 	// Metres within this piece of land, for the ground's grain near the car.
 	near_xz = VERTEX.xz;
-	room_p = (room_inv * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	local_y = VERTEX.y;
+	world_p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	room_p = hill_to_room(world_p);
 	dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 
@@ -45,5 +49,5 @@ void fragment() {
 	base = mix(base, SNOW_WHITE * (0.94 + 0.06 * grain(near_xz / 0.25)), lying);
 	// Wet ground is darker.
 	base *= 1.0 - 0.22 * wet * (1.0 - flat_mix) * (1.0 - lying);
-	ALBEDO = hill_haze(hill_lit(base, n, max(dot(n, sun_dir), 0.0), room_p), dist);
+	ALBEDO = hill_haze_ext(hill_lit(base, n, max(dot(n, sun_dir), 0.0), room_p), dist, world_p, local_y);
 }

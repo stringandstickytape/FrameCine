@@ -36,10 +36,29 @@ const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
 const HOUSE_SHADER := preload("res://shaders/env_hillroad_house.gdshader")
 const RUIN_SHADER := preload("res://shaders/env_hillroad_ruin.gdshader")
+const WATER_SHADER := preload("res://shaders/env_hillroad_water.gdshader")
 const CARD_SHADER := preload("res://shaders/env_hillroad_card.gdshader")
+const CARD_ARRAY_SHADER := preload("res://shaders/env_hillroad_card_array.gdshader")
 const TREE_SHADER := preload("res://shaders/env_hillroad_tree.gdshader")
+const GLOW_SHADER := preload("res://shaders/env_hillroad_glow.gdshader")
+const TRACK_SHADER := preload("res://shaders/env_hillroad_track.gdshader")
 const Planter := preload("res://scripts/env/systems/roadway/planter.gd")
 const FloraLibrary := preload("res://scripts/env/flora/flora_library.gd")
+
+const MTEX_HEADER := 32
+const HILL_GLOBALS := {
+	"hill_sun_dir": Vector4(0.3, 0.6, 0.7, 11000.0),
+	"hill_sun_colour": Vector4(0.8, 0.74, 0.62, 0.0),
+	"hill_sky_colour": Vector4(0.27, 0.32, 0.39, 0.0),
+	"hill_haze_colour": Vector4(0.66, 0.73, 0.8, 0.0),
+	"hill_env": Vector4(0.0, 0.0, 0.0, 0.0),
+	"hill_beam_at": Vector4(0.0, 0.65, -2.1, 0.93),
+	"hill_viewer_world": Vector4(0.0, 1.2, 0.0, 1.0),
+	"hill_sun_world": Vector4(0.3, 0.6, 0.7, 0.25),
+	"hill_room_inv_x": Vector4(1.0, 0.0, 0.0, 0.0),
+	"hill_room_inv_y": Vector4(0.0, 1.0, 0.0, 0.0),
+	"hill_room_inv_z": Vector4(0.0, 0.0, 1.0, 0.0),
+}
 
 const ROUTE_DIR := "res://environments/routes/"
 const ROUTES: Array[String] = ["kirkstone", "snake", "fosse", "exmoor", "moors", "llanberis", "newforest", "hartside",
@@ -74,6 +93,9 @@ const WALL_OUT := 3.9
 const WALL_HEIGHT := 1.25
 const FAR_CHUNK := 40
 const STRIP_CHUNK := 80
+## Road furniture (chevrons, verge posts) in chunks of this many points, each hidden past FURNITURE_REACH metres.
+const FURNITURE_CHUNK := 400
+const FURNITURE_REACH := 1600.0
 const END_MARGIN := 40.0
 const TIME_MODES: Array[String] = ["morning", "afternoon", "golden", "dusk", "night", "progress"]
 const WEATHER_MODES: Array[String] = ["mixed", "clear", "overcast", "fog", "rain", "storm"]
@@ -192,8 +214,15 @@ var house_count := 0
 ## Where the ruins stand, kilometres along the road (a test's, a picture's).
 var ruin_km: Array[float] = []
 var _mat_water: ShaderMaterial
+var _mat_sea: ShaderMaterial
+var _mat_lake: ShaderMaterial
 var _mat_wall: ShaderMaterial
 static var _land_pictures := {}
+static var _hill_globals_made := false
+static var _astc4 := -1
+static var _card_img_cache := {}
+static var _card_px_cache := {}
+static var _card_cache_mutex := Mutex.new()
 var _planter: Planter
 var _traffic: Node3D
 var _traffic_density := -1.0
@@ -223,8 +252,13 @@ var _twilight: Array = []
 var _specimens: Array = []
 var _ruins := 0.0
 var _land_mix: Array = []
-# The trees this route grows, each a layer of the trees' pictures: name -> layer.
+# The trees and ground-cover cards this route grows, grouped by native pixel size (1024 vs 1536) into Texture2DArray buckets.
 var _tree_layer := {}
+var _tree_buckets := {}
+var _tree_slot := {}
+var _card_buckets := {}
+var _card_slot := {}
+var _bucket_images := {}
 # Where the drive begins and turns round at the low end, metres along the line.
 var _from := END_MARGIN
 # Half the paving's width, and how much wider that is than ROAD_HALF (walls, verge plants and the car's place in
@@ -241,6 +275,8 @@ var _to := 0.0
 var _widen := 0.0
 # The sea's level (a route on a coast), or -1000: none.
 var _sea := -1000.0
+# Valley floor base altitude (metres) for low-lying mist.
+var _mist_base_y := 0.0
 # How the houses look here: walls [r, g, b, how much coursed stone shows] and roofs [r, g, b].
 var _house_walls: Array = HOUSE_WALLS
 var _house_roofs: Array = HOUSE_ROOFS
@@ -277,6 +313,9 @@ var _card_pictures := {}
 var _cards_loaded := false
 var _tree_loaded := false
 var _tree_mutex := Mutex.new()
+## Held while the card and tree pictures are read (_load_card_pictures, _load_tree_pictures).
+var _card_load_mutex := Mutex.new()
+var _tree_load_mutex := Mutex.new()
 var tree_count := 0
 var _strip_queue: Array = []
 # A stretch (its first point) -> 1 in the queue or being planned, 2 planted; and what a planted one holds:
@@ -342,8 +381,18 @@ var _car_xf := Transform3D()
 var _rebase_x := 0.0
 var _rebase_z := 0.0
 var _glow_bearing_sent := -999.0
+var _sun_alt_sent := -999.0
+var _sun_disc_sent := -999.0
 var _camera_far_was := {}
 var triangles := 0
+# 1-draw ambient life: coastal gulls and magical twilight motes.
+var _birds_mmi: MultiMeshInstance3D
+var _birds_buf := PackedFloat32Array()
+var _birds_data: Array = []
+var _motes_mmi: MultiMeshInstance3D
+var _motes_mat: ShaderMaterial
+var _motes_buf := PackedFloat32Array()
+var _motes_data: Array = []
 
 
 static func spec() -> Dictionary:
@@ -402,7 +451,109 @@ static func comfort_for(_p: Dictionary) -> Array:
 	return []
 
 
+## Registers the 11 global hillroad shader uniforms when the project settings do not already declare them.
+static func _ensure_hill_globals() -> void:
+	if _hill_globals_made:
+		return
+	for gname: String in HILL_GLOBALS:
+		if not ProjectSettings.has_setting("shader_globals/" + gname):
+			RenderingServer.global_shader_parameter_add(gname, RenderingServer.GLOBAL_VAR_TYPE_VEC4, HILL_GLOBALS[gname])
+	_hill_globals_made = true
+
+
+## Whether the active GPU (or headless mode) supports native ASTC 4x4 sampling (queried once on main thread).
+static func _has_astc4() -> bool:
+	if _astc4 == -1:
+		var rd := RenderingServer.get_rendering_device()
+		var usage := RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT
+		if rd == null:
+			_astc4 = 1
+		else:
+			_astc4 = 1 if (rd.texture_is_format_supported_for_usage(RenderingDevice.DATA_FORMAT_ASTC_4x4_UNORM_BLOCK, usage)
+					and rd.texture_is_format_supported_for_usage(RenderingDevice.DATA_FORMAT_ASTC_4x4_SRGB_BLOCK, usage)) else 0
+	return _astc4 == 1
+
+
+static func _astc_size(w: int, h: int, block: int) -> int:
+	var total := 0
+	while true:
+		total += ceili(float(w) / block) * ceili(float(h) / block) * 16
+		if w == 1 and h == 1:
+			break
+		w = maxi(1, w >> 1)
+		h = maxi(1, h >> 1)
+	return total
+
+
+## Native square pixel width of a card (.mtex or .png header only, cached across rooms).
+static func _card_pixels(key: String) -> int:
+	_card_cache_mutex.lock()
+	var cached: Variant = _card_px_cache.get(key)
+	_card_cache_mutex.unlock()
+	if cached != null:
+		return int(cached)
+	var px := 1024
+	var f := FileAccess.open(CARD_DIR + key + ".mtex", FileAccess.READ)
+	if f != null:
+		var head := f.get_buffer(20)
+		f.close()
+		if head.size() >= 20 and head.slice(0, 4).get_string_from_ascii() == "MTEX":
+			px = head.decode_u32(12)
+	else:
+		var fp := FileAccess.open(CARD_DIR + key + ".png", FileAccess.READ)
+		if fp != null:
+			var head := fp.get_buffer(24)
+			fp.close()
+			if head.size() >= 24 and head[0] == 0x89 and head[1] == 0x50:
+				px = (head[16] << 24) | (head[17] << 16) | (head[18] << 8) | head[19]
+	_card_cache_mutex.lock()
+	_card_px_cache[key] = px
+	_card_cache_mutex.unlock()
+	return px
+
+
+## Groups the current route's tree cards and ground-cover cards into native-resolution Texture2DArray buckets (1024 / 1536).
+func _init_card_buckets() -> void:
+	_tree_layer = {}
+	_tree_buckets = {}
+	_tree_slot = {}
+	_card_buckets = {}
+	_card_slot = {}
+	for table: Array in [_trees_low, _trees_high, _trees_roadside, _specimens]:
+		for e: Array in table:
+			var k := str(e[0])
+			if TREE_CARDS.has(k) and not _tree_slot.has(k):
+				var px := _card_pixels(k)
+				var bkey := "trees_%d" % px
+				if not _tree_buckets.has(bkey):
+					_tree_buckets[bkey] = []
+				var list: Array = _tree_buckets[bkey]
+				var layer_idx := list.size()
+				list.append(k)
+				_tree_slot[k] = [bkey, layer_idx]
+				_tree_layer[k] = layer_idx
+	for table: Array in [_verge, _bank, _fell, _pasture, _wood_floor, _specimens, _marsh]:
+		for e: Array in table:
+			var k := str(e[0])
+			if CARDS.has(k) and not _card_slot.has(k):
+				var px := _card_pixels(k)
+				var base := "cards_%d" % px
+				var bkey := base
+				var part := 0
+				while _card_buckets.has(bkey) and (_card_buckets[bkey] as Array).size() >= 64:
+					part += 1
+					bkey = "%s_%d" % [base, part]
+				if not _card_buckets.has(bkey):
+					_card_buckets[bkey] = []
+				var list: Array = _card_buckets[bkey]
+				var layer_idx := list.size()
+				list.append(k)
+				_card_slot[k] = [bkey, layer_idx]
+
+
 func setup() -> void:
+	_ensure_hill_globals()
+	_has_astc4()
 	_root = Node3D.new()
 	_root.name = "HillRoad"
 	own(_root)
@@ -437,15 +588,7 @@ func setup() -> void:
 	_specimens = prof.get("specimens", [])
 	_ruins = float(prof.get("ruins", 0.0))
 	_land_mix = prof.get("land_mix", [])
-	_tree_layer = {}
-	var grown: Array = [_trees_low, _trees_high, _trees_roadside]
-	for table: Array in grown:
-		for e: Array in table:
-			if TREE_CARDS.has(str(e[0])) and not _tree_layer.has(str(e[0])):
-				_tree_layer[str(e[0])] = _tree_layer.size()
-	for e: Array in _specimens:
-		if TREE_CARDS.has(str(e[0])) and not _tree_layer.has(str(e[0])):
-			_tree_layer[str(e[0])] = _tree_layer.size()
+	_init_card_buckets()
 	_from = float(prof.get("from", END_MARGIN))
 	_road_half = float(prof.get("road_half", ROAD_HALF))
 	_widen = _road_half - ROAD_HALF
@@ -473,6 +616,7 @@ func setup() -> void:
 		_traffic.name = "HillTraffic"
 		_world.add_child(_traffic)
 		_traffic.call("setup", self)
+	_build_ambient(route)
 	_step_weather(0.0)
 	_update_car(0.0)
 	_place()
@@ -510,6 +654,9 @@ func _param_changed(param: String, _value: Variant) -> void:
 		_set_service()
 	if param == "traffic" and _n > 0:
 		_reset_traffic()
+	if param == "seat_left" and _rail != null:
+		_lane = float(params.get("seat_left", 0.0))
+		_look_due = true
 	if param in ["time_mode", "weather_mode", "season", "headlights"]:
 		_look_due = true
 	if param == "direction" and _n > 0:
@@ -592,6 +739,7 @@ func _load(path: String) -> bool:
 	_make_materials(raw, off)
 	_build_far(raw, off)
 	_build_near(raw, off)
+	_compute_mist_base_y()
 	if _rail != null:
 		_rail.build()
 	else:
@@ -600,16 +748,40 @@ func _load(path: String) -> bool:
 	_build_sea()
 	_read_houses(raw, off)
 	_place_ruins()
+	if _rail == null:
+		_build_furniture()
 	_build_plants()
 	return true
 
 
+## Minimum valley floor altitude near the road (for low-lying valley mist in hill_env.w).
+func _compute_mist_base_y() -> void:
+	if _sea > -500.0:
+		_mist_base_y = _sea
+		return
+	var samples: Array[float] = []
+	var stride := maxi(_n / 120, 1)
+	for i in range(0, _n, stride):
+		samples.append(_py[i])
+		var hd := _heading[i]
+		var rx := cos(hd)
+		var rz := sin(hd)
+		for off: float in [-180.0, 180.0]:
+			samples.append(ground(_px[i] + rx * off, _pz[i] + rz * off))
+	if samples.is_empty():
+		_mist_base_y = 0.0
+		return
+	samples.sort()
+	_mist_base_y = samples[mini(int(samples.size() * 0.05), samples.size() - 1)]
+
+
 func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
+	var route := str(params.get("route", "kirkstone"))
 	var cw := int(_head["colour_w"])
 	var ch := int(_head["colour_h"])
 	# Drawn a texel at a time: kept between runs (the file's own length and the road's tell one route from another).
 	# (And in memory for this run, _land_pictures: the disk is asked once a picture, as every generator does.)
-	var key := "hillroad.gd:land:%s:%d:%d" % [str(params.get("route", "kirkstone")), raw.size(), _n]
+	var key := "hillroad.gd:land:%s:%d:%d" % [route, raw.size(), _n]
 	if not _land_pictures.has(key):
 		_land_pictures[key] = ProcCache.image(key, func() -> Image:
 				var im := Image.create_from_data(cw, ch, false, Image.FORMAT_RGB8,
@@ -628,20 +800,30 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	_mat_house.shader = HOUSE_SHADER
 	_mat_ruin = ShaderMaterial.new()
 	_mat_ruin.shader = RUIN_SHADER
-	_mat_water = ShaderMaterial.new()
-	_mat_water.shader = LAND_SHADER
-	_mat_water.set_shader_parameter("flat_colour", Vector3(0.16, 0.26, 0.34))
-	_mat_water.set_shader_parameter("flat_mix", 1.0)
+	_mat_lake = ShaderMaterial.new()
+	_mat_lake.shader = WATER_SHADER
+	var magical := route in ["wye", "enchanted", "heartwales"]
+	_mat_lake.set_shader_parameter("deep_colour", Vector3(0.025, 0.075, 0.105) if magical else Vector3(0.035, 0.065, 0.095))
+	_mat_lake.set_shader_parameter("shallow_colour", Vector3(0.07, 0.175, 0.20) if magical else Vector3(0.09, 0.145, 0.165))
+	_mat_lake.set_shader_parameter("ripple_scale", 0.65)
+	_mat_lake.set_shader_parameter("is_sea", 0.0)
+	_mat_water = _mat_lake
+	_mat_sea = ShaderMaterial.new()
+	_mat_sea.shader = WATER_SHADER
+	_mat_sea.set_shader_parameter("deep_colour", Vector3(0.035, 0.09, 0.125) if route == "norfolk" else Vector3(0.025, 0.085, 0.145))
+	_mat_sea.set_shader_parameter("shallow_colour", Vector3(0.09, 0.18, 0.195) if route == "norfolk" else Vector3(0.075, 0.195, 0.245))
+	_mat_sea.set_shader_parameter("ripple_scale", 1.1)
+	_mat_sea.set_shader_parameter("is_sea", 1.0)
 	_mat_wall = ShaderMaterial.new()
 	_mat_wall.shader = WALL_SHADER
 	_mat_wall.set_shader_parameter("height", WALL_HEIGHT)
-	var prof: Dictionary = PROFILES.get(str(params.get("route", "kirkstone")), {})
+	var prof: Dictionary = PROFILES.get(route, {})
 	if prof.has("wall_stone"):
 		var ws: Array = prof["wall_stone"]
 		_mat_wall.set_shader_parameter("stone_dark", Vector3(float(ws[0]), float(ws[1]), float(ws[2])))
 		_mat_wall.set_shader_parameter("stone_light", Vector3(float(ws[3]), float(ws[4]), float(ws[5])))
 	_mat_wall.set_shader_parameter("ivy", float(prof.get("wall_ivy", 0.0)))
-	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_water, _mat_wall, _mat_house, _mat_ruin]:
+	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_lake, _mat_sea, _mat_wall, _mat_house, _mat_ruin]:
 		_light_material(m)
 
 
@@ -671,16 +853,20 @@ func _deepen(rgb: PackedByteArray) -> PackedByteArray:
 	return rgb
 
 
-func _add(mesh: ArrayMesh, ox: float, oz: float, name: String) -> void:
+func _add(mesh: ArrayMesh, ox: float, oz: float, name_str: String, vis_end := 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.name = name
+	mi.name = name_str
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The land is no part of the cabin's lightmap bake (room_bake.gd takes every mesh that does not say so).
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	if vis_end > 0.0:
+		mi.visibility_range_end = vis_end
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	_world.add_child(mi)
 	mi.position = Vector3(ox - _rebase_x, 0.0, oz - _rebase_z)
 	_chunks.append([mi, ox, oz])
+	return mi
 
 
 func _uv(x: float, z: float) -> Vector2:
@@ -816,14 +1002,124 @@ func _build_near(raw: PackedByteArray, off: Dictionary) -> void:
 			if not holes.has(t):
 				holes[t] = {}
 			holes[t][c - t * cells] = true
+	# Group adjacent near tiles into super-tiles (2x2 on normal routes, 4x4 on >40 km lines) so long routes stay well
+	# under the headset draw budget while keeping per-tile heights in _near_h unchanged.
+	var grp := 4 if _length > 40000.0 else 2
+	var buckets := {}
+	# The far land leaves out the cells under the near tiles; once a near super-tile is past its reach (vis below), its
+	# fill takes its place: those cells at the far land's coarseness, shown only from the same distance (same box, so
+	# the two change over together). Without it a hole opened in the hillside there.
+	var fills := {}
+	var fw := int(_head["far_w"])
+	var fh := int(_head["far_h"])
+	var far_cell := float(_head["far_cell"])
+	var per_tile := int(roundf(cells * fine / far_cell))
 	for t in tiles.size():
 		var h := _heights(raw, int(off["near"]) + t * side * side * 2, side * side)
-		_near_h[tiles[t]] = h
-		var ox := x0 + tiles[t].x * tile
-		var oz := z0 + tiles[t].y * tile
-		var mesh := _grid(h, side, side, 0, 0, cells, cells, fine, ox, oz, {}, 0, holes.get(tiles[t], {}))
-		if mesh != null:
-			_add(mesh, ox, oz, "Near_%d_%d" % [tiles[t].x, tiles[t].y])
+		var tc := tiles[t]
+		_near_h[tc] = h
+		var ox := x0 + tc.x * tile
+		var oz := z0 + tc.y * tile
+		var arr := _grid_arrays(h, side, side, 0, 0, cells, cells, fine, ox, oz, {}, 0, holes.get(tc, {}))
+		if arr.is_empty():
+			continue
+		var gk := Vector2i(floori(float(tc.x) / grp), floori(float(tc.y) / grp))
+		var fi := tc.x * per_tile
+		var fj := tc.y * per_tile
+		if per_tile > 0 and fi >= 0 and fj >= 0 and fi + per_tile <= fw and fj + per_tile <= fh:
+			var farr := _grid_arrays(_far_h, fw + 1, fh + 1, fi, fj, per_tile, per_tile, far_cell, ox, oz, {}, 0)
+			if not farr.is_empty():
+				if not fills.has(gk):
+					fills[gk] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+				_append_shifted(fills[gk], farr, Vector3((tc.x - gk.x * grp) * tile, 0.0, (tc.y - gk.y * grp) * tile))
+		if not buckets.has(gk):
+			buckets[gk] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+		var b: Array = buckets[gk]
+		var bv: PackedVector3Array = b[0]
+		var bn: PackedVector3Array = b[1]
+		var bu: PackedVector2Array = b[2]
+		var bi: PackedInt32Array = b[3]
+		var dx := (tc.x - gk.x * grp) * tile
+		var dz := (tc.y - gk.y * grp) * tile
+		var base := bv.size()
+		var av: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		if dx != 0.0 or dz != 0.0:
+			var shifted := PackedVector3Array()
+			shifted.resize(av.size())
+			var dvec := Vector3(dx, 0.0, dz)
+			for k in av.size():
+				shifted[k] = av[k] + dvec
+			bv.append_array(shifted)
+		else:
+			bv.append_array(av)
+		bn.append_array(arr[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+		bu.append_array(arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+		var ai: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		if base > 0:
+			var idx_off := PackedInt32Array()
+			idx_off.resize(ai.size())
+			for k in ai.size():
+				idx_off[k] = ai[k] + base
+			bi.append_array(idx_off)
+		else:
+			bi.append_array(ai)
+		b[0] = bv
+		b[1] = bn
+		b[2] = bu
+		b[3] = bi
+	var vis := 3600.0 if grp >= 4 else 3200.0
+	for gk: Vector2i in buckets:
+		var b: Array = buckets[gk]
+		var bi: PackedInt32Array = b[3]
+		if bi.is_empty():
+			continue
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = b[0]
+		arrays[Mesh.ARRAY_NORMAL] = b[1]
+		arrays[Mesh.ARRAY_TEX_UV] = b[2]
+		arrays[Mesh.ARRAY_INDEX] = bi
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, _mat_land)
+		triangles += bi.size() / 3
+		_add(mesh, x0 + gk.x * grp * tile, z0 + gk.y * grp * tile, "Near_%d_%d" % [gk.x, gk.y], vis)
+		if fills.has(gk):
+			var f: Array = fills[gk]
+			var farrays := []
+			farrays.resize(Mesh.ARRAY_MAX)
+			farrays[Mesh.ARRAY_VERTEX] = f[0]
+			farrays[Mesh.ARRAY_NORMAL] = f[1]
+			farrays[Mesh.ARRAY_TEX_UV] = f[2]
+			farrays[Mesh.ARRAY_INDEX] = f[3]
+			var fmesh := ArrayMesh.new()
+			fmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, farrays)
+			fmesh.surface_set_material(0, _mat_land)
+			# Not in `triangles`: drawn only where its near super-tile is not.
+			var fmi := _add(fmesh, x0 + gk.x * grp * tile, z0 + gk.y * grp * tile, "NearFill_%d_%d" % [gk.x, gk.y])
+			fmi.custom_aabb = mesh.get_aabb()
+			fmi.visibility_range_begin = vis
+			fmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+
+
+## Appends a grid's arrays to a bucket [vertices, normals, uvs, indices], its vertices moved by `shift`.
+static func _append_shifted(b: Array, arr: Array, shift: Vector3) -> void:
+	var bv: PackedVector3Array = b[0]
+	var base := bv.size()
+	var av: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for k in av.size():
+		bv.append(av[k] + shift)
+	var bn: PackedVector3Array = b[1]
+	bn.append_array(arr[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	var bu: PackedVector2Array = b[2]
+	bu.append_array(arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+	var bi: PackedInt32Array = b[3]
+	for i: int in arr[Mesh.ARRAY_INDEX] as PackedInt32Array:
+		bi.append(i + base)
+	b[0] = bv
+	b[1] = bn
+	b[2] = bu
+	b[3] = bi
 
 
 ## The road's own strip: the paving, and a verge either side down (or up) to the land 16 m out. Inside a tight bend
@@ -891,12 +1187,15 @@ func _build_strip(edge: PackedFloat32Array) -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(1, _mat_road)
 		triangles += (v_idx.size() + r_idx.size()) / 3
-		triangles += _add_walls(mesh, c0, c1, ox, oz, edge)
-		_add(mesh, ox, oz, "Road_%d" % c0)
+		_add(mesh, ox, oz, "Road_%d" % c0, 3000.0)
+		var wall_mesh := ArrayMesh.new()
+		var w_tris := _add_walls(wall_mesh, c0, c1, ox, oz, edge)
+		if w_tris > 0:
+			triangles += w_tris
+			_add(wall_mesh, ox, oz, "Wall_%d" % c0, 2200.0)
 
 
-## Dry-stone walls on both verges for the points c0..c1, as one more surface of the strip's mesh (none where the
-## road is on the open fell). Returns the triangles added.
+## Dry-stone walls on both verges for the points c0..c1 (none where the road is on the open fell). Returns triangles added.
 func _add_walls(mesh: ArrayMesh, c0: int, c1: int, ox: float, oz: float, edge: PackedFloat32Array) -> int:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -945,6 +1244,7 @@ func _add_walls(mesh: ArrayMesh, c0: int, c1: int, ox: float, oz: float, edge: P
 
 func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
 	var at := int(off["lakes"])
+	var buckets := {}
 	for l in int(_head["lakes"]):
 		var level := raw.decode_float(at)
 		var count := raw.decode_u32(at + 4)
@@ -965,24 +1265,45 @@ func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
 			whole.append(q + Vector2(ox, oz))
 			box = box.expand(q + Vector2(ox, oz))
 		_waters.append([box.grow(WATER_SHORE), whole, level + 0.5])
-		var verts := PackedVector3Array()
-		var norms := PackedVector3Array()
-		var uvs := PackedVector2Array()
+		var bk := Vector2i(floori(ox / 4000.0), floori(oz / 4000.0))
+		if not buckets.has(bk):
+			buckets[bk] = [ox, oz, PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+		var b: Array = buckets[bk]
+		var box_x := float(b[0])
+		var box_z := float(b[1])
+		var verts: PackedVector3Array = b[2]
+		var norms: PackedVector3Array = b[3]
+		var uvs: PackedVector2Array = b[4]
+		var idxs: PackedInt32Array = b[5]
+		var base := verts.size()
 		for p: Vector2 in ring:
-			verts.append(Vector3(p.x, level + 0.5, p.y))
+			var lx := p.x + ox - box_x
+			var lz := p.y + oz - box_z
+			verts.append(Vector3(lx, level + 0.5, lz))
 			norms.append(Vector3.UP)
-			uvs.append(Vector2.ZERO)
+			uvs.append(Vector2(p.x + ox, p.y + oz))
+		for ti: int in tri:
+			idxs.append(ti + base)
+		b[2] = verts
+		b[3] = norms
+		b[4] = uvs
+		b[5] = idxs
+	for bk: Vector2i in buckets:
+		var b: Array = buckets[bk]
+		var idxs: PackedInt32Array = b[5]
+		if idxs.is_empty():
+			continue
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = verts
-		arrays[Mesh.ARRAY_NORMAL] = norms
-		arrays[Mesh.ARRAY_TEX_UV] = uvs
-		arrays[Mesh.ARRAY_INDEX] = tri
+		arrays[Mesh.ARRAY_VERTEX] = b[2]
+		arrays[Mesh.ARRAY_NORMAL] = b[3]
+		arrays[Mesh.ARRAY_TEX_UV] = b[4]
+		arrays[Mesh.ARRAY_INDEX] = idxs
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		mesh.surface_set_material(0, _mat_water)
-		triangles += tri.size() / 3
-		_add(mesh, ox, oz, "Water_%d" % l)
+		mesh.surface_set_material(0, _mat_lake)
+		triangles += idxs.size() / 3
+		_add(mesh, float(b[0]), float(b[1]), "Water_%d_%d" % [bk.x, bk.y])
 
 
 ## A coast's sea: one sheet over the whole of the land at the sea's level (the land stands through it).
@@ -1000,15 +1321,373 @@ func _build_sea() -> void:
 	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-out, _sea, -out), Vector3(w + out, _sea, -out),
 			Vector3(w + out, _sea, h + out), Vector3(-out, _sea, h + out)])
 	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
-	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(-out, -out), Vector2(w + out, -out),
+			Vector2(w + out, h + out), Vector2(-out, h + out)])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, _mat_water)
+	mesh.surface_set_material(0, _mat_sea)
 	triangles += 2
 	_add(mesh, x0, z0, "Sea")
 	# Nothing grows at or under the sea's level anywhere.
 	_waters.append([Rect2(-1.0e7, -1.0e7, 2.0e7, 2.0e7), PackedVector2Array(), _sea])
+
+
+## Helper: appends one front-facing CW quad (bl, br, tr, tl viewed from outside) into road-furniture arrays.
+static func _furn_quad(bl: Vector3, br: Vector3, tr: Vector3, tl: Vector3, n: Vector3,
+		u0: float, u1: float, v0: float, v1: float, uv2: Vector2, col: Color,
+		verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array,
+		uv2s: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
+	var k := verts.size()
+	verts.append_array(PackedVector3Array([bl, br, tr, tl]))
+	norms.append_array(PackedVector3Array([n, n, n, n]))
+	uvs.append_array(PackedVector2Array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)]))
+	uv2s.append_array(PackedVector2Array([uv2, uv2, uv2, uv2]))
+	cols.append_array(PackedColorArray([col, col, col, col]))
+	idx.append_array(PackedInt32Array([k, k + 3, k + 2, k, k + 2, k + 1]))
+
+
+static func _furn_box(c: Vector3, half: Vector3, uv2: Vector2, col: Color,
+		verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array,
+		uv2s: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
+	var x0 := c.x - half.x
+	var x1 := c.x + half.x
+	var y0 := c.y - half.y
+	var y1 := c.y + half.y
+	var z0 := c.z - half.z
+	var z1 := c.z + half.z
+	_furn_quad(Vector3(x0, y0, z1), Vector3(x1, y0, z1), Vector3(x1, y1, z1), Vector3(x0, y1, z1), Vector3(0, 0, 1), 0, 1, 0, 1, uv2, col, verts, norms, uvs, uv2s, cols, idx)
+	_furn_quad(Vector3(x1, y0, z0), Vector3(x0, y0, z0), Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(0, 0, -1), 0, 1, 0, 1, uv2, col, verts, norms, uvs, uv2s, cols, idx)
+	_furn_quad(Vector3(x1, y0, z1), Vector3(x1, y0, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(1, 0, 0), 0, 1, 0, 1, uv2, col, verts, norms, uvs, uv2s, cols, idx)
+	_furn_quad(Vector3(x0, y0, z0), Vector3(x0, y0, z1), Vector3(x0, y1, z1), Vector3(x0, y1, z0), Vector3(-1, 0, 0), 0, 1, 0, 1, uv2, col, verts, norms, uvs, uv2s, cols, idx)
+	_furn_quad(Vector3(x0, y1, z1), Vector3(x1, y1, z1), Vector3(x1, y1, z0), Vector3(x0, y1, z0), Vector3(0, 1, 0), 0, 1, 0, 1, uv2, col, verts, norms, uvs, uv2s, cols, idx)
+
+
+func _make_chevron_mesh() -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var post_col := Color(0.24, 0.25, 0.26, 1.0)
+	var post_uv2 := Vector2(2.0, 0.0)
+	# Two slim grey posts supporting the board.
+	_furn_box(Vector3(-0.48, 0.45, 0.0), Vector3(0.032, 0.72, 0.032), post_uv2, post_col, verts, norms, uvs, uv2s, cols, idx)
+	_furn_box(Vector3(0.48, 0.45, 0.0), Vector3(0.032, 0.72, 0.032), post_uv2, post_col, verts, norms, uvs, uv2s, cols, idx)
+	# Double-sided UK black-and-white chevron board: +Z points right (>>>), -Z points left (<<<).
+	var bx := 0.78
+	var y0 := 0.72
+	var y1 := 1.18
+	var bz := 0.025
+	_furn_quad(Vector3(-bx, y0, bz), Vector3(bx, y0, bz), Vector3(bx, y1, bz), Vector3(-bx, y1, bz),
+			Vector3(0, 0, 1), 0.0, 2.0, 0.0, 1.0, Vector2(1.0, 1.0), Color.WHITE, verts, norms, uvs, uv2s, cols, idx)
+	_furn_quad(Vector3(bx, y0, -bz), Vector3(-bx, y0, -bz), Vector3(-bx, y1, -bz), Vector3(bx, y1, -bz),
+			Vector3(0, 0, -1), 0.0, 2.0, 0.0, 1.0, Vector2(1.0, -1.0), Color.WHITE, verts, norms, uvs, uv2s, cols, idx)
+	# Top and side trims.
+	_furn_quad(Vector3(-bx, y1, bz), Vector3(bx, y1, bz), Vector3(bx, y1, -bz), Vector3(-bx, y1, -bz),
+			Vector3(0, 1, 0), 0, 1, 0, 1, post_uv2, post_col, verts, norms, uvs, uv2s, cols, idx)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	m.surface_set_material(0, _mat_road)
+	return m
+
+
+func _make_verge_post_mesh() -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	# White rural verge marker post with dark cap and red (+Z nearside) / white (-Z offside) retroreflectors.
+	_furn_box(Vector3(0.0, 0.34, 0.0), Vector3(0.055, 0.48, 0.042), Vector2(2.0, 0.08), Color(0.86, 0.86, 0.83, 1.0),
+			verts, norms, uvs, uv2s, cols, idx)
+	_furn_box(Vector3(0.0, 0.84, 0.0), Vector3(0.058, 0.04, 0.045), Vector2(2.0, 0.0), Color(0.10, 0.11, 0.12, 1.0),
+			verts, norms, uvs, uv2s, cols, idx)
+	# Retroreflective strips just below the dark cap.
+	var rx := 0.044
+	var ry0 := 0.62
+	var ry1 := 0.77
+	var rz := 0.045
+	_furn_quad(Vector3(-rx, ry0, rz), Vector3(rx, ry0, rz), Vector3(rx, ry1, rz), Vector3(-rx, ry1, rz),
+			Vector3(0, 0, 1), 0, 1, 0, 1, Vector2(3.0, 0.0), Color(0.95, 0.14, 0.10, 1.0), verts, norms, uvs, uv2s, cols, idx)
+	_furn_quad(Vector3(rx, ry0, -rz), Vector3(-rx, ry0, -rz), Vector3(-rx, ry1, -rz), Vector3(rx, ry1, -rz),
+			Vector3(0, 0, -1), 0, 1, 0, 1, Vector2(3.0, 0.0), Color(0.95, 0.95, 0.92, 1.0), verts, norms, uvs, uv2s, cols, idx)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	m.surface_set_material(0, _mat_road)
+	return m
+
+
+## UK bend chevron boards on the outer edge of sharp bends and red/white verge reflector posts along rural stretches
+## (in "env_outside", retroreflective under dipped beams): a MultiMesh of each per FURNITURE_CHUNK points of road,
+## anchored at its first point (float precision stays local) and hidden past FURNITURE_REACH, so a long route does not
+## draw every post along it each frame.
+func _build_furniture() -> void:
+	if _n < 4:
+		return
+	# [point index, transform in the land's frame] each.
+	var chev_xfs: Array = []
+	var chev_at := {}
+	var last_chev := -100
+	for i in range(2, _n - 2):
+		if absf(_kappa[i]) <= 0.0085 or i - last_chev < 3:
+			continue
+		# Outer edge of the bend: left (-1) on a right bend (+kappa), right (+1) on a left bend (-kappa).
+		var sd := -1.0 if _kappa[i] > 0.0 else 1.0
+		var hd := _heading[i]
+		var right := Vector3(cos(hd), 0.0, sin(hd))
+		var o := _road_half + 0.72
+		var wx := _px[i] + right.x * sd * o
+		var wz := _pz[i] + right.z * sd * o
+		if in_water(wx, wz, 1.0e9) or in_house(wx, wz, 1.2) or road_distance(wx, wz, i, 12) < _road_half + 0.35:
+			continue
+		var wy := _verge_y(i, sd, o)
+		var yaw := -hd if _kappa[i] > 0.0 else -hd + PI
+		chev_xfs.append([i, Transform3D(Basis(Vector3.UP, yaw), Vector3(wx, wy, wz))])
+		chev_at[Vector2i(i, int(sd))] = true
+		last_chev = i
+	var post_xfs: Array = []
+	var post_step := maxi(int(roundf(45.0 / _step)), 1)
+	for i in range(post_step, _n - 2, post_step):
+		var hd := _heading[i]
+		var right := Vector3(cos(hd), 0.0, sin(hd))
+		var o := _road_half + 0.55
+		for sd: float in [-1.0, 1.0]:
+			if chev_at.has(Vector2i(i, int(sd))) or chev_at.has(Vector2i(i - 1, int(sd))) or chev_at.has(Vector2i(i + 1, int(sd))):
+				continue
+			var wx := _px[i] + right.x * sd * o
+			var wz := _pz[i] + right.z * sd * o
+			if cover_at(wx, wz) == BUILT or in_water(wx, wz, 1.0e9) or in_house(wx, wz, 1.0) \
+					or road_distance(wx, wz, i, 12) < _road_half + 0.3:
+				continue
+			var wy := _verge_y(i, sd, o)
+			var yaw := -hd if sd < 0.0 else -hd + PI
+			post_xfs.append([i, Transform3D(Basis(Vector3.UP, yaw), Vector3(wx, wy, wz))])
+	for spec_item: Array in [["RoadChevrons", _make_chevron_mesh(), chev_xfs], ["VergePosts", _make_verge_post_mesh(), post_xfs]]:
+		var mesh: ArrayMesh = spec_item[1]
+		var groups := {}
+		for e: Array in spec_item[2]:
+			var c0 := int(e[0]) / FURNITURE_CHUNK * FURNITURE_CHUNK
+			if not groups.has(c0):
+				groups[c0] = []
+			(groups[c0] as Array).append(e[1])
+		for c0: int in groups:
+			_add_furniture("%s_%d" % [spec_item[0], c0], mesh, groups[c0], float(_px[c0]), float(_pz[c0]))
+
+
+## One chunk of road furniture: a MultiMesh of `xfs` (the land's frame) anchored at (ox, oz).
+func _add_furniture(node_name: String, mesh: ArrayMesh, xfs: Array, ox: float, oz: float) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	var buf := PackedFloat32Array()
+	buf.resize(xfs.size() * 12)
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	for k in xfs.size():
+		var t: Transform3D = xfs[k]
+		t.origin -= Vector3(ox, 0.0, oz)
+		var b := k * 12
+		buf[b] = t.basis.x.x; buf[b + 1] = t.basis.y.x; buf[b + 2] = t.basis.z.x; buf[b + 3] = t.origin.x
+		buf[b + 4] = t.basis.x.y; buf[b + 5] = t.basis.y.y; buf[b + 6] = t.basis.z.y; buf[b + 7] = t.origin.y
+		buf[b + 8] = t.basis.x.z; buf[b + 9] = t.basis.y.z; buf[b + 10] = t.basis.z.z; buf[b + 11] = t.origin.z
+		lo = lo.min(t.origin)
+		hi = hi.max(t.origin)
+	mm.buffer = buf
+	mm.custom_aabb = AABB(lo, hi - lo).grow(2.0)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.visibility_range_end = FURNITURE_REACH
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mmi.add_to_group("env_outside")
+	_world.add_child(mmi)
+	mmi.position = Vector3(ox - _rebase_x, 0.0, oz - _rebase_z)
+	_chunks.append([mmi, ox, oz])
+	var tris_each := (mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	triangles += tris_each * xfs.size()
+
+
+## 1-draw ambient life: 18 distant circling gulls on coastal routes, 48 drifting twilight motes on magical routes.
+func _build_ambient(route: String) -> void:
+	if _sea > -500.0:
+		# 4-triangle V-wing gull silhouette (72 tris total in 1 draw call).
+		var mat := ShaderMaterial.new()
+		mat.shader = TRACK_SHADER
+		mat.set_shader_parameter("other_at", -3.4)
+		var gcol := Color(0.7, 1.0, 0.5, 1.0)
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+			Vector3(0.0, 0.0, -0.35), Vector3(0.0, 0.0, 0.25),
+			Vector3(-0.55, 0.14, -0.05), Vector3(-1.10, 0.02, 0.16),
+			Vector3(0.55, 0.14, -0.05), Vector3(1.10, 0.02, 0.16),
+		])
+		arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([
+			Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP,
+		])
+		arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([
+			Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO,
+		])
+		arrays[Mesh.ARRAY_COLOR] = PackedColorArray([gcol, gcol, gcol, gcol, gcol, gcol])
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 1, 2, 3, 1, 0, 1, 4, 4, 1, 5])
+		var gmesh := ArrayMesh.new()
+		gmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		gmesh.surface_set_material(0, mat)
+		var count := 18
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = gmesh
+		mm.instance_count = count
+		_birds_buf.resize(count * 12)
+		_birds_data = []
+		for i in count:
+			_birds_data.append([
+				(_rand(i, 1, 7400) - 0.5) * 420.0,
+				(_rand(i, 2, 7400) - 0.5) * 420.0,
+				lerpf(42.0, 120.0, _rand(i, 3, 7400)),
+				lerpf(0.11, 0.21, _rand(i, 4, 7400)) * (-1.0 if (i % 2 == 0) else 1.0),
+				_rand(i, 5, 7400) * TAU,
+				lerpf(28.0, 72.0, _rand(i, 6, 7400)),
+			])
+		_birds_mmi = MultiMeshInstance3D.new()
+		_birds_mmi.name = "AmbientBirds"
+		_birds_mmi.multimesh = mm
+		_birds_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_birds_mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		_birds_mmi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 2000, 8000))
+		_birds_mmi.add_to_group("env_outside")
+		_world.add_child(_birds_mmi)
+		triangles += count * 4
+	if route in ["wye", "enchanted", "heartwales"]:
+		# 48 drifting warm golden / ethereal blue motes (2 tris each = 96 tris total, 1 draw call, dusk/night only).
+		_motes_mat = ShaderMaterial.new()
+		_motes_mat.shader = GLOW_SHADER
+		_motes_mat.set_shader_parameter("intensity", 0.0)
+		_motes_mat.set_shader_parameter("fade_near", 35.0)
+		_motes_mat.set_shader_parameter("fade_far", 95.0)
+		var m_arr := []
+		m_arr.resize(Mesh.ARRAY_MAX)
+		m_arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+			Vector3(-0.14, -0.14, 0.0), Vector3(0.14, -0.14, 0.0),
+			Vector3(0.14, 0.14, 0.0), Vector3(-0.14, 0.14, 0.0),
+		])
+		m_arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+		m_arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+		m_arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 3, 2, 0, 2, 1])
+		var mmesh := ArrayMesh.new()
+		mmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m_arr)
+		mmesh.surface_set_material(0, _motes_mat)
+		var count := 48
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = mmesh
+		mm.instance_count = count
+		_motes_buf.resize(count * 16)
+		_motes_data = []
+		for i in count:
+			var warm := _rand(i, 7, 7500) < 0.62
+			var col := Color(1.0, 0.84, 0.36, 0.92) if warm else Color(0.42, 0.86, 1.0, 0.90)
+			_motes_data.append([
+				(_rand(i, 1, 7500) - 0.5) * 90.0,
+				(_rand(i, 2, 7500) - 0.5) * 90.0,
+				lerpf(1.0, 5.5, _rand(i, 3, 7500)),
+				lerpf(0.28, 0.58, _rand(i, 4, 7500)),
+				_rand(i, 5, 7500) * TAU,
+				col,
+			])
+		_motes_mmi = MultiMeshInstance3D.new()
+		_motes_mmi.name = "AmbientMotes"
+		_motes_mmi.multimesh = mm
+		_motes_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_motes_mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		_motes_mmi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 2000, 8000))
+		_motes_mmi.visible = false
+		_motes_mmi.add_to_group("env_outside")
+		_world.add_child(_motes_mmi)
+		triangles += count * 2
+
+
+func _update_ambient() -> void:
+	var open_sky: float = 1.0 - (float(_rail.tunnel_level()) if _rail != null else 0.0)
+	var car_abs_x := _car_xf.origin.x + _rebase_x
+	var car_abs_z := _car_xf.origin.z + _rebase_z
+	if _birds_mmi != null:
+		var show_birds := _day_level > 0.14 and open_sky > 0.5
+		_birds_mmi.visible = show_birds
+		if show_birds:
+			var base_y := maxf(_car_xf.origin.y, _sea)
+			var span := 440.0
+			for i in _birds_data.size():
+				var d: Array = _birds_data[i]
+				var cx := car_abs_x + fposmod(float(d[0]) - car_abs_x + span * 0.5, span) - span * 0.5
+				var cz := car_abs_z + fposmod(float(d[1]) - car_abs_z + span * 0.5, span) - span * 0.5
+				var rad := float(d[2])
+				var spd := float(d[3])
+				var ang := float(d[4]) + _drive_time * spd
+				var wx := cx + cos(ang) * rad - _rebase_x
+				var wz := cz + sin(ang) * rad - _rebase_z
+				var wy := base_y + float(d[5]) + sin(ang * 2.0 + float(i)) * 3.0
+				var yaw := -(ang + (PI * 0.5 if spd > 0.0 else -PI * 0.5))
+				var sc := lerpf(0.85, 1.35, fposmod(float(i) * 0.37, 1.0))
+				var b := Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, 0.18 * signf(spd)) * Basis.from_scale(Vector3(sc, sc, sc))
+				var k := i * 12
+				_birds_buf[k] = b.x.x; _birds_buf[k + 1] = b.y.x; _birds_buf[k + 2] = b.z.x; _birds_buf[k + 3] = wx
+				_birds_buf[k + 4] = b.x.y; _birds_buf[k + 5] = b.y.y; _birds_buf[k + 6] = b.z.y; _birds_buf[k + 7] = wy
+				_birds_buf[k + 8] = b.x.z; _birds_buf[k + 9] = b.y.z; _birds_buf[k + 10] = b.z.z; _birds_buf[k + 11] = wz
+			_birds_mmi.multimesh.buffer = _birds_buf
+	if _motes_mmi != null:
+		var shine_now := (1.0 - smoothstep(0.25, 0.8, _day_level)) * open_sky
+		var show_motes := shine_now > 0.04
+		_motes_mmi.visible = show_motes
+		if show_motes:
+			_motes_mat.set_shader_parameter("intensity", shine_now * 1.35)
+			var span := 90.0
+			var bb := _car_xf.basis
+			for i in _motes_data.size():
+				var d: Array = _motes_data[i]
+				var ph := float(d[4]) + _drive_time * float(d[3])
+				var ax := car_abs_x + fposmod(float(d[0]) - car_abs_x + span * 0.5, span) - span * 0.5 + sin(ph * 0.7) * 1.4
+				var az := car_abs_z + fposmod(float(d[1]) - car_abs_z + span * 0.5, span) - span * 0.5 + cos(ph * 0.6) * 1.4
+				var gy := ground(ax, az)
+				var wy := gy + float(d[2]) + sin(ph * 1.3) * 0.65
+				# Keep motes outside the vehicle cabin envelope.
+				var dx := ax - car_abs_x
+				var dz := az - car_abs_z
+				if dx * dx + dz * dz < 16.0:
+					wy += 3.5
+				var pulse := 0.55 + 0.45 * sin(ph * 1.9)
+				var sc := 0.75 + 0.55 * pulse
+				var b := bb * Basis.from_scale(Vector3(sc, sc, sc))
+				var col: Color = d[5]
+				var k := i * 16
+				_motes_buf[k] = b.x.x; _motes_buf[k + 1] = b.y.x; _motes_buf[k + 2] = b.z.x; _motes_buf[k + 3] = ax - _rebase_x
+				_motes_buf[k + 4] = b.x.y; _motes_buf[k + 5] = b.y.y; _motes_buf[k + 6] = b.z.y; _motes_buf[k + 7] = wy
+				_motes_buf[k + 8] = b.x.z; _motes_buf[k + 9] = b.y.z; _motes_buf[k + 10] = b.z.z; _motes_buf[k + 11] = az - _rebase_z
+				_motes_buf[k + 12] = col.r; _motes_buf[k + 13] = col.g; _motes_buf[k + 14] = col.b; _motes_buf[k + 15] = col.a * pulse
+			_motes_mmi.multimesh.buffer = _motes_buf
 
 
 ## The houses' places from the file (their meshes are made by the worker, _plan_houses()).
@@ -1464,10 +2143,20 @@ func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: flo
 	var extra := (fposmod(seed * 57.1, 1.0) - 0.5) * 0.06
 	if TREE_CARDS.has(key):
 		extra = -1.0 if SOLID.has(key) else float(GLOW.get(key, 0.0))
-		# A tree: its size in its scale (the card is a metre square), its picture's layer with it.
-		layer = float(_tree_layer.get(key, 0))
+		# A tree: its size in its scale (the card is a metre square), its native-size bucket & layer with it.
+		var slot: Variant = _tree_slot.get(key)
 		sc *= float(TREE_CARDS[key])
-		key = TREES_KEY
+		if slot is Array:
+			layer = float((slot as Array)[1])
+			key = str((slot as Array)[0])
+		else:
+			layer = float(_tree_layer.get(key, 0))
+			key = TREES_KEY
+	elif CARDS.has(key):
+		var slot: Variant = _card_slot.get(key)
+		if slot is Array:
+			layer = float((slot as Array)[1])
+			key = str((slot as Array)[0])
 	if not plan.has(key):
 		plan[key] = [PackedFloat32Array(), Vector3.INF, -Vector3.INF]
 	var e: Array = plan[key]
@@ -1484,70 +2173,170 @@ func _put(plan: Dictionary, key: String, x: float, y: float, z: float, seed: flo
 	plant_count += 1
 
 
-## A card's picture from its file, with its smaller copies (null if it does not load).
+## A card's picture from its .mtex (ASTC 4x4 with coverage-preserving mips, falling back to .png), cached across rooms.
 static func _read_card(key: String) -> Image:
-	var img := Image.new()
-	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
-		return null
-	img.generate_mipmaps()
+	_card_cache_mutex.lock()
+	var cached: Variant = _card_img_cache.get(key)
+	_card_cache_mutex.unlock()
+	if cached is Image:
+		return cached as Image
+	var img: Image = null
+	var mtex_path := CARD_DIR + key + ".mtex"
+	if FileAccess.file_exists(mtex_path):
+		var bytes := FileAccess.get_file_as_bytes(mtex_path)
+		if bytes.size() >= MTEX_HEADER and bytes.slice(0, 4).get_string_from_ascii() == "MTEX" and bytes.decode_u32(4) == 1:
+			var block := bytes.decode_u32(8) & 0xFFFF
+			var w := bytes.decode_u32(12)
+			var h := bytes.decode_u32(16)
+			var size := bytes.decode_u32(28)
+			var fmt := Image.FORMAT_ASTC_4x4 if block == 4 else Image.FORMAT_ASTC_8x8
+			if (block == 4 or block == 8) and bytes.size() == MTEX_HEADER + size and size == _astc_size(w, h, block):
+				if block == 4 and _has_astc4():
+					img = Image.create_from_data(w, h, true, fmt, bytes.slice(MTEX_HEADER))
+				else:
+					# GPU without ASTC: decompress top level and rebuild mipmaps (engine CPU decompressor stops on odd mips).
+					var top := ceili(float(w) / block) * ceili(float(h) / block) * 16
+					img = Image.create_from_data(w, h, false, fmt, bytes.slice(MTEX_HEADER, MTEX_HEADER + top))
+					img.decompress()
+					if img.get_format() != Image.FORMAT_RGBA8:
+						img.convert(Image.FORMAT_RGBA8)
+					img.generate_mipmaps()
+				img.set_meta("frame_bytes", size)
+	if img == null:
+		var png_path := CARD_DIR + key + ".png"
+		if FileAccess.file_exists(png_path):
+			img = Image.new()
+			if img.load_png_from_buffer(FileAccess.get_file_as_bytes(png_path)) != OK:
+				img = null
+			else:
+				if img.get_format() != Image.FORMAT_RGBA8:
+					img.convert(Image.FORMAT_RGBA8)
+				img.generate_mipmaps()
+				img.set_meta("frame_bytes", img.get_data_size())
+	if img != null:
+		_card_cache_mutex.lock()
+		_card_img_cache[key] = img
+		_card_cache_mutex.unlock()
 	return img
 
 
-## The pictures of every card this road's tables name, read once by the worker (so the drive does not stop each
-## time a new kind of plant comes up): kept until its material is made (_card()).
+## Builds a Texture2DArray from same-dimension bucket images (native ASTC 4x4 on headset, zero resize).
+static func _make_texture_array(imgs: Array[Image]) -> Texture2DArray:
+	if imgs.is_empty():
+		return null
+	var fmt := imgs[0].get_format()
+	var mixed := false
+	for im: Image in imgs:
+		if im.get_format() != fmt:
+			mixed = true
+			break
+	var ready: Array[Image] = imgs
+	if mixed:
+		ready = []
+		for im: Image in imgs:
+			var cp := im.duplicate() as Image
+			if cp.is_compressed():
+				cp.decompress()
+			if cp.get_format() != Image.FORMAT_RGBA8:
+				cp.convert(Image.FORMAT_RGBA8)
+			if not cp.has_mipmaps():
+				cp.generate_mipmaps()
+			ready.append(cp)
+	var total_bytes := 0
+	for im: Image in imgs:
+		total_bytes += int(im.get_meta("frame_bytes", im.get_data_size()))
+	var arr := Texture2DArray.new()
+	arr.create_from_images(ready)
+	arr.set_meta("frame_bytes", total_bytes)
+	return arr
+
+
+## The pictures of every ground-cover card this road's tables name (including _marsh), read once by the worker. The
+## load's own mutex is held to the end: a material asked for on the main thread meanwhile waits for these pictures
+## rather than reading them all again itself.
 func _load_card_pictures() -> void:
-	if _cards_loaded:
-		return
-	_cards_loaded = true
-	var keys := {}
-	for table: Array in [_verge, _bank, _fell, _pasture, _wood_floor, _specimens]:
-		for e: Array in table:
-			if CARDS.has(str(e[0])):
-				keys[str(e[0])] = true
-	for key: String in keys:
-		var img := _read_card(key)
-		if img != null:
+	_card_load_mutex.lock()
+	if not _cards_loaded:
+		var keys := {}
+		for table: Array in [_verge, _bank, _fell, _pasture, _wood_floor, _specimens, _marsh]:
+			for e: Array in table:
+				if CARDS.has(str(e[0])):
+					keys[str(e[0])] = true
+		for key: String in keys:
+			var img := _read_card(key)
+			if img != null:
+				_tree_mutex.lock()
+				_card_pictures[key] = img
+				_tree_mutex.unlock()
+		for bkey: String in _card_buckets:
+			var out := _bucket_pictures(bkey, _card_buckets[bkey])
 			_tree_mutex.lock()
-			_card_pictures[key] = img
+			_bucket_images[bkey] = out
 			_tree_mutex.unlock()
+		_cards_loaded = true
+	_card_load_mutex.unlock()
 
 
-## The trees' pictures, read once: by the worker that plans the plants (so the drive does not stop for it), or here.
+## The trees' pictures by native-resolution bucket (1024 / 1536, zero resize), read once by the worker or on demand
+## (its own mutex held to the end, as the cards').
 func _load_tree_pictures() -> void:
-	_tree_mutex.lock()
+	_tree_load_mutex.lock()
 	if not _tree_loaded:
+		for bkey: String in _tree_buckets:
+			var out := _bucket_pictures(bkey, _tree_buckets[bkey])
+			_tree_mutex.lock()
+			_bucket_images[bkey] = out
+			_tree_mutex.unlock()
 		_tree_loaded = true
-		var out: Array[Image] = []
-		for key: String in _tree_layer:
-			var img := Image.new()
-			if img.load_png_from_buffer(FileAccess.get_file_as_bytes(CARD_DIR + key + ".png")) != OK:
-				push_warning("hillroad: the card %s did not load" % key)
-				img = Image.create_empty(TREE_PIXELS, TREE_PIXELS, false, Image.FORMAT_RGBA8)
-			img.convert(Image.FORMAT_RGBA8)
-			if img.get_width() != TREE_PIXELS or img.get_height() != TREE_PIXELS:
-				img.resize(TREE_PIXELS, TREE_PIXELS, Image.INTERPOLATE_CUBIC)
+	_tree_load_mutex.unlock()
+
+
+## A bucket's native square size from its key (trees_1536, cards_1024, cards_1024_1).
+static func _bucket_pixels(bkey: String) -> int:
+	var parts := bkey.split("_")
+	var px := int(parts[1]) if parts.size() > 1 else 0
+	return px if px > 0 else 1024
+
+
+## A bucket's pictures in its layers' order. A card that does not load gets a clear stand-in of the bucket's size: the
+## cards after it keep their layers, and the array's pictures stay one size.
+func _bucket_pictures(bkey: String, list: Array) -> Array[Image]:
+	var out: Array[Image] = []
+	var px := _bucket_pixels(bkey)
+	for k: String in list:
+		var img := _read_card(k)
+		if img == null:
+			push_warning("hillroad: the card %s did not load" % k)
+			img = Image.create_empty(px, px, false, Image.FORMAT_RGBA8)
 			img.generate_mipmaps()
-			out.append(img)
-		_tree_pictures = out
-	_tree_mutex.unlock()
+		out.append(img)
+	return out
 
 
-## A card plant's material and mesh (two quads crossed at its foot), made once.
+## A card plant's or pooled bucket's material and mesh (two quads crossed at its foot), made once.
 func _card(key: String) -> ArrayMesh:
 	if _card_mesh.has(key):
 		return _card_mesh[key]
-	var tree := key == TREES_KEY
+	var is_tree_bucket := _tree_buckets.has(key)
+	var is_card_bucket := _card_buckets.has(key)
 	var mat := ShaderMaterial.new()
 	var wd := 1.0
 	var h := 1.0
-	if tree:
+	var season := str(params.get("season", "summer"))
+	if not SEASON_TINT.has(season):
+		season = "summer"
+	if is_tree_bucket:
 		_load_tree_pictures()
-		if _tree_pictures.is_empty():
+		_tree_mutex.lock()
+		var imgs: Array[Image] = _bucket_images.get(key, [] as Array[Image])
+		_bucket_images.erase(key)
+		_tree_mutex.unlock()
+		if imgs.is_empty():
+			imgs = _bucket_pictures(key, _tree_buckets[key])
+		if imgs.is_empty():
 			_card_mesh[key] = null
 			return null
-		var arr := Texture2DArray.new()
-		arr.create_from_images(_tree_pictures)
-		_tree_pictures = []
+		var arr := _make_texture_array(imgs)
 		mat.shader = TREE_SHADER
 		mat.set_shader_parameter("cards", arr)
 		mat.set_shader_parameter("lod_near", TREE_LOD[0])
@@ -1557,8 +2346,51 @@ func _card(key: String) -> ArrayMesh:
 		mat.set_shader_parameter("thin_far", 2.0e6)
 		mat.set_shader_parameter("sway", 0.12)
 		mat.set_shader_parameter("foot_shade", 0.82)
+		mat.set_shader_parameter("width", wd)
+		mat.set_shader_parameter("height", h)
+	elif is_card_bucket:
+		_load_card_pictures()
+		_tree_mutex.lock()
+		var imgs: Array[Image] = _bucket_images.get(key, [] as Array[Image])
+		_bucket_images.erase(key)
+		_tree_mutex.unlock()
+		var keys_list: Array = _card_buckets[key]
+		if imgs.is_empty():
+			imgs = _bucket_pictures(key, keys_list)
+		if imgs.is_empty():
+			_card_mesh[key] = null
+			return null
+		var arr := _make_texture_array(imgs)
+		mat.shader = CARD_ARRAY_SHADER
+		mat.set_shader_parameter("cards", arr)
+		mat.set_shader_parameter("lod_near", 25.0)
+		mat.set_shader_parameter("lod_far", 40.0)
+		var dims: Array[Vector4] = []
+		var flags: Array[Vector4] = []
+		dims.resize(64)
+		flags.resize(64)
+		var def_dim := Vector4(1.5, 1.5, 0.04, 0.55)
+		var def_flag := Vector4(90.0, 380.0, 0.0, 1.0)
+		for i in 64:
+			if i < keys_list.size():
+				var ck := str(keys_list[i])
+				var cw := float(CARDS[ck][0])
+				var ch := float(CARDS[ck][1])
+				var solid := SOLID.has(ck)
+				var sw := 0.0 if solid else 0.04
+				var fs := 0.8 if solid else 0.55
+				var tn := 1.0e6 if solid else 90.0
+				var tf := 2.0e6 if solid else 380.0
+				var gl := float(GLOW.get(ck, 0.0))
+				dims[i] = Vector4(cw, ch, sw, fs)
+				flags[i] = Vector4(tn, tf, gl, ch / maxf(cw, 0.001))
+			else:
+				dims[i] = def_dim
+				flags[i] = def_flag
+		mat.set_shader_parameter("card_dims", dims)
+		mat.set_shader_parameter("card_flags", flags)
 	else:
-		# Read by the worker before it planned anything (_load_card_pictures()); here if it was not.
+		# Single-card fallback if requested directly by species key.
 		_tree_mutex.lock()
 		var img: Image = _card_pictures.get(key)
 		_card_pictures.erase(key)
@@ -1569,8 +2401,10 @@ func _card(key: String) -> ArrayMesh:
 			push_warning("hillroad: the card %s did not load" % key)
 			_card_mesh[key] = null
 			return null
+		var tex := ImageTexture.create_from_image(img)
+		tex.set_meta("frame_bytes", int(img.get_meta("frame_bytes", img.get_data_size())))
 		mat.shader = CARD_SHADER
-		mat.set_shader_parameter("card", ImageTexture.create_from_image(img))
+		mat.set_shader_parameter("card", tex)
 		wd = float(CARDS[key][0])
 		h = float(CARDS[key][1])
 		mat.set_shader_parameter("glow", float(GLOW.get(key, 0.0)))
@@ -1579,8 +2413,9 @@ func _card(key: String) -> ArrayMesh:
 			mat.set_shader_parameter("thin_near", 1.0e6)
 			mat.set_shader_parameter("thin_far", 2.0e6)
 			mat.set_shader_parameter("foot_shade", 0.8)
-	mat.set_shader_parameter("width", wd)
-	mat.set_shader_parameter("height", h)
+		mat.set_shader_parameter("width", wd)
+		mat.set_shader_parameter("height", h)
+	mat.set_shader_parameter("tint", SEASON_TINT[season])
 	_light_material(mat)
 	_card_mats[key] = mat
 	var verts := PackedVector3Array()
@@ -1611,18 +2446,17 @@ func _card(key: String) -> ArrayMesh:
 	return mesh
 
 
-## A material that takes this system's light: kept, and given the light as it is now.
+## Registers a material that reads global hillroad lighting (kept for compatibility with hillroad_rail.gd).
 func _light_material(m: ShaderMaterial) -> void:
 	_lit.append(m)
-	for k: String in _look:
-		m.set_shader_parameter(k, _look[k])
 
 
-## A chunk's plants of one card kind as one MultiMesh, drawn while the car is near.
+## A chunk's plants of one card or tree bucket as one MultiMesh, drawn while the car is near.
 func _add_cards(key: String, e: Array, ox: float, oz: float) -> void:
 	var mesh := _card(key)
 	if mesh == null:
 		return
+	var is_tree := _tree_buckets.has(key) or key == TREES_KEY
 	var buf: PackedFloat32Array = e[0]
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1632,13 +2466,14 @@ func _add_cards(key: String, e: Array, ox: float, oz: float) -> void:
 	mm.buffer = buf
 	var lo: Vector3 = e[1]
 	var hi: Vector3 = e[2]
-	mm.custom_aabb = AABB(lo, hi - lo).grow(2.5)
+	mm.custom_aabb = AABB(lo, hi - lo).grow(20.0 if is_tree else 4.0)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Cards_%s_%d" % [key, _chunks.size()]
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	mmi.visibility_range_end = TREE_REACH if key == TREES_KEY else CARD_REACH
+	mmi.visibility_range_end = TREE_REACH if is_tree else CARD_REACH
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	# Scenery outside the car that goes by: no ray check reads it (env_checks.gd OUTSIDE).
 	mmi.add_to_group("env_outside")
 	_world.add_child(mmi)
@@ -1646,14 +2481,14 @@ func _add_cards(key: String, e: Array, ox: float, oz: float) -> void:
 	mmi.position = Vector3(ox - _rebase_x, 0.0, oz - _rebase_z)
 	_chunks.append([mmi, ox, oz])
 	card_count += mm.instance_count
-	if key == TREES_KEY:
+	if is_tree:
 		tree_count += mm.instance_count
 	triangles += mm.instance_count * 4
 
 
 func _keep(plan: Dictionary, k: int, ox: float, oz: float, cx: float, cz: float, reach: float) -> void:
 	for key: String in plan.keys():
-		if CARDS.has(key) or key == TREES_KEY:
+		if _card_buckets.has(key) or _tree_buckets.has(key) or CARDS.has(key) or key == TREES_KEY:
 			_add_cards(key, plan[key], ox, oz)
 			plan.erase(key)
 	if plan.is_empty():
@@ -1703,11 +2538,11 @@ func _build_plants() -> void:
 		_strip_queue.append(HOUSES)
 
 
-## The map's woods within WOOD_FROM_ROAD of the road, and a tree here and there in the fields, in 300 m tiles:
+## The map's woods within WOOD_FROM_ROAD of the road, and a tree here and there in the fields, in 600 m tiles:
 ## [WOODS, [[plan, ox, oz], ...], the tile's side]. Reads only what setup made, so it may run on a worker thread.
 func _plan_woods() -> Array:
 	var out: Array = []
-	var tile := 300.0
+	var tile := 600.0
 	var tiles := {}
 	var span := int(ceilf(WOOD_FROM_ROAD / tile))
 	for i in range(0, _n, 20):
@@ -1931,8 +2766,7 @@ func _keep_strip(r: Array) -> void:
 			if mesh.get_surface_count() == 0:
 				continue
 			triangles += int(e[4])
-			_add(mesh, float(e[2]), float(e[3]), "Houses_%d" % _chunks.size())
-			((_chunks[_chunks.size() - 1] as Array)[0] as MeshInstance3D).visibility_range_end = HOUSE_REACH
+			_add(mesh, float(e[2]), float(e[3]), "Houses_%d" % _chunks.size(), 2800.0)
 		return
 	if c0 == WOODS:
 		var tile := float(r[2])
@@ -2155,6 +2989,16 @@ func tick(delta: float) -> void:
 		turned = true
 	if _rail != null:
 		_rail.step_passer(dt, _s, _dir, state != "paused" and motion > 0.0)
+		if _rail.has_method("passing_pos_room"):
+			var pp: Dictionary = _rail.call("passing_pos_room")
+			if bool(pp.get("active", false)):
+				var passing_bed: Node = host.system("passing") if host != null else null
+				if passing_bed != null and passing_bed.has_method("set_at"):
+					passing_bed.call("set_at", Vector3(float(pp["x"]), 1.4, float(pp["z"])))
+		if _rail.has_method("take_crossing_bell") and bool(_rail.call("take_crossing_bell")):
+			var bell_bed: Node = host.system("crossing_bell") if host != null else null
+			if bell_bed != null and bell_bed.has_method("act"):
+				bell_bed.call("act", "play", {})
 		for e: String in _rail.take_events():
 			var sb: Node = host.system(e) if host != null else null
 			if sb != null and sb.has_method("act"):
@@ -2185,10 +3029,12 @@ func tick(delta: float) -> void:
 		_stream_in -= dt
 		if _stream_in <= 0.0:
 			_stream_in = 0.5
-			_stream_plants(_car_xf.origin.x + _rebase_x, _car_xf.origin.z + _rebase_z)
+			if not _plant_chunks.is_empty():
+				_stream_plants(_car_xf.origin.x + _rebase_x, _car_xf.origin.z + _rebase_z)
 			_want_strips()
-		var wg := _world.global_transform.basis * WIND_ABS if _world.is_inside_tree() else WIND_ABS
-		FloraLibrary.set_wind(Vector2(wg.x, wg.z), clampf(0.3 + _rain_level * 0.5, 0.0, 1.0), dt)
+		if not _plant_chunks.is_empty():
+			var wg := _world.global_transform.basis * WIND_ABS if _world.is_inside_tree() else WIND_ABS
+			FloraLibrary.set_wind(Vector2(wg.x, wg.z), clampf(0.3 + _rain_level * 0.5, 0.0, 1.0), dt)
 	if host != null and host.signals != null:
 		var vals: Dictionary = host.signals.values
 		vals["journey.speed"] = clampf(_speed / maxf(cruise, 0.1), 0.0, 1.0)
@@ -2257,25 +3103,39 @@ func _update_car(dt: float) -> void:
 func _place() -> void:
 	if _world == null:
 		return
+	_ensure_hill_globals()
 	_world.transform = _car_xf.affine_inverse()
 	_ensure_far()
 	_follow_sky()
 	if _planter != null:
-		var rebase := PackedFloat64Array([_rebase_x, 0.0, _rebase_z])
-		_planter.update(_car_xf.origin, rebase)
-		# The plants' own light (their shaders take it from global uniforms, in the scene's frame: every frame, for
-		# the land turns under the car), and the same haze as the land's.
-		_planter.set_light(_sun_abs, _sun_col, _sun_strength, _fill_col, _fill_e)
-		RenderingServer.global_shader_parameter_set("env_air_fog",
-				Vector4(_fog_lin.r, _fog_lin.g, _fog_lin.b, 3.912 / visibility()))
+		if not _plant_chunks.is_empty():
+			var rebase := PackedFloat64Array([_rebase_x, 0.0, _rebase_z])
+			_planter.update(_car_xf.origin, rebase)
+		if _traffic != null or not _plant_chunks.is_empty():
+			# The plants' and vehicles' own outdoor lighting globals, updated only when used.
+			_planter.set_light(_sun_abs, _sun_col, _sun_strength, _fill_col, _fill_e)
+			RenderingServer.global_shader_parameter_set("env_air_fog",
+					Vector4(_fog_lin.r, _fog_lin.g, _fog_lin.b, 3.912 / visibility()))
 	if _traffic != null:
 		_traffic.call("set_look", clampf(1.0 - smoothstep(0.12, 0.55, _day_level), 0.0, 1.0), _headlight_now,
 				clampf((1.0 - _day_level) * 1.1 + _fog_density * 0.9, 0.0, 1.2), _wet_level)
 		_traffic.call("draw", _rebase_x, _rebase_z, _car_xf.origin)
-	# The beams are the car's: the room's frame, whatever the room stands in.
-	var inv := Projection((_root.global_transform if _root.is_inside_tree() else Transform3D()).affine_inverse())
-	for m: ShaderMaterial in _lit:
-		m.set_shader_parameter("room_inv", inv)
+	# Global world->room inverse (3 affine rows), cyclopean viewer world pos, and world-space sun direction.
+	var inv := (_root.global_transform if _root.is_inside_tree() else Transform3D()).affine_inverse()
+	RenderingServer.global_shader_parameter_set("hill_room_inv_x",
+			Vector4(inv.basis.x.x, inv.basis.y.x, inv.basis.z.x, inv.origin.x))
+	RenderingServer.global_shader_parameter_set("hill_room_inv_y",
+			Vector4(inv.basis.x.y, inv.basis.y.y, inv.basis.z.y, inv.origin.y))
+	RenderingServer.global_shader_parameter_set("hill_room_inv_z",
+			Vector4(inv.basis.x.z, inv.basis.y.z, inv.basis.z.z, inv.origin.z))
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	var vpos := cam.global_position if cam != null else (_root.global_transform * Vector3(0.0, 1.2, 0.0) if _root.is_inside_tree() else Vector3(0.0, 1.2, 0.0))
+	RenderingServer.global_shader_parameter_set("hill_viewer_world", Vector4(vpos.x, vpos.y, vpos.z, _day_level))
+	var sw := (_world.global_transform.basis * _sun_abs).normalized() if _world.is_inside_tree() else (_car_xf.basis.inverse() * _sun_abs).normalized()
+	var sun_warmth := clampf((1.0 - _sun_abs.y * 1.4) * smoothstep(0.05, 0.45, _day_level) * (1.0 - _rain_level * 0.6), 0.0, 1.0)
+	RenderingServer.global_shader_parameter_set("hill_sun_world", Vector4(sw.x, sw.y, sw.z, sun_warmth))
+	_update_ambient()
 
 
 func _ensure_far() -> void:
@@ -2315,6 +3175,16 @@ func _follow_sky() -> void:
 	if absf(wrapf(b - _glow_bearing_sent, -180.0, 180.0)) > 0.5:
 		_glow_bearing_sent = b
 		sky_sys.call("set_param", "glow_bearing", b)
+	var alt := clampf(rad_to_deg(asin(clampf(_sun_abs.y, -1.0, 1.0))), -10.0, 45.0)
+	if absf(alt - _sun_alt_sent) > 0.25:
+		_sun_alt_sent = alt
+		sky_sys.call("set_param", "sun_altitude", alt)
+	var sun_disc := clampf(smoothstep(0.02, 0.35, _day_level) * (1.0 - _rain_level * 0.85)
+			* (1.0 - clampf(_fog_density * 2.5, 0.0, 1.0))
+			* (1.0 - (float(_rail.tunnel_level()) if _rail != null else 0.0)), 0.0, 1.0)
+	if absf(sun_disc - _sun_disc_sent) > 0.02:
+		_sun_disc_sent = sun_disc
+		sky_sys.call("set_param", "sun_disc", sun_disc)
 
 
 # --- Time of day, weather, the look (as roadway.gd's) --------------------------------------------------------------------
@@ -2543,43 +3413,50 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 			top_lin.b * 0.45 + low_lin.b * 0.55) * amb + Vector3(0.012, 0.014, 0.02) + _fill
 	_fog_lin = fog_col.srgb_to_linear()
 	var vis := visibility()
+	var sun_light := Vector3(sun_lin.r, sun_lin.g, sun_lin.b) * (0.86 * sun_power)
+	var haze_far := clampf(vis * 0.9, 120.0, HAZE_FAR)
+	var beam_at := Vector3(0.0, 0.97 - float(params.get("ride_height", SEAT_OVER_ROAD)),
+			-float(params.get("lamps_ahead", 2.1)))
+	var carriage_x := float(params.get("seat_left", 0.93)) if _rail != null else 0.0
+	var shine_level := 1.0 - smoothstep(0.25, 0.8, _day_level)
+	var mist_time := 0.55 if tm == "morning" else (0.40 if tm in ["dusk", "golden"] else (0.28 * dusk if tm == "progress" else 0.10))
+	var mist_strength := clampf(mist_time * (0.45 + 0.55 * _day_level) + _fog_density * 1.1 + _wet_level * 0.25, 0.0, 0.85)
 	_look = {
 		"sun_dir": _sun_abs,
-		"sun_colour": Vector3(sun_lin.r, sun_lin.g, sun_lin.b) * (0.86 * sun_power),
+		"sun_colour": sun_light,
 		"sky_colour": sky_fill,
 		"haze_colour": Vector3(_fog_lin.r, _fog_lin.g, _fog_lin.b),
-		# The land's own haze curve reaches its full by about 1.4 times this.
-		"haze_far": clampf(vis * 0.9, 120.0, HAZE_FAR),
+		"haze_far": haze_far,
 		"wet": _wet_level,
 		"head": _headlight_now,
 		"lightning": _lightning,
 		"snow": _snow,
-		# The lamps: 0.97 m over the road, ahead of the seat.
-		"beam_at": Vector3(0.0, 0.97 - float(params.get("ride_height", SEAT_OVER_ROAD)), -float(params.get("lamps_ahead", 2.1))),
-		# How much a glowing card shines: not by day.
-		"shine": 1.0 - smoothstep(0.25, 0.8, _day_level),
+		"beam_at": beam_at,
+		"shine": shine_level,
 	}
-	for m: ShaderMaterial in _lit:
-		for k: String in _look:
-			m.set_shader_parameter(k, _look[k])
+	_ensure_hill_globals()
+	RenderingServer.global_shader_parameter_set("hill_sun_dir", Vector4(_sun_abs.x, _sun_abs.y, _sun_abs.z, haze_far))
+	RenderingServer.global_shader_parameter_set("hill_sun_colour", Vector4(sun_light.x, sun_light.y, sun_light.z, _wet_level))
+	RenderingServer.global_shader_parameter_set("hill_sky_colour", Vector4(sky_fill.x, sky_fill.y, sky_fill.z, _headlight_now))
+	RenderingServer.global_shader_parameter_set("hill_haze_colour", Vector4(_fog_lin.r, _fog_lin.g, _fog_lin.b, _lightning))
+	RenderingServer.global_shader_parameter_set("hill_env", Vector4(_snow, shine_level, mist_strength, _mist_base_y))
+	RenderingServer.global_shader_parameter_set("hill_beam_at", Vector4(beam_at.x, beam_at.y, beam_at.z, carriage_x))
 	var season := str(params.get("season", "summer"))
 	if not SEASON_PHASE.has(season):
 		season = "summer"
 	for key: String in _card_mats:
 		(_card_mats[key] as ShaderMaterial).set_shader_parameter("tint", SEASON_TINT[season])
-	# Still water takes the sky's colour.
-	if _mat_water != null:
-		_mat_water.set_shader_parameter("flat_colour", Vector3(low_lin.r * 0.45 + top_lin.r * 0.2 + 0.01,
-				low_lin.g * 0.45 + top_lin.g * 0.2 + 0.012, low_lin.b * 0.45 + top_lin.b * 0.2 + 0.015) * (0.5 + 0.5 * day) / maxf(amb, 0.3))
-	# The trees (the flora library's shaders, lit from global uniforms): the same sun, sky and air.
+	# Outdoor flora/vehicle globals, kept in sync when used.
 	_sun_col = sun_col
 	_sun_strength = 1.75 * sun_power
 	var fill_e := maxf(maxf(sky_fill.x, sky_fill.y), maxf(sky_fill.z, 0.0001))
 	_fill_col = Color(sky_fill.x / fill_e, sky_fill.y / fill_e, sky_fill.z / fill_e).linear_to_srgb()
 	_fill_e = fill_e * 1.3
-	RenderingServer.global_shader_parameter_set("env_wet", _wet_level)
-	FloraLibrary.set_wet(_wet_level)
-	FloraLibrary.set_season(float(SEASON_PHASE[season]))
+	if _traffic != null or not _plant_chunks.is_empty():
+		RenderingServer.global_shader_parameter_set("env_wet", _wet_level)
+	if not _plant_chunks.is_empty():
+		FloraLibrary.set_wet(_wet_level)
+		FloraLibrary.set_season(float(SEASON_PHASE[season]))
 
 
 # --- For the cabin kit, the tests and the dev link ---------------------------------------------------------------------
@@ -2693,6 +3570,11 @@ func curve_at(s: float) -> float:
 ## How far from the road's middle a vehicle drives, to its own left.
 func lane_offset() -> float:
 	return _lane + _widen * 0.5
+
+
+## The sea's elevation in metres, or -1000 when the route has no sea.
+func sea_level() -> float:
+	return _sea
 
 
 ## The railway (hillroad_rail.gd) when the route is one, or null.

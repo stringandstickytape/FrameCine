@@ -108,6 +108,50 @@ env_out_fill={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+hill_sun_dir={
+"type": "vec4",
+"value": Vector4(0.3, 0.6, 0.7, 11000.0)
+}
+hill_sun_colour={
+"type": "vec4",
+"value": Vector4(0.8, 0.74, 0.62, 0.0)
+}
+hill_sky_colour={
+"type": "vec4",
+"value": Vector4(0.27, 0.32, 0.39, 0.0)
+}
+hill_haze_colour={
+"type": "vec4",
+"value": Vector4(0.66, 0.73, 0.8, 0.0)
+}
+hill_env={
+"type": "vec4",
+"value": Vector4(0.0, 0.0, 0.0, 0.0)
+}
+hill_beam_at={
+"type": "vec4",
+"value": Vector4(0.0, 0.65, -2.1, 0.93)
+}
+hill_viewer_world={
+"type": "vec4",
+"value": Vector4(0.0, 1.2, 0.0, 1.0)
+}
+hill_sun_world={
+"type": "vec4",
+"value": Vector4(0.3, 0.6, 0.7, 0.25)
+}
+hill_room_inv_x={
+"type": "vec4",
+"value": Vector4(1.0, 0.0, 0.0, 0.0)
+}
+hill_room_inv_y={
+"type": "vec4",
+"value": Vector4(0.0, 1.0, 0.0, 0.0)
+}
+hill_room_inv_z={
+"type": "vec4",
+"value": Vector4(0.0, 0.0, 1.0, 0.0)
+}
 
 [xr]
 

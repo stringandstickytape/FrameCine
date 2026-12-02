@@ -154,6 +154,9 @@ void fragment() {
 		vec3 a = autumn_ramp(key * 0.35 + turn * 0.65);
 		albedo = mix(albedo, a * (lum / max(dot(a, vec3(0.299, 0.587, 0.114)), 0.01)) * 1.15, turn * green);
 	}
+	if (alpha < 0.5) {
+		discard;
+	}
 	albedo *= (1.0 + v_custom.g) * mix(1.0, 0.72, flora_wet);
 	ALPHA = alpha;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

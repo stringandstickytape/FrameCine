@@ -87,6 +87,22 @@ func run_tests() -> void:
 	var wipers := room.find_child("WiperLeft", true, false)
 	check("the windscreen and its wipers are ahead of the driver's place", wipers != null
 			and (wipers as Node3D).global_position.z < -7.0 and room.find_child("WindscreenGlass", true, false) != null)
+	# Lit low (2026-12-02): toe strips whose light lies on the floor, warm before the film and a low blue in it.
+	var rig := room.find_child("GtLiveRig", true, false)
+	var toe: ShaderMaterial = (room.get_meta("gt_mats") as Dictionary).get("GT_mat_cove")
+	check("the toe strips' light is drawn on the floor", room.find_child("ToeGlow", true, false) != null and rig != null)
+	var warm: Color = toe.get_shader_parameter("colour")
+	check("before the film the toe strips are warm (%s)" % warm, warm.r > warm.b and float(rig.call("film_level")) < 0.01)
+	room.host.snapshot_override = {"open": true, "playing": true, "position": 0.5, "duration": 6000.0}
+	for i in 24:
+		room.host.step(0.5)
+	var blue: Color = toe.get_shader_parameter("colour")
+	check("in the film they are blue and still lit (%s, energy %.2f)" % [blue, float(toe.get_shader_parameter("energy"))],
+			float(rig.call("film_level")) > 0.99 and blue.b > blue.r * 3.0 and float(toe.get_shader_parameter("energy")) > 0.5)
+	room.host.snapshot_override = {"open": false}
+	for i in 12:
+		room.host.step(0.5)
+	check("after it they are warm again", float(rig.call("film_level")) < 0.01)
 	room.host.set_setting("cabin", "gt_2004")
 	await process_frame
 	var back: Dictionary = room.get_default_screen()

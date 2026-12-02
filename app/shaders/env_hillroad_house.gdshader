@@ -17,6 +17,8 @@ render_mode unshaded, cull_back, shadows_disabled, specular_disabled, fog_disabl
 varying vec3 n_land;
 varying float dist;
 varying vec3 room_p;
+varying vec3 world_p;
+varying float local_y;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -30,7 +32,9 @@ float aa_bar(float d, float half_w, float fw) {
 
 void vertex() {
 	n_land = NORMAL;
-	room_p = (room_inv * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	local_y = VERTEX.y;
+	world_p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	room_p = hill_to_room(world_p);
 	dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 
@@ -100,6 +104,8 @@ void fragment() {
 		vec3 door_col = town == 5 ? vec3(0.30, 0.33, 0.36) * (0.85 + 0.15 * step(0.5, fract(UV.y / 0.12)))
 				: mix(vec3(0.12, 0.15, 0.2), vec3(0.28, 0.1, 0.08), step(0.5, hash(vec2(UV2.y, bay))));
 		base = mix(base, door_col, door);
+		// Ground-contact AO along the base of town building walls (UV.y = metres over floor).
+		base *= mix(0.68, 1.0, smoothstep(0.0, 0.35, UV.y));
 		// After dark: some rooms are lit, an office's by whole floors.
 		float dark = 1.0 - smoothstep(0.04, 0.22, dot(sky_colour, vec3(0.3, 0.59, 0.11)));
 		float lit = step(town == 6 ? 0.45 : 0.6, hash(vec2((town == 6 ? floor(bay / 3.0) : bay) + storey * 7.0, UV2.y * 91.0)));
@@ -140,6 +146,8 @@ void fragment() {
 		base = mix(base, glass, win * (1.0 - door));
 		base = mix(base, mix(vec3(0.16, 0.2, 0.17), vec3(0.3, 0.1, 0.08), step(0.5, hash(vec2(UV2.y, 8.0)))), door);
 		base = mix(base, vec3(0.85, 0.84, 0.8), frame * near * (1.0 - door));
+		// Ground-contact AO along the base of cottage/house walls (gables and chimneys have UV.y >= eaves > 2 m).
+		base *= mix(0.68, 1.0, smoothstep(0.0, 0.35, UV.y));
 		// After dark: some rooms are lit.
 		float dark = 1.0 - smoothstep(0.04, 0.22, dot(sky_colour, vec3(0.3, 0.59, 0.11)));
 		float lit = step(0.58, hash(vec2(bay + storey * 7.0, UV2.y * 91.0)));
@@ -147,5 +155,5 @@ void fragment() {
 	}
 	base *= 1.0 - 0.25 * wet;
 	// A wall away from the sun is in its own shade; a little of the sun reaches round.
-	ALBEDO = hill_haze(hill_lit(base, n, max(dot(n, sun_dir), 0.0) * 0.9 + 0.05, room_p) + glow, dist);
+	ALBEDO = hill_haze_ext(hill_lit(base, n, max(dot(n, sun_dir), 0.0) * 0.9 + 0.05, room_p) + glow, dist, world_p, local_y);
 }

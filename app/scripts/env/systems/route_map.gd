@@ -24,6 +24,7 @@ extends "res://scripts/env/systems/env_system.gd"
 
 const ProcCache := preload("res://scripts/env/proc_cache.gd")
 const MAP_SHADER := preload("res://shaders/env_route_map.gdshader")
+const CASE_SHADER := preload("res://shaders/env_unlit.gdshader")
 const SurfaceFrame := preload("res://ui/surface_frame.gd")
 const Pointing := preload("res://scripts/pointing/pointing.gd")
 const SECTION := "route_map"
@@ -35,6 +36,12 @@ const SCALE_MIN := 0.5
 const SCALE_MAX := 5.0
 ## The picture: this many texels across; its height follows the panel's shape.
 const TEX_W := 768
+## Fast first-visit preview width while the worker draws the full-resolution map.
+const PREVIEW_W := 48
+## On railways, clicking within this UV distance of a station snaps the jump to that station: a little more than its
+## dot (4.5 texels of TEX_W), so a laser on the dot gets the platform. Wider than that (it was 0.045, ~35 texels) and
+## the stations' discs covered most of a line, so nearly every jump stood at a platform.
+const STATION_SNAP_UV := 10.0 / TEX_W
 ## The map keeps this much of the panel clear round the road's box, and this much at the foot for the words.
 const MARGIN := 0.09
 const FOOT := 0.17
@@ -51,11 +58,21 @@ var _origin := Vector2.ZERO
 var _span := 1.0
 var _aspect := 1.5
 var _places: Array = []
+var _is_rail := false
+var _service_seen := ""
+## Railways: [[name, metres along, x, z, calls], ...].
+var _rail_stations: Array = []
 var _readout: Label3D
+var _status: Label3D
 var _unit := 0.2
 var _readout_in := 0.0
 var _level := 1.0
 var _level_to := 1.0
+# Background full-resolution draw on cache misses.
+var _cache_key := ""
+var _draw_task := -1
+var _draw_job := {}
+var _draw_result: Array[Image] = []
 # The window: its frame, its size (metres, before `_scale`), the room's own place for it, and the hands on it.
 var _chrome: SurfaceFrame
 var _size := Vector2(0.3, 0.2)
@@ -118,17 +135,14 @@ func setup() -> void:
 	own(_root)
 	_root.position = _vec3(params.get("center", [0.0, 0.6, -0.5]))
 	_root.rotation = Vector3(-deg_to_rad(float(params.get("tilt", 0.0))), deg_to_rad(float(params.get("turn", 0.0))), 0.0)
-	var key := "route_map.gd:map:%s:%d:%d:%.3f" % [str(_road.get("params").get("route", "")) if _road.get("params") is Dictionary
-			else "", _points.size(), int(_length), _aspect]
-	# In memory for this run under the disk's copy, as every generator keeps its pictures.
-	if not _pictures.has(key):
-		_pictures[key] = ProcCache.images(key, _draw)
-	var pics: Array = _pictures[key]
+	var rail_obj: Variant = _road.call("rail") if _road.has_method("rail") else null
+	_is_rail = rail_obj != null
+	_service_seen = str((_road.get("params") as Dictionary).get("service", "all")) if _is_rail and _road.get("params") is Dictionary else ""
+	_rail_stations = _collect_rail_stations() if _is_rail else []
 	_mat = ShaderMaterial.new()
 	_mat.shader = MAP_SHADER
-	_mat.set_shader_parameter("land", ImageTexture.create_from_image(pics[0]))
-	_mat.set_shader_parameter("road", ImageTexture.create_from_image(pics[1]))
 	_mat.set_shader_parameter("aspect", _aspect)
+	_load_or_draw(_snapshot_job())
 	var quad := QuadMesh.new()
 	quad.size = size
 	var mi := MeshInstance3D.new()
@@ -138,12 +152,14 @@ func setup() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	_root.add_child(mi)
-	# A dark case behind it, a little larger.
+	# A dark unshaded case behind it, a little larger (reads global env_light, zero PBR cost).
 	var case_mesh := BoxMesh.new()
 	case_mesh.size = Vector3(size.x + 0.016, size.y + 0.016, 0.012)
-	var case_mat := StandardMaterial3D.new()
-	case_mat.albedo_color = Color(0.03, 0.03, 0.035)
-	case_mat.roughness = 0.6
+	var case_mat := ShaderMaterial.new()
+	case_mat.shader = CASE_SHADER
+	case_mat.set_shader_parameter("albedo", Color(0.03, 0.03, 0.035))
+	case_mat.set_shader_parameter("spill", 0.35)
+	case_mat.set_shader_parameter("floor_darkening", 0.15)
 	var case_mi := MeshInstance3D.new()
 	case_mi.name = "RouteMapCase"
 	case_mi.mesh = case_mesh
@@ -155,8 +171,15 @@ func setup() -> void:
 	# The words' size goes by the panel's narrower way, so a tall panel's lines still fit across it.
 	_unit = minf(size.x / 1.5, size.y)
 	_label_places(size)
-	_readout = _label("", Vector3(-size.x * 0.5 + 0.012, -size.y * 0.5 + FOOT * size.y * 0.5, 0.002), _unit * 0.062,
-			Color(0.93, 0.9, 0.82), HORIZONTAL_ALIGNMENT_LEFT)
+	if _is_rail:
+		_status = _label("", Vector3(-size.x * 0.5 + 0.012, -size.y * 0.5 + FOOT * size.y * 0.72, 0.002), _unit * 0.056,
+				Color(1.0, 0.86, 0.56), HORIZONTAL_ALIGNMENT_LEFT)
+		_status.name = "RouteMapStatus"
+		_readout = _label("", Vector3(-size.x * 0.5 + 0.012, -size.y * 0.5 + FOOT * size.y * 0.28, 0.002), _unit * 0.052,
+				Color(0.84, 0.86, 0.88), HORIZONTAL_ALIGNMENT_LEFT)
+	else:
+		_readout = _label("", Vector3(-size.x * 0.5 + 0.012, -size.y * 0.5 + FOOT * size.y * 0.5, 0.002), _unit * 0.062,
+				Color(0.93, 0.9, 0.82), HORIZONTAL_ALIGNMENT_LEFT)
 	var title := str(params.get("title", ""))
 	if title != "":
 		_label(tr(title), Vector3(-size.x * 0.5 + 0.012, size.y * 0.5 - _unit * 0.06, 0.002), _unit * 0.058,
@@ -186,6 +209,8 @@ func setup() -> void:
 
 
 func _exit_tree() -> void:
+	if _draw_task >= 0:
+		_finish_draw_task(false)
 	var main := main_node()
 	if main != null and main.get("pointing") is Pointing:
 		(main.get("pointing") as Pointing).remove(self)
@@ -201,6 +226,8 @@ func on_state(_state: String, _previous: String) -> void:
 
 
 func tick(delta: float) -> void:
+	if _draw_task >= 0 and WorkerThreadPool.is_task_completed(_draw_task):
+		_finish_draw_task(true)
 	if _mat == null:
 		return
 	if not is_equal_approx(_level, _level_to):
@@ -240,10 +267,26 @@ func _update(now: bool) -> void:
 	if not now and _readout_in > 0.0:
 		return
 	_readout_in = 1.0
-	# The way the car is going: the next place is the next one that way.
+	# The way the car or train is going: the next place is the next one that way.
 	var forward := true
 	if _road.has_method("going_forward"):
 		forward = bool(_road.call("going_forward"))
+	var done := s if forward else _length - s
+	if _is_rail:
+		var cur_svc := str((_road.get("params") as Dictionary).get("service", "all")) if _road.get("params") is Dictionary else ""
+		if cur_svc != _service_seen:
+			_service_seen = cur_svc
+			_rail_stations = _collect_rail_stations()
+			_load_or_draw(_snapshot_job())
+		var st_text := _rail_status_text(s, forward)
+		if _status != null and _status.text != st_text:
+			_status.text = st_text
+			_anchor(_status)
+		var rtext := "%.1f / %.1f mi" % [done / MILE, _length / MILE]
+		if _readout.text != rtext:
+			_readout.text = rtext
+			_anchor(_readout)
+		return
 	var next_name := ""
 	var next_m := INF
 	for p: Array in _places:
@@ -251,7 +294,6 @@ func _update(now: bool) -> void:
 		if d > 150.0 and d < next_m:
 			next_m = d
 			next_name = str(p[0])
-	var done := s if forward else _length - s
 	# Two lines: how far of how far, and what is next.
 	var text := "%.1f / %.1f mi" % [done / MILE, _length / MILE]
 	if next_name != "":
@@ -381,8 +423,21 @@ func on_trigger(hand: Node, pressed: bool) -> bool:
 		"button":
 			put_back()
 		"map":
-			# There: the car set down on the road nearest the laser. Off the road, the press is still the map's.
-			var s := road_near(aim["uv"] as Vector2)
+			# There: on railways, clicking near a station snaps to it and stands at its platform; otherwise set down
+			# on the road/track nearest the laser. Off the road, the press is still the map's.
+			var uv := aim["uv"] as Vector2
+			if _is_rail:
+				var st_s := _station_near(uv)
+				if st_s >= 0.0:
+					_road.call("act", "jump_km", {"km": st_s / 1000.0})
+					var rail_obj: Variant = _road.call("rail") if _road.has_method("rail") else null
+					if rail_obj != null and rail_obj.has_method("stand_at"):
+						rail_obj.call("stand_at", st_s, 10.0)
+					_readout_in = 0.0
+					if hand.has_method("pulse"):
+						hand.call("pulse")
+					return true
+			var s := road_near(uv)
 			if s < 0.0:
 				return true
 			_road.call("act", "jump_km", {"km": s / 1000.0})
@@ -489,101 +544,477 @@ func _to_uv(p: Vector2) -> Vector2:
 
 # --- The picture ------------------------------------------------------------------------------------------------------
 
-## [the land (relief and water, RGB), the road (R: the line, G: how far along it, B: the places' dots)].
-func _draw() -> Array[Image]:
-	var w := TEX_W
-	var h := maxi(int(roundf(TEX_W / _aspect)), 8)
-	var texel := _span / w
-	# The land's relief at a quarter of the size, light from the north-west.
-	var lw := w / 4
-	var lh := h / 4
-	var heights := PackedFloat32Array()
-	heights.resize(lw * lh)
+func _load_or_draw(job: Dictionary) -> void:
+	if _draw_task >= 0:
+		_finish_draw_task(false)
+	var route_id := str((_road.get("params") as Dictionary).get("route", "")) if _road.get("params") is Dictionary else ""
+	var svc_tag := _service_seen if _is_rail else ""
+	_cache_key = "route_map.gd:map2:%s:%d:%d:%.3f:%s" % [route_id, _points.size(), int(_length), _aspect, svc_tag]
+	if _pictures.has(_cache_key):
+		_apply_pictures(_pictures[_cache_key] as Array)
+		return
+	if ProcCache.enabled and ProcCache.stamp() != "" and FileAccess.file_exists(ProcCache.path_of(_cache_key)):
+		var loaded: Array = ProcCache.images(_cache_key, func() -> Array: return _draw_from_job(job, TEX_W))
+		_pictures[_cache_key] = loaded
+		_apply_pictures(loaded)
+		return
+	# Cache miss: show a fast low-res preview now (< 1 ms) and render full resolution on a worker thread.
+	_apply_pictures(_draw_from_job(job, PREVIEW_W))
+	_draw_result = []
+	_draw_job = job
+	_draw_task = WorkerThreadPool.add_task(_run_draw_task, false, "route_map draw")
+
+
+func _run_draw_task() -> void:
+	_draw_result = _draw_from_job(_draw_job, TEX_W)
+
+
+func _finish_draw_task(upload: bool) -> void:
+	if _draw_task < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(_draw_task)
+	_draw_task = -1
+	var res := _draw_result
+	_draw_result = []
+	_draw_job = {}
+	if res.size() >= 2:
+		var saved: Array = ProcCache.images(_cache_key, func() -> Array: return res)
+		_pictures[_cache_key] = saved
+		if upload:
+			_apply_pictures(saved)
+
+
+func _apply_pictures(pics: Array) -> void:
+	if _mat == null or pics.size() < 2:
+		return
+	_mat.set_shader_parameter("land", ImageTexture.create_from_image(pics[0]))
+	_mat.set_shader_parameter("road", ImageTexture.create_from_image(pics[1]))
+
+
+## Pure-value snapshot of everything needed to render the map off the main thread (never touches Nodes).
+func _snapshot_job() -> Dictionary:
+	var sea := -1000.0
+	if _road.has_method("sea_level"):
+		sea = float(_road.call("sea_level"))
+	else:
+		var raw_sea: Variant = _road.get("_sea")
+		if raw_sea is float or raw_sea is int:
+			sea = float(raw_sea)
 	var has_ground := _road.has_method("ground")
 	var box: Rect2 = _road.call("land_box") if _road.has_method("land_box") else Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)
+	var ground_data := {}
 	if has_ground:
-		for j in lh:
-			for i in lw:
-				heights[j * lw + i] = float(_road.call("ground", _origin.x + (i + 0.5) * texel * 4.0, _origin.y + (j + 0.5) * texel * 4.0))
+		var head: Variant = _road.get("_head")
+		var far_arr: Variant = _road.get("_far_h")
+		var near_dict: Variant = _road.get("_near_h")
+		if head is Dictionary and far_arr is PackedFloat32Array and not (far_arr as PackedFloat32Array).is_empty() \
+				and near_dict is Dictionary:
+			var hd := head as Dictionary
+			ground_data = {
+				"x0": float(hd["x0"]),
+				"z0": float(hd["z0"]),
+				"tile_cells": int(hd["tile_cells"]),
+				"fine_cell": float(hd["fine_cell"]),
+				"far_cell": float(hd["far_cell"]),
+				"far_w": int(hd["far_w"]),
+				"far_h": int(hd["far_h"]),
+				"far_h_arr": (far_arr as PackedFloat32Array).duplicate(),
+				"near_h": (near_dict as Dictionary).duplicate(),
+			}
+		else:
+			# Fallback for any custom road system that exposes ground() without hillroad's grids.
+			var lw := maxi(TEX_W / 4, 4)
+			var lh := maxi(int(roundf(TEX_W / _aspect)) / 4, 4)
+			var texel := _span / float(TEX_W)
+			var fallback_h := PackedFloat32Array()
+			fallback_h.resize(lw * lh)
+			for j in lh:
+				for i in lw:
+					fallback_h[j * lw + i] = float(_road.call("ground",
+							_origin.x + (i + 0.5) * texel * 4.0, _origin.y + (j + 0.5) * texel * 4.0))
+			ground_data = {"pre_w": lw, "pre_h": lh, "pre_arr": fallback_h}
+	var waters_copy: Array = []
+	if _road.has_method("waters"):
+		for ring: PackedVector2Array in _road.call("waters"):
+			waters_copy.append(ring.duplicate())
+	return {
+		"origin": _origin,
+		"span": _span,
+		"aspect": _aspect,
+		"points": _points.duplicate(),
+		"length": _length,
+		"sea": sea,
+		"has_ground": has_ground,
+		"land_box": box,
+		"ground_data": ground_data,
+		"waters": waters_copy,
+		"named": _named(),
+		"is_rail": _is_rail,
+		"rail_spans": _collect_rail_spans() if _is_rail else [],
+		"rail_stations": _rail_stations.duplicate(true),
+	}
+
+
+static func _sample_ground(gd: Dictionary, x: float, z: float) -> float:
+	var x0 := float(gd["x0"])
+	var z0 := float(gd["z0"])
+	var cells := int(gd["tile_cells"])
+	var fine := float(gd["fine_cell"])
+	var tile := cells * fine
+	var t := Vector2i(floori((x - x0) / tile), floori((z - z0) / tile))
+	var near_h: Dictionary = gd["near_h"]
+	if near_h.has(t):
+		var h: PackedFloat32Array = near_h[t]
+		var fx := clampf((x - x0 - t.x * tile) / fine, 0.0, cells - 0.001)
+		var fz := clampf((z - z0 - t.y * tile) / fine, 0.0, cells - 0.001)
+		var i := int(fx)
+		var j := int(fz)
+		var w := cells + 1
+		return lerpf(lerpf(h[j * w + i], h[j * w + i + 1], fx - i),
+				lerpf(h[(j + 1) * w + i], h[(j + 1) * w + i + 1], fx - i), fz - j)
+	var cell := float(gd["far_cell"])
+	var fw := int(gd["far_w"])
+	var fh := int(gd["far_h"])
+	var far_h: PackedFloat32Array = gd["far_h_arr"]
+	var gx := clampf((x - x0) / cell, 0.0, fw - 0.001)
+	var gz := clampf((z - z0) / cell, 0.0, fh - 0.001)
+	var gi := int(gx)
+	var gj := int(gz)
+	var fw1 := fw + 1
+	return lerpf(lerpf(far_h[gj * fw1 + gi], far_h[gj * fw1 + gi + 1], gx - gi),
+			lerpf(far_h[(gj + 1) * fw1 + gi], far_h[(gj + 1) * fw1 + gi + 1], gx - gi), gz - gj)
+
+
+## [the land (relief, coastal sea and lakes, RGB), the road (RGBA: R line/dashes, G progress, B stations/places, A bridges)].
+static func _draw_from_job(job: Dictionary, w: int) -> Array[Image]:
+	var origin: Vector2 = job["origin"]
+	var span: float = float(job["span"])
+	var aspect: float = float(job["aspect"])
+	var points: PackedVector2Array = job["points"]
+	var length: float = maxf(float(job["length"]), 1.0)
+	var sea: float = float(job["sea"])
+	var has_sea := sea > -500.0
+	var has_ground: bool = bool(job["has_ground"])
+	var box: Rect2 = job["land_box"]
+	var gd: Dictionary = job["ground_data"]
+	var h := maxi(int(roundf(float(w) / aspect)), 8)
+	var texel := span / float(w)
+	var scale := float(w) / float(TEX_W)
+	# The land's relief at a quarter of the size, light from the north-west.
+	var lw := maxi(w / 4, 4)
+	var lh := maxi(h / 4, 4)
+	var step_x := span / float(lw)
+	var step_y := (span / aspect) / float(lh)
+	var heights := PackedFloat32Array()
+	heights.resize(lw * lh)
+	if has_ground:
+		if gd.has("far_h_arr"):
+			for j in lh:
+				var wz := origin.y + (j + 0.5) * step_y
+				for i in lw:
+					heights[j * lw + i] = _sample_ground(gd, origin.x + (i + 0.5) * step_x, wz)
+		elif gd.has("pre_arr"):
+			var pw := int(gd["pre_w"])
+			var ph := int(gd["pre_h"])
+			var parr: PackedFloat32Array = gd["pre_arr"]
+			for j in lh:
+				var pj := clampi(int(float(j) * ph / lh), 0, ph - 1)
+				for i in lw:
+					var pi := clampi(int(float(i) * pw / lw), 0, pw - 1)
+					heights[j * lw + i] = parr[pj * pw + pi]
 	var lo := INF
 	var hi := -INF
 	for v: float in heights:
+		if has_sea and v <= sea + 0.15:
+			continue
 		lo = minf(lo, v)
 		hi = maxf(hi, v)
+	if lo == INF:
+		lo = sea if has_sea else 0.0
+		hi = lo + 1.0
+	var sea_deep := Color(0.06, 0.19, 0.31)
+	var sea_edge := Color(0.18, 0.34, 0.46)
+	var out_col := Color(0.05, 0.13, 0.22) if has_sea else Color(0.06, 0.085, 0.1)
 	var land := Image.create_empty(lw, lh, false, Image.FORMAT_RGB8)
 	for j in lh:
+		var wz := origin.y + (j + 0.5) * step_y
 		for i in lw:
-			var c := Color(0.06, 0.085, 0.1)
-			if has_ground and box.has_point(Vector2(_origin.x + (i + 0.5) * texel * 4.0, _origin.y + (j + 0.5) * texel * 4.0)):
+			var wx := origin.x + (i + 0.5) * step_x
+			var c := out_col
+			if has_ground and box.has_point(Vector2(wx, wz)):
 				var here := heights[j * lw + i]
 				var west := heights[j * lw + maxi(i - 1, 0)]
+				var east := heights[j * lw + mini(i + 1, lw - 1)]
 				var north := heights[maxi(j - 1, 0) * lw + i]
-				var slope := clampf(((here - west) + (here - north)) / (texel * 4.0) * 1.6, -1.0, 1.0)
-				var up := (here - lo) / maxf(hi - lo, 1.0)
-				c = Color(0.07, 0.11, 0.115).lerp(Color(0.2, 0.22, 0.19), up)
-				c = c.lightened(maxf(-slope, 0.0) * 0.28).darkened(maxf(slope, 0.0) * 0.4)
+				var south := heights[mini(j + 1, lh - 1) * lw + i]
+				if has_sea and here <= sea + 0.15:
+					var coast := west > sea + 0.15 or east > sea + 0.15 or north > sea + 0.15 or south > sea + 0.15
+					c = sea_edge if coast else sea_deep
+				else:
+					var slope := clampf(((here - west) + (here - north)) / maxf(step_x, 1.0) * 1.6, -1.0, 1.0)
+					var up := clampf((here - lo) / maxf(hi - lo, 1.0), 0.0, 1.0)
+					c = Color(0.07, 0.11, 0.115).lerp(Color(0.2, 0.22, 0.19), up)
+					c = c.lightened(maxf(-slope, 0.0) * 0.28).darkened(maxf(slope, 0.0) * 0.4)
+					if has_sea and (west <= sea + 0.15 or east <= sea + 0.15 or north <= sea + 0.15 or south <= sea + 0.15):
+						c = c.lerp(sea_edge, 0.32)
 			land.set_pixel(i, j, c)
 	land.resize(w, h, Image.INTERPOLATE_CUBIC)
-	# Water over it.
-	if _road.has_method("waters"):
-		var water := Color(0.1, 0.24, 0.38)
-		for ring: PackedVector2Array in _road.call("waters"):
-			var px := PackedVector2Array()
-			var rlo := Vector2(INF, INF)
-			var rhi := Vector2(-INF, -INF)
-			for p: Vector2 in ring:
-				var q := (p - _origin) / texel
-				px.append(q)
-				rlo = rlo.min(q)
-				rhi = rhi.max(q)
-			if rhi.x < 0.0 or rhi.y < 0.0 or rlo.x > w or rlo.y > h or (rhi - rlo).length() < 2.0:
-				continue
-			for j in range(maxi(int(rlo.y), 0), mini(int(rhi.y) + 1, h)):
-				# The ring's crossings of this row.
-				var cuts: Array[float] = []
-				var y := j + 0.5
-				for k in px.size():
-					var a := px[k]
-					var b := px[(k + 1) % px.size()]
-					if (a.y <= y) != (b.y <= y):
-						cuts.append(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y))
-				cuts.sort()
-				for k in range(0, cuts.size() - 1, 2):
-					for i in range(maxi(int(ceilf(cuts[k] - 0.5)), 0), mini(int(floorf(cuts[k + 1] - 0.5)) + 1, w)):
-						land.set_pixel(i, j, water)
-	# The road: a line 2.3 texels thick, soft at its edge; where it is drawn, how far along the road that is.
+	# Inland water (lakes) over it.
+	var water := Color(0.1, 0.24, 0.38)
+	for ring: PackedVector2Array in job["waters"]:
+		if ring.is_empty():
+			continue
+		var px := PackedVector2Array()
+		var rlo := Vector2(INF, INF)
+		var rhi := Vector2(-INF, -INF)
+		for p: Vector2 in ring:
+			var q := (p - origin) / texel
+			px.append(q)
+			rlo = rlo.min(q)
+			rhi = rhi.max(q)
+		if rhi.x < 0.0 or rhi.y < 0.0 or rlo.x > w or rlo.y > h or (rhi - rlo).length() < 2.0:
+			continue
+		for j in range(maxi(int(rlo.y), 0), mini(int(rhi.y) + 1, h)):
+			var cuts: Array[float] = []
+			var y := j + 0.5
+			for k in px.size():
+				var a := px[k]
+				var b := px[(k + 1) % px.size()]
+				if (a.y <= y) != (b.y <= y):
+					cuts.append(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y))
+			cuts.sort()
+			for k in range(0, cuts.size() - 1, 2):
+				for i in range(maxi(int(ceilf(cuts[k] - 0.5)), 0), mini(int(floorf(cuts[k + 1] - 0.5)) + 1, w)):
+					land.set_pixel(i, j, water)
+	# The road/track: RGBA8 (R: line/tunnel dashes, G: progress, B: places/stations, A: bridge/viaduct highlight).
 	var road := PackedByteArray()
-	road.resize(w * h * 3)
-	var thick := 2.3
-	var reach := int(ceilf(thick + 1.0))
-	var count := _points.size()
+	road.resize(w * h * 4)
+	var thick := maxf(2.3 * scale, 1.0)
+	var bridge_thick := thick + maxf(1.5 * scale, 0.7)
+	var reach := int(ceilf(bridge_thick + 1.0))
+	var count := points.size()
+	var rail_spans: Array = job["rail_spans"]
+	var is_rail: bool = bool(job["is_rail"])
+	var px_dist := 0.0
+	var dash_period := maxf(12.0 * scale, 3.0)
+	var dash_on := maxf(6.5 * scale, 1.7)
+	var tunnel_slate := Color(0.10, 0.13, 0.18)
 	for k in count - 1:
-		var a := (_points[k] - _origin) / texel
-		var b := (_points[k + 1] - _origin) / texel
-		var steps := maxi(int(ceilf(a.distance_to(b) * 2.0)), 1)
+		var a := (points[k] - origin) / texel
+		var b := (points[k + 1] - origin) / texel
+		var seg_len := a.distance_to(b)
+		var steps := maxi(int(ceilf(seg_len * 2.0)), 1)
+		var s_seg0 := float(k) / float(count - 1) * length
+		var s_seg1 := float(k + 1) / float(count - 1) * length
+		var active_spans: Array = []
+		if is_rail and not rail_spans.is_empty():
+			for sp: Array in rail_spans:
+				if float(sp[2]) >= s_seg0 and float(sp[1]) <= s_seg1:
+					active_spans.append(sp)
+		var step_px := seg_len / float(steps)
 		for t in steps:
-			var f := float(t) / steps
+			var f := float(t) / float(steps)
 			var p := a.lerp(b, f)
-			var along := int(clampf((k + f) / (count - 1), 0.0, 1.0) * 255.0)
-			for j in range(maxi(int(p.y) - reach, 0), mini(int(p.y) + reach + 1, h)):
-				for i in range(maxi(int(p.x) - reach, 0), mini(int(p.x) + reach + 1, w)):
+			var frac := clampf((float(k) + f) / float(count - 1), 0.0, 1.0)
+			var along := int(frac * 255.0)
+			var span_kind := 0
+			if not active_spans.is_empty():
+				var s_now := frac * length
+				for sp: Array in active_spans:
+					if s_now >= float(sp[1]) and s_now <= float(sp[2]):
+						span_kind = int(sp[0])
+						break
+			var draw_line := true
+			if span_kind == 1:
+				draw_line = fposmod(px_dist, dash_period) < dash_on
+			px_dist += step_px
+			var r_here := reach if span_kind == 2 else int(ceilf(thick + 1.2))
+			for j in range(maxi(int(p.y) - r_here, 0), mini(int(p.y) + r_here + 1, h)):
+				for i in range(maxi(int(p.x) - r_here, 0), mini(int(p.x) + r_here + 1, w)):
 					var d := Vector2(i + 0.5, j + 0.5).distance_to(p)
-					var cover := int(clampf(thick + 0.5 - d, 0.0, 1.0) * 255.0)
-					var o := (j * w + i) * 3
-					if cover > road[o]:
-						road[o] = cover
-						road[o + 1] = along
-	# The places: a dot each.
-	for pl: Array in _named():
-		var p := (Vector2(float(pl[2]), float(pl[3])) - _origin) / texel
-		var r := 4.2
-		for j in range(maxi(int(p.y - r) - 1, 0), mini(int(p.y + r) + 2, h)):
-			for i in range(maxi(int(p.x - r) - 1, 0), mini(int(p.x + r) + 2, w)):
-				var d := Vector2(i + 0.5, j + 0.5).distance_to(p)
-				var o := (j * w + i) * 3
-				road[o + 2] = maxi(road[o + 2], int(clampf(r + 0.5 - d, 0.0, 1.0) * 255.0))
-	var out: Array[Image] = [land, Image.create_from_data(w, h, false, Image.FORMAT_RGB8, road)]
+					var o := (j * w + i) * 4
+					if span_kind == 1 and d < thick * 1.4:
+						var tf := clampf(thick * 1.4 - d, 0.0, 1.0) * 0.65
+						land.set_pixel(i, j, land.get_pixel(i, j).lerp(tunnel_slate, tf))
+					if draw_line:
+						var cover := int(clampf(thick + 0.5 - d, 0.0, 1.0) * 255.0)
+						if cover > road[o]:
+							road[o] = cover
+							road[o + 1] = along
+					if span_kind == 2:
+						var bcover := int(clampf(bridge_thick + 0.5 - d, 0.0, 1.0) * 255.0)
+						if bcover > road[o + 3]:
+							road[o + 3] = bcover
+	# Stations (railways: filled calling dots, hollow passing rings) or named places (roads).
+	if is_rail:
+		var r_call := maxf(4.5 * scale, 1.6)
+		var r_out := maxf(4.3 * scale, 1.6)
+		var r_in := maxf(2.1 * scale, 0.75)
+		for st: Array in job["rail_stations"]:
+			var p := (Vector2(float(st[2]), float(st[3])) - origin) / texel
+			var calls := bool(st[4])
+			var r := r_call if calls else r_out
+			for j in range(maxi(int(p.y - r) - 1, 0), mini(int(p.y + r) + 2, h)):
+				for i in range(maxi(int(p.x - r) - 1, 0), mini(int(p.x + r) + 2, w)):
+					var d := Vector2(i + 0.5, j + 0.5).distance_to(p)
+					var o := (j * w + i) * 4
+					if calls:
+						road[o + 2] = maxi(road[o + 2], int(clampf(r + 0.5 - d, 0.0, 1.0) * 255.0))
+					else:
+						var outer := clampf(r_out + 0.5 - d, 0.0, 1.0)
+						var inner := clampf(d - (r_in - 0.5), 0.0, 1.0)
+						road[o + 2] = maxi(road[o + 2], int(outer * inner * 225.0))
+						if d < r_in - 0.25:
+							road[o] = mini(road[o], 40)
+	else:
+		var r_pl := maxf(4.2 * scale, 1.5)
+		for pl: Array in job["named"]:
+			var p := (Vector2(float(pl[2]), float(pl[3])) - origin) / texel
+			for j in range(maxi(int(p.y - r_pl) - 1, 0), mini(int(p.y + r_pl) + 2, h)):
+				for i in range(maxi(int(p.x - r_pl) - 1, 0), mini(int(p.x + r_pl) + 2, w)):
+					var d := Vector2(i + 0.5, j + 0.5).distance_to(p)
+					var o := (j * w + i) * 4
+					road[o + 2] = maxi(road[o + 2], int(clampf(r_pl + 0.5 - d, 0.0, 1.0) * 255.0))
+	var out: Array[Image] = [land, Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, road)]
 	return out
+
+
+# --- Railway data & status --------------------------------------------------------------------------------------------
+
+func _point_at_s(s: float) -> Vector2:
+	var f := clampf(s / maxf(_length, 1.0), 0.0, 1.0)
+	var k := f * float(_points.size() - 1)
+	var i := mini(int(k), _points.size() - 2)
+	return _points[i].lerp(_points[i + 1], k - float(i))
+
+
+## Collects [[name, metres along, x, z, calls], ...] for a railway, querying route_summary() when present.
+func _collect_rail_stations() -> Array:
+	var out: Array = []
+	var rail_obj: Variant = _road.call("rail") if _road.has_method("rail") else null
+	if rail_obj == null:
+		return out
+	var summary: Variant = null
+	if rail_obj.has_method("route_summary"):
+		summary = rail_obj.call("route_summary")
+	elif _road.has_method("route_summary"):
+		summary = _road.call("route_summary")
+	if summary is Dictionary and (summary as Dictionary).has("stations"):
+		for item: Variant in (summary as Dictionary)["stations"]:
+			if item is Dictionary:
+				var d := item as Dictionary
+				var nm := str(d.get("name", ""))
+				var s := float(d.get("s", float(d.get("km", 0.0)) * 1000.0))
+				var pt := _point_at_s(s)
+				var calls := bool(d.get("calls", d.get("calling", true)))
+				out.append([nm, clampf(s, 0.0, _length), pt.x, pt.y, calls])
+		if not out.is_empty():
+			return out
+	var sts: Variant = rail_obj.get("stations")
+	var step := float(_road.get("_step")) if _road.get("_step") != null else 5.0
+	if sts is Array:
+		for k in (sts as Array).size():
+			var st: Array = (sts as Array)[k]
+			if st.size() < 2:
+				continue
+			var s := clampf(float(int(st[1])) * step, 0.0, _length)
+			var pt := _point_at_s(s)
+			var calls := bool(rail_obj.call("calls_at", k)) if rail_obj.has_method("calls_at") else true
+			out.append([str(st[0]), s, pt.x, pt.y, calls])
+	return out
+
+
+## Collects [[kind (1=tunnel, 2=bridge), s0, s1], ...] for a railway.
+func _collect_rail_spans() -> Array:
+	var out: Array = []
+	var rail_obj: Variant = _road.call("rail") if _road.has_method("rail") else null
+	if rail_obj == null:
+		return out
+	var summary: Variant = null
+	if rail_obj.has_method("route_summary"):
+		summary = rail_obj.call("route_summary")
+	elif _road.has_method("route_summary"):
+		summary = _road.call("route_summary")
+	if summary is Dictionary and (summary as Dictionary).has("spans"):
+		for item: Variant in (summary as Dictionary)["spans"]:
+			if item is Dictionary:
+				var d := item as Dictionary
+				# route_summary() reports 1 for tunnel and 0 (or 2) for bridge/viaduct.
+				var raw_k := int(d.get("kind", 0))
+				var k := 1 if raw_k == 1 else 2
+				var s0 := float(d.get("s0", float(d.get("from_km", 0.0)) * 1000.0))
+				var s1 := float(d.get("s1", float(d.get("to_km", 0.0)) * 1000.0))
+				out.append([k, minf(s0, s1), maxf(s0, s1)])
+		if not out.is_empty():
+			return out
+	var sps: Variant = rail_obj.get("spans")
+	var step := float(_road.get("_step")) if _road.get("_step") != null else 5.0
+	if sps is Array:
+		for sp: Variant in sps:
+			if sp is Array and (sp as Array).size() >= 3:
+				var k := int((sp as Array)[0])
+				if k == 1 or k == 2:
+					var s0 := float(int((sp as Array)[1])) * step
+					var s1 := float(int((sp as Array)[2])) * step
+					out.append([k, minf(s0, s1), maxf(s0, s1)])
+	return out
+
+
+## Returns the exact metres-along `s` of the nearest station within STATION_SNAP_UV of `uv`, or -1.0.
+func _station_near(uv: Vector2) -> float:
+	var best_s := -1.0
+	var best_d := STATION_SNAP_UV
+	for st: Array in _rail_stations:
+		var st_uv := _to_uv(Vector2(float(st[2]), float(st[3])))
+		var d := uv.distance_to(st_uv)
+		if d <= best_d:
+			best_d = d
+			best_s = float(st[1])
+	return best_s
+
+
+func _rail_status_text(s: float, forward: bool) -> String:
+	var rail_obj: Variant = _road.call("rail") if _road.has_method("rail") else null
+	if rail_obj == null:
+		return ""
+	if rail_obj.has_method("route_summary"):
+		var summary: Variant = rail_obj.call("route_summary")
+		if summary is Dictionary and (summary as Dictionary).get("next_stop") is Dictionary:
+			var ns: Dictionary = (summary as Dictionary)["next_stop"]
+			var nm := str(ns.get("name", ""))
+			if nm != "":
+				if bool(ns.get("dwelling", false)):
+					return "At %s · %d s" % [nm, maxi(ceili(float(ns.get("dwell_left", 0.0))), 1)]
+				return "Next: %s · %d min" % [nm, maxi(int(roundf(float(ns.get("eta_s", 0.0)) / 60.0)), 1)]
+	var at_st := int(rail_obj.get("at_station"))
+	var dwell := float(rail_obj.get("dwell"))
+	if at_st >= 0 and dwell > 0.0:
+		var sts: Array = rail_obj.get("stations") as Array
+		if sts != null and at_st < sts.size():
+			return "At %s · %d s" % [str(sts[at_st][0]), maxi(ceili(dwell), 1)]
+	var next_name := ""
+	var next_d := INF
+	if rail_obj.has_method("next_station"):
+		var nk := int(rail_obj.call("next_station", s, 1.0 if forward else -1.0))
+		if nk >= 0 and nk < _rail_stations.size():
+			next_name = str(_rail_stations[nk][0])
+			next_d = maxf((float(_rail_stations[nk][1]) - s) * (1.0 if forward else -1.0), 0.0)
+	if next_name == "":
+		for st: Array in _rail_stations:
+			if not bool(st[4]):
+				continue
+			var d := (float(st[1]) - s) * (1.0 if forward else -1.0)
+			if d > 5.0 and d < next_d:
+				next_d = d
+				next_name = str(st[0])
+	if next_name == "":
+		return ""
+	var cur_mps := float(_road.call("speed_mph")) * 0.44704 if _road.has_method("speed_mph") else 0.0
+	var cruise_mps := float((_road.get("params") as Dictionary).get("cruise_mph", 60.0)) * 0.44704 \
+			if _road.get("params") is Dictionary else 26.8
+	var eta_mps := maxf(cur_mps, maxf(cruise_mps * 0.65, 8.0))
+	var mins := maxi(int(roundf(next_d / eta_mps / 60.0)), 1)
+	return "Next: %s · %d min" % [next_name, mins]
 
 
 # --- The places -------------------------------------------------------------------------------------------------------

@@ -52,7 +52,8 @@ BUS_GROUPS = {
     "bus_cream": ("GT_mat_soft_trim", (0.800, 0.765, 0.690), True),
     "bus_floor": ("GT_mat_walnut", (1.00, 1.00, 1.00), True),
     "bus_gloss": ("GT_mat_hard_trim", (0.030, 0.032, 0.040), True),
-    "mat_headliner": ("GT_mat_soft_trim", (0.860, 0.835, 0.770), True),
+    # A mocha suede lining: a pale one caught the film's light and glowed over the picture (2026-12-02).
+    "mat_headliner": ("GT_mat_soft_trim", (0.300, 0.255, 0.225), True),
     "mat_carpet": ("GT_mat_soft_trim", (0.110, 0.105, 0.110), True),
 }
 
@@ -128,21 +129,14 @@ def shell(m):
     # Floor: polished boards, a runner of carpet down the lounge.
     box("BUS_Floor", m["bus_floor"], SHELL, (-HW - WALL_T, REAR - WALL_T, -0.06), (HW + WALL_T, FRONT + 0.3, 0.0))
     box("BUS_Rug", m["mat_carpet"], SHELL, (-0.58, 0.36, 0.0), (0.58, 2.30, 0.012), soft=0.005)
-    # Ceiling, with a lowered soffit along each side that carries a strip of light and a row of downlights.
+    # Ceiling, with a lowered soffit along each side. No lamps up here: the lounge is lit low (low_lights()); lit from
+    # above it was top-heavy, and still so with the house lights down for a film (the user, 2026-12-02).
     box("BUS_Ceiling", m["mat_headliner"], SHELL, (-HW - WALL_T, REAR - WALL_T, CEIL), (HW + WALL_T, FRONT + 0.3, CEIL + 0.06))
     for s in (-1, 1):
         x0, x1 = sorted((s * HW, s * (HW - 0.34)))
         box("BUS_Soffit", m["mat_headliner"], SHELL, (x0, REAR, HEAD + 0.06), (x1, FRONT - 0.5, CEIL))
-        xa, xb = sorted((s * (HW - 0.34), s * (HW - 0.37)))
-        box("BUS_CoveStrip", m["mat_cove"], SHELL, (xa, REAR + 0.1, HEAD + 0.075), (xb, FRONT - 0.6, HEAD + 0.105))
-        y = 0.2
-        while y < FRONT - 1.0:
-            cyl("BUS_Downlight", m["mat_dome"], SHELL, (s * (HW - 0.17), y, HEAD + 0.062), (s * (HW - 0.17), y, HEAD + 0.05), 0.035)
-            cyl("BUS_DownlightRim", m["mat_chrome"], SHELL, (s * (HW - 0.17), y, HEAD + 0.064), (s * (HW - 0.17), y, HEAD + 0.056), 0.043)
-            y += 0.8
-    # A long roof light down the middle.
-    box("BUS_RoofLightFrame", m["mat_alloy"], SHELL, (-0.26, 0.2, CEIL - 0.012), (0.26, 6.2, CEIL))
-    box("BUS_RoofLight", m["mat_dome"], SHELL, (-0.22, 0.24, CEIL - 0.016), (0.22, 6.16, CEIL - 0.01))
+    # A slim bright trim down the middle of the ceiling.
+    box("BUS_RoofTrim", m["mat_alloy"], SHELL, (-0.012, 0.2, CEIL - 0.006), (0.012, 6.2, CEIL))
     # Side walls: a lined band under the windows, a header over them, pillars between.
     for s in (-1, 1):
         x0, x1 = sorted((s * HW, s * (HW + WALL_T)))
@@ -172,6 +166,28 @@ def shell(m):
         box("BUS_APost", m["mat_dark_trim"], SHELL, (x0, FRONT - 0.04, 0.84), (x1, FRONT + 0.12, 1.96))
     # Sun visor band and an interior mirror (dark glass, no reflection of anyone).
     box("BUS_VisorBand", m["mat_dark_trim"], COCKPIT, (-HW + 0.1, FRONT - 0.06, 1.86), (HW - 0.1, FRONT - 0.03, 1.96))
+
+
+def low_lights(m):
+    """The lounge's light, all of it low: a warm line set in each walnut sill (mat_dome: the house lamps, which go
+    out for the film) and strips at the foot of the sofas, the galley, the wardrobe and the partition (mat_cove: the
+    app turns them from warm to a low blue while a film plays, and draws their light on the floor)."""
+    for s in (-1, 1):
+        # In the sill capping's inner face, under its bright rail: 12 mm high, 3 mm proud.
+        xa, xb = sorted((s * (HW - 0.038), s * (HW - 0.035)))
+        box("BUS_SillLight", m["mat_dome"], CARDS, (xa, REAR + 0.02, SILL - 0.024), (xb, FRONT - 0.25, SILL - 0.012))
+    # Toe strips, 12 mm high and proud, a little off the floor.
+    z0, z1 = 0.012, 0.024
+    t = 0.012
+    side = HW - 0.6   # the side sofas' plinths' inner faces
+    box("BUS_ToeRear", m["mat_cove"], SEATS, (-side, 0.26, z0), (side, 0.26 + t, z1))
+    for s in (-1, 1):
+        xa, xb = sorted((s * side, s * (side - t)))
+        box("BUS_ToeSide", m["mat_cove"], SEATS, (xa, 0.27, z0), (xb, 2.25, z1))
+    box("BUS_ToeGalley", m["mat_cove"], CARDS, (-HW + 0.565, 5.32, z0), (-HW + 0.565 + t, 6.48, z1))
+    box("BUS_ToeWardrobe", m["mat_cove"], CARDS, (HW - 0.5 - t, 5.52, z0), (HW - 0.5, 6.38, z1))
+    box("BUS_ToePartitionL", m["mat_cove"], COCKPIT, (-HW + 0.57, 6.50 - t, z0), (-0.32, 6.50, z1))
+    box("BUS_ToePartitionR", m["mat_cove"], COCKPIT, (0.32, 6.50 - t, z0), (HW - 0.01, 6.50, z1))
 
 
 def cushion_run(name, m, lo, hi, n, along):
@@ -370,6 +386,7 @@ def build():
         bpy.data.objects.remove(o, do_unlink=True)
     m = materials()
     shell(m)
+    low_lights(m)
     lounge(m)
     screen_mount(m)
     speakers(m)

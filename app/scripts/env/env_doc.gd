@@ -49,7 +49,7 @@ const MATERIAL_KEYS: Array[String] = ["library", "color", "tint", "tiling", "ple
 const SOUNDS: Array[String] = ["chime", "gong", "rumble", "tick", "noise", "whale", "creak",
 		"moped", "train", "huskies", "hull_creak", "bird", "purr", "three_bells", "candle", "ice_creak",
 		"switch_clunk", "crt_off", "channel_clunk", "sonar", "gt_w12", "rain_roof", "rain_windscreen",
-		"wiper_swish", "bridge_whoosh", "thunder_roll"]
+		"wiper_swish", "bridge_whoosh", "thunder_roll", "crossing_bell"]
 
 ## The common room settings (docs/environments.md, "Common settings"): every room has them, from the shared systems.
 ## "applies": when it shows (always; the room has curtains or a cue that requires it; a system of that kind; a

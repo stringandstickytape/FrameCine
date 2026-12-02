@@ -121,6 +121,10 @@ static func spec() -> Dictionary:
 					"description": "whether a thunderstorm's sheet lightning shows (a slow swell, never a flash)"},
 			"headlights": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
 					"description": "how bright the car's own beams are when dusk, night, fog or rain calls for them"},
+			"ride_height": {"type": "float", "min": 0.1, "max": 2.5, "default": SEAT_OVER_ROAD, "live": true,
+					"description": "the seat floor's height over the road, metres (0.32 for a car, 1.2 for a touring coach)"},
+			"lamps_ahead": {"type": "float", "min": 1.0, "max": 12.0, "default": 2.3, "live": true,
+					"description": "how far ahead of the seat the headlamps stand, metres (2.3 for a car, 8.2 for a touring coach)"},
 			"season": {"type": "enum", "values": SEASONS, "default": "summer", "live": true,
 					"description": "the time of year: the leaves, the flowers on the verges, the crops in the fields"},
 			"detail": {"type": "enum", "values": ["low", "medium", "high"], "default": "medium", "live": true,
@@ -210,6 +214,8 @@ var _look_due := true
 var _sun_abs := Vector3(0.3, 0.6, 0.7)
 var _view := VIEW_MAX
 var _glow_bearing_sent := -999.0
+var _sun_alt_sent := -999.0
+var _sun_disc_sent := -999.0
 var _camera_far_was := {}
 var looks_sent := 0
 
@@ -361,8 +367,14 @@ func _param_changed(param: String, _value: Variant) -> void:
 			_step_weather(0.0)
 		"traffic":
 			_traffic.reset(_s, _side, CAR_LANE, clampf(float(params.get("traffic", 0.72)), 0.0, 1.0))
-		"headlights", "flicker_allowed":
+		"headlights", "flicker_allowed", "lamps_ahead":
 			_look_due = true
+			_step_weather(0.0)
+		"ride_height":
+			_look_due = true
+			_update_car(0.0)
+			_step_weather(0.0)
+			_update_world()
 		"season", "detail":
 			_planter.set_detail(_detail())
 			_clear_chunks()
@@ -441,6 +453,7 @@ func tick(delta: float) -> void:
 		var vals: Dictionary = host.signals.values
 		vals["journey.speed"] = clampf(_speed / CRUISE_MPS, 0.0, 1.0)
 		vals["journey.progress"] = clampf(_s / maxf(_route.length, 1.0), 0.0, 1.0)
+		vals["journey.daylight"] = smoothstep(0.03, 0.85, _day_level) * lerpf(0.65, 1.0, _bridge_shelter)
 		if host.system("weather") == null:
 			vals["weather.rain"] = _rain_level
 			vals["weather.wet"] = _wet_level
@@ -485,7 +498,8 @@ func _update_car(dt: float) -> void:
 	var y := _xs.surface_y(_s, absf(x))
 	var basis := Basis(Vector3.UP, -_yaw) * Basis(Vector3.RIGHT, _pitch) * Basis(Vector3.BACK, _roll)
 	var road_pt := Vector3(pt[0] - _rebase[0], y - _rebase[1], pt[1] - _rebase[2])
-	_car_xf = Transform3D(basis, road_pt + basis * Vector3(0.0, SEAT_OVER_ROAD, 0.0))
+	var ride_h := float(params.get("ride_height", SEAT_OVER_ROAD))
+	_car_xf = Transform3D(basis, road_pt + basis * Vector3(0.0, ride_h, 0.0))
 	if road_pt.length() > REBASE_M:
 		_do_rebase(pt[0], y, pt[1])
 
@@ -973,6 +987,15 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	FloraLibrary.set_season(float(SEASON_PHASE[_season()]))
 	_traffic.set_look(clampf(1.0 - smoothstep(0.12, 0.55, _day_level), 0.0, 1.0), _headlight_now,
 			clampf((1.0 - _day_level) * 1.1 + _fog_density * 0.9, 0.0, 1.2), _wet_level)
+	var ride_h := float(params.get("ride_height", SEAT_OVER_ROAD))
+	var lamps_ahead := float(params.get("lamps_ahead", 2.3))
+	var half_w := 0.95 if lamps_ahead > 5.0 else 0.72
+	# The lamps in the room's frame, whose origin is the seat (ride_height over the road): a car's 0.68 m over the
+	# road, a higher cab's a third of its rise higher (a coach's about 1 m), less the seat's own rise.
+	var rise := clampf(ride_h - SEAT_OVER_ROAD, 0.0, 1.5)
+	var lamp_y := 0.36 + rise * 0.35 - rise
+	var head_l := Vector3(-half_w, lamp_y, -lamps_ahead)
+	var head_r := Vector3(half_w, lamp_y, -lamps_ahead)
 	for m: ShaderMaterial in _lit_mats:
 		m.set_shader_parameter("rw_sun_col", Vector3(sun_lin.r, sun_lin.g, sun_lin.b) * sun_strength)
 		m.set_shader_parameter("rw_sky_up", sky_up)
@@ -981,6 +1004,8 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		m.set_shader_parameter("rw_fog_k", fog_k)
 		m.set_shader_parameter("rw_lamps", _lamp_on)
 		m.set_shader_parameter("rw_head", _headlight_now)
+		m.set_shader_parameter("rw_head_l", head_l)
+		m.set_shader_parameter("rw_head_r", head_r)
 		m.set_shader_parameter("rw_wet", _wet_level * _bridge_dry())
 		m.set_shader_parameter("rw_lightning", _lightning)
 	var night := clampf(1.0 - smoothstep(0.12, 0.55, _day_level), 0.0, 1.0)
@@ -992,6 +1017,8 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	_mat_horizon.set_shader_parameter("fog_col", Vector3(fog_lin.r, fog_lin.g, fog_lin.b))
 	_mat_horizon.set_shader_parameter("sky_low", Vector3(low_lin.r, low_lin.g, low_lin.b))
 	_glow_bearing_sent = -999.0
+	_sun_alt_sent = -999.0
+	_sun_disc_sent = -999.0
 
 
 ## The road under a bridge stays dry (not quite: the spray).
@@ -1013,9 +1040,20 @@ func _follow_sky() -> void:
 	# sky (clouds and stars too) stays where it is in the world while the car turns under it.
 	sky_sys.call("set_turn", _car_xf.basis.inverse() * Basis(Vector3.UP, -deg_to_rad(facing)))
 	var b := fposmod(rad_to_deg(atan2(_sun_abs.x, -_sun_abs.z)), 360.0)
-	if absf(wrapf(b - _glow_bearing_sent, -180.0, 180.0)) > 0.5:
+	var sun_alt := clampf(rad_to_deg(asin(clampf(_sun_abs.y, -1.0, 1.0))), -10.0, 45.0)
+	var sun_disc := clampf(smoothstep(0.02, 0.35, _day_level) * (1.0 - _rain_level * 0.85)
+			* (1.0 - clampf(_fog_density * 2.5, 0.0, 1.0)) * smoothstep(-0.10, 0.02, _sun_abs.y), 0.0, 1.0)
+	if absf(wrapf(b - _glow_bearing_sent, -180.0, 180.0)) > 0.5 \
+			or absf(sun_alt - _sun_alt_sent) > 0.25 or absf(sun_disc - _sun_disc_sent) > 0.01:
 		_glow_bearing_sent = b
-		sky_sys.call("set_param", "glow_bearing", b)
+		_sun_alt_sent = sun_alt
+		_sun_disc_sent = sun_disc
+		var sun_sets := {"glow_bearing": b, "sun_altitude": sun_alt, "sun_disc": sun_disc}
+		if sky_sys.has_method("set_params"):
+			sky_sys.call("set_params", sun_sets)
+		else:
+			for k: String in sun_sets:
+				sky_sys.call("set_param", k, sun_sets[k])
 
 
 # --- Bridges overhead: the sound -----------------------------------------------------------------------

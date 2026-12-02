@@ -27,7 +27,8 @@ const NAMES: Array[String] = ["chime", "gong", "rumble", "tick", "noise", "whale
 		"foghorn", "ocean_surf", "bamboo_clack", "rain_tin", "grand_clock",
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "bridge_whoosh", "thunder_roll",
 		"rain_panel", "rain_hard", "rain_soft",
-		"train_running", "train_wheels", "train_tunnel", "train_idle", "train_horn", "train_doors", "train_knock"]
+		"train_running", "train_wheels", "train_tunnel", "train_idle", "train_horn", "train_doors", "train_knock",
+		"rail_bridge", "crossing_bell"]
 ## The sounds that are recordings, not synthesised: cut from CC0 field recordings (environments/CREDITS.md;
 ## tools/rain_samples/make.py and tools/train_samples/make.py make them). 16-bit mono PCM, read as they are.
 const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
@@ -56,7 +57,8 @@ const LENGTHS := {"chime": 2.5, "gong": 4.0, "rumble": 3.0, "tick": 0.08, "noise
 		"foghorn": 6.0, "ocean_surf": 12.0, "bamboo_clack": 3.2, "rain_tin": 6.0, "grand_clock": 4.0,
 		"gt_w12": 8.0, "rain_roof": 6.0, "rain_windscreen": 6.0, "wiper_swish": 6.0,
 		"bridge_whoosh": 1.4, "thunder_roll": 6.5, "rain_panel": 44.0, "rain_hard": 44.0, "rain_soft": 40.0,
-		"train_running": 38.0, "train_wheels": 34.7, "train_tunnel": 20.0, "train_idle": 38.0, "train_horn": 4.6, "train_doors": 6.8, "train_knock": 0.22}
+		"train_running": 38.0, "train_wheels": 34.7, "train_tunnel": 20.0, "train_idle": 38.0, "train_horn": 4.6, "train_doors": 6.8, "train_knock": 0.22,
+		"rail_bridge": 8.0, "crossing_bell": 1.6}
 ## The sounds that loop (beds); the rest play once.
 const LOOPS: Array[String] = ["noise", "projector", "wall_rumble", "cicadas", "radiator", "rain_glass", "rain_leaves",
 		"gas_hiss", "crickets", "fire", "drips", "wind", "hum", "deep_hum", "fountain", "clock", "tube_whine", "bubbles",
@@ -66,7 +68,7 @@ const LOOPS: Array[String] = ["noise", "projector", "wall_rumble", "cicadas", "r
 		"cavern_hum", "cloud_wind", "aerostat_hum", "giant_clock",
 		"ocean_surf", "rain_tin", "grand_clock",
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "rain_panel", "rain_hard", "rain_soft",
-		"train_running", "train_wheels", "train_tunnel", "train_idle"]
+		"train_running", "train_wheels", "train_tunnel", "train_idle", "rail_bridge"]
 ## Sample rates below RATE for the far and low sounds (less to make, nothing lost above their band).
 const RATES := {"wall_rumble": 22050, "train": 22050, "huskies": 22050, "radiator": 22050, "moped": 32000,
 		"hull_creak": 32000, "purr": 22050, "crickets": 32000, "fire": 32000, "drips": 32000, "wind": 22050,
@@ -84,7 +86,8 @@ const RATES := {"wall_rumble": 22050, "train": 22050, "huskies": 22050, "radiato
 		"gt_w12": 22050, "rain_roof": 22050, "rain_windscreen": 32000, "wiper_swish": 32000,
 		"bridge_whoosh": 22050, "thunder_roll": 22050,
 		"rain_panel": 24000, "rain_hard": 24000, "rain_soft": 24000,
-		"train_running": 24000, "train_wheels": 24000, "train_tunnel": 24000, "train_idle": 24000, "train_horn": 24000, "train_doors": 24000, "train_knock": 24000}
+		"train_running": 24000, "train_wheels": 24000, "train_tunnel": 24000, "train_idle": 24000, "train_horn": 24000, "train_doors": 24000, "train_knock": 24000,
+		"rail_bridge": 22050, "crossing_bell": 32000}
 ## The new sounds' peaks stay under this (sparse clicks would clip at the reference RMS).
 const PEAK := 0.89
 ## Seconds of a loop's crossfade (its end into its start).
@@ -1932,6 +1935,54 @@ static func _render(sound: String, rate: int, total: int, lead: int) -> PackedFl
 				var echo := 0.68 + 0.32 * sin(TAU * 0.85 * t + 0.4) * exp(-t * 0.35)
 				var tail := 1.0 - smoothstep(5.2, 6.45, t)
 				s[i] = _lp(st, 2, (low + sub) * surge * echo * tail, a_out)
+		"rail_bridge":
+			# Hollow resonant stone/steel viaduct rumble heard inside a carriage crossing a railway bridge (8 s seamless
+			# loop): deep arch/girder cavity resonances (76 / 122 Hz), subtle 64-128 Hz steel-span hum and rolling air
+			# resonance modulated at integer cycles of the loop.
+			var res_arch := _res_c(76.0, 0.965, r)
+			var res_span := _res_c(122.0, 0.955, r)
+			var a_sub := _a(95.0, r)
+			var a_air_hi := _a(480.0, r)
+			var a_air_lo := _a(140.0, r)
+			var a_out := _a(820.0, r)
+			for i in total:
+				var t := float(i - lead) / r
+				var wn := rng.randf_range(-1.0, 1.0)
+				var span_mod := 0.86 + 0.09 * sin(TAU * (16.0 / 8.0) * t) + 0.05 * sin(TAU * (24.0 / 8.0) * t + 0.9)
+				var arch := _res(st, 0, wn, res_arch) * 0.55 + _res(st, 2, wn, res_span) * 0.42
+				var sub := _lp(st, 4, wn, a_sub) * 0.85
+				var air := (_lp(st, 5, wn, a_air_hi) - _lp(st, 6, wn, a_air_lo)) * 0.52
+				var hum_env := 0.85 + 0.15 * sin(TAU * (2.0 / 8.0) * t)
+				var hum := (sin(TAU * 64.0 * t) * 0.14 + sin(TAU * 96.0 * t + 0.7) * 0.11
+						+ sin(TAU * 128.0 * t + 1.4) * 0.06) * hum_env
+				s[i] = _lp(st, 7, (arch + sub + air + hum) * span_mod, a_out)
+		"crossing_bell":
+			# Two gentle distant metallic UK level-crossing two-tone chimes/yodels as the train passes (1.6 s one-shot),
+			# softened by carriage glass and outdoor air rolloff with a faint passing Doppler drift.
+			var a_air := _a(2200.0, r)
+			var a_out := _a(2900.0, r)
+			var echo_delay := int(0.095 * r)
+			var notes := [[0.03, 880.0, 0.90], [0.36, 660.0, 1.0], [0.72, 880.0, 0.82], [1.05, 660.0, 0.76]]
+			for i in total:
+				var t := float(i) / r
+				var dop := lerpf(1.018, 0.982, smoothstep(0.0, 1.55, t))
+				var v := 0.0
+				for nt: Array in notes:
+					var dt := t - float(nt[0])
+					if dt >= 0.0 and dt < 0.45:
+						var f := float(nt[1]) * dop
+						var amp := float(nt[2])
+						var atk := smoothstep(0.0, 0.012, dt)
+						var e1 := atk * exp(-dt * 6.5)
+						var e2 := atk * exp(-dt * 12.5)
+						var e3 := atk * exp(-dt * 20.0)
+						var warble := 1.0 + 0.004 * sin(TAU * 14.0 * dt)
+						v += amp * (sin(TAU * f * warble * dt) * 0.72 * e1
+								+ sin(TAU * f * 2.01 * dt + 0.5) * 0.28 * e2
+								+ sin(TAU * f * 2.74 * dt + 1.1) * 0.12 * e3)
+				var env := smoothstep(0.0, 0.04, t) * (1.0 - smoothstep(1.38, 1.59, t))
+				var sig := _lp(st, 1, _lp(st, 0, v * env, a_air), a_out)
+				s[i] = sig + (s[i - echo_delay] * 0.22 if i >= echo_delay else 0.0)
 	return s
 
 

@@ -19,6 +19,8 @@ extends RefCounted
 const TRACK_SHADER := preload("res://shaders/env_hillroad_track.gdshader")
 const TUNNEL_SHADER := preload("res://shaders/env_hillroad_tunnel.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
+const WIRE_SHADER := preload("res://shaders/env_hillroad_wire.gdshader")
+const SHADOW_SHADER := preload("res://shaders/env_hillroad_shadow.gdshader")
 
 const GAUGE := 1.435
 ## The second track's middle from ours.
@@ -40,7 +42,8 @@ const BRAKE := 0.55
 const ACCEL := 0.42
 const DWELL := 26.0
 const END_DWELL := 40.0
-const CHUNK := 80
+const CHUNK := 240
+const WIRE_CHUNK := 320
 ## The wheels' knock: a joint in the rails every so far, a bogie's two axles this far apart, a carriage's two
 ## bogies this far apart. Each axle knocks as it crosses a joint, so the beat is the train's speed.
 const RAIL_LENGTH := 18.29
@@ -58,6 +61,9 @@ const RUNNING_BOOST_DB := 3.0
 const MAST_EVERY := 10
 const WIRE_HIGH := 4.9
 const WIRE_BEAM := 6.3
+## Distance culling ranges (metres) for rail chunk meshes.
+const VIS_TRACK := 3200.0
+const VIS_LINESIDE := 1400.0
 ## Where the file's sides stand, metres out from the line (tools/hill_route sideAt), and the land's reach to them.
 const SIDE_AT: Array[float] = [12.0, 17.0, 22.0, 27.0]
 ## What the track shader draws, by a vertex's colour (red x 10).
@@ -72,11 +78,21 @@ const C_METAL := 7
 const C_TARMAC := 8
 const C_EARTH := 9
 const C_PAINT := 10
+## Extra sub-kinds sent in vertex colour blue (x 10) via `Surf.more`.
+const M_WIN_COACH := 6.0
+const M_RED_PAINT := 7.0
+const M_NAVY_BOARD := 8.0
+const M_LAMP_GLOW := 9.0
+const M_DETAIL := 10.0
 ## A train on the other track: its carriages, a carriage's length, its speed (m/s), the seconds between two.
 const PASS_CARS := 4
 const PASS_CAR := 23.0
 const PASS_SPEED := 24.0
 const PASS_EVERY := Vector2(240.0, 520.0)
+## Visible own-train carriages ahead (+1, +2) and behind (-1, -2) our viewer's carriage on curves.
+const OWN_SLOTS: Array[int] = [-2, -1, 1, 2]
+## Spatial ramp across each tunnel portal for distance-locked tunnel darkness (metres).
+const TUNNEL_PORTAL_RAMP := 25.0
 
 var road: Node
 var other := -1.0
@@ -92,11 +108,15 @@ var sides := PackedFloat32Array()
 var day := PackedFloat32Array()
 var triangles := 0
 var station_labels := 0
+## Deduplicated OSM level crossings rendered along the route (tests / audio).
+var crossings_count := 0
 
 var _mat_track: ShaderMaterial
 var _mat_tunnel: ShaderMaterial
 var _mat_stone: ShaderMaterial
 var _mat_brick: ShaderMaterial
+var _mat_wire: ShaderMaterial
+var _mat_shadow: ShaderMaterial
 ## The stops: the seconds left to stand, the station stood at (or -1), the last one left.
 var dwell := 0.0
 ## Pacing by the film (pace_speed()): the runs of the line still to make, this one counted (0: none chosen).
@@ -136,6 +156,25 @@ var at_station := -1
 var _left := -1
 var _tunnel_now := 0.0
 var _bridge_now := 0.0
+## Cached tunnel spans in metres ([a_m, b_m]) for fast continuous distance-locked daylight.
+var _tunnel_spans: Array = []
+## Deduplicated open-line level crossing point indices, and bell trigger state.
+var _crossings: Array[int] = []
+var _crossing_bell := false
+## The crossings already rung for as the train passes them (index: true); one is forgotten once the train is
+## BELL_FORGET metres from it, so it rings again next time by. Every one, not just the last: two crossings
+## closer than twice the bell's reach would otherwise take turns, ringing every frame.
+var _bell_rung := {}
+const BELL_REACH := 20.0
+const BELL_FORGET := 45.0
+## Dynamic signal aspect MultiMesh (`SignalAspects`, 1 draw call) and cached aspect per signal.
+var _sig_mm: MultiMesh
+var _sig_aspects := PackedByteArray()
+var _sig_dir := 0.0
+## Last known train state for route_summary() and passing_pos_room().
+var _last_s := 0.0
+var _last_dir := 1.0
+var _last_speed := 0.0
 ## What has just happened that a room may sound (hillroad.gd plays the sound bed of that id, where the room has
 ## one): "train_horn" 350 m before a tunnel's mouth, "train_doors" 7 s before the train leaves a station.
 var events: Array[String] = []
@@ -143,6 +182,17 @@ var _horn_for := -1
 var horns := 0
 var door_calls := 0
 var _doors_done := false
+## Shared vehicle container (rebased automatically via road._chunks) and shared coach meshes.
+var _veh_root: Node3D
+var _veh_chunk: Array = []
+var _veh_ox := 0.0
+var _veh_oz := 0.0
+var _mesh_lead: ArrayMesh
+var _mesh_mid: ArrayMesh
+var _mesh_mid_panto: ArrayMesh
+var _mesh_rear: ArrayMesh
+## Visible own-train exterior carriages (slots OWN_SLOTS).
+var _own_cars: Array[MeshInstance3D] = []
 ## The train on the other track: its carriages, where its front is (metres along; it runs against the points when
 ## `_pass_dir` is -1), the seconds to the next one, how near it is now (0..1, for its sound).
 var _pass_cars: Array[MeshInstance3D] = []
@@ -161,16 +211,17 @@ class Surf:
 	var c := PackedColorArray()
 	var idx := PackedInt32Array()
 	## What the faces added next are besides their code (the colour's blue x 10; the track's shader): 1 to 3 a
-	## signal's face showing green, yellow, red; 4 a milepost's yellow paint; 5 white paint.
+	## signal's face showing green, yellow, red; 4 yellow paint; 5 white paint; 6 coach windows; 7 red paint;
+	## 8 navy station board; 9 glowing vehicle/crossing lamp; 10 bridge steel / crossing planks / silver livery.
 	var more := 0.0
 
 	func quad(a: Vector3, b: Vector3, cc: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2,
-			code := 0.0, light := 1.0) -> void:
+			code := 0.0, light := 1.0, keep_down := false) -> void:
 		var k := v.size()
 		var nn := (b - a).cross(d - a)
 		nn = nn.normalized() if nn.length_squared() > 1e-12 else Vector3.UP
-		# A face is drawn from both sides; its normal is the one that looks up or, upright, as it was wound.
-		if nn.y < -0.01:
+		# A face is drawn from both sides; its normal is the one that looks up unless keep_down preserves soffits.
+		if not keep_down and nn.y < -0.01:
 			nn = -nn
 		v.append_array(PackedVector3Array([a, b, cc, d]))
 		n.append_array(PackedVector3Array([nn, nn, nn, nn]))
@@ -179,10 +230,26 @@ class Surf:
 		c.append_array(PackedColorArray([col, col, col, col]))
 		idx.append_array(PackedInt32Array([k, k + 1, k + 2, k, k + 2, k + 3]))
 
-	## A box from its middle, half sizes along three axes (the faces' UVs in metres).
+	## A wire centreline segment for env_hillroad_wire.gdshader: VERTEX = centreline, NORMAL = unit tangent,
+	## UV = (ribbon side +/-1, nominal half-width metres), COLOR = weathered dark wire tint.
+	func wire_seg(p0: Vector3, p1: Vector3, half_w := 0.015, col := Color(0.14, 0.15, 0.17, 1.0)) -> void:
+		var d := p1 - p0
+		if d.length_squared() < 1e-10:
+			return
+		var t := d.normalized()
+		var k := v.size()
+		v.append_array(PackedVector3Array([p0, p1, p1, p0]))
+		n.append_array(PackedVector3Array([t, t, t, t]))
+		uv.append_array(PackedVector2Array([
+			Vector2(-1.0, half_w), Vector2(-1.0, half_w), Vector2(1.0, half_w), Vector2(1.0, half_w)
+		]))
+		c.append_array(PackedColorArray([col, col, col, col]))
+		idx.append_array(PackedInt32Array([k, k + 1, k + 2, k, k + 2, k + 3]))
+
+	## A box from its middle, half sizes along three axes (the faces' UVs in metres, with UV.y vertical on walls).
 	func box(mid: Vector3, ax: Vector3, ay: Vector3, az: Vector3, code: float) -> void:
 		for s: float in [-1.0, 1.0]:
-			for f: Array in [[ax, ay, az], [ay, az, ax], [az, ax, ay]]:
+			for f: Array in [[ax, az, ay], [ay, az, ax], [az, ax, ay]]:
 				var o: Vector3 = mid + (f[0] as Vector3) * s
 				var p: Vector3 = f[1]
 				var q: Vector3 = f[2]
@@ -222,6 +289,7 @@ func setup(p_road: Node) -> void:
 	_weld_left = _knock_rng.randf_range(WELD_EVERY.x, WELD_EVERY.y)
 	over = head.get("over", [])
 	var n: int = road._n
+	var step: float = road._step
 	kind.resize(n)
 	kind.fill(0)
 	for sp: Array in spans:
@@ -229,13 +297,27 @@ func setup(p_road: Node) -> void:
 			kind[i] = int(sp[0])
 	day.resize(n)
 	day.fill(1.0)
+	_tunnel_spans.clear()
 	for sp: Array in spans:
 		if int(sp[0]) != 1:
 			continue
 		var a := maxi(int(sp[1]) - MOUTH, 1)
 		var b := mini(int(sp[2]) + MOUTH, n - 2)
+		_tunnel_spans.append([float(a) * step, float(b) * step])
 		for i in range(a, b + 1):
-			day[i] = clampf(1.0 - mini(i - a, b - i) * float(road._step) / 45.0, 0.0, 1.0)
+			day[i] = clampf(1.0 - mini(i - a, b - i) * step / 45.0, 0.0, 1.0)
+	# Deduplicate baked OSM level crossings (double-track OSM nodes often sit 0-2 points apart).
+	_crossings.clear()
+	var raw_cx: Array[int] = []
+	for cx: Variant in head.get("crossings", []):
+		raw_cx.append(int(cx))
+	raw_cx.sort()
+	for ci: int in raw_cx:
+		if ci < 3 or ci >= n - 3 or not _lineside_clear(ci):
+			continue
+		if not _crossings.is_empty() and ci - _crossings[_crossings.size() - 1] <= 4:
+			continue
+		_crossings.append(ci)
 	# The second track is on the side away from our platform.
 	if not stations.is_empty():
 		other = -signf(float(stations[0][2]))
@@ -255,6 +337,29 @@ func setup(p_road: Node) -> void:
 						var mid := Vector2(x0 + (a + 0.5) * fine, z0 + (b + 0.5) * fine)
 						if mid.distance_to(Vector2(p.x, p.z)) < 11.5:
 							holes[Vector2i(a, b)] = true
+
+
+## Continuous spatial daylight (1.0 in open air, 0.0 deep inside a tunnel), ramping smoothly over ~25 m at each portal.
+func smooth_day_at(s: float) -> float:
+	var best := 1.0
+	for sp: Array in _tunnel_spans:
+		var a_m := float(sp[0])
+		var b_m := float(sp[1])
+		if s < a_m or s > b_m:
+			continue
+		var inside := minf(s - a_m, b_m - s)
+		best = minf(best, 1.0 - smoothstep(0.0, TUNNEL_PORTAL_RAMP, inside))
+	return best
+
+
+## Registers a rail mesh chunk with optional distance culling (hard cut, no dither fade).
+func _add_mesh(mesh: ArrayMesh, ox: float, oz: float, mesh_name: String, vis_end := 0.0) -> MeshInstance3D:
+	road._add(mesh, ox, oz, mesh_name)
+	var mi := (road._chunks[road._chunks.size() - 1] as Array)[0] as MeshInstance3D
+	if vis_end > 0.0:
+		mi.visibility_range_end = vis_end
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	return mi
 
 
 ## Reads the file's other tracks and its formation's extra width (hillroad.gd _load()): a city's approaches, a
@@ -363,7 +468,11 @@ func build() -> void:
 	_mat_brick.set_shader_parameter("height", STONE)
 	_mat_brick.set_shader_parameter("stone_dark", Vector3(0.24, 0.12, 0.09))
 	_mat_brick.set_shader_parameter("stone_light", Vector3(0.45, 0.24, 0.18))
-	for m: ShaderMaterial in [_mat_track, _mat_tunnel, _mat_stone, _mat_brick]:
+	_mat_wire = ShaderMaterial.new()
+	_mat_wire.shader = WIRE_SHADER
+	_mat_shadow = ShaderMaterial.new()
+	_mat_shadow.shader = SHADOW_SHADER
+	for m: ShaderMaterial in [_mat_track, _mat_tunnel, _mat_stone, _mat_brick, _mat_wire, _mat_shadow]:
 		road._light_material(m)
 	var n: int = road._n
 	for c0 in range(0, n - 1, CHUNK):
@@ -375,14 +484,15 @@ func build() -> void:
 			_build_bridge(int(sp[1]), int(sp[2]))
 	for k in stations.size():
 		_build_station(k)
-	for o: Array in over:
-		_build_over(int(o[0]))
+	_build_overs()
 	_place_signals()
+	_build_signals_multimesh()
 	for c0 in range(0, n - 1, CHUNK):
 		_build_lineside(c0, mini(c0 + CHUNK, n - 1))
 	for w: Array in road._head["rail"].get("wires", []):
-		for c0 in range(int(w[0]), int(w[1]), CHUNK):
-			_build_wires(c0, mini(c0 + CHUNK, int(w[1])))
+		for c0 in range(int(w[0]), int(w[1]), WIRE_CHUNK):
+			var c1 := mini(c0 + WIRE_CHUNK, int(w[1]))
+			_build_wires(c0, c1, c1 == int(w[1]))
 	_build_passer()
 	road.triangles += triangles
 
@@ -391,7 +501,7 @@ func _open(i: int) -> bool:
 	return kind_at(i) == 0
 
 
-## Whether a lineside wall stands at a point: in the open, away from the platforms, the mouths and the road bridges.
+## Whether a lineside wall stands at a point: in the open, away from platforms, mouths, road bridges & level crossings.
 func _walled(i: int) -> bool:
 	for d: int in [-MOUTH - 1, 0, MOUTH + 1]:
 		if not _open(i + d):
@@ -401,6 +511,9 @@ func _walled(i: int) -> bool:
 			return false
 	for o: Array in over:
 		if absi(i - int(o[0])) <= 2:
+			return false
+	for ci: int in _crossings:
+		if absi(i - ci) <= 2:
 			return false
 	return true
 
@@ -512,7 +625,7 @@ func _build_track(c0: int, c1: int) -> void:
 	triangles += s.commit(mesh, _mat_track)
 	triangles += walls.commit(mesh, road._mat_wall)
 	triangles += land.commit(mesh, road._mat_land)
-	road._add(mesh, ox, oz, "Track_%d" % c0)
+	_add_mesh(mesh, ox, oz, "Track_%d" % c0, VIS_TRACK)
 
 
 ## A track besides our two, from the point i0 (`off0` metres right of ours) to i1 (`off1`): its ballast, a little
@@ -649,10 +762,183 @@ func _build_tunnel(i0: int, i1: int) -> void:
 		road._add(mesh, ox, oz, "Tunnel_%d" % c0)
 
 
+## A rectangular steel beam from `a` to `b` of half-width `half_w`, committed into `s`.
+func _beam(s: Surf, a: Vector3, b: Vector3, half_w: float, code: float) -> void:
+	var d := b - a
+	var length := d.length()
+	if length < 1e-4:
+		return
+	var dir := d / length
+	var ref := Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT
+	var u := dir.cross(ref).normalized() * half_w
+	var v := u.cross(dir).normalized() * half_w
+	var corners: Array[Vector3] = [-u - v, u - v, u + v, -u + v]
+	for k in 4:
+		var c0 := corners[k]
+		var c1 := corners[(k + 1) % 4]
+		s.quad(a + c0, b + c0, b + c1, a + c1, Vector2(0.0, 0.0), Vector2(length, 0.0),
+				Vector2(length, half_w * 2.0), Vector2(0.0, half_w * 2.0), code)
+
+
+## Major river / estuary steel girder & open Warren truss bridge: riveted plate-girder sides, downward-normal deck
+## underside, open Warren truss main spans (full span on high river crossings, central navigation span or pony truss
+## on estuary bridges), overhead portal cross-bracing clear of trains/wires, and braced steel trestle piers.
+func _build_steel_bridge(i0: int, i1: int, high_truss: bool) -> void:
+	var n: int = road._n
+	var step: float = road._step
+	var c := centre()
+	var a := maxi(i0 - 1, 1)
+	var b := mini(i1 + 1, n - 2)
+	var ox := float(road._px[a])
+	var oz := float(road._pz[a])
+	var face := BORE + 0.45
+	var length := (i1 - i0) * step
+	var has_sea := float(road._sea) > -500.0
+	var s := Surf.new()
+	s.more = M_DETAIL
+	# Deck underside (downward normal!) and riveted lower plate-girder side beams.
+	for i in range(a, b):
+		var v0 := i * step
+		var v1 := (i + 1) * step
+		var f0 := float(i)
+		var f1 := float(i + 1)
+		var l0 := c - (face + wide(i, -1.0))
+		var l1 := c - (face + wide(i + 1, -1.0))
+		var r0 := c + (face + wide(i, 1.0))
+		var r1 := c + (face + wide(i + 1, 1.0))
+		var w0 := r0 - l0
+		var w1 := r1 - l1
+		# Deck underside: (b - a) x (d - a) = F x R = -UP, preserved by keep_down = true.
+		s.quad(_pt(f0, l0, -1.35, ox, oz), _pt(f1, l1, -1.35, ox, oz), _pt(f1, r1, -1.35, ox, oz), _pt(f0, r0, -1.35, ox, oz),
+				Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, w1), Vector2(v0, w0), C_METAL, 1.0, true)
+		for sd: float in [-1.0, 1.0]:
+			var in0 := c + sd * (BORE + wide(i, sd))
+			var in1 := c + sd * (BORE + wide(i + 1, sd))
+			var out0 := in0 + sd * 0.45
+			var out1 := in1 + sd * 0.45
+			var top_g := 1.35
+			# Inner web, top flange, outer web down to -1.35 m.
+			s.quad(_pt(f0, in0, -0.45, ox, oz), _pt(f1, in1, -0.45, ox, oz), _pt(f1, in1, top_g, ox, oz), _pt(f0, in0, top_g, ox, oz),
+					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, top_g + 0.45), Vector2(v0, top_g + 0.45), C_METAL)
+			s.quad(_pt(f0, in0, top_g, ox, oz), _pt(f1, in1, top_g, ox, oz), _pt(f1, out1, top_g, ox, oz), _pt(f0, out0, top_g, ox, oz),
+					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, 0.45), Vector2(v0, 0.45), C_METAL)
+			s.quad(_pt(f0, out0, -1.35, ox, oz), _pt(f1, out1, -1.35, ox, oz), _pt(f1, out1, top_g, ox, oz), _pt(f0, out0, top_g, ox, oz),
+					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, top_g + 1.35), Vector2(v0, top_g + 1.35), C_METAL)
+			# Vertical web stiffener rib every 10 m (2 points).
+			if (i - i0) % 2 == 0 and i >= i0 and i <= i1:
+				var p_rib := _pt(f0, out0 + sd * 0.08, 0.0, ox, oz)
+				var along := (_pt(f0 + 0.2, out0, 0.0, ox, oz) - _pt(f0, out0, 0.0, ox, oz)).normalized()
+				var across := Vector3(-along.z, 0.0, along.x)
+				s.box(p_rib, along * 0.09, Vector3(0.0, 1.32, 0.0), across * 0.09, C_METAL)
+	# Open Warren truss side frames (full length on high river crossings; central channel span or pony truss on estuaries).
+	var wired_here := _wired((i0 + i1) / 2)
+	var t0 := i0
+	var t1 := i1
+	var truss_h := (7.0 if wired_here else 5.4) if high_truss else ((6.9 if wired_here else 5.1) if length >= 200.0 else 3.2)
+	if not high_truss and length >= 200.0:
+		t0 = i0 + int((i1 - i0) * 0.35)
+		t1 = i0 + int((i1 - i0) * 0.65)
+	elif not high_truss:
+		t0 = mini(i0 + 2, i1)
+		t1 = maxi(i1 - 2, t0)
+	var panel := 2
+	if t1 - t0 >= panel:
+		# Snap span length to an even number of panels.
+		t1 = t0 + ((t1 - t0) / panel) * panel
+		var chord_r := 0.22 if high_truss else 0.17
+		var strut_r := 0.14 if high_truss else 0.11
+		var p := t0
+		while p < t1:
+			var fp0 := float(p)
+			var fpm := float(p) + panel * 0.5
+			var fp1 := float(p + panel)
+			for sd: float in [-1.0, 1.0]:
+				var x0 := c + sd * (BORE + 0.22 + wide(p, sd))
+				var xm := c + sd * (BORE + 0.22 + wide_at(fpm, sd))
+				var x1 := c + sd * (BORE + 0.22 + wide(p + panel, sd))
+				var bot0 := _pt(fp0, x0, 1.25, ox, oz)
+				var topm := _pt(fpm, xm, truss_h, ox, oz)
+				var bot1 := _pt(fp1, x1, 1.25, ox, oz)
+				var top0 := _pt(fp0, x0, truss_h, ox, oz)
+				var top1 := _pt(fp1, x1, truss_h, ox, oz)
+				# Top chord & Warren V-diagonals.
+				_beam(s, top0, top1, chord_r, C_METAL)
+				_beam(s, bot0, topm, strut_r, C_METAL)
+				_beam(s, topm, bot1, strut_r, C_METAL)
+				# Vertical end posts and intermediate pier posts.
+				if p == t0 or (high_truss and (p - t0) % 8 == 0):
+					_beam(s, bot0, top0, chord_r, C_METAL)
+				if p + panel == t1:
+					_beam(s, bot1, top1, chord_r, C_METAL)
+			# Overhead portal cross-bracing between top chords (clear of trains and OHLE wires).
+			if truss_h >= 5.0 and ((p - t0) % (panel * 2) == 0 or p + panel == t1):
+				var fx := fp1 if p + panel == t1 else fp0
+				var lx := c - (BORE + 0.22 + wide_at(fx, -1.0))
+				var rx := c + (BORE + 0.22 + wide_at(fx, 1.0))
+				_beam(s, _pt(fx, lx, truss_h, ox, oz), _pt(fx, rx, truss_h, ox, oz), 0.16, C_METAL)
+			p += panel
+	# Braced steel trestle piers down into the riverbed / ground.
+	var pier_step := 8 if high_truss else 4
+	var first_pier := i0 + maxi(pier_step / 2, 2)
+	for pi in range(first_pier, i1 - 1, pier_step):
+		var fp := float(pi)
+		var g_y := minf(_ground_rel(fp, c), -1.8) - 2.0
+		if has_sea:
+			g_y = minf(g_y, float(road._sea) - float(road._py[pi]) - 2.5)
+		var top_y := -1.35
+		var pier_h := top_y - g_y
+		if pier_h < 0.8:
+			continue
+		var lx := c - (face - 0.6 + wide(pi, -1.0))
+		var rx := c + (face - 0.6 + wide(pi, 1.0))
+		var cols: Array[float] = [lx, rx]
+		if rx - lx > 14.0:
+			cols.append((lx + rx) * 0.5)
+		var along := (_pt(fp + 0.2, c, 0.0, ox, oz) - _pt(fp, c, 0.0, ox, oz)).normalized()
+		var across := Vector3(-along.z, 0.0, along.x)
+		var leg_r := 0.48 if high_truss else 0.34
+		for cx: float in cols:
+			s.box(_pt(fp, cx, (g_y + top_y) * 0.5, ox, oz), along * leg_r, Vector3(0.0, pier_h * 0.5, 0.0), across * leg_r, C_METAL)
+		# Horizontal transom cap under deck.
+		_beam(s, _pt(fp, lx - 0.5, top_y - 0.25, ox, oz), _pt(fp, rx + 0.5, top_y - 0.25, ox, oz), 0.28, C_METAL)
+		# Diagonal cross-bracing between pier legs when tall enough.
+		if pier_h > 4.0:
+			var bays := clampi(int(roundf(pier_h / 9.0)), 1, 4)
+			for bj in bays:
+				var y0 := lerpf(g_y + 1.0, top_y - 0.4, float(bj) / bays)
+				var y1 := lerpf(g_y + 1.0, top_y - 0.4, float(bj + 1) / bays)
+				_beam(s, _pt(fp, lx, y0, ox, oz), _pt(fp, rx, y1, ox, oz), 0.14, C_METAL)
+				_beam(s, _pt(fp, rx, y0, ox, oz), _pt(fp, lx, y1, ox, oz), 0.14, C_METAL)
+				_beam(s, _pt(fp, lx, y0, ox, oz), _pt(fp, rx, y0, ox, oz), 0.16, C_METAL)
+	s.more = 0.0
+	var mesh := ArrayMesh.new()
+	triangles += s.commit(mesh, _mat_track)
+	_add_mesh(mesh, ox, oz, "Bridge_%d" % i0)
+
+
 func _build_bridge(i0: int, i1: int) -> void:
 	var n: int = road._n
 	var step: float = road._step
 	var c := centre()
+	var length := (i1 - i0) * step
+	var deep := 0.0
+	var min_deck := INF
+	var min_ground := INF
+	var max_wide := 0.0
+	for i in range(i0, i1 + 1):
+		var gr := _ground_rel(float(i), c)
+		deep = maxf(deep, -gr)
+		var y_here := float(road._py[i])
+		min_deck = minf(min_deck, y_here)
+		min_ground = minf(min_ground, y_here + gr)
+		max_wide = maxf(max_wide, maxf(wide(i, -1.0), wide(i, 1.0)))
+	var has_sea := float(road._sea) > -500.0
+	var over_water := has_sea and (min_deck - float(road._sea) <= 15.0)
+	var steel_estuary := length >= 100.0 and over_water
+	var steel_high := length >= 220.0 and deep >= 22.0 and has_sea and (min_ground <= float(road._sea) + 3.0) and max_wide >= 6.0
+	if steel_estuary or steel_high:
+		_build_steel_bridge(i0, i1, steel_high)
+		return
 	var a := maxi(i0 - 1, 1)
 	var b := mini(i1 + 1, n - 2)
 	var ox := float(road._px[a])
@@ -675,13 +961,9 @@ func _build_bridge(i0: int, i1: int) -> void:
 					Vector2(v0, 1.0), Vector2(v1, 1.0), Vector2(v1, 1.0), Vector2(v0, 1.0))
 			s.quad(_pt(f0, out0, -1.7, ox, oz), _pt(f1, out1, -1.7, ox, oz), _pt(f1, out1, 1.1, ox, oz), _pt(f0, out0, 1.1, ox, oz),
 					Vector2(v0, 0.0), Vector2(v1, 0.0), Vector2(v1, 2.8 / STONE), Vector2(v0, 2.8 / STONE))
-	var length := (i1 - i0) * step
-	var deep := 0.0
-	for i in range(i0, i1 + 1):
-		deep = maxf(deep, -_ground_rel(float(i), c))
 	var face := BORE + 0.45
 	if length >= 40.0 and deep >= 6.0:
-		# A viaduct: piers and round arches of about 14 m.
+		# A classic stone/brick masonry viaduct: piers and round arches of about 14 m.
 		var count := maxi(int(roundf(length / 14.0)), 1)
 		var span := float(i1 - i0) / count
 		var pier := 1.1 / step
@@ -713,7 +995,8 @@ func _build_bridge(i0: int, i1: int) -> void:
 					var fb := mid + u1 * radius / step
 					s.quad(_pt(fa, x, y0, ox, oz), _pt(fb, x, y1, ox, oz), _pt(fb, x, -1.7, ox, oz), _pt(fa, x, -1.7, ox, oz),
 							Vector2(fa * step, y0 / STONE), Vector2(fb * step, y1 / STONE), Vector2(fb * step, 0.0), Vector2(fa * step, 0.0))
-			# Under the arch, and the piers' faces along the line.
+			# Under the arch (soffit normals preserved pointing downward into the arch, UV.y <= 0 so snow never caps it).
+			var w_span := face_l + face_r
 			for m in ARCH_STEPS:
 				var u0 := -1.0 + 2.0 * m / ARCH_STEPS
 				var u1 := -1.0 + 2.0 * (m + 1) / ARCH_STEPS
@@ -721,17 +1004,27 @@ func _build_bridge(i0: int, i1: int) -> void:
 				var y1 := spring + radius * sqrt(maxf(1.0 - u1 * u1, 0.0))
 				var fa := mid + u0 * radius / step
 				var fb := mid + u1 * radius / step
+				var arc0 := (float(m) / ARCH_STEPS) * PI * radius
+				var arc1 := (float(m + 1) / ARCH_STEPS) * PI * radius
 				s.quad(_pt(fa, c - face_l, y0, ox, oz), _pt(fb, c - face_l, y1, ox, oz), _pt(fb, c + face_r, y1, ox, oz), _pt(fa, c + face_r, y0, ox, oz),
-						Vector2(0.0, fa * step / STONE), Vector2(0.0, fb * step / STONE), Vector2(face_l + face_r, fb * step / STONE),
-						Vector2(face_l + face_r, fa * step / STONE))
+						Vector2(arc0, -w_span / STONE), Vector2(arc1, -w_span / STONE), Vector2(arc1, 0.0),
+						Vector2(arc0, 0.0), 0.0, 1.0, true)
 			for e: Array in [[f0 + pier, g0], [f1 - pier, g1]]:
 				var fp: float = e[0]
 				var gp: float = e[1]
 				s.quad(_pt(fp, c - face_l, gp, ox, oz), _pt(fp, c + face_r, gp, ox, oz), _pt(fp, c + face_r, spring, ox, oz), _pt(fp, c - face_l, spring, ox, oz),
 						Vector2(0.0, gp / STONE), Vector2(face_l + face_r, gp / STONE), Vector2(face_l + face_r, spring / STONE), Vector2(0.0, spring / STONE))
 	else:
-		# A short bridge: a wall down to the ground either side.
+		# A short bridge: a wall down to the ground either side, plus a downward-facing deck underside.
 		for i in range(i0, i1):
+			var fl := c - (face + wide(i, -1.0))
+			var fl1 := c - (face + wide(i + 1, -1.0))
+			var fr := c + (face + wide(i, 1.0))
+			var fr1 := c + (face + wide(i + 1, 1.0))
+			s.quad(_pt(float(i), fl, -1.7, ox, oz), _pt(float(i + 1), fl1, -1.7, ox, oz),
+					_pt(float(i + 1), fr1, -1.7, ox, oz), _pt(float(i), fr, -1.7, ox, oz),
+					Vector2(i * step, -(fr - fl) / STONE), Vector2((i + 1) * step, -(fr1 - fl1) / STONE),
+					Vector2((i + 1) * step, 0.0), Vector2(i * step, 0.0), 0.0, 1.0, true)
 			for sd: float in [-1.0, 1.0]:
 				var x := c + sd * (face + wide(i, sd))
 				var xb := c + sd * (face + wide(i + 1, sd))
@@ -743,7 +1036,7 @@ func _build_bridge(i0: int, i1: int) -> void:
 	var mesh := ArrayMesh.new()
 	var mid_p := _pt(float((i0 + i1) / 2), 0.0, 0.0, 0.0, 0.0)
 	triangles += s.commit(mesh, _mat_brick if road.cover_at(mid_p.x, mid_p.z) == road.BUILT else _mat_stone)
-	road._add(mesh, ox, oz, "Bridge_%d" % i0)
+	_add_mesh(mesh, ox, oz, "Bridge_%d" % i0)
 
 
 ## Where the signals stand, for a train each way along our track: one 250 m before each station, one at each
@@ -786,6 +1079,105 @@ func _place_signals() -> void:
 	signals = signal_list.size()
 
 
+## Builds the single shared `SignalAspects` MultiMeshInstance3D (1 draw call) for all dynamic colour-light signal faces.
+func _build_signals_multimesh() -> void:
+	if signal_list.is_empty():
+		return
+	var mid_i := int(road._n) / 2
+	var ox := float(road._px[mid_i])
+	var oz := float(road._pz[mid_i])
+	var quad_mesh := ArrayMesh.new()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+		Vector3(-0.19, -0.57, 0.0), Vector3(0.19, -0.57, 0.0),
+		Vector3(0.19, 0.57, 0.0), Vector3(-0.19, 0.57, 0.0),
+	])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3(0, 0, 1), Vector3(0, 0, 1), Vector3(0, 0, 1), Vector3(0, 0, 1)])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 3), Vector2(0, 3)])
+	arrays[Mesh.ARRAY_COLOR] = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	quad_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	quad_mesh.surface_set_material(0, _mat_track)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = quad_mesh
+	mm.instance_count = signal_list.size()
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	var side := -other
+	_sig_aspects.resize(signal_list.size())
+	for idx in signal_list.size():
+		var sg: Array = signal_list[idx]
+		var f: float = sg[0]
+		var way: float = sg[1]
+		var x := side * (2.55 + wide(int(f), side))
+		var foot := _pt(f, x, -0.3, ox, oz)
+		var along := (_pt(f + 0.2, x, -0.3, ox, oz) - foot).normalized()
+		var face := (-along * way).normalized()
+		var bx := Vector3.UP.cross(face)
+		bx = bx.normalized() if bx.length_squared() > 1e-8 else Vector3.RIGHT
+		var c := foot + Vector3(0.0, 4.95, 0.0) + face * 0.155
+		mm.set_instance_transform(idx, Transform3D(Basis(bx, Vector3.UP, face), c))
+		var aspect := int(sg[2])
+		_sig_aspects[idx] = aspect
+		mm.set_instance_color(idx, Color(C_METAL / 10.0, 1.0, float(aspect) / 10.0, 1.0))
+		lo = lo.min(c)
+		hi = hi.max(c)
+	mm.custom_aabb = AABB(lo, hi - lo).grow(2.0)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "SignalAspects"
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mmi.add_to_group("env_outside")
+	road._world.add_child(mmi)
+	mmi.position = Vector3(ox - road._rebase_x, 0.0, oz - road._rebase_z)
+	road._chunks.append([mmi, ox, oz])
+	triangles += signal_list.size() * 2
+	_sig_mm = mm
+	_sig_dir = 0.0
+
+
+## Updates dynamic colour-light signal aspects based on the train's current position and direction:
+## ahead = green, switching to amber within 1500 m of a calling stop or red beyond a terminus;
+## behind = red for 2500 m after the train passes, resetting cleanly on terminus turnaround.
+func _update_signals(s: float, dir: float) -> void:
+	if _sig_mm == null or signal_list.is_empty():
+		return
+	var step: float = road._step
+	var e := ends()
+	var nk := next_station(s, dir)
+	var next_stop_s := float(int(stations[nk][1])) * step if nk >= 0 else -1e9
+	var force := not is_equal_approx(_sig_dir, dir)
+	_sig_dir = dir
+	for idx in signal_list.size():
+		var sg: Array = signal_list[idx]
+		var sig_s := float(sg[0]) * step
+		var sig_way := float(sg[1])
+		var want := int(sg[2])
+		if sig_way * dir > 0.0:
+			var ahead := (sig_s - s) * dir
+			if ahead < 0.0 and ahead > -2500.0:
+				# Train has just passed this signal: protect the block behind with red.
+				want = 3
+			elif ahead >= 0.0:
+				var past_end := (dir > 0.0 and sig_s > e.y - 20.0) or (dir < 0.0 and sig_s < e.x + 20.0)
+				if past_end:
+					want = 3
+				elif nk >= 0:
+					var to_stop := (next_stop_s - sig_s) * dir
+					want = 2 if (to_stop > -20.0 and to_stop <= 1500.0) else 1
+				else:
+					want = 1
+			else:
+				want = 1
+		if force or int(_sig_aspects[idx]) != want:
+			_sig_aspects[idx] = want
+			_sig_mm.set_instance_color(idx, Color(C_METAL / 10.0, 1.0, float(want) / 10.0, 1.0))
+
+
 ## Whether a post can stand beside the line at a point: in the open and not at a platform.
 func _lineside_clear(i: int) -> bool:
 	if not _open(i) or not _open(i + 1):
@@ -796,8 +1188,94 @@ func _lineside_clear(i: int) -> bool:
 	return true
 
 
-## The line's furniture from the point c0 to c1, on the outside of our track: the signals (a post, a black head,
-## its face with the three lamps, one lit) and a yellow milepost every quarter mile.
+## Builds a single OSM level crossing at point `ci` into `s`: flush timber/concrete deck planks across all tracks,
+## ~14 m tarmac road stubs either side, lowered red-and-white striped half-barrier gates, and twin warning-light posts.
+func _add_level_crossing(s: Surf, ci: int, ox: float, oz: float) -> void:
+	var lo_t := minf(0.0, other * APART)
+	var hi_t := maxf(0.0, other * APART)
+	for off: float in tracks_at(ci):
+		lo_t = minf(lo_t, off)
+		hi_t = maxf(hi_t, off)
+	var deck_l := lo_t - 1.65
+	var deck_r := hi_t + 1.65
+	var f0 := float(ci) - 0.55
+	var f1 := float(ci) + 0.55
+	var road_w := (f1 - f0) * float(road._step)
+	# Flush timber/concrete deck planks across all tracks.
+	s.more = M_DETAIL
+	s.quad(_pt(f0, deck_l, -0.02, ox, oz), _pt(f1, deck_l, -0.02, ox, oz),
+			_pt(f1, deck_r, -0.02, ox, oz), _pt(f0, deck_r, -0.02, ox, oz),
+			Vector2(0.0, 0.0), Vector2(0.0, road_w), Vector2(deck_r - deck_l, road_w), Vector2(deck_r - deck_l, 0.0), C_TARMAC)
+	# Sloped plank aprons down to ballast either side along track.
+	s.quad(_pt(f0 - 0.18, deck_l, -0.22, ox, oz), _pt(f0, deck_l, -0.02, ox, oz),
+			_pt(f0, deck_r, -0.02, ox, oz), _pt(f0 - 0.18, deck_r, -0.22, ox, oz),
+			Vector2(0.0, 0.0), Vector2(0.0, 0.9), Vector2(deck_r - deck_l, 0.9), Vector2(deck_r - deck_l, 0.0), C_TARMAC)
+	s.quad(_pt(f1, deck_l, -0.02, ox, oz), _pt(f1 + 0.18, deck_l, -0.22, ox, oz),
+			_pt(f1 + 0.18, deck_r, -0.22, ox, oz), _pt(f1, deck_r, -0.02, ox, oz),
+			Vector2(0.0, 0.0), Vector2(0.0, 0.9), Vector2(deck_r - deck_l, 0.9), Vector2(deck_r - deck_l, 0.0), C_TARMAC)
+	s.more = 0.0
+	var p_mid := _pt(float(ci), 0.0, 0.0, ox, oz)
+	var along := (_pt(float(ci) + 0.2, 0.0, 0.0, ox, oz) - p_mid).normalized()
+	var across := Vector3(-along.z, 0.0, along.x)
+	# Both road approaches: ~14 m tarmac stub meeting the ground, red-and-white barrier, twin warning-light posts.
+	for sd: float in [-1.0, 1.0]:
+		var edge := deck_l if sd < 0.0 else deck_r
+		var mid_off := edge + sd * 5.0
+		var far_off := edge + sd * 14.0
+		var y_mid := clampf(lerpf(-0.35, _ground_rel(float(ci), mid_off) + 0.06, 0.55), -1.6, 1.0)
+		var y_far := clampf(_ground_rel(float(ci), far_off) + 0.05, -2.5, 2.0)
+		s.quad(_pt(f0, edge, -0.03, ox, oz), _pt(f1, edge, -0.03, ox, oz),
+				_pt(f1, mid_off, y_mid, ox, oz), _pt(f0, mid_off, y_mid, ox, oz),
+				Vector2(0.0, 0.0), Vector2(road_w, 0.0), Vector2(road_w, 5.0), Vector2(0.0, 5.0), C_TARMAC)
+		s.quad(_pt(f0, mid_off, y_mid, ox, oz), _pt(f1, mid_off, y_mid, ox, oz),
+				_pt(f1, far_off, y_far, ox, oz), _pt(f0, far_off, y_far, ox, oz),
+				Vector2(0.0, 5.0), Vector2(road_w, 5.0), Vector2(road_w, 14.0), Vector2(0.0, 14.0), C_TARMAC)
+		# White painted stop line across road approach.
+		var sl0 := edge + sd * 2.1
+		var sl1 := edge + sd * 2.45
+		var y_sl := lerpf(-0.02, y_mid, 0.44) + 0.02
+		s.more = 5.0
+		s.quad(_pt(f0 + 0.05, sl0, y_sl, ox, oz), _pt(f1 - 0.05, sl0, y_sl, ox, oz),
+				_pt(f1 - 0.05, sl1, y_sl, ox, oz), _pt(f0 + 0.05, sl1, y_sl, ox, oz),
+				Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_METAL)
+		s.more = 0.0
+		# Lowered red-and-white striped half-barrier gate across the road approach.
+		var bar_off := edge + sd * 1.45
+		var bar_base := _pt(f0 - 0.08, bar_off, -0.18, ox, oz)
+		s.box(bar_base + Vector3(0.0, 0.62, 0.0), along * 0.14, Vector3(0.0, 0.62, 0.0), across * 0.14, C_METAL)
+		var boom_start := _pt(f0 - 0.05, bar_off, 0.98, ox, oz)
+		var boom_end := _pt(f1 + 0.02, bar_off, 0.98, ox, oz)
+		var segs := 6
+		for bi in segs:
+			var b0 := boom_start.lerp(boom_end, float(bi) / segs)
+			var b1 := boom_start.lerp(boom_end, float(bi + 1) / segs)
+			var bmid := (b0 + b1) * 0.5
+			var bhalf := b0.distance_to(b1) * 0.5
+			s.more = M_RED_PAINT if bi % 2 == 0 else 5.0
+			s.box(bmid, along * bhalf, Vector3(0.0, 0.055, 0.0), across * 0.035, C_PAINT if bi % 2 == 0 else C_METAL)
+		s.more = 0.0
+		# Twin warning-light posts (both sides of the road approach) with amber & twin red lenses.
+		for pf: float in [f0 - 0.15, f1 + 0.15]:
+			var wp := _pt(pf, edge + sd * 1.85, -0.22, ox, oz)
+			s.box(wp + Vector3(0.0, 1.45, 0.0), along * 0.055, Vector3(0.0, 1.45, 0.0), across * 0.055, C_METAL)
+			var board_c := wp + Vector3(0.0, 2.25, 0.0)
+			s.box(board_c, along * 0.34, Vector3(0.0, 0.42, 0.0), across * 0.04, C_METAL)
+			# Twin red warning lenses (top) + amber lens (bottom), visible from both road & train angles.
+			s.more = M_LAMP_GLOW
+			for lx: float in [-0.15, 0.15]:
+				s.box(board_c + along * lx + Vector3(0.0, 0.16, 0.0), along * 0.075, Vector3(0.0, 0.075, 0.0), across * 0.06, C_BRICK)
+			s.box(board_c + Vector3(0.0, -0.15, 0.0), along * 0.075, Vector3(0.0, 0.075, 0.0), across * 0.06, C_PLATFORM)
+			# St Andrew's white cross above the warning head.
+			s.more = 5.0
+			var xc := wp + Vector3(0.0, 2.92, 0.0)
+			_beam(s, xc - along * 0.28 - Vector3(0, 0.18, 0), xc + along * 0.28 + Vector3(0, 0.18, 0), 0.035, C_METAL)
+			_beam(s, xc - along * 0.28 + Vector3(0, 0.18, 0), xc + along * 0.28 - Vector3(0, 0.18, 0), 0.035, C_METAL)
+			s.more = 0.0
+	crossings_count += 1
+
+
+## The line's furniture from the point c0 to c1: signal posts/heads (their glowing faces live in `SignalAspects`),
+## quarter-mile yellow mileposts, and baked OSM level crossings.
 func _build_lineside(c0: int, c1: int) -> void:
 	var ox := float(road._px[c0])
 	var oz := float(road._pz[c0])
@@ -813,19 +1291,13 @@ func _build_lineside(c0: int, c1: int) -> void:
 		var foot := _pt(f, x, -0.3, ox, oz)
 		var along := (_pt(f + 0.2, x, -0.3, ox, oz) - foot).normalized()
 		var across := Vector3(-along.z, 0.0, along.x)
-		# The face looks at the train that comes to it.
+		# The face looks at the train that comes to it (dynamic glowing face rendered via SignalAspects MultiMesh).
 		var face := -along * way
 		s.box(foot + Vector3(0, 2.2, 0), along * 0.07, Vector3(0, 2.2, 0), across * 0.07, C_METAL)
 		var head := foot + Vector3(0, 4.95, 0)
 		s.box(head, along * 0.13, Vector3(0, 0.62, 0), across * 0.21, C_METAL)
 		# A backboard a little wider, and a hood's lip over the face.
 		s.box(head - face * 0.14, along * 0.01, Vector3(0, 0.74, 0), across * 0.33, C_METAL)
-		s.more = 3.0 if int(sg[2]) == 3 else float(sg[2])
-		var c := head + face * 0.135
-		var w := across * 0.19
-		var h := Vector3(0, 0.57, 0)
-		s.quad(c - w - h, c + w - h, c + w + h, c - w + h, Vector2(0, 0), Vector2(1, 0), Vector2(1, 3), Vector2(0, 3), C_METAL)
-		s.more = 0.0
 	var every := 402.336 / step
 	for q in range(int(ceilf(float(c0) / every)), int(ceilf(float(c1) / every))):
 		var f := q * every
@@ -840,23 +1312,32 @@ func _build_lineside(c0: int, c1: int) -> void:
 		s.box(foot + Vector3(0, 1.3, 0), along * 0.17, Vector3(0, 0.13, 0), across * 0.02, C_METAL)
 		s.more = 0.0
 		mileposts += 1
+	for ci: int in _crossings:
+		if ci >= c0 and ci < c1:
+			_add_level_crossing(s, ci, ox, oz)
 	if s.idx.is_empty():
 		return
 	var mesh := ArrayMesh.new()
 	triangles += s.commit(mesh, _mat_track)
-	road._add(mesh, ox, oz, "Lineside_%d" % c0)
+	_add_mesh(mesh, ox, oz, "Lineside_%d" % c0, VIS_LINESIDE)
 
 
 ## The overhead wires from the point c0 to c1: a mast each side every MAST_EVERY points with a beam between them
-## (none in a tunnel), and over each track a contact wire with the wire it hangs from above it.
-func _build_wires(c0: int, c1: int) -> void:
+## (none in a tunnel) on `_mat_track`, and camera-facing anti-shimmer contact & catenary wires on `_mat_wire`. A mast
+## at c1 belongs to the next chunk, unless this one ends the wired run (`ends_run`): then one stands at c1, on
+## the step or not, so the wires never end in mid-air.
+func _build_wires(c0: int, c1: int, ends_run := false) -> void:
 	var ox := float(road._px[c0])
 	var oz := float(road._pz[c0])
 	var s := Surf.new()
+	var w := Surf.new()
 	var lo := minf(other * APART, 0.0)
 	var hi := maxf(other * APART, 0.0)
 	var first := int(ceilf(float(c0) / MAST_EVERY)) * MAST_EVERY
-	for i in range(first, c1 + 1, MAST_EVERY):
+	var mast_at: Array = range(first, c1, MAST_EVERY)
+	if ends_run:
+		mast_at.append(c1)
+	for i: int in mast_at:
 		if kind_at(i) == 1:
 			continue
 		var xl := lo - 3.1 - wide(i, -1.0)
@@ -868,7 +1349,8 @@ func _build_wires(c0: int, c1: int) -> void:
 		var mid := (_pt(float(i), xl, WIRE_BEAM, ox, oz) + _pt(float(i), xr, WIRE_BEAM, ox, oz)) * 0.5
 		s.box(mid, along * 0.07, Vector3(0, 0.12, 0), across * ((xr - xl) * 0.5), C_METAL)
 		masts += 1
-	# The wires: a ribbon each, on edge. The upper one sags between the masts.
+	# Contact & sagging catenary wires emitted as centreline ribbons for env_hillroad_wire.gdshader.
+	var wire_col := Color(0.14, 0.15, 0.17, 1.0)
 	for i in range(c0, c1):
 		# Each track from this point to the next: [metres right here, there].
 		var runs: Array = [[0.0, 0.0], [other * APART, other * APART]]
@@ -883,19 +1365,20 @@ func _build_wires(c0: int, c1: int) -> void:
 			var b_off: float = run[1]
 			var p0 := _pt(float(i), a_off, WIRE_HIGH, ox, oz)
 			var p1 := _pt(float(i + 1), b_off, WIRE_HIGH, ox, oz)
-			var up := Vector3(0, 0.03, 0)
-			s.quad(p0, p1, p1 + up, p0 + up, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_METAL)
+			w.wire_seg(p0, p1, 0.015, wire_col)
 			if kind_at(i) != 1:
 				var t0 := fposmod(float(i), MAST_EVERY) / MAST_EVERY
 				var t1 := t0 + 1.0 / MAST_EVERY
 				var sag0 := 1.1 * (1.0 - 4.0 * t0 * (1.0 - t0) * 0.75)
 				var sag1 := 1.1 * (1.0 - 4.0 * t1 * (1.0 - t1) * 0.75)
-				var q0 := p0 + Vector3(0, sag0, 0)
-				var q1 := p1 + Vector3(0, sag1, 0)
-				s.quad(q0, q1, q1 + up, q0 + up, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), C_METAL)
+				var q0 := p0 + Vector3(0.0, sag0, 0.0)
+				var q1 := p1 + Vector3(0.0, sag1, 0.0)
+				w.wire_seg(q0, q1, 0.015, wire_col)
 	var mesh := ArrayMesh.new()
 	triangles += s.commit(mesh, _mat_track)
-	road._add(mesh, ox, oz, "Wires_%d" % c0)
+	triangles += w.commit(mesh, _mat_wire)
+	if mesh.get_surface_count() > 0:
+		_add_mesh(mesh, ox, oz, "Wires_%d" % c0, VIS_LINESIDE)
 
 
 ## Every track at a point, metres right of ours: ours, the second, the others.
@@ -1021,7 +1504,7 @@ func _build_more_platforms(k: int, s: Surf, group: Node3D, ox: float, oz: float)
 		if absf(centre) < 14.0 and absf(centre) > 0.5:
 			for share: float in [0.3, 0.7]:
 				var j := int(count * share)
-				_name_board(group, str(st[0]), float(p0 + j), (lefts[j] + rights[j]) * 0.5, -signf(centre), ox, oz)
+				_name_board(s, group, str(st[0]), float(p0 + j), (lefts[j] + rights[j]) * 0.5, -signf(centre), ox, oz)
 	if over_x.size() >= 2:
 		over_x.sort()
 		_footbridge(s, float(over_at), over_x, false, 1.0, ox, oz)
@@ -1170,7 +1653,7 @@ func _build_station(k: int) -> void:
 				buildings += 1
 		# The name: a board near each end and one by the shelter, facing the track.
 		for f: float in [float(i0) + 2.5, float(mid) - 3.5, float(i1) - 2.5]:
-			_name_board(group, str(st[0]), f, back - out * 0.3, -out, ox, oz)
+			_name_board(s, group, str(st[0]), f, back - out * 0.3, -out, ox, oz)
 	# A footbridge near the station's first end, stairs down each platform towards its middle.
 	if not large and i1 - i0 >= 14:
 		var fx: Array[float] = [-other * 4.3, other * (APART + 4.3)]
@@ -1178,38 +1661,26 @@ func _build_station(k: int) -> void:
 		_footbridge(s, float(i0) + 2.6, fx, true, 1.0, ox, oz)
 	var mesh := ArrayMesh.new()
 	triangles += s.commit(mesh, _mat_track)
-	road._add(mesh, ox, oz, "Platforms_%d" % k)
+	_add_mesh(mesh, ox, oz, "Platforms_%d" % k, VIS_TRACK)
 
 
-func _name_board(group: Node3D, text: String, f: float, off: float, face: float, ox: float, oz: float) -> void:
+## Station name board: navy backing board & posts merged straight into the station Surf (zero extra draws),
+## with only the crisp Label3D text node on `group`.
+func _name_board(s: Surf, group: Node3D, text: String, f: float, off: float, face: float, ox: float, oz: float) -> void:
 	var p := _pt(f, off, PLATFORM + 2.0, ox, oz)
 	var q := _pt(f + 0.2, off, PLATFORM + 2.0, ox, oz)
 	var along := (q - p).normalized()
 	# The board looks across the line: towards `face` (-1 left, 1 right of the way the points run).
 	var look := Vector3(-along.z, 0.0, along.x) * face
 	var width := maxf(2.2, text.length() * 0.2 + 0.6)
-	var board := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(width, 0.52, 0.05)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.04, 0.07, 0.13)
-	bm.material = mat
-	board.mesh = bm
-	board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	board.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	group.add_child(board)
-	board.transform = Transform3D(Basis.looking_at(-look, Vector3.UP), p)
+	var basis := Basis.looking_at(-look, Vector3.UP)
+	var prev_more := s.more
+	s.more = M_NAVY_BOARD
+	s.box(p, basis.x * (width * 0.5), Vector3(0.0, 0.26, 0.0), look * 0.025, C_PAINT)
 	for sd: float in [-1.0, 1.0]:
-		var post := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(0.07, 2.3, 0.07)
-		pm.material = mat
-		post.mesh = pm
-		post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		post.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		board.add_child(post)
-		post.position = Vector3(sd * (width * 0.5 - 0.15), -1.15, 0.0)
+		var post_mid := p + basis.x * (sd * (width * 0.5 - 0.15)) + Vector3(0.0, -1.15, 0.0)
+		s.box(post_mid, basis.x * 0.035, Vector3(0.0, 1.15, 0.0), look * 0.035, C_PAINT)
+	s.more = prev_more
 	var label := Label3D.new()
 	label.text = text
 	label.font_size = 96
@@ -1221,86 +1692,362 @@ func _name_board(group: Node3D, text: String, f: float, off: float, face: float,
 	label.alpha_cut = Label3D.ALPHA_CUT_DISCARD
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	label.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	board.add_child(label)
-	label.position = Vector3(0.0, 0.0, 0.03)
+	label.visibility_range_end = 800.0
+	label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	group.add_child(label)
+	label.transform = Transform3D(basis, p + look * 0.03)
 	station_labels += 1
 
 
-## A road over the line: a stone arch 7 m through, its deck, and a walled ramp down to the land either side.
-func _build_over(i: int) -> void:
-	if not _open(i) or not _open(i - 2) or not _open(i + 2):
-		return
+## Roads over the line batched by stretch (320 points = 1.6 km per mesh): stone arch 7 m through, its deck, and walled
+## ramps down to the land either side.
+func _build_overs() -> void:
+	var groups := {}
+	for o: Array in over:
+		var i := int(o[0])
+		if not _open(i) or not _open(i - 2) or not _open(i + 2):
+			continue
+		var gk := i / WIRE_CHUNK
+		if not groups.has(gk):
+			groups[gk] = []
+		(groups[gk] as Array).append(i)
 	var c := centre()
-	var ox := float(road._px[i])
-	var oz := float(road._pz[i])
-	# Wide enough for every track there.
-	var more := maxf(wide(i, -1.0), wide(i, 1.0))
-	var arch := _arch(5.3 + more, 3.0, 5.6 + minf(more * 0.15, 1.2), -0.7)
-	var half := 15.0 + more
-	var top := 7.7
-	var deck := 6.6
-	var f0 := float(i) - 0.7
-	var f1 := float(i) + 0.7
-	var stone := Surf.new()
-	var inside := Surf.new()
-	var deckt := Surf.new()
-	_arch_face(stone, f0, arch, half, top, -1.6, ox, oz)
-	_arch_face(stone, f1, arch, half, top, -1.6, ox, oz)
-	_barrel(inside, f0, f1, arch, ox, oz, func(_f: float) -> float: return 0.55)
-	deckt.quad(_pt(f0, c - half, deck, ox, oz), _pt(f1, c - half, deck, ox, oz), _pt(f1, c + half, deck, ox, oz),
-			_pt(f0, c + half, deck, ox, oz), Vector2(0, 0), Vector2(7, 0), Vector2(7, 30), Vector2(0, 30), C_TARMAC)
-	# The ramps: from the bridge's end down (or up) to the land 45 m out.
+	for gk: int in groups:
+		var list: Array = groups[gk]
+		var first := int(list[0])
+		var ox := float(road._px[first])
+		var oz := float(road._pz[first])
+		var stone := Surf.new()
+		var inside := Surf.new()
+		var deckt := Surf.new()
+		for i_v: Variant in list:
+			var i := int(i_v)
+			# Wide enough for every track there.
+			var more := maxf(wide(i, -1.0), wide(i, 1.0))
+			var arch := _arch(5.3 + more, 3.0, 5.6 + minf(more * 0.15, 1.2), -0.7)
+			var half := 15.0 + more
+			var top := 7.7
+			var deck := 6.6
+			var f0 := float(i) - 0.7
+			var f1 := float(i) + 0.7
+			_arch_face(stone, f0, arch, half, top, -1.6, ox, oz)
+			_arch_face(stone, f1, arch, half, top, -1.6, ox, oz)
+			_barrel(inside, f0, f1, arch, ox, oz, func(_f: float) -> float: return 0.55)
+			deckt.quad(_pt(f0, c - half, deck, ox, oz), _pt(f1, c - half, deck, ox, oz), _pt(f1, c + half, deck, ox, oz),
+					_pt(f0, c + half, deck, ox, oz), Vector2(0, 0), Vector2(7, 0), Vector2(7, 30), Vector2(0, 30), C_TARMAC)
+			# The ramps: from the bridge's end down (or up) to the land 45 m out.
+			for sd: float in [-1.0, 1.0]:
+				var x0 := c + sd * half
+				var x1 := c + sd * (half + 45.0)
+				var g := maxf(_ground_rel(float(i), x1), -8.0)
+				for f: float in [f0, f1]:
+					stone.quad(_pt(f, x0, -1.6, ox, oz), _pt(f, x0, top, ox, oz), _pt(f, x1, g + 1.1, ox, oz), _pt(f, x1, minf(g, -1.6) - 1.0, ox, oz),
+							Vector2(0.0, 0.0), Vector2(0.0, (top + 1.6) / STONE), Vector2(45.0, (g + 2.7) / STONE), Vector2(45.0, 0.0))
+				deckt.quad(_pt(f0, x0, deck, ox, oz), _pt(f1, x0, deck, ox, oz), _pt(f1, x1, g + 0.05, ox, oz), _pt(f0, x1, g + 0.05, ox, oz),
+						Vector2(0, 0), Vector2(7, 0), Vector2(7, 45), Vector2(0, 45), C_TARMAC)
+		var mesh := ArrayMesh.new()
+		triangles += stone.commit(mesh, _mat_stone)
+		triangles += inside.commit(mesh, _mat_tunnel)
+		triangles += deckt.commit(mesh, _mat_track)
+		_add_mesh(mesh, ox, oz, "Over_%d" % first, VIS_TRACK)
+
+
+# --- Passing train & visible own-train carriages -----------------------------------------------------------------------
+
+func _basis_along(fwd: Vector3) -> Basis:
+	if fwd.length_squared() < 1e-8:
+		return Basis.IDENTITY
+	var f := fwd.normalized()
+	if absf(f.y) > 0.99:
+		return Basis.IDENTITY
+	return Basis.looking_at(f, Vector3.UP)
+
+
+## Adds an aerodynamic British passenger cab nose at `end_sign` (-1 front / -Z, +1 rear / +Z),
+## with sloped windscreen, yellow UK warning panel, underframe skirt, and optional LED headlights or red tail lights.
+func _add_cab_nose(s: Surf, end_sign: float, headlights: bool, taillights: bool) -> void:
+	var z0 := end_sign * 8.4
+	var z1 := end_sign * 9.25
+	var z2 := end_sign * 10.75
+	# Dark coupler / underframe nose fairing.
+	s.box(Vector3(0.0, 0.72, (z0 + z2) * 0.5), Vector3(1.12, 0.0, 0.0), Vector3(0.0, 0.22, 0.0),
+			Vector3(0.0, 0.0, absf(z2 - z0) * 0.48), C_METAL)
+	s.box(Vector3(0.0, 0.68, z2 + end_sign * 0.04), Vector3(0.92, 0.0, 0.0), Vector3(0.0, 0.18, 0.0),
+			Vector3(0.0, 0.0, 0.08), C_METAL)
+	# Tapered side nose cheeks & crimson waist stripe continuing from bodyside.
 	for sd: float in [-1.0, 1.0]:
-		var x0 := c + sd * half
-		var x1 := c + sd * (half + 45.0)
-		var g := maxf(_ground_rel(float(i), x1), -8.0)
-		for f: float in [f0, f1]:
-			stone.quad(_pt(f, x0, -1.6, ox, oz), _pt(f, x0, top, ox, oz), _pt(f, x1, g + 1.1, ox, oz), _pt(f, x1, minf(g, -1.6) - 1.0, ox, oz),
-					Vector2(0.0, 0.0), Vector2(0.0, (top + 1.6) / STONE), Vector2(45.0, (g + 2.7) / STONE), Vector2(45.0, 0.0))
-		deckt.quad(_pt(f0, x0, deck, ox, oz), _pt(f1, x0, deck, ox, oz), _pt(f1, x1, g + 0.05, ox, oz), _pt(f0, x1, g + 0.05, ox, oz),
-				Vector2(0, 0), Vector2(7, 0), Vector2(7, 45), Vector2(0, 45), C_TARMAC)
-	var mesh := ArrayMesh.new()
-	triangles += stone.commit(mesh, _mat_stone)
-	triangles += inside.commit(mesh, _mat_tunnel)
-	triangles += deckt.commit(mesh, _mat_track)
-	road._add(mesh, ox, oz, "Over_%d" % i)
+		# Lower cheek (body blue)
+		s.quad(Vector3(sd * 1.37, 0.94, z0), Vector3(sd * 1.12, 0.94, z2),
+				Vector3(sd * 1.12, 1.72, z2), Vector3(sd * 1.37, 1.72, z0),
+				Vector2(0, 0), Vector2(2.35, 0), Vector2(2.35, 0.78), Vector2(0, 0.78), C_PAINT)
+		# Crimson waist stripe tapering into nose
+		s.more = M_RED_PAINT
+		s.quad(Vector3(sd * 1.385, 1.72, z0), Vector3(sd * 1.135, 1.72, z2),
+				Vector3(sd * 1.135, 1.92, z2), Vector3(sd * 1.385, 1.92, z0),
+				Vector2(0, 0), Vector2(2.35, 0), Vector2(2.35, 0.20), Vector2(0, 0.20), C_PAINT)
+		s.more = 0.0
+		# Upper sloped side cheek from waist up to cab roofline.
+		s.quad(Vector3(sd * 1.37, 1.92, z0), Vector3(sd * 1.12, 1.92, z2),
+				Vector3(sd * 1.24, 3.36, z1), Vector3(sd * 1.37, 3.42, z0),
+				Vector2(0, 0), Vector2(2.35, 0), Vector2(0.9, 1.44), Vector2(0, 1.50), C_PAINT)
+		# Small cab side window inset.
+		s.more = M_WIN_COACH
+		s.quad(Vector3(sd * 1.33, 2.04, z0 + end_sign * 0.15), Vector3(sd * 1.24, 2.04, z1 + end_sign * 0.25),
+				Vector3(sd * 1.26, 2.86, z1), Vector3(sd * 1.35, 2.86, z0 + end_sign * 0.15),
+				Vector2(0, 0), Vector2(1.0, 0), Vector2(1.0, 1.0), Vector2(0, 1.0), C_PAINT)
+		s.more = 0.0
+		# Tapered roof shoulder fairing into cab roof.
+		s.quad(Vector3(sd * 1.37, 3.42, z0), Vector3(sd * 1.24, 3.36, z1),
+				Vector3(sd * 1.02, 3.60, z1), Vector3(sd * 1.14, 3.68, z0),
+				Vector2(0, 0), Vector2(0.85, 0), Vector2(0.85, 0.35), Vector2(0, 0.35), C_METAL)
+	# Front lower yellow UK warning panel.
+	s.more = 4.0
+	s.quad(Vector3(-1.12, 0.92, z2), Vector3(1.12, 0.92, z2),
+			Vector3(1.12, 1.72, z2), Vector3(-1.12, 1.72, z2),
+			Vector2(0, 0), Vector2(2.24, 0), Vector2(2.24, 0.8), Vector2(0, 0.8), C_METAL)
+	s.more = 0.0
+	# Sloped front nose cowl & tinted wrap-around cab windscreen.
+	var z_ws_bot := z2 - end_sign * 0.15
+	var z_ws_top := z1 + end_sign * 0.08
+	s.quad(Vector3(-1.12, 1.72, z2), Vector3(1.12, 1.72, z2),
+			Vector3(1.14, 1.94, z_ws_bot), Vector3(-1.14, 1.94, z_ws_bot),
+			Vector2(0, 0), Vector2(2.24, 0), Vector2(2.24, 0.28), Vector2(0, 0.28), C_PAINT)
+	s.more = M_WIN_COACH
+	s.quad(Vector3(-1.12, 1.94, z_ws_bot), Vector3(1.12, 1.94, z_ws_bot),
+			Vector3(1.18, 3.06, z_ws_top), Vector3(-1.18, 3.06, z_ws_top),
+			Vector2(0, 0), Vector2(2.24, 0), Vector2(2.24, 1.0), Vector2(0, 1.0), C_PAINT)
+	s.more = 0.0
+	# Brow above windscreen & tapered roof crown cap.
+	s.quad(Vector3(-1.18, 3.06, z_ws_top), Vector3(1.18, 3.06, z_ws_top),
+			Vector3(1.24, 3.36, z1), Vector3(-1.24, 3.36, z1),
+			Vector2(0, 0), Vector2(2.36, 0), Vector2(2.36, 0.34), Vector2(0, 0.34), C_PAINT)
+	s.quad(Vector3(-1.02, 3.60, z1), Vector3(1.02, 3.60, z1),
+			Vector3(1.14, 3.68, z0), Vector3(-1.14, 3.68, z0),
+			Vector2(0, 0), Vector2(2.1, 0), Vector2(2.1, 0.9), Vector2(0, 0.9), C_METAL)
+	s.quad(Vector3(-1.24, 3.36, z1), Vector3(1.24, 3.36, z1),
+			Vector3(1.02, 3.60, z1), Vector3(-1.02, 3.60, z1),
+			Vector2(0, 0), Vector2(2.2, 0), Vector2(2.2, 0.35), Vector2(0, 0.35), C_METAL)
+	# Glowing LED headlights (lead cab) or crisp red tail lights (rear cab).
+	if headlights:
+		s.more = M_LAMP_GLOW
+		for lx: float in [-0.66, 0.66]:
+			s.box(Vector3(lx, 1.26, z2 + end_sign * 0.03), Vector3(0.14, 0.0, 0.0), Vector3(0.0, 0.07, 0.0),
+					Vector3(0.0, 0.0, 0.035), C_LAMP)
+		# Upper central marker LED on brow.
+		s.box(Vector3(0.0, 3.20, z1 + end_sign * 0.06), Vector3(0.11, 0.0, 0.0), Vector3(0.0, 0.055, 0.0),
+				Vector3(0.0, 0.0, 0.035), C_LAMP)
+		s.more = 0.0
+	if taillights:
+		s.more = M_LAMP_GLOW
+		for lx: float in [-0.68, 0.68]:
+			s.box(Vector3(lx, 1.26, z2 + end_sign * 0.03), Vector3(0.12, 0.0, 0.0), Vector3(0.0, 0.07, 0.0),
+					Vector3(0.0, 0.0, 0.035), C_BRICK)
+		s.more = 0.0
 
 
-# --- The train that passes ---------------------------------------------------------------------------------------------
+## Adds a roof-mounted OHLE pantograph reaching WIRE_HIGH = 4.9 m (used on routes with overhead wires).
+func _add_pantograph(s: Surf, z_at: float) -> void:
+	# Insulator well & base frame on roof.
+	s.box(Vector3(0.0, 3.84, z_at), Vector3(0.55, 0.0, 0.0), Vector3(0.0, 0.06, 0.0), Vector3(0.0, 0.0, 0.62), C_METAL)
+	# Lower crimson arm rising from base to elbow.
+	s.more = M_RED_PAINT
+	for sx: float in [-0.30, 0.30]:
+		_beam(s, Vector3(sx, 3.90, z_at + 0.50), Vector3(sx * 0.85, 4.44, z_at - 0.52), 0.032, C_PAINT)
+	_beam(s, Vector3(-0.28, 4.44, z_at - 0.52), Vector3(0.28, 4.44, z_at - 0.52), 0.032, C_PAINT)
+	s.more = 0.0
+	# Upper steel arm rising from elbow to collector pan at contact wire height (4.88 m).
+	for sx: float in [-0.26, 0.26]:
+		_beam(s, Vector3(sx, 4.44, z_at - 0.52), Vector3(sx * 1.2, 4.86, z_at + 0.34), 0.025, C_METAL)
+	for dz: float in [0.24, 0.44]:
+		_beam(s, Vector3(-0.82, 4.88, z_at + dz), Vector3(0.82, 4.88, z_at + dz), 0.022, C_METAL)
+		_beam(s, Vector3(-0.82, 4.88, z_at + dz), Vector3(-0.96, 4.76, z_at + dz), 0.018, C_METAL)
+		_beam(s, Vector3(0.82, 4.88, z_at + dz), Vector3(0.96, 4.76, z_at + dz), 0.018, C_METAL)
 
-## A plain carriage, its middle at the origin, its length along -z: a painted body, a dark window band that is lit
-## at night, a dark roof and underframe.
-func _build_passer() -> void:
+
+## Builds a detailed British passenger coach mesh (origin at rail top, travelling along -Z):
+## recessed underframe bogies & wheels, livery stripes, recessed day-tinted/night-lit window band, contoured roof,
+## corridor gangways or aerodynamic sloped cab noses with LED headlights / red tail lights, optional roof pantograph,
+## and a soft dark ground contact shadow quad underneath (`_mat_shadow`).
+func _make_coach_mesh(cab_front: bool, cab_rear: bool, with_panto: bool, head_front: bool, tail_rear: bool) -> ArrayMesh:
 	var s := Surf.new()
-	var half := PASS_CAR * 0.5 - 0.4
-	var x := Vector3(1.37, 0, 0)
-	var z := Vector3(0, 0, half)
-	s.box(Vector3(0, 0.75, 0), Vector3(1.2, 0, 0), Vector3(0, 0.35, 0), z, C_METAL)
-	s.box(Vector3(0, 1.55, 0), x, Vector3(0, 0.45, 0), z, C_PAINT)
-	s.box(Vector3(0, 2.45, 0), x, Vector3(0, 0.45, 0), z * 0.97, C_LAMP)
-	s.box(Vector3(0, 3.2, 0), x, Vector3(0, 0.3, 0), z, C_PAINT)
-	s.box(Vector3(0, 3.62, 0), Vector3(1.2, 0, 0), Vector3(0, 0.12, 0), z, C_METAL)
-	# The pillars between the windows, a bay every 1.9 m.
-	var k := -half + 0.6
-	while k < half:
-		s.box(Vector3(0, 2.45, k), Vector3(1.375, 0, 0), Vector3(0, 0.46, 0), Vector3(0, 0, 0.16), C_PAINT)
-		k += 1.9
+	var z_f := -8.4 if cab_front else -10.6
+	var z_r := 8.4 if cab_rear else 10.6
+	var z_mid := (z_f + z_r) * 0.5
+	var z_half := (z_r - z_f) * 0.5
+	# Dark recessed underframe equipment raft between the bogies.
+	s.box(Vector3(0.0, 0.78, 0.0), Vector3(1.12, 0.0, 0.0), Vector3(0.0, 0.26, 0.0), Vector3(0.0, 0.0, 5.4), C_METAL)
+	# Twin bogies at +/-7.2 m (authentic 14.4 m bogie centres): side frames & steel wheelsets.
+	for bz: float in [-7.2, 7.2]:
+		for sx: float in [-1.06, 1.06]:
+			s.box(Vector3(sx, 0.52, bz), Vector3(0.11, 0.0, 0.0), Vector3(0.0, 0.17, 0.0), Vector3(0.0, 0.0, 1.48), C_METAL)
+		s.box(Vector3(0.0, 0.58, bz), Vector3(1.02, 0.0, 0.0), Vector3(0.0, 0.12, 0.0), Vector3(0.0, 0.0, 0.45), C_METAL)
+		for ax: float in [-1.12, 1.12]:
+			for wx: float in [-0.74, 0.74]:
+				s.box(Vector3(wx, 0.44, bz + ax), Vector3(0.06, 0.0, 0.0), Vector3(0.0, 0.41, 0.0), Vector3(0.0, 0.0, 0.36), C_METAL)
+	# Lower bodyside (rail slate-blue) & crisp crimson + silver livery waist stripes.
+	s.box(Vector3(0.0, 1.38, z_mid), Vector3(1.37, 0.0, 0.0), Vector3(0.0, 0.36, 0.0), Vector3(0.0, 0.0, z_half), C_PAINT)
+	s.more = M_RED_PAINT
+	s.box(Vector3(0.0, 1.82, z_mid), Vector3(1.385, 0.0, 0.0), Vector3(0.0, 0.10, 0.0), Vector3(0.0, 0.0, z_half), C_PAINT)
+	s.more = M_DETAIL
+	s.box(Vector3(0.0, 1.95, z_mid), Vector3(1.385, 0.0, 0.0), Vector3(0.0, 0.035, 0.0), Vector3(0.0, 0.0, z_half), C_PAINT)
+	s.more = 0.0
+	# Recessed tinted window band (dark sky-reflecting by day, warm glowing compartments at night & in tunnels).
+	s.more = M_WIN_COACH
+	for sd: float in [-1.0, 1.0]:
+		var wx := sd * 1.335
+		s.quad(Vector3(wx, 2.00, z_f + 0.15), Vector3(wx, 2.00, z_r - 0.15),
+				Vector3(wx, 2.94, z_r - 0.15), Vector3(wx, 2.94, z_f + 0.15),
+				Vector2(0.0, 0.0), Vector2((z_r - z_f - 0.3), 0.0),
+				Vector2((z_r - z_f - 0.3), 1.0), Vector2(0.0, 1.0), C_PAINT)
+	s.more = 0.0
+	# Flush window pillars & contrasting vestibule doors near each coach end.
+	var pz := z_f + 0.55
+	while pz < z_r - 0.35:
+		s.box(Vector3(0.0, 2.47, pz), Vector3(1.375, 0.0, 0.0), Vector3(0.0, 0.49, 0.0), Vector3(0.0, 0.0, 0.16), C_PAINT)
+		pz += 1.95
+	s.more = M_DETAIL
+	for dz: float in [z_f + 1.05, z_r - 1.05]:
+		if absf(dz) > 6.0:
+			s.box(Vector3(0.0, 2.12, dz), Vector3(1.382, 0.0, 0.0), Vector3(0.0, 1.02, 0.0), Vector3(0.0, 0.0, 0.44), C_PAINT)
+	s.more = 0.0
+	# Upper cantrail fascia above windows.
+	s.box(Vector3(0.0, 3.18, z_mid), Vector3(1.37, 0.0, 0.0), Vector3(0.0, 0.24, 0.0), Vector3(0.0, 0.0, z_half), C_PAINT)
+	# Contoured arched roof (beveled shoulders + crown + HVAC pods).
+	for sd: float in [-1.0, 1.0]:
+		s.quad(Vector3(sd * 1.37, 3.42, z_f), Vector3(sd * 1.37, 3.42, z_r),
+				Vector3(sd * 1.14, 3.68, z_r), Vector3(sd * 1.14, 3.68, z_f),
+				Vector2(0, 0), Vector2(z_r - z_f, 0), Vector2(z_r - z_f, 0.38), Vector2(0, 0.38), C_METAL)
+		s.quad(Vector3(sd * 1.14, 3.68, z_f), Vector3(sd * 1.14, 3.68, z_r),
+				Vector3(sd * 0.55, 3.78, z_r), Vector3(sd * 0.55, 3.78, z_f),
+				Vector2(0, 0), Vector2(z_r - z_f, 0), Vector2(z_r - z_f, 0.6), Vector2(0, 0.6), C_METAL)
+	s.quad(Vector3(-0.55, 3.78, z_f), Vector3(-0.55, 3.78, z_r),
+			Vector3(0.55, 3.78, z_r), Vector3(0.55, 3.78, z_f),
+			Vector2(0, 0), Vector2(z_r - z_f, 0), Vector2(z_r - z_f, 1.1), Vector2(0, 1.1), C_METAL)
+	# Roof HVAC pods (clear of pantograph zone).
+	for hz: float in [-2.0, 3.5]:
+		if hz > z_f + 1.5 and hz < z_r - 1.5:
+			s.box(Vector3(0.0, 3.84, hz), Vector3(0.72, 0.0, 0.0), Vector3(0.0, 0.09, 0.0), Vector3(0.0, 0.0, 1.15), C_METAL)
+	# End caps: sloped driving cab nose or rubber corridor gangway bellows.
+	if cab_front:
+		_add_cab_nose(s, -1.0, head_front, false)
+	else:
+		s.box(Vector3(0.0, 2.25, z_f), Vector3(1.36, 0.0, 0.0), Vector3(0.0, 1.25, 0.0), Vector3(0.0, 0.0, 0.06), C_METAL)
+		s.box(Vector3(0.0, 2.20, z_f - 0.18), Vector3(0.84, 0.0, 0.0), Vector3(0.0, 1.12, 0.0), Vector3(0.0, 0.0, 0.18), C_METAL)
+	if cab_rear:
+		_add_cab_nose(s, 1.0, false, tail_rear)
+	else:
+		s.box(Vector3(0.0, 2.25, z_r), Vector3(1.36, 0.0, 0.0), Vector3(0.0, 1.25, 0.0), Vector3(0.0, 0.0, 0.06), C_METAL)
+		s.box(Vector3(0.0, 2.20, z_r + 0.18), Vector3(0.84, 0.0, 0.0), Vector3(0.0, 1.12, 0.0), Vector3(0.0, 0.0, 0.18), C_METAL)
+	if with_panto:
+		_add_pantograph(s, -5.2)
 	var mesh := ArrayMesh.new()
-	triangles += s.commit(mesh, _mat_track) * PASS_CARS
+	s.commit(mesh, _mat_track)
+	# Soft dark ground contact shadow quad underneath the carriage (`_mat_shadow`).
+	var sh := Surf.new()
+	sh.more = 10.0
+	sh.quad(Vector3(-1.75, 0.03, -11.1), Vector3(1.75, 0.03, -11.1),
+			Vector3(1.75, 0.03, 11.1), Vector3(-1.75, 0.03, 11.1),
+			Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0), 10.0, 1.0)
+	sh.commit(mesh, _mat_shadow)
+	return mesh
+
+
+func _mesh_tri_count(mesh: ArrayMesh) -> int:
+	var total := 0
+	for si in mesh.get_surface_count():
+		var idx: PackedInt32Array = mesh.surface_get_arrays(si)[Mesh.ARRAY_INDEX]
+		total += idx.size() / 3
+	return total
+
+
+## Builds the passing train on the adjacent track and our own train's 4 visible exterior carriages ahead & behind.
+func _build_passer() -> void:
+	_veh_root = Node3D.new()
+	_veh_root.name = "RailVehicles"
+	road._world.add_child(_veh_root)
+	_veh_ox = float(road._px[0])
+	_veh_oz = float(road._pz[0])
+	_veh_root.position = Vector3(_veh_ox - road._rebase_x, 0.0, _veh_oz - road._rebase_z)
+	_veh_chunk = [_veh_root, _veh_ox, _veh_oz]
+	road._chunks.append(_veh_chunk)
+	var has_wires := not (road._head["rail"].get("wires", []) as Array).is_empty() or masts > 0
+	_mesh_lead = _make_coach_mesh(true, false, false, true, false)
+	_mesh_mid = _make_coach_mesh(false, false, false, false, false)
+	_mesh_mid_panto = _make_coach_mesh(false, false, has_wires, false, false)
+	_mesh_rear = _make_coach_mesh(false, true, false, false, true)
+	var pass_meshes: Array[ArrayMesh] = [_mesh_lead, _mesh_mid_panto, _mesh_mid, _mesh_rear]
 	for i in PASS_CARS:
 		var mi := MeshInstance3D.new()
 		mi.name = "Passing_%d" % i
-		mi.mesh = mesh
+		mi.mesh = pass_meshes[i % pass_meshes.size()]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		mi.visible = false
-		road._world.add_child(mi)
+		mi.add_to_group("env_outside")
+		_veh_root.add_child(mi)
 		_pass_cars.append(mi)
+		triangles += _mesh_tri_count(mi.mesh)
+	# Own-train exterior carriages: 2 ahead (+1, +2) and 2 behind (-1, -2) our viewer's carriage.
+	var own_meshes: Array[ArrayMesh] = [_mesh_rear, _mesh_mid, _mesh_mid_panto, _mesh_lead]
+	for idx in OWN_SLOTS.size():
+		var mi := MeshInstance3D.new()
+		mi.name = "OwnCar_%d" % idx
+		mi.mesh = own_meshes[idx]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		mi.visible = false
+		mi.add_to_group("env_outside")
+		_veh_root.add_child(mi)
+		_own_cars.append(mi)
+		triangles += _mesh_tri_count(mi.mesh)
+
+
+## Keeps `_veh_root` anchored near our train so local carriage coordinates retain sub-millimetre float precision
+## and automatically follow `hillroad.gd` rebases with zero 1-frame pop.
+func _ensure_veh_anchor(s: float) -> void:
+	if _veh_root == null:
+		return
+	var p := _pt(s / float(road._step), 0.0, 0.0, 0.0, 0.0)
+	if absf(p.x - _veh_ox) > 600.0 or absf(p.z - _veh_oz) > 600.0:
+		var delta := Vector3(_veh_ox - p.x, 0.0, _veh_oz - p.z)
+		_veh_ox = p.x
+		_veh_oz = p.z
+		_veh_chunk[1] = _veh_ox
+		_veh_chunk[2] = _veh_oz
+		_veh_root.position = Vector3(_veh_ox - road._rebase_x, 0.0, _veh_oz - road._rebase_z)
+		for child: Node in _veh_root.get_children():
+			if child is Node3D:
+				(child as Node3D).position += delta
+
+
+## Places the 4 visible own-train carriages along the real track curve at +/-1, +/-2 coach lengths from `s`,
+## strictly outside [-12 m, +12 m] around the viewer's carriage, with exact local heading, pitch & tunnel daylight.
+func _update_own_train(s: float, dir: float) -> void:
+	if _own_cars.is_empty():
+		return
+	_ensure_veh_anchor(s)
+	var step: float = road._step
+	for idx in OWN_SLOTS.size():
+		var k := OWN_SLOTS[idx]
+		var at := s + float(k) * PASS_CAR * dir
+		var mi := _own_cars[idx]
+		if at < 15.0 or at > road._length - 15.0:
+			mi.visible = false
+			continue
+		var p_front := _pt((at + 7.2 * dir) / step, 0.0, 0.0, _veh_ox, _veh_oz)
+		var p_rear := _pt((at - 7.2 * dir) / step, 0.0, 0.0, _veh_ox, _veh_oz)
+		var mid := (p_front + p_rear) * 0.5
+		mi.visible = true
+		mi.transform = Transform3D(_basis_along(p_front - p_rear), mid)
+		mi.set_instance_shader_parameter("car_daylight", smooth_day_at(at))
+		mi.set_instance_shader_parameter("car_elev", mid.y)
 
 
 ## Runs the train on the other track: now and then one comes the other way and goes by. `s`, `dir`: where our train
 ## is and which way it goes; `moving`: whether time runs.
 func step_passer(dt: float, s: float, dir: float, moving: bool) -> void:
+	_last_s = s
+	_last_dir = dir
 	if _pass_cars.is_empty():
 		return
 	var step: float = road._step
@@ -1327,22 +2074,39 @@ func step_passer(dt: float, s: float, dir: float, moving: bool) -> void:
 		for mi: MeshInstance3D in _pass_cars:
 			mi.visible = false
 		return
+	_ensure_veh_anchor(s)
 	var nearest := 1e9
 	for i in PASS_CARS:
 		var at := _pass_s - _pass_dir * (i + 0.5) * PASS_CAR
-		var f := at / step
-		var p := _pt(f, other * APART, 0.0, road._rebase_x, road._rebase_z)
-		var q := _pt(f + _pass_dir * 0.4, other * APART, 0.0, road._rebase_x, road._rebase_z)
 		var mi := _pass_cars[i]
-		# Not in a tunnel (its paint would be sunlit there).
-		mi.visible = day[clampi(int(f), 0, day.size() - 1)] > 0.3
-		mi.transform = Transform3D(Basis.looking_at(q - p, Vector3.UP), p)
+		if at < 15.0 or at > road._length - 15.0:
+			mi.visible = false
+			continue
+		var p_front := _pt((at + 7.2 * _pass_dir) / step, other * APART, 0.0, _veh_ox, _veh_oz)
+		var p_rear := _pt((at - 7.2 * _pass_dir) / step, other * APART, 0.0, _veh_ox, _veh_oz)
+		var mid := (p_front + p_rear) * 0.5
+		mi.visible = true
+		mi.transform = Transform3D(_basis_along(p_front - p_rear), mid)
+		mi.set_instance_shader_parameter("car_daylight", smooth_day_at(at))
+		mi.set_instance_shader_parameter("car_elev", mid.y)
 		nearest = minf(nearest, absf(at - s))
 	_pass_near = clampf(1.0 - (nearest - PASS_CAR * 0.5) / 60.0, 0.0, 1.0)
 
 
 func passing_level() -> float:
 	return _pass_near
+
+
+## Room-space position of the passing train relative to the viewer's seat for spatialised pass-by audio:
+## `x` is lateral offset (< 0 left of seat, > 0 right of seat), `z` is longitudinal offset (< 0 ahead, > 0 behind).
+func passing_pos_room() -> Dictionary:
+	if not _pass_on:
+		return {"active": false, "x": 0.0, "z": 0.0, "level": 0.0}
+	var seat_left := float(road.params.get("seat_left", 0.93)) if road != null else 0.93
+	var x := other * _last_dir * APART + seat_left
+	var mid_s := _pass_s - _pass_dir * (PASS_CARS * PASS_CAR * 0.5)
+	var z := -(mid_s - _last_s) * _last_dir
+	return {"active": true, "x": x, "z": z, "level": _pass_near}
 
 
 # --- The stops --------------------------------------------------------------------------------------------------------
@@ -1494,7 +2258,11 @@ func _queue_knock(speed: float, loud: float, rear_chance := 1.0) -> void:
 ## Runs the stops (the film playing, or the pre-show). Returns 1 when the train, having stood at an end of the
 ## line, turns back.
 func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
-	var i := clampi(int(s / road._step), 0, kind.size() - 1)
+	_last_s = s
+	_last_dir = dir
+	_last_speed = speed
+	var step_m: float = road._step
+	var i := clampi(int(s / step_m), 0, kind.size() - 1)
 	# The wheels over the joints: the regular 18.29 m beat fades out at high speed (welded rail) while the running
 	# sound rises to carry the speed, leaving only occasional irregular knocks (welds, points) at random distances.
 	var beat_fade := clampf((speed - _fade_lo) / maxf(_fade_hi - _fade_lo, 0.1), 0.0, 1.0)
@@ -1517,18 +2285,34 @@ func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
 			knocks.append(float(_knock_due[k][1]))
 			knock_count += 1
 			_knock_due.remove_at(k)
-	_tunnel_now = move_toward(_tunnel_now, 1.0 if kind[i] == 1 else 0.0, dt / 0.6)
+	# Distance-locked tunnel transition over ~25 m across each portal, safety-capped <= 1/0.18 s^-1 for teleports.
+	var target_tunnel := 1.0 - smooth_day_at(s)
+	_tunnel_now = move_toward(_tunnel_now, target_tunnel, dt / 0.18)
 	_bridge_now = move_toward(_bridge_now, 1.0 if kind[i] == 2 else 0.0, dt / 0.5)
 	# The horn before a tunnel: once for each, as its mouth comes within 350 m.
 	for k in spans.size():
 		if int(spans[k][0]) != 1 or k == _horn_for:
 			continue
-		var mouth := (int(spans[k][1]) if dir > 0.0 else int(spans[k][2])) * float(road._step)
+		var mouth := (int(spans[k][1]) if dir > 0.0 else int(spans[k][2])) * step_m
 		var ahead := (mouth - s) * dir
 		if ahead > 250.0 and ahead < 350.0 and speed > 8.0:
 			_horn_for = k
 			horns += 1
 			events.append("train_horn")
+	# Level crossing bell trigger: fires once when passing within 20 m of a crossing at > 3 m/s (separate from events).
+	if speed > 3.0:
+		for cx_i in _crossings.size():
+			if _bell_rung.has(cx_i):
+				continue
+			if absf(s - float(_crossings[cx_i]) * step_m) < BELL_REACH:
+				_bell_rung[cx_i] = true
+				_crossing_bell = true
+				break
+	for cx_i: int in _bell_rung.keys():
+		if absf(s - float(_crossings[cx_i]) * step_m) > BELL_FORGET:
+			_bell_rung.erase(cx_i)
+	_update_own_train(s, dir)
+	_update_signals(s, dir)
 	if dwell > 0.0:
 		if running:
 			dwell -= dt
@@ -1545,10 +2329,15 @@ func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
 				var e := ends()
 				if (was == 0 and dir < 0.0) or (was == stations.size() - 1 and dir > 0.0) or is_equal_approx(e.x, e.y):
 					pace_runs = maxi(pace_runs - 1, 0)
+					_bell_rung.clear()
+					_sig_dir = 0.0
+					_last_dir = -dir
+					_update_own_train(s, -dir)
+					_update_signals(s, -dir)
 					return 1
 		return 0
 	var k := next_station(s, dir)
-	if k >= 0 and speed < 0.35 and absf(int(stations[k][1]) * road._step - s) < 2.5:
+	if k >= 0 and speed < 0.35 and absf(int(stations[k][1]) * step_m - s) < 2.5:
 		at_station = k
 		dwell = END_DWELL if (k == 0 or k == stations.size() - 1) else DWELL
 		_doors_done = false
@@ -1569,16 +2358,32 @@ func take_events() -> Array[String]:
 	return out
 
 
+## Returns true once when the train passes within 20 m of a level crossing while moving > 3 m/s.
+func take_crossing_bell() -> bool:
+	var out := _crossing_bell
+	_crossing_bell = false
+	return out
+
+
 ## Starts standing at the station nearest `s` (the journey's beginning, a jump along the line).
 func stand_at(s: float, seconds: float) -> void:
 	_left = -1
 	at_station = -1
 	dwell = 0.0
+	_bell_rung.clear()
+	_crossing_bell = false
+	_sig_dir = 0.0
+	_last_s = s
+	_last_dir = float(road._dir) if road != null else 1.0
+	_last_speed = 0.0
+	_tunnel_now = 1.0 - smooth_day_at(s)
 	for k in stations.size():
 		if absf(int(stations[k][1]) * road._step - s) < 3.0:
 			at_station = k
 			dwell = seconds
 			_doors_done = seconds < 7.0
+	_update_own_train(_last_s, _last_dir)
+	_update_signals(_last_s, _last_dir)
 
 
 func tunnel_level() -> float:
@@ -1592,3 +2397,74 @@ func bridge_level() -> float:
 ## Extra dB for the carriage's running bed where the regular rail-joint beat has faded out at speed.
 func running_boost_db() -> float:
 	return _running_boost
+
+
+## Railway route summary for the route map (`route_map.gd`): stations with calling status,
+## bridge/viaduct (kind 0) and tunnel (kind 1) spans in metres, and live next-stop distance/ETA/dwell state.
+func route_summary() -> Dictionary:
+	var step_m: float = float(road._step) if road != null else 5.0
+	var st_out: Array = []
+	for k in stations.size():
+		var st: Array = stations[k]
+		st_out.append({
+			"name": str(st[0]),
+			"s": float(int(st[1])) * step_m,
+			"calls": calls_at(k),
+		})
+	var sp_out: Array = []
+	for sp: Array in spans:
+		sp_out.append({
+			"kind": 1 if int(sp[0]) == 1 else 0,
+			"s0": float(int(sp[1])) * step_m,
+			"s1": float(int(sp[2])) * step_m,
+		})
+	var next_stop := {
+		"name": "",
+		"s": 0.0,
+		"dist_m": 0.0,
+		"eta_s": 0.0,
+		"dwelling": false,
+		"dwell_left": 0.0,
+	}
+	if at_station >= 0 and dwell > 0.0 and at_station < stations.size():
+		next_stop = {
+			"name": str(stations[at_station][0]),
+			"s": float(int(stations[at_station][1])) * step_m,
+			"dist_m": 0.0,
+			"eta_s": 0.0,
+			"dwelling": true,
+			"dwell_left": maxf(dwell, 0.0),
+		}
+	elif not stations.is_empty():
+		var nk := next_station(_last_s, _last_dir)
+		var eff_dir := _last_dir
+		if nk < 0:
+			nk = next_station(_last_s, -_last_dir)
+			eff_dir = -_last_dir
+		if nk >= 0:
+			var stop_s := float(int(stations[nk][1])) * step_m
+			var dist_m := maxf((stop_s - _last_s) * eff_dir, 0.0)
+			var cruise := float(road.params.get("cruise_mph", 60.0)) * 0.44704 if road != null else 26.8
+			if road != null and float(road.paced_mph) > 1.0:
+				cruise = float(road.paced_mph) * 0.44704
+			var eta_s := 0.0
+			if dist_m > 1.0:
+				var brake_d := _last_speed * _last_speed / (2.0 * BRAKE * 0.85)
+				if dist_m < brake_d + 10.0 and _last_speed > 0.5:
+					eta_s = 2.0 * dist_m / maxf(_last_speed, 0.5)
+				else:
+					var v_est := minf(maxf(_last_speed, cruise * 0.75), maxf(cruise, 5.0))
+					eta_s = dist_m / maxf(v_est, 1.0) + 0.5 * v_est / (BRAKE * 0.85)
+			next_stop = {
+				"name": str(stations[nk][0]),
+				"s": stop_s,
+				"dist_m": dist_m,
+				"eta_s": eta_s,
+				"dwelling": false,
+				"dwell_left": 0.0,
+			}
+	return {
+		"stations": st_out,
+		"spans": sp_out,
+		"next_stop": next_stop,
+	}

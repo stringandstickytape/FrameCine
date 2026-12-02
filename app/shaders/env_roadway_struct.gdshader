@@ -46,15 +46,18 @@ void fragment() {
 		if (kind == 7.0) {
 			albedo *= 0.9 + 0.2 * rw_noise(wpos.xz * 0.9);
 		}
-		col = albedo * rw_irradiance(n, wpos, custom0.rgb);
+		float beam_e;
+		col = albedo * rw_irradiance_beam(n, wpos, custom0.rgb, beam_e);
 		if (kind == 1.0 || kind == 9.0) {
 			// Galvanised steel: a broad sheen of the sky, and of the lamps.
 			float ndv = clamp(dot(n, view), 0.0, 1.0);
-			float fres = 0.05 + 0.6 * pow(1.0 - ndv, 4.0);
+			float om = 1.0 - ndv;
+			float om2 = om * om;
+			float fres = 0.05 + 0.6 * (om2 * om2);
 			col += (rw_sky_up * 0.5 + custom0.rgb * rw_lamps * 0.6) * fres * gloss;
 		}
 		if (kind == 2.0) {
-			col += rw_retro(albedo, wpos, n, 120.0);
+			col += rw_retro_beam(albedo, beam_e, 120.0);
 		}
 	}
 	ALBEDO = rw_fog(col, wpos, CAMERA_POSITION_WORLD);

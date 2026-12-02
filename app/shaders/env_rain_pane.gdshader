@@ -98,6 +98,9 @@ vec2 runners(vec2 m, float width, float amount, float t, float span_y, float see
 }
 
 void fragment() {
+	if (rain <= 0.001 && wet <= 0.001 && salt <= 0.001) {
+		discard;
+	}
 	vec2 m0 = vec2(UV.x, 1.0 - UV.y) * p_size;
 	vec2 m = m0 * drop_scale;
 	float present = clamp(max(rain, wet * 0.7), 0.0, 1.0);

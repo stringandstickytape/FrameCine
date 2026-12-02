@@ -33,7 +33,8 @@ const SOUNDS: Array[String] = ["silence", "projector", "wall_rumble", "cicadas",
 		"foghorn", "ocean_surf", "bamboo_clack", "rain_tin", "grand_clock",
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "bridge_whoosh", "thunder_roll",
 		"rain_panel", "rain_hard", "rain_soft",
-		"train_running", "train_wheels", "train_tunnel", "train_idle", "train_horn", "train_doors", "train_knock"]
+		"train_running", "train_wheels", "train_tunnel", "train_idle", "train_horn", "train_doors", "train_knock",
+		"rail_bridge", "crossing_bell"]
 ## Each sound's designed level: dBFS RMS on Environment at the slider's default (-18 dB), full level, no film; a
 ## one-shot's loudest second. The level check's target is -38 dBFS; every bed is 12 dB or more under it.
 const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "moped": -52.0, "train": -52.0,
@@ -56,7 +57,8 @@ const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "mo
 		"gt_w12": -54.0, "rain_roof": -53.0, "rain_windscreen": -54.0, "wiper_swish": -58.0,
 		"bridge_whoosh": -53.0, "thunder_roll": -52.0,
 		"rain_panel": -52.0, "rain_hard": -53.0, "rain_soft": -56.0,
-		"train_running": -51.0, "train_wheels": -51.0, "train_tunnel": -49.0, "train_idle": -58.0, "train_horn": -52.0, "train_doors": -55.0, "train_knock": -50.0}
+		"train_running": -51.0, "train_wheels": -51.0, "train_tunnel": -49.0, "train_idle": -58.0, "train_horn": -52.0, "train_doors": -55.0, "train_knock": -50.0,
+		"rail_bridge": -53.0, "crossing_bell": -58.0}
 ## The states in which the film plays: the bed sits film_db lower.
 const FILM_STATES: Array[String] = ["starting", "playing", "credits"]
 ## Under this linear gain a bed stops its players.
@@ -93,9 +95,9 @@ static func spec() -> Dictionary:
 			"place": {"type": "enum", "values": ["everywhere", "at", "around", "points"], "default": "everywhere",
 					"description": "everywhere (no direction), at a place, around the viewer (voices round at), or at "
 					+ "each of points (a loop: each starts elsewhere in it, so no two are alike: rain all over a roof)"},
-			"points": {"type": "list", "of": {"type": "vec3", "min": -500.0, "max": 500.0}, "max": 12, "default": [],
+			"points": {"type": "list", "of": {"type": "vec3", "min": -500.0, "max": 500.0}, "max": 12, "default": [], "live": true,
 					"description": "points: where the voices are, in the room's frame (together they are the bed's level)"},
-			"at": {"type": "vec3", "min": -500.0, "max": 500.0, "default": [0.0, 1.2, 0.0],
+			"at": {"type": "vec3", "min": -500.0, "max": 500.0, "default": [0.0, 1.2, 0.0], "live": true,
 					"description": "where it is, in the room's frame (the seat at the origin, the screen to -Z)"},
 			"to": {"type": "vec3", "min": -500.0, "max": 500.0, "default": null, "nullable": true,
 					"description": "a one-shot travels from at to here over its length (a moped passing)"},
@@ -330,6 +332,43 @@ func on_state(state: String, _previous: String) -> void:
 func _param_changed(param: String, _value: Variant) -> void:
 	if param == "film_db":
 		_state_target = _film_db() if _in_film() else 0.0
+	elif param == "points" or param == "at":
+		_sync_positions()
+
+
+func _sync_positions() -> void:
+	if _players.is_empty():
+		return
+	var places := _places()
+	if is_loop():
+		var same := places.size() == _players.size()
+		if same:
+			for k in places.size():
+				if not is_instance_valid(_players[k]) or (places[k] is Vector3) != (_players[k] is AudioStreamPlayer3D):
+					same = false
+					break
+		if same:
+			for k in places.size():
+				if places[k] is Vector3:
+					(_players[k] as AudioStreamPlayer3D).position = places[k]
+		else:
+			_stop_players()
+			_start_loop()
+	elif not places.is_empty() and places[0] is Vector3:
+		for p in _players:
+			if is_instance_valid(p) and p is AudioStreamPlayer3D:
+				(p as AudioStreamPlayer3D).position = places[0]
+
+
+## Moves the bed's `at` point and every active 3D player (e.g. a passing train sweeping past the carriage).
+func set_at(pos: Vector3) -> void:
+	params["at"] = [pos.x, pos.y, pos.z]
+	if str(params.get("place", "everywhere")) == "around":
+		_sync_positions()
+		return
+	for p in _players:
+		if is_instance_valid(p) and p is AudioStreamPlayer3D:
+			(p as AudioStreamPlayer3D).position = pos
 
 
 func tick(delta: float) -> void:
