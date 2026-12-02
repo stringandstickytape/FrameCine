@@ -1097,6 +1097,57 @@ const ALL := {
 					"from": 0.25, "to": 0.85, "scale": 2.4},
 		],
 	},
+	# The Red Canyon Road: the Llanberis Pass road's line and heights (as "llanberis"), and on them a desert
+	# canyon: red sandstone, twisted junipers, sage and golden grass, agaves and cactus in flower; arches, spires
+	# and broken obelisks; cottonwoods and palms low down by turquoise water. An ibex on a rock. Two tellings:
+	# Golden hour and Desert stars.
+	"canyon": {
+		"from": 250.0,
+		"road_half": 3.0,
+		"wall_below": -1000.0,
+		"fell_above": 150.0,
+		"verge": [["red_grass_drift", 0.56], ["sage_drift", 0.4], ["cactus_bloom", 0.04]],
+		"bank": [["sage_drift", 0.48], ["red_grass_drift", 0.38], ["agave", 0.08], ["cactus_bloom", 0.06]],
+		"fell": [["sage_drift", 0.52], ["red_grass_drift", 0.36], ["agave", 0.07], ["cactus_bloom", 0.05]],
+		"pasture": [["red_grass_drift", 0.56], ["sage_drift", 0.38], ["cactus_bloom", 0.03], ["agave", 0.03]],
+		"wood_floor": [["red_grass_drift", 0.6], ["sage_drift", 0.4]],
+		"field_share": [0.3, 0.2, 0.0],
+		"trees_low": [["tree_cottonwood_gold", 0.5], ["tree_palm_oasis", 0.3], ["tree_juniper_twisted", 0.2]],
+		"trees_high": [["tree_juniper_twisted", 1.0]],
+		"tree_high_above": 200.0,
+		"trees_roadside": [["tree_juniper_twisted", 0.6], ["tree_cottonwood_gold", 0.4]],
+		"roadside_trees": 0.04,
+		"specimens": [["sandstone_spire", 70, 24.0, 90.0], ["sandstone_arch", 160, 30.0, 110.0],
+				["obelisk_ruin", 220, 9.0, 30.0]],
+		# Adobe and pale stone under flat clay roofs.
+		"house_walls": [[0.76, 0.52, 0.36, 0.0], [0.66, 0.42, 0.28, 1.0], [0.84, 0.70, 0.54, 0.0]],
+		"house_roofs": [[0.50, 0.28, 0.18], [0.42, 0.25, 0.17]],
+		"land_mix": [0.66, 0.31, 0.17, 0.85],
+		"water": {"deep": [0.02, 0.20, 0.24], "shallow": [0.16, 0.56, 0.54]},
+		"looks": {
+			# Golden hour: a low sun in the west-north-west, the rock on fire.
+			"golden": {"hour": 19.4, "sun_hour": 19.0, "dusk": 0.2, "top": [0.22, 0.38, 0.72], "low": [0.99, 0.70, 0.42],
+					"sun": [1.0, 0.70, 0.42], "sun_power": 1.25, "fog": 0.035, "clouds": 0.12, "mist": 0.0,
+					"fill": [0.10, 0.06, 0.05],
+					"sky": {"moon": 0.0, "afterglow": 0.5, "glow": [1.0, 0.58, 0.3]}},
+			# Desert stars: a clear moonless night, the Milky Way over the canyon.
+			"night": {"hour": 23.5, "sun_hour": 6.0, "dusk": 1.0, "top": [0.012, 0.018, 0.06], "low": [0.10, 0.07, 0.10],
+					"sun": [0.80, 0.84, 1.0], "sun_power": 0.14, "sun_disc": 0.0, "fog": 0.02, "clouds": 0.0, "mist": 0.0,
+					"fill": [0.012, 0.011, 0.014],
+					"sky": {"moon": 0.0, "stars": 1.0, "milky_way": 1.0, "afterglow": 0.25, "glow": [0.9, 0.4, 0.3]}},
+		},
+		# Dust in the low light, near the road, all the time.
+		"motes": {"count": 70, "colours": [[1.0, 0.82, 0.56, 0.4], [1.0, 0.72, 0.44, 0.35]],
+				"low": 0.3, "high": 5.0, "size": 0.16, "span": 40.0, "rise": 0.1, "when": "always", "level": 0.5},
+		"cabin_light": {"sun": 0.9, "dark": [1.0, 0.6, 0.36, 0.12], "show": [1.0, 0.62, 0.36, 0.25]},
+		"sightings": [
+			# An ibex standing on its rock, once: on the way out.
+			{"card": "canyon_ibex", "legs": "out", "credits": true, "side": 0.0, "near": 8.0, "far": 16.0, "rise": 0.0,
+					"from": 0.15, "to": 0.85, "scale": 2.2},
+		],
+		"place_names": {"Capel Curig": "Cottonwood Wells", "Pen-y-Pass": "Echo Summit", "Nant Peris": "Arch Rock",
+				"Llanberis": "Mirror Oasis", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

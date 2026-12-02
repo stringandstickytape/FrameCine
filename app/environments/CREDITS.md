@@ -564,6 +564,16 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   **CC0 1.0** (each sound's page says "Creative Commons 0"): 797574 "Tick-Tock - Pendulum Family Clock" by Vrymaa
   (https://freesound.org/people/Vrymaa/sounds/797574/), 108249 "Clock Bell Chimes" by Nick-Nac
   (https://freesound.org/people/Nick-Nac/sounds/108249/). Made by `tools/journey_samples/make.py`.
+- **Red Canyon Road cards** (`flora/cards/tree_juniper_twisted.mtex`, `flora/cards/tree_palm_oasis.mtex`,
+  `flora/cards/tree_cottonwood_gold.mtex`, `flora/cards/sandstone_arch.mtex`, `flora/cards/sandstone_spire.mtex`,
+  `flora/cards/obelisk_ruin.mtex`, `flora/cards/sage_drift.mtex`, `flora/cards/agave.mtex`,
+  `flora/cards/cactus_bloom.mtex`, `flora/cards/red_grass_drift.mtex`, `flora/cards/canyon_ibex.mtex`): eleven
+  pictures made for this app by an image model (OpenAI's image API, through `tools/flora`) from written
+  descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **Desert sounds** (`sounds/desert_wind.wav`, `sounds/hawk_cry.wav`): cut from two recordings on Freesound, each
+  **CC0 1.0** (each sound's page says "Creative Commons 0"): 579250 "Wind in Cottonwood Trees Utah" by Danjocross
+  (https://freesound.org/people/Danjocross/sounds/579250/), 770032 "Bird - Red-shouldered hawk" by Vrymaa
+  (https://freesound.org/people/Vrymaa/sounds/770032/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

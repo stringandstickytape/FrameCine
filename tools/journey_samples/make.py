@@ -62,9 +62,12 @@ PAGES = {
     "171945": "https://freesound.org/people/RebekahDay/sounds/171945/",
     "797574": "https://freesound.org/people/Vrymaa/sounds/797574/",
     "108249": "https://freesound.org/people/Nick-Nac/sounds/108249/",
+    "579250": "https://freesound.org/people/Danjocross/sounds/579250/",
+    "770032": "https://freesound.org/people/Vrymaa/sounds/770032/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
+    "desert_wind": ("579250", 20.5, 30.0, 60.0, 7000.0),
     # Autumn leaves in a light wind, heard through a car's glass.
     "leaves_rustle": ("378725", 4.5, 28.0, 180.0, 7000.0),
     # A wind chime at a halt, some way off.
@@ -103,6 +106,7 @@ SHOTS = {
 }
 # A struck thing: no fade in (its first 5 ms only), a long fade out.
 STRIKES = {
+    "hawk_cry": ("770032", 0.0, 8.0, 400.0, 9000.0),
     # One stroke of a bell at a halt, and its ring.
     "halt_bell": ("390202", 0.0, 9.0, 120.0, 9000.0),
     # A clock's bell chiming the hour.

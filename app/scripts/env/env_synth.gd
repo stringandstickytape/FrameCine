@@ -32,7 +32,7 @@ const NAMES: Array[String] = ["chime", "gong", "rumble", "tick", "noise", "whale
 		"leaves_rustle", "wind_chimes", "leaf_gust", "sea_wall_waves", "harbour_lap", "halt_bell",
 		"night_crickets", "mountain_wind", "valley_brook",
 		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea",
-		"whale_song", "clock_tick", "tower_chime"]
+		"whale_song", "clock_tick", "tower_chime", "desert_wind", "hawk_cry"]
 ## The sounds that are recordings, not synthesised: cut from CC0 field recordings (environments/CREDITS.md;
 ## tools/rain_samples/make.py and tools/train_samples/make.py make them). 16-bit mono PCM, read as they are.
 const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
@@ -63,7 +63,9 @@ const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
 		"deep_sea": "res://environments/sounds/deep_sea.wav",
 		"whale_song": "res://environments/sounds/whale_song.wav",
 		"clock_tick": "res://environments/sounds/clock_tick.wav",
-		"tower_chime": "res://environments/sounds/tower_chime.wav"}
+		"tower_chime": "res://environments/sounds/tower_chime.wav",
+		"desert_wind": "res://environments/sounds/desert_wind.wav",
+		"hawk_cry": "res://environments/sounds/hawk_cry.wav"}
 ## Seconds each lasts (a loop: its loop's length).
 const LENGTHS := {"chime": 2.5, "gong": 4.0, "rumble": 3.0, "tick": 0.08, "noise": 4.0, "whale": 5.0, "creak": 1.2,
 		"projector": 4.0, "wall_rumble": 8.0, "cicadas": 6.0, "moped": 8.0, "train": 40.0, "huskies": 7.0,
@@ -94,7 +96,7 @@ const LOOPS: Array[String] = ["noise", "projector", "wall_rumble", "cicadas", "r
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "rain_panel", "rain_hard", "rain_soft",
 		"train_running", "train_wheels", "train_tunnel", "train_idle", "rail_bridge",
 		"leaves_rustle", "wind_chimes", "sea_wall_waves", "harbour_lap", "night_crickets", "mountain_wind", "valley_brook",
-		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea", "clock_tick"]
+		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea", "clock_tick", "desert_wind"]
 ## Sample rates below RATE for the far and low sounds (less to make, nothing lost above their band).
 const RATES := {"wall_rumble": 22050, "train": 22050, "huskies": 22050, "radiator": 22050, "moped": 32000,
 		"hull_creak": 32000, "purr": 22050, "crickets": 32000, "fire": 32000, "drips": 32000, "wind": 22050,
