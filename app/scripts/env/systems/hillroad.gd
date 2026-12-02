@@ -297,7 +297,7 @@ const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 
 		"lava_vent": 1.3, "obsidian_shard": 0.3, "ember_grass_drift": 0.7, "lava_pool_drift": 1.4, "fire_lily": 0.6,
 		"salamander": 0.7, "tree_charred": 0.6,
 		"mars_greenhouse": 0.6, "mars_habitat": 0.6, "mars_mast": 0.9,
-		"lighthouse_white": 1.0, "star_grass_drift": 0.6, "fishing_boat_lamp": 0.9, "star_whale": 0.8,
+		"lighthouse_white": 1.0, "star_grass_drift": 0.6, "fishing_boat_lamp": 1.6, "sea_stack": 0.35, "island_pines": 0.35, "star_whale": 0.8,
 		"tree_pine_star": 0.5,
 		"orchid_lantern": 0.7,
 		"relay_pylon": 0.5, "relay_dish": 0.3, "habitat_white": 0.4,

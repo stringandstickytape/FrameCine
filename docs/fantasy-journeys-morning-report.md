@@ -4,9 +4,9 @@ Written 2026-12-02 at the end of the overnight run. All **24** journeys of [`fan
 
 ## The run
 
-- **Time:** about 7 hours 35 minutes of the 8 hours.
+- **Time:** about 7 hours 40 minutes of the 8 hours.
 - **Image calls:** 274 (the limit was 500).
-- **Commits:** 33, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `c3ee364`.
+- **Commits:** 34, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `3f8fae1`.
 - **Worked alone:** no agents.
 - **Order:** Amber Autumn, Cloud-Sea, Lantern Sea, Bioluminescent, Sakura, then the catalogue, The Giant's Meadow last.
 
@@ -560,7 +560,7 @@ Room `starlight_archipelago`; page [`starlight_archipelago.md`](environments/roo
 - In the test renders the sea is a thin dark band beyond the marsh: the lighthouses show well (two seen at once
   at one place), but the stacks, the islets and the boats were not made out. The whale was brought nearer and
   made larger (80 to 300 m, 1.6 times); in the next render its tail showed over a roof, 299 m off. The boats
-  were brought in to 40 to 220 m; seven more sea renders showed the lighthouses again and still no boat.
+  were brought in to 40 to 220 m; seven more sea renders showed the lighthouses again and still no boat. The stacks and islets were then given a faint glow (0.35) and the boats a stronger one (1.6): seven more renders, still none seen. They may stand too far out or not be placed on this coast; that was not found out.
 
 **Recordings** (each page's licence line read as Creative Commons 0 when it was fetched)
 

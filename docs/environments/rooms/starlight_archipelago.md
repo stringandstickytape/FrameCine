@@ -76,7 +76,7 @@ Added for the way back and the later runs (made and checked the same way): `star
 - In the test renders the sea is a thin dark band beyond the marsh: the lighthouses show well (two seen at once
   at one place), but the stacks, the islets and the boats were not made out. The whale was brought nearer and
   made larger (80 to 300 m, 1.6 times); in the next render its tail showed over a roof, 299 m off. The boats
-  were brought in to 40 to 220 m; seven more sea renders showed the lighthouses again and still no boat.
+  were brought in to 40 to 220 m; seven more sea renders showed the lighthouses again and still no boat. The stacks and islets were then given a faint glow (0.35) and the boats a stronger one (1.6): seven more renders, still none seen. They may stand too far out or not be placed on this coast; that was not found out.
 
 ## To judge in the headset
 
