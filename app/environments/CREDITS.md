@@ -594,6 +594,14 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   `flora/cards/shrub_red_salt.mtex`, `flora/cards/flamingo.mtex`): seven pictures made for this app by an image
   model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked at before it was packed.
   The owner's, **CC0 1.0**.
+- **Lunar Mare cards** (`flora/cards/moon_boulder.mtex`, `flora/cards/moon_rocks_drift.mtex`,
+  `flora/cards/moon_spire.mtex`, `flora/cards/beacon_mast.mtex`, `flora/cards/habitat_dome.mtex`,
+  `flora/cards/solar_array.mtex`, `flora/cards/lunar_rover.mtex`): seven pictures made for this app by an image
+  model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked at before it was packed.
+  The owner's, **CC0 1.0**.
+- **Habitat air** (`sounds/habitat_air.wav`): cut from a recording on Freesound, **CC0 1.0** (the sound's page says
+  "Creative Commons 0"): 851794 "Domestic fridge in a silent kitchen" by bruno.auzet
+  (https://freesound.org/people/bruno.auzet/sounds/851794/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

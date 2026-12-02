@@ -37,7 +37,7 @@ const SOUNDS: Array[String] = ["silence", "projector", "wall_rumble", "cicadas",
 		"leaves_rustle", "wind_chimes", "leaf_gust", "sea_wall_waves", "harbour_lap", "halt_bell", "night_crickets", "mountain_wind", "valley_brook",
 		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea",
 		"whale_song", "clock_tick", "tower_chime",
-		"rail_bridge", "crossing_bell", "desert_wind", "hawk_cry", "sleigh_bells", "lavender_bees", "turbine_hum"]
+		"rail_bridge", "crossing_bell", "desert_wind", "hawk_cry", "sleigh_bells", "lavender_bees", "turbine_hum", "habitat_air"]
 ## Each sound's designed level: dBFS RMS on Environment at the slider's default (-18 dB), full level, no film; a
 ## one-shot's loudest second. The level check's target is -38 dBFS; every bed is 12 dB or more under it.
 const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "moped": -52.0, "train": -52.0,

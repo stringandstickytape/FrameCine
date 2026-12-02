@@ -1304,6 +1304,53 @@ const ALL := {
 		"place_names": {"Brancaster": "Brinegate", "Burnham Market": "Old Dish", "Wells-next-the-Sea": "Mirror Wells",
 				"Blakeney": "Garnet Spit", "Cley next the Sea": "Last Light", "*": ""},
 	},
+	# The Lunar Mare: the North York Moors road's line and heights (as "moors"), and on them the Moon: grey
+	# dust, boulders, pinnacles of rock (as "trees", solid: they do not sway), no plant anywhere; beacon masts by
+	# the road, habitat domes and solar arrays; a black sky with the Earth in it (the room's sky has `earth`). A
+	# rover. Two tellings: Lunar day and Earthlight.
+	"lunar": {
+		"from": 1700.0,
+		"road_half": 3.4,
+		"wall_below": -1000.0,
+		"fell_above": 170.0,
+		"verge": [["moon_rocks_drift", 1.0]],
+		"bank": [["moon_rocks_drift", 0.86], ["moon_boulder", 0.14]],
+		"fell": [["moon_rocks_drift", 0.8], ["moon_boulder", 0.2]],
+		"pasture": [["moon_rocks_drift", 0.92], ["moon_boulder", 0.08]],
+		"wood_floor": [["moon_rocks_drift", 0.7], ["moon_boulder", 0.3]],
+		"field_share": [0.2, 0.2, 0.0],
+		"spacing": 0.5,
+		"trees_low": [["moon_spire", 1.0]],
+		"trees_high": [["moon_spire", 1.0]],
+		"trees_roadside": [["moon_spire", 1.0]],
+		"roadside_trees": 0.01,
+		"specimens": [["beacon_mast", 12, 5.0, 7.0], ["habitat_dome", 150, 16.0, 50.0], ["solar_array", 130, 14.0, 44.0]],
+		# White habitat panels.
+		"house_walls": [[0.86, 0.86, 0.88, 0.0], [0.74, 0.75, 0.78, 0.0], [0.90, 0.88, 0.84, 0.0]],
+		"house_roofs": [[0.70, 0.71, 0.74], [0.56, 0.50, 0.30]],
+		"land_mix": [0.42, 0.42, 0.44, 1.0],
+		"water": {"deep": [0.05, 0.05, 0.06], "shallow": [0.16, 0.16, 0.17]},
+		"looks": {
+			# Lunar day: a hard white sun in a black sky, the stars out, no air.
+			"afternoon": {"hour": 15.5, "sun_hour": 15.5, "dusk": 0.0, "top": [0.0, 0.0, 0.0], "low": [0.0, 0.0, 0.004],
+					"sun": [1.0, 0.99, 0.96], "sun_power": 1.5, "sun_disc": 1.0, "fog": 0.0, "clouds": 0.0, "mist": 0.0,
+					"fill": [0.02, 0.02, 0.024],
+					"sky": {"moon": 0.0, "stars": 0.8, "milky_way": 0.5, "afterglow": 0.0}},
+			# Earthlight: the sun below the rim; the land lit blue by the Earth.
+			"night": {"hour": 23.0, "sun_hour": 9.0, "dusk": 1.0, "top": [0.0, 0.0, 0.0], "low": [0.0, 0.002, 0.008],
+					"sun": [0.56, 0.72, 1.0], "sun_power": 0.5, "sun_disc": 0.0, "fog": 0.0, "clouds": 0.0, "mist": 0.0,
+					"fill": [0.012, 0.016, 0.03],
+					"sky": {"moon": 0.0, "stars": 1.0, "milky_way": 1.0, "afterglow": 0.0}},
+		},
+		"cabin_light": {"sun": 0.5, "dark": [0.5, 0.66, 1.0, 0.16], "show": [0.6, 0.74, 1.0, 0.28]},
+		"sightings": [
+			# A rover at work by the road, once: on the way out.
+			{"card": "lunar_rover", "legs": "out", "credits": true, "side": 0.0, "near": 8.0, "far": 18.0, "rise": -2.0,
+					"from": 0.15, "to": 0.85, "scale": 1.3},
+		],
+		"place_names": {"Pickering": "Stillwater Base", "Lockton": "Rille Crossing", "Sleights": "Earthrise Station",
+				"*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

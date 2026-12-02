@@ -205,7 +205,10 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		"lavender_drift": [2.4, 1.2], "white_stork": [1.6, 1.6],
 		# The Salt Flats of a Dying Star.
 		"salt_spire": [12.0, 12.0], "salt_ridge_drift": [3.0, 0.8], "salt_crystals": [2.2, 1.4], "brass_dish": [16.0, 16.0],
-		"shrub_red_salt": [1.4, 1.4], "flamingo": [1.7, 1.7]}
+		"shrub_red_salt": [1.4, 1.4], "flamingo": [1.7, 1.7],
+		# The Lunar Mare.
+		"moon_boulder": [3.6, 3.6], "moon_rocks_drift": [3.0, 0.5], "beacon_mast": [7.0, 7.0],
+		"habitat_dome": [10.0, 10.0], "solar_array": [9.0, 9.0], "lunar_rover": [3.4, 3.4]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
 const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
 		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct",
@@ -216,7 +219,8 @@ const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column"
 		"coral_brain", "manta_ray", "lamp_gas", "astrolabe", "clock_tower", "gear_half", "brass_stag",
 		"sandstone_arch", "sandstone_spire", "obelisk_ruin", "agave", "cactus_bloom", "canyon_ibex",
 		"ice_castle", "ice_arch", "ice_lamp", "reindeer", "wind_turbine", "eco_house", "glass_dome", "white_stork",
-		"salt_spire", "salt_crystals", "brass_dish", "flamingo"]
+		"salt_spire", "salt_crystals", "brass_dish", "flamingo",
+		"moon_boulder", "moon_rocks_drift", "moon_spire", "beacon_mast", "habitat_dome", "solar_array", "lunar_rover"]
 ## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
 ## picture are what shine.
 const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
@@ -237,7 +241,8 @@ const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 
 		"lamp_gas": 1.3, "astrolabe": 0.5, "clock_tower": 0.6, "tree_fir_night": 0.25, "tree_copperleaf": 0.35,
 		"brass_stag": 1.3,
 		"ice_castle": 0.9, "ice_arch": 0.4, "ice_lamp": 1.3, "tree_fir_lights": 0.6,
-		"salt_spire": 0.25, "salt_crystals": 0.3}
+		"salt_spire": 0.25, "salt_crystals": 0.3,
+		"beacon_mast": 1.2, "habitat_dome": 0.7, "lunar_rover": 0.3}
 ## The trees are cards too (the owner, 2026-11-29: the cards are better than the library's impostors): [the card's
 ## side, metres]. A tree's picture is square, the tree standing in its middle from the bottom edge to its top.
 ## Each is whole to TREE_REACH, never thinned, and is one quad from further off than a small plant is.
@@ -266,7 +271,8 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"kelp_tall": 16.0, "kelp_glow": 13.0, "coral_spire": 9.0,
 		"tree_fir_night": 22.0, "tree_copperleaf": 13.0,
 		"tree_juniper_twisted": 7.0, "tree_palm_oasis": 13.0, "tree_cottonwood_gold": 14.0,
-		"tree_fir_lights": 17.0, "tree_orchard": 7.0, "tree_dead_white": 8.0}
+		"tree_fir_lights": 17.0, "tree_orchard": 7.0, "tree_dead_white": 8.0,
+		"moon_spire": 11.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.
