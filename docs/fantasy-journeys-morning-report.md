@@ -2,6 +2,20 @@
 
 Written 2026-12-02 at the end of the overnight run. All **24** journeys of [`fantasy-journeys-ideas.md`](fantasy-journeys-ideas.md) are built as rooms and committed on `main`, locally. Nothing was pushed to GitHub and the headset was not touched.
 
+## After the report (2026-12-02, with the owner)
+
+- **A fog over every ride, the old ones too (seen on the headset): mended** (f517e82). The Cloud-Sea told the land's
+  shaders of its sea of cloud through a global that nothing put back, so every ride chosen after it in one run was
+  painted the cloud's colour. Each ride now puts the journey's globals back. Shown in renders: an old ride after the
+  Cloud-Sea, flat fog before the change and its own land after.
+- **Railways open quickly** (8e2d326): Durham to Berwick 4.9 s to 0.25 s on the desktop, Hope Valley 2.2 s to 0.17 s.
+  Judge in the headset: for the first moments of a railway ride the far land, the far line and far lakes are still
+  being made (nearest first); look for a gap in the middle distance or track that comes late.
+- **Starlight Archipelago's stacks and islets show** (1d9981d): they were there, dark against the night; they are now
+  lit by the glowing sea.
+- Still as the report says: nothing judged by ear; The Giant's Meadow is cards, not meshes; the Bioluminescent
+  drive's low hum is a synth (no real sound is that world's); several return and later-run sightings are small.
+
 ## The run
 
 - **Time:** about 8 hours of the 8 hours.
@@ -93,9 +107,9 @@ Run one at a time after the last commit.
 | `test_journey_moments` | 268 | all passed |
 | `test_hillroad_profiles` | 874 | all passed |
 | `test_room_giants_meadow` | 22 | all passed |
-| `test_environments` | 1091 | 14 FAILED |
+| `test_environments` | 1091 | all passed since 2026-12-02 (14 FAILED when the report was written) |
 
-`test_environments` (every room in the app; 1091 checks) has 14 failing checks, all of one kind: a railway room's build time against a limit of 4.0. The base railway rooms fail it too (Hope Valley, Durham to Berwick, Settle and Carlisle, Cambrian Coast, Conwy Valley, Dawlish, Night Train to Evermere), so it was failing before this run; the seven journeys on those lines inherit it. The check has a waiver list (`EnvChecks.BUILD_WAIVED`); no room was added to it: that is a judgement for the owner. Solarpunk Valley Road failed it by a little (4.2) in the first pass; its low plants were spaced a little wider (0.3 to 0.4) and it now passes. The lines:
+**Mended after the report (2026-12-02, commit 8e2d326): a railway now builds only what is about the train before its first frame, and the worker thread makes the rest; all 1091 checks pass.** As the report was written: `test_environments` (every room in the app; 1091 checks) has 14 failing checks, all of one kind: a railway room's build time against a limit of 4.0. The base railway rooms fail it too (Hope Valley, Durham to Berwick, Settle and Carlisle, Cambrian Coast, Conwy Valley, Dawlish, Night Train to Evermere), so it was failing before this run; the seven journeys on those lines inherit it. The check has a waiver list (`EnvChecks.BUILD_WAIVED`); no room was added to it: that is a judgement for the owner. Solarpunk Valley Road failed it by a little (4.2) in the first pass; its low plants were spaced a little wider (0.3 to 0.4) and it now passes. The lines:
 
 - `FAIL: cambrian_coast.env.json: builds in 34.5 (2314 ms here), at most 4.0`
 - `FAIL: clockwork_express.env.json: builds in 31.3 (2098 ms here), at most 4.0`
