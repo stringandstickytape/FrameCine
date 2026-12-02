@@ -13,7 +13,8 @@ global uniform vec4 hill_sun_world;    // xyz = unit sun dir in Godot world spac
 global uniform vec4 hill_room_inv_x;   // affine row 0 of world->room inverse
 global uniform vec4 hill_room_inv_y;   // affine row 1
 global uniform vec4 hill_room_inv_z;   // affine row 2
-global uniform vec4 hill_deck;         // x = a sea of cloud's height (land frame), y = 1 where there is one, z = the spectre, w = 1: a lid above
+global uniform vec4 hill_deck;         // x = a sea of cloud's height (in the world), y = 1 where there is one, z = the spectre, w = 1: a lid above
+global uniform vec4 hill_stage;        // x = the journey's stage (eased), y = how the wave lights the glowing cards (0 all lit, 1 where the front has passed, 2 not yet left behind, 3 a wake behind the car), z = their glow where it has not, w = the sea's own light (0..1)
 global uniform vec4 hill_journey;      // x = metres along the line, y = the way (+1, -1), z = speed m/s, w = the wave's front (m)
 global uniform vec4 hill_journey_b;    // x = the leg, y = the show's level, z = seconds, w = the wave's level
 
@@ -144,8 +145,9 @@ vec3 hill_haze_ext(vec3 colour, float dist, vec3 world_p, float local_y) {
 	}
 	if (hill_deck.y > 0.5) {
 		// A sea of cloud: the land goes softly into it (no hard shore), or up into a lid of it.
-		float into = hill_deck.w < 0.5 ? smoothstep(hill_deck.x + 7.0, hill_deck.x - 5.0, local_y)
-				: smoothstep(hill_deck.x - 30.0, hill_deck.x, local_y);
+		// (By the place in the world: a plant's own heights are from its foot.)
+		float into = hill_deck.w < 0.5 ? smoothstep(hill_deck.x + 7.0, hill_deck.x - 5.0, world_p.y)
+				: smoothstep(hill_deck.x - 30.0, hill_deck.x, world_p.y);
 		vec3 cloud_col = hill_deck.w < 0.5 ? (sky_colour * 0.5 + haze_colour * 0.3 + sun_colour * 0.42) : haze_colour;
 		out_col = mix(out_col, cloud_col, into * 0.94);
 	}

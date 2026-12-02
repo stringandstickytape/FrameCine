@@ -19,7 +19,6 @@ varying vec3 local_p;
 varying vec3 up_world;
 varying vec3 east_world;
 varying vec3 south_world;
-varying float dist;
 
 float deck_hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -48,10 +47,11 @@ void vertex() {
 	up_world = normalize((MODEL_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	east_world = normalize((MODEL_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
 	south_world = normalize((MODEL_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
-	dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 
 void fragment() {
+	// The plane is one great quad: the distance is found here, not at its far corners.
+	float dist = length(world_p - hill_viewer_world.xyz);
 	vec2 xz = local_p.xz + drift * TIME;
 	// Three sizes of billow; the finer two fade with distance so the far cloud never shimmers.
 	float mid = 1.0 / (1.0 + dist * 0.0012);
@@ -60,8 +60,7 @@ void fragment() {
 	vec3 n2 = deck_noise(xz * 0.0057 + vec2(17.0, 5.0));
 	vec3 n3 = deck_noise(xz * 0.021 + vec2(3.0, 41.0));
 	float h = n1.x * 0.58 + n2.x * 0.30 * mid + n3.x * 0.12 * fine;
-	vec2 slope = n1.yz * (0.58 * 0.0016 * 260.0) + n2.yz * (0.30 * 0.0057 * 120.0 * mid)
-			+ n3.yz * (0.12 * 0.021 * 40.0 * fine);
+	vec2 slope = n1.yz * 0.75 + n2.yz * (0.65 * mid) + n3.yz * (0.28 * fine);
 	vec3 uw = normalize(up_world);
 	vec3 n_world = normalize(uw - normalize(east_world) * slope.x - normalize(south_world) * slope.y);
 	vec3 view_w = normalize(world_p - hill_viewer_world.xyz);
@@ -71,13 +70,15 @@ void fragment() {
 		col = under_colour * (sky_colour * 0.9 + haze_colour * 0.5) * (0.82 + 0.3 * h);
 		ALBEDO = mix(hill_haze(col, dist * 0.7), haze_colour, smoothstep(2500.0, 9000.0, dist));
 	} else {
-		float lit = clamp(dot(n_world, hill_sun_world.xyz) * 0.75 + 0.3, 0.0, 1.0);
-		vec3 ambient = sky_colour * 0.62 + haze_colour * 0.34;
-		vec3 shade = shade_colour * ambient * (0.75 + 0.5 * h);
-		vec3 bright = top_colour * (ambient * 0.55 + sun_colour * 0.95);
-		col = mix(shade, bright, lit * (0.55 + 0.45 * h));
+		// White cloud under the sky's light and the sun's: the billows' sunward sides bright, the others in the
+		// sky's blue shade. The light is pressed softly under one so the bright sides keep their colour.
+		float ndl = max(dot(n_world, hill_sun_world.xyz), 0.0);
+		vec3 shade = shade_colour * (sky_colour * 0.95 + haze_colour * 0.25) * (0.7 + 0.5 * h);
+		vec3 bright = top_colour * sun_colour;
+		col = shade + bright * (ndl * 1.7);
 		// The hollows between the billows are deeper in colour.
-		col *= 0.86 + 0.14 * smoothstep(0.25, 0.7, h);
+		col *= 0.5 + 0.5 * smoothstep(0.3, 0.62, h);
+		col = vec3(1.0) - exp(-col * 1.15);
 		// Towards the sun the cloud's edge shines.
 		float sd = max(dot(view_w, hill_sun_world.xyz), 0.0);
 		float s2 = sd * sd;
@@ -99,6 +100,7 @@ void fragment() {
 			}
 		}
 		// The far cloud goes into the sky's own haze: no edge at the horizon.
-		ALBEDO = mix(hill_haze(col, dist * 0.35), haze_colour * 0.6 + bright * 0.4, smoothstep(5000.0, 13000.0, dist));
+		ALBEDO = mix(hill_haze(col, dist * 0.35), haze_colour * 0.7 + (vec3(1.0) - exp(-bright * 0.6)) * 0.3,
+				smoothstep(5000.0, 13000.0, dist));
 	}
 }

@@ -69,6 +69,14 @@ var stage := 0
 ## The sea of cloud's height now (the land's frame), and whether it is a sea below (not a lid above).
 var deck_y := 0.0
 var deck_sea := false
+## The Brocken spectre's strength on the cloud now (0: none).
+var spectre := 0.0
+## How the wave lights the glowing cards now: 0 all lit, 1 where its front has passed, 2 what it has not left behind.
+var wave_mode := 0
+## What a glowing card keeps of its glow away from the wave or the wake.
+var glow_base := 0.0
+## The sea's own light now (0..1; a stage's "sea_light").
+var sea_light := 0.0
 
 
 func setup(p_road: Node) -> void:
@@ -126,7 +134,7 @@ func _step_stage() -> void:
 		var k := int(t) - 1
 		if k >= 0 and k < spans.size() and road._s > (float(spans[k][0]) + float(spans[k][1])) * 0.5:
 			n += 1
-	if leg >= 2 and str(st.get("later", "")) == "last":
+	if leg >= int(st.get("later_from", 2)) and str(st.get("later", "")) == "last":
 		n = maxi(n, stage)
 	if n != stage:
 		stage = n
@@ -147,14 +155,51 @@ func _step_deck() -> void:
 	else:
 		deck_y = line_y + float(cs.get("lid", 130.0))
 	deck.position.y = deck_y
-	RenderingServer.global_shader_parameter_set("hill_deck", Vector4(deck_y, 1.0 if deck.visible else 0.0,
-			float(cs.get("spectre", 1.0)) if deck_sea else 0.0, 0.0 if deck_sea else 1.0))
+	# The spectre: at its level in the film, full in the show.
+	# Only where the sun is on the train (its shadow is what the ring is round).
+	spectre = float(cs.get("spectre", 1.0)) * lerpf(float(cs.get("spectre_film", 1.0)), 1.0, show) * sun_reach 			if deck_sea else 0.0
+	var world_y: float = deck.global_position.y if deck.is_inside_tree() else deck_y - line_y
+	RenderingServer.global_shader_parameter_set("hill_deck", Vector4(world_y, 1.0 if deck.visible else 0.0,
+			spectre, 0.0 if deck_sea else 1.0))
+
+
+## The stage eased (shaders: a sea's own light comes up over a few seconds, out of sight or not).
+var stage_eased := 0.0
+
+
+# What shaders have of the stage and the wave (`hill_stage`): the stage eased; how the wave lights the glowing
+# cards (the profile's wave "lights": true: where its front has passed on the way out, what it has not yet left
+# behind on the way back, everything from the third leg); their glow where unlit; the sea's own light (a stage's
+# "sea_light").
+func _send_stage(dt: float) -> void:
+	stage_eased = move_toward(stage_eased, float(stage), dt / 3.0) if dt > 0.0 else float(stage)
+	var w: Dictionary = prof.get("wave", {})
+	var mode := 0.0
+	var unlit := float(w.get("unlit", 0.0))
+	if bool(w.get("lights", false)) and leg < 2:
+		mode = 1.0 if outbound() or str(w.get("back", "ahead")) != "behind" else 2.0
+	# A wake (the profile's "wake": {base, base_back}): the glowing cards flare at the car and fade behind it; away
+	# from it they keep `base` of their glow, `base_back` once the car has been up the road (the valley remembers).
+	var wk: Dictionary = prof.get("wake", {})
+	if not wk.is_empty():
+		mode = 3.0
+		unlit = float(wk.get("base", 0.15)) if leg == 0 else float(wk.get("base_back", 0.4))
+	var list: Array = (prof.get("stages", {}) as Dictionary).get("list", [])
+	sea_light = 0.0
+	if not list.is_empty():
+		var a: Dictionary = list[clampi(int(floor(stage_eased)), 0, list.size() - 1)]
+		var b: Dictionary = list[clampi(int(ceil(stage_eased)), 0, list.size() - 1)]
+		sea_light = lerpf(float(a.get("sea_light", 0.0)), float(b.get("sea_light", 0.0)), stage_eased - floor(stage_eased))
+	wave_mode = int(mode)
+	RenderingServer.global_shader_parameter_set("hill_stage", Vector4(stage_eased, mode, unlit, sea_light))
+	glow_base = unlit
 
 
 func step(dt: float, state: String) -> void:
 	clock += dt
 	_step_stage()
 	_step_deck()
+	_send_stage(dt)
 	var want_show := 1.0 if state in SHOW_STATES else 0.0
 	show = move_toward(show, want_show, dt / SHOW_SECONDS)
 	_step_wave(dt)
@@ -345,7 +390,9 @@ func _place_sight(s: Dictionary) -> bool:
 	var hd: float = road._heading[i]
 	var right := Vector3(cos(hd), 0.0, sin(hd))
 	if str(s.get("on", "land")) == "deck":
-		return _place_on_deck(s, i, right)
+		return _place_on_deck(s, i, right, deck_y) if deck_sea and road._deck != null else false
+	if str(s.get("on", "land")) == "sea":
+		return _place_on_deck(s, i, right, road._sea) if road._sea > -500.0 else false
 	# The side: -1 the left of the way the journey goes, 1 the right, 0 either (the left first).
 	var sides: Array = [float(s.get("side", -1.0))]
 	if float(sides[0]) == 0.0:
@@ -404,30 +451,32 @@ func _place_sight(s: Dictionary) -> bool:
 	return true
 
 
-# A thing in the sea of cloud (a whale's back): where the land is well under the cloud, `near` to `far` metres
+# A thing in the sea of cloud (a whale's back) or in the sea (a ship): where the land is well under it, `near` to `far` metres
 # from the line on the side asked for, its foot `sink` metres under the cloud's top. Only above the cloud.
-func _place_on_deck(s: Dictionary, i: int, right: Vector3) -> bool:
-	if not deck_sea or road._deck == null:
-		return false
+func _place_on_deck(s: Dictionary, i: int, right: Vector3, level: float) -> bool:
 	var sides: Array = [float(s.get("side", -1.0))]
 	if float(sides[0]) == 0.0:
 		sides = [-1.0, 1.0]
 	for sd: float in sides:
 		var side: float = sd * road._dir
-		for k in 6:
-			var o := lerpf(float(s.get("near", 400.0)), float(s.get("far", 900.0)), float(k) / 5.0)
+		for k in 9:
+			var o := lerpf(float(s.get("near", 400.0)), float(s.get("far", 900.0)), float(k) / 8.0)
 			var x: float = road._px[i] + right.x * side * o
 			var z: float = road._pz[i] + right.z * side * o
 			var clear := true
-			for t: float in [0.35, 0.5, 0.75, 1.0]:
-				if road.ground(lerpf(road._px[i], x, t), lerpf(road._pz[i], z, t)) > deck_y - 6.0:
+			for t: float in [0.9, 1.0, 1.1]:
+				if road.ground(lerpf(road._px[i], x, t), lerpf(road._pz[i], z, t)) > level - (10.0 if level == deck_y and deck_sea else 0.3):
+					clear = false
+			# Seen from the seat: no land between the line and its upper half.
+			for t: float in [0.1, 0.25, 0.4, 0.55, 0.7, 0.8]:
+				if road.ground(lerpf(road._px[i], x, t), lerpf(road._pz[i], z, t)) > lerpf(road._py[i] + 1.6, level + 6.0, t):
 					clear = false
 			if not clear:
 				continue
 			var key := str(s.get("card", ""))
 			var sc := float(s.get("scale", 1.0))
 			var plan := {}
-			road._put(plan, key, x, deck_y - float(s.get("sink", 2.0)), z, 0.37, sc, sc)
+			road._put(plan, key, x, level - float(s.get("sink", 2.0)), z, 0.37, sc, sc)
 			for bkey: String in plan:
 				var before: int = road._chunks.size()
 				road._add_cards(bkey, plan[bkey], 0.0, 0.0)
@@ -436,7 +485,7 @@ func _place_on_deck(s: Dictionary, i: int, right: Vector3) -> bool:
 					_sight_node.name = "Sighting"
 			if _sight_node == null:
 				return false
-			_sight_pos = Vector3(x, deck_y, z)
+			_sight_pos = Vector3(x, level, z)
 			_sight_at = float(i) * road._step
 			return true
 	return false

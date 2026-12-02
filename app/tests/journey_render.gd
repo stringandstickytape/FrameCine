@@ -4,7 +4,8 @@ extends SceneTree
 ## entry of a list. Not a test (no test_ prefix): the pictures are judged by eye.
 ## JOURNEY_SHOTS: a JSON file {"doc": "res://environments/<room>.env.json", "tag": "<prefix>", "shots": [...]}.
 ## A shot: {"name", "settings": {name: value}, "km": where on the line, "back": true (the return leg),
-##   "state": "pre" | "film" | "paused" | "credits", "run": seconds driven before the picture,
+##   "state": "pre" | "film" | "paused" | "credits", "run": seconds driven before the picture, "sun": true (then on
+##   to where the sun is on the train),
 ##   "look": [x, y, z] (from the seat; default ahead) or "sighting" (drives until one stands, then looks at it),
 ##   "eye": [x, y, z], "fov": degrees}
 ## "start": {name: value}: settings given before anything is drawn.
@@ -73,6 +74,12 @@ func _run() -> void:
 			host.step(0.1)
 			if i % 10 == 0:
 				await process_frame
+		if bool(shot.get("sun", false)):
+			# On to where the sun is on the train.
+			for i in 900:
+				if float(fx.sun_reach) > 0.9:
+					break
+				host.step(0.1)
 		var eye := Vector3(0.0, 1.15, 0.0)
 		if shot.has("eye"):
 			eye = Vector3(float(shot["eye"][0]), float(shot["eye"][1]), float(shot["eye"][2]))

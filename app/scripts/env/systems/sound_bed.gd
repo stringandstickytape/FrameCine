@@ -34,7 +34,7 @@ const SOUNDS: Array[String] = ["silence", "projector", "wall_rumble", "cicadas",
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "bridge_whoosh", "thunder_roll",
 		"rain_panel", "rain_hard", "rain_soft",
 		"train_running", "train_wheels", "train_tunnel", "train_idle", "train_horn", "train_doors", "train_knock",
-		"leaves_rustle", "wind_chimes", "leaf_gust",
+		"leaves_rustle", "wind_chimes", "leaf_gust", "sea_wall_waves", "harbour_lap", "halt_bell", "night_crickets", "mountain_wind",
 		"rail_bridge", "crossing_bell"]
 ## Each sound's designed level: dBFS RMS on Environment at the slider's default (-18 dB), full level, no film; a
 ## one-shot's loudest second. The level check's target is -38 dBFS; every bed is 12 dB or more under it.

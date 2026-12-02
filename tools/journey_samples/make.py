@@ -6,6 +6,12 @@ page states its licence: Freesound "Creative Commons 0".
   378725  leaves rustling in the wind, close                 https://freesound.org/people/lunchmoney/sounds/378725/
   848978  wind rustling the leaves of one tree               https://freesound.org/people/gsparrysound/sounds/848978/
   644684  a wind chime in a light wind                       https://freesound.org/people/Cigaro30/sounds/644684/
+  640542  waves on rocks                                     https://freesound.org/people/richwise/sounds/640542/
+  838025  water lapping at a concrete pier                   https://freesound.org/people/bruno.auzet/sounds/838025/
+  390202  one stroke of a bell                               https://freesound.org/people/ganapataye/sounds/390202/
+  570994  a night chorus of crickets in a field              https://freesound.org/people/TRP/sounds/570994/
+  797666  wind round a mountain cabin                        https://freesound.org/people/HenKonen/sounds/797666/
+  (760049, a great bell by ManDaKi, and 645863, crickets by BonnyOrbit, were measured and not used)
 
   python tools/journey_samples/make.py fetch <a folder>      gets each page, checks that it says Creative Commons 0,
                                                              and saves its preview (<number>.mp3) in the folder
@@ -24,6 +30,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 import wave
 
@@ -36,6 +43,15 @@ PAGES = {
     "378725": "https://freesound.org/people/lunchmoney/sounds/378725/",
     "848978": "https://freesound.org/people/gsparrysound/sounds/848978/",
     "644684": "https://freesound.org/people/Cigaro30/sounds/644684/",
+    "640542": "https://freesound.org/people/richwise/sounds/640542/",
+    "838025": "https://freesound.org/people/bruno.auzet/sounds/838025/",
+    "390202": "https://freesound.org/people/ganapataye/sounds/390202/",
+    "570994": "https://freesound.org/people/TRP/sounds/570994/",
+    "797666": "https://freesound.org/people/HenKonen/sounds/797666/",
+    "819768": "https://freesound.org/people/pepasystem/sounds/819768/",
+    "566147": "https://freesound.org/people/jakubp.jp/sounds/566147/",
+    "816644": "https://freesound.org/people/maucigo/sounds/816644/",
+    "667575": "https://freesound.org/people/Yoyodaman234/sounds/667575/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
@@ -43,10 +59,23 @@ LOOPS = {
     "leaves_rustle": ("378725", 4.5, 28.0, 180.0, 7000.0),
     # A wind chime at a halt, some way off.
     "wind_chimes": ("644684", 0.5, 16.0, 300.0, 9000.0),
+    # The sea on rocks under a sea wall, heard through a carriage's glass.
+    "sea_wall_waves": ("640542", 130.0, 30.0, 70.0, 6000.0),
+    # Water lapping at a pier: a train stood at a halt by the sea.
+    "harbour_lap": ("838025", 29.5, 28.0, 150.0, 8000.0),
+    # A thick chorus of crickets in a field at night.
+    "night_crickets": ("570994", 110.5, 28.0, 400.0, 10000.0),
+    # A steady wind round a mountain cabin: a high pass, the air over a sea of cloud.
+    "mountain_wind": ("797666", 16.0, 30.0, 60.0, 5000.0),
 }
 SHOTS = {
     # A gust through a tree: the leaves all at once, then quiet.
     "leaf_gust": ("848978", 19.5, 8.0, 160.0, 7000.0),
+}
+# A struck thing: no fade in (its first 5 ms only), a long fade out.
+STRIKES = {
+    # One stroke of a bell at a halt, and its ring.
+    "halt_bell": ("390202", 0.0, 9.0, 120.0, 9000.0),
 }
 FADE = 1.5
 
@@ -54,6 +83,9 @@ FADE = 1.5
 def fetch(folder):
     os.makedirs(folder, exist_ok=True)
     for number, page in PAGES.items():
+        if os.path.exists(os.path.join(folder, number + ".mp3")):
+            continue  # (the site refuses many requests in a row: what is here is not asked for again)
+        time.sleep(8.0)
         req = urllib.request.Request(page, headers={"User-Agent": "Mozilla/5.0"})
         html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
         if "creativecommons.org/publicdomain/zero/1.0/" not in html or "Creative Commons 0" not in html:
@@ -97,6 +129,8 @@ def measure(src):
         mod = signal.sosfiltfilt(signal.butter(2, [2.0, 8.0], "bandpass", fs=100, output="sos"), sp)
         want = min(60, len(lev))
         best = min(range(0, len(lev) - want + 1), key=lambda k: lev[k:k + want].std()) if len(lev) > want else 0
+        print("%s: loudest half second at %.1f s; over -20 dB of it from %.1f s to %.1f s" % (
+            rec, lev.argmax() / 2.0, np.nonzero(lev > lev.max() - 20.0)[0][0] / 2.0, np.nonzero(lev > lev.max() - 20.0)[0][-1] / 2.0))
         print("%s: %.0f s, level spread %.1f dB (steadiest 30 s from %.1f s: %.1f dB), speech-rate movement %.2f"
               % (rec, len(x) / RATE, lev.std(), best / 2.0, lev[best:best + want].std(), mod.std() / (sp.mean() + 1e-9)))
 
@@ -134,6 +168,12 @@ def cut(src, out):
         x = band(read(src, rec, start, seconds), hp, lp)
         a, b = int(RATE * 0.8), int(RATE * 2.0)
         x[:a] *= np.linspace(0.0, 1.0, a) ** 2
+        x[-b:] *= np.linspace(1.0, 0.0, b) ** 2
+        write(out, name, x, True)
+    for name, (rec, start, seconds, hp, lp) in STRIKES.items():
+        x = band(read(src, rec, start, seconds), hp, lp)
+        a, b = int(RATE * 0.005), int(RATE * 3.0)
+        x[:a] *= np.linspace(0.0, 1.0, a)
         x[-b:] *= np.linspace(1.0, 0.0, b) ** 2
         write(out, name, x, True)
 

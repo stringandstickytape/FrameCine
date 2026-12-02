@@ -46,6 +46,7 @@ Way, clouds, an aurora, shooting stars, and Earth as seen from the Moon.
 | `earth_lights` | 1 | `earth_detail`: the cities' lights. Live, a brightness |
 | `moon` | 0 | the Moon (`mode` `sky` or `space`): its brightness. Live, a brightness. 0 draws nothing (the layer is made only when it is over 0). In `space` mode, draws procedural lunar maria and craters when large (`moon_size` up to 45 degrees) and occludes background stars behind its dark limb (`moon_ferry`) |
 | `moon_bearing`, `moon_altitude`, `moon_size`, `moon_phase` | 220, 45, 1.6, 0.22 | live: where it hangs, how high (-85..90), how big (0.3..45 degrees; the real Moon is 0.5, drawn larger as the eye sees it low or on cislunar approach), how much of it is lit (0.22: a crescent). It is lit from the sunset's side (`glow_bearing`), the dark part a faint earthshine; a halo round it; clouds dim it |
+| `moon_ringed` | 0 | live: over 0.5 the Moon is drawn as a ringed gas giant (banded, its rings tilted, out to 2.3 times its radius): a world that never was (`lumen_drive`) |
 | `cloud_glow`, `cloud_glow_level` | warm orange, 0 | a town's lamps lighting the clouds from below, strongest low over the walls; a silver edge near the Moon. Live, a brightness |
 
 Action: `shooting_star` (no args).

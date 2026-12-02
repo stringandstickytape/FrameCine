@@ -164,6 +164,10 @@ hill_deck={
 "type": "vec4",
 "value": Vector4(0.0, 0.0, 0.0, 0.0)
 }
+hill_stage={
+"type": "vec4",
+"value": Vector4(0.0, 0.0, 0.0, 0.0)
+}
 
 [xr]
 

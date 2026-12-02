@@ -47,7 +47,17 @@ extends RefCounted
 ##                     outside as the cabin has it
 ##   sightings         [{card, legs (out, back, all), credits, side (-1 left of the way it goes, 1 right, 0 either), near, far, rise,
 ##                     from, to (shares of the line), scale}]: a rare thing by the line, once a leg
-##   wave              {speed, least, ahead, back ("behind"), behind}: a wave that runs ahead of the journey
+##   wake              {base, base_back}: the glowing cards flare where the car is and fade behind it (a ribbon in
+##                     the side and rear windows); elsewhere they keep `base` of their glow, `base_back` after the
+##                     first leg
+##   wave              {speed, least, ahead, back ("behind"), behind, lights (true: the glowing cards are lit by
+##                     it), unlit (their glow where it has not come)}: a wave that runs ahead of the journey
+##   stages            {later_from (the leg from which "later" holds: 2), curtains: [tunnels, counted from 1 along the line], later ("last": from the third leg the
+##                     journey stays in its last stage), list: [{...} for each stage]}: what changes in the dark of
+##                     a curtain tunnel. A stage: deck (sea, lid, none), weather (a weather mode), rain, wet, fog,
+##                     clouds, sea_light (0..1: the sea's own light), look ({...} over every look), looks ({time mode: {...}})
+##   cloud_sea         {level (m), margin (m under the line at the least), lid (m over the line where it is a lid),
+##                     spectre, spectre_film (its share in the film), top, shade, under ([r, g, b])}: a sea of cloud
 ##   water, sea_water  {deep: [r, g, b], shallow: [r, g, b]}
 ##   place_names       a road's: {the map's name: the name written; "": left out; "*": for every other}
 const ALL := {
@@ -183,6 +193,77 @@ const ALL := {
 			"fast": ["Dawlish", "Teignmouth"],
 		},
 	},
+	# The Lantern Sea Express: the sea wall line's own track, tunnels and stations (as "dawlish") at night, the sea a
+	# dark mirror under the stars. Lanterns stand on posts in the water along the wall and light in a wave that
+	# runs ahead of the train; each of the headland tunnels opens on a richer sea. Two tellings: Festival night
+	# (a great full moon) and New moon.
+	"lanternsea": {
+		"from": 40.0,
+		"sea": 0.7,
+		"wall_below": 2000.0,
+		"fell_above": 2000.0,
+		"wall_stone": [0.34, 0.15, 0.11, 0.62, 0.34, 0.26],
+		"fell": [["gorse", 0.3], ["thrift_drift", 0.25], ["grass_drift", 0.25], ["bracken_b", 0.2]],
+		"pasture": [["grass_drift", 0.4], ["buttercup_drift", 0.14], ["marsh_grass_drift", 0.12], ["rushes", 0.1], ["thistle", 0.08],
+				["dock", 0.06], ["cow_parsley", 0.1]],
+		"bank": [["grass_drift", 0.22], ["thrift_drift", 0.16], ["sea_lavender_drift", 0.12], ["alexanders", 0.14], ["bramble", 0.14],
+				["mallow", 0.1], ["gorse", 0.12]],
+		"field_share": [0.6, 0.25, 0.15],
+		"trees_low": [["tree_oak", 0.3], ["tree_sycamore", 0.22], ["tree_ash", 0.18], ["tree_willow", 0.12], ["tree_pine", 0.1],
+				["tree_hawthorn", 0.08]],
+		"trees_high": [["tree_pine", 0.4], ["tree_oak", 0.3], ["tree_hawthorn", 0.3]],
+		"tree_high_above": 120.0,
+		"trees_roadside": [["tree_pine_lantern", 0.4], ["tree_pine", 0.3], ["tree_sycamore", 0.15], ["tree_hawthorn", 0.15]],
+		"roadside_trees": 0.05,
+		# White and cream render, red sandstone and brick, under slate.
+		"house_walls": [[0.86, 0.84, 0.79, 0.0], [0.56, 0.33, 0.26, 1.0], [0.82, 0.76, 0.64, 0.0]],
+		"house_roofs": [[0.25, 0.26, 0.29], [0.30, 0.29, 0.30]],
+		"station_names": {"Exeter St Davids": "Emberquay", "Exeter St Thomas": "Candlewick Halt", "Marsh Barton": "Marshlight Halt",
+				"Starcross": "Starwater", "Dawlish Warren": "Glimmer Sands", "Dawlish": "Lanternmouth",
+				"Teignmouth": "Tidelight", "Newton Abbot": "Moonhaven"},
+		"services": {
+			"stopping": ["Starwater", "Glimmer Sands", "Lanternmouth", "Tidelight"],
+			"fast": ["Lanternmouth", "Tidelight"],
+		},
+		# Lanterns on posts in the sea by the wall, lantern boats and rafts of floating lanterns further out, stone
+		# lanterns by the line.
+		"specimens": [["lantern_post", 4, 9.0, 24.0, "sea"], ["lantern_raft", 36, 14.0, 70.0, "sea"],
+				["lantern_boat", 70, 28.0, 110.0, "sea"], ["lantern_stone", 80, 6.0, 9.5]],
+		"sea_water": {"deep": [0.004, 0.010, 0.030], "shallow": [0.012, 0.030, 0.070]},
+		"looks": {
+			# Festival night: a great full moon low over the sea (the light is the moon's: a crescent would be lit
+			# from its own side). The room's sky must have "moon" over 0 for the Moon to be built at all., its road of light on the water.
+			"dusk": {"hour": 23.0, "sun_hour": 6.3, "dusk": 0.93, "top": [0.02, 0.03, 0.09], "low": [0.08, 0.10, 0.22],
+					"sun": [0.76, 0.83, 1.0], "sun_power": 0.5, "sun_disc": 0.0, "fog": 0.03, "clouds": 0.12, "mist": 0.2,
+					"fill": [0.014, 0.018, 0.03],
+					"sky": {"moon": 1.0, "moon_bearing": 81.0, "moon_altitude": 19.4, "moon_size": 6.0, "moon_phase": 1.0,
+							"stars": 0.9, "milky_way": 0.4, "afterglow": 0.0}},
+			# New moon: no moon; the lanterns and the stars are all the light there is.
+			"night": {"hour": 23.6, "sun_hour": 6.3, "dusk": 1.0, "top": [0.008, 0.012, 0.04], "low": [0.04, 0.055, 0.13],
+					"sun": [0.6, 0.7, 1.0], "sun_power": 0.16, "sun_disc": 0.0, "fog": 0.03, "clouds": 0.06, "mist": 0.2,
+					"fill": [0.01, 0.013, 0.024],
+					"sky": {"moon": 0.0, "stars": 1.0, "milky_way": 0.95, "afterglow": 0.0}},
+		},
+		# The lanterns light in a wave that runs ahead of the train as it pulls out, and go out behind it on the way
+		# back.
+		"wave": {"speed": 2.6, "least": 24.0, "ahead": 900.0, "back": "behind", "behind": 220.0, "lights": true,
+				"unlit": 0.03},
+		# The headland tunnels as blinks: after the first, lines of cold light on the swell; after the third, more of
+		# the sea glowing; after the fifth, the whole sea alight and a thousand lanterns riding on it.
+		# Once alight the sea stays alight: all the way back along the sea wall.
+		"stages": {"curtains": [1, 3, 5], "later": "last", "later_from": 1,
+				"list": [{"sea_light": 0.0}, {"sea_light": 0.42}, {"sea_light": 0.7}, {"sea_light": 1.0}]},
+		"cabin_light": {"sun": 0.3, "wave": [1.0, 0.74, 0.38, 0.5], "station": [1.0, 0.8, 0.5, 0.25],
+				"show": [1.0, 0.70, 0.35, 0.2]},
+		# Sky lanterns: they rise when the film is not the thing to look at (the pause, the credits).
+		"motes": {"count": 140, "colours": [[1.0, 0.62, 0.25, 0.95], [1.0, 0.76, 0.4, 0.9], [1.0, 0.5, 0.3, 0.9]],
+				"low": 3.0, "high": 40.0, "size": 1.8, "span": 120.0, "rise": 0.5, "when": "show", "level": 1.6},
+		"sightings": [
+			# A lantern-hung ship far out, once: on the way out.
+			{"card": "lantern_ship", "legs": "out", "credits": true, "on": "sea", "side": 0.0, "near": 350.0, "far": 900.0,
+					"sink": 0.3, "from": 0.3, "to": 0.95},
+		],
+	},
 	# The Cambrian Coast (a railway), Machynlleth to Pwllheli: salt marsh and reeds on the estuaries, gorse and thrift
 	# on the cliffs, sheep pasture under grey stone walls, grey stone and white render under slate.
 	"cambrian": {
@@ -240,6 +321,83 @@ const ALL := {
 			"stopping": ["Deganwy", "Llandudno Junction", "North Llanrwst", "Llanrwst", "Betws-y-Coed", "Dolwyddelan"],
 			"fast": ["Llandudno Junction", "Betws-y-Coed"],
 		},
+	},
+	# The Sakura Blossom Line: the Conwy Valley line's own track, tunnels, bridges and stations in a spring that never
+	# was. Hillsides in pink and white blossom, bamboo, maples in new leaf, azaleas and irises by the line, petals
+	# on the air; rafts of paper lanterns on the river. Out: a soft spring dusk. Through the long tunnel at the
+	# line's end night falls, and the way back is the lanterns' night. Two tellings: Blossom dusk and Spring morning.
+	"sakura": {
+		"from": 40.0,
+		"sea": 0.7,
+		"rail_track": "jointed",
+		"wall_below": -1000.0,
+		"fell_above": 260.0,
+		"fell": [["sasa_drift", 0.34], ["azalea_pink", 0.2], ["petal_drift", 0.18], ["azalea_white", 0.14],
+				["moss_rock", 0.08], ["iris_violet_drift", 0.06]],
+		"pasture": [["petal_drift", 0.3], ["sasa_drift", 0.24], ["iris_violet_drift", 0.16], ["azalea_pink", 0.14],
+				["azalea_white", 0.1], ["moss_rock", 0.06]],
+		"bank": [["azalea_pink", 0.24], ["azalea_white", 0.16], ["sasa_drift", 0.2], ["iris_violet_drift", 0.16],
+				["petal_drift", 0.16], ["moss_rock", 0.08]],
+		"wood_floor": [["sasa_drift", 0.4], ["petal_drift", 0.3], ["moss_rock", 0.16], ["azalea_white", 0.14]],
+		"field_share": [0.5, 0.36, 0.3],
+		"trees_low": [["tree_sakura_pink", 0.34], ["tree_sakura_white", 0.22], ["tree_sakura_weeping", 0.12],
+				["tree_maple_fresh", 0.14], ["tree_bamboo_grove", 0.12], ["tree_pine_cloud", 0.06]],
+		"trees_high": [["tree_sakura_white", 0.3], ["tree_pine_cloud", 0.25], ["tree_sakura_pink", 0.25],
+				["tree_bamboo_grove", 0.2]],
+		"tree_high_above": 220.0,
+		"trees_roadside": [["tree_sakura_pink", 0.36], ["tree_sakura_weeping", 0.24], ["tree_sakura_white", 0.2],
+				["tree_maple_fresh", 0.2]],
+		"roadside_trees": 0.12,
+		# Stone lanterns and timber gates by the line; rafts of paper lanterns on the river and the estuary.
+		"specimens": [["lantern_stone", 60, 12.0, 20.0], ["wood_gate", 260, 14.0, 30.0],
+				["lantern_raft", 9, 16.0, 120.0, "water"]],
+		# Pale plaster and dark timber under grey tiles.
+		"house_walls": [[0.88, 0.85, 0.78, 0.0], [0.30, 0.22, 0.17, 1.0], [0.80, 0.76, 0.68, 0.0]],
+		"house_roofs": [[0.22, 0.24, 0.27], [0.28, 0.28, 0.30]],
+		"land_mix": [0.30, 0.42, 0.26, 0.45],
+		"water": {"deep": [0.03, 0.10, 0.09], "shallow": [0.10, 0.22, 0.18]},
+		"sea_water": {"deep": [0.03, 0.10, 0.10], "shallow": [0.10, 0.22, 0.19]},
+		"station_names": {"Llandudno": "Hanamachi", "Deganwy": "Tidegate", "Llandudno Junction": "Willow Junction",
+				"Glan Conwy": "Heron Reach", "Tal-y-Cafn": "Plum Ferry", "Dolgarrog": "Jade Falls",
+				"North Llanrwst": "Petal Halt", "Llanrwst": "Blossom Bridge", "Betws-y-Coed": "Maplewood",
+				"Pont-y-Pant": "Mossy Steps", "Dolwyddelan": "Lantern Hollow", "Roman Bridge": "Old Stone Bridge",
+				"Blaenau Ffestiniog": "Moonslate"},
+		"services": {
+			"stopping": ["Tidegate", "Willow Junction", "Petal Halt", "Blossom Bridge", "Maplewood", "Lantern Hollow"],
+			"fast": ["Willow Junction", "Maplewood"],
+		},
+		"looks": {
+			# Blossom dusk: the sun just down in the north-west, the sky rose and pale gold, mist on the river.
+			"dusk": {"hour": 20.6, "sun_hour": 19.6, "dusk": 0.42, "top": [0.34, 0.36, 0.60], "low": [0.99, 0.72, 0.66],
+					"sun": [1.0, 0.72, 0.62], "sun_power": 0.85, "fog": 0.06, "clouds": 0.3, "mist": 0.8,
+					"fill": [0.07, 0.055, 0.07],
+					"sky": {"afterglow": 0.5, "glow": [1.0, 0.56, 0.5]}},
+			# Spring morning: a low sun in the east through the river's mist.
+			"morning": {"hour": 6.4, "sun_hour": 6.0, "dusk": 0.08, "top": [0.46, 0.60, 0.80], "low": [0.99, 0.86, 0.80],
+					"sun": [1.0, 0.88, 0.76], "sun_power": 0.95, "fog": 0.2, "clouds": 0.3, "mist": 1.0,
+					"sky": {"afterglow": 0.2, "glow": [1.0, 0.8, 0.7]}},
+		},
+		# The long tunnel at the line's end (the seventh) is the curtain: out of it, at dusk, night has fallen and
+		# the lanterns are lit; the morning's mist has lifted. Once changed it stays: the way back is the other form.
+		"stages": {"curtains": [7], "later": "last", "later_from": 1,
+				"list": [{}, {"sea_light": 0.0, "looks": {
+					"dusk": {"hour": 22.6, "sun_hour": 5.4, "dusk": 0.95, "top": [0.03, 0.04, 0.12], "low": [0.16, 0.12, 0.24],
+							"sun": [0.80, 0.84, 1.0], "sun_power": 0.5, "sun_disc": 0.0, "fog": 0.04, "clouds": 0.15,
+							"mist": 0.5, "fill": [0.02, 0.018, 0.03],
+							"sky": {"moon": 1.0, "moon_bearing": 70.5, "moon_altitude": 11.9, "moon_size": 5.0,
+									"moon_phase": 1.0, "stars": 0.8, "milky_way": 0.3, "afterglow": 0.0}},
+					"morning": {"hour": 9.0, "sun_hour": 8.6, "dusk": 0.0, "top": [0.30, 0.52, 0.86],
+							"low": [0.86, 0.90, 0.96], "sun": [1.0, 0.96, 0.88], "sun_power": 1.1, "fog": 0.02,
+							"clouds": 0.25, "mist": 0.2}}}]},
+		"cabin_light": {"sun": 0.8, "station": [1.0, 0.72, 0.5, 0.25], "show": [1.0, 0.7, 0.72, 0.15]},
+		# Petals caught in the low light, near the line.
+		"motes": {"count": 80, "colours": [[1.0, 0.80, 0.86, 0.6], [1.0, 0.90, 0.92, 0.55], [1.0, 0.72, 0.80, 0.5]],
+				"low": 0.6, "high": 6.0, "size": 0.45, "span": 60.0, "when": "always", "level": 0.6},
+		"sightings": [
+			# A crane standing by the water, once: on the way out.
+			{"card": "crane", "legs": "out", "credits": true, "side": 0.0, "near": 14.0, "far": 45.0, "rise": 0.0,
+					"from": 0.1, "to": 0.8, "scale": 1.0},
+		],
 	},
 	# The East Coast main line (a railway), Durham to Berwick: barley and pasture behind hawthorn hedges, buff
 	# sandstone walls and farms, Tyneside's brick, dunes and marsh grass by the sea.
@@ -467,11 +625,135 @@ const ALL := {
 		"house_walls": [[0.50, 0.49, 0.47, 1.0], [0.62, 0.38, 0.28, 1.0], [0.58, 0.56, 0.52, 1.0], [0.86, 0.84, 0.78, 0.0]],
 		"house_roofs": [[0.66, 0.33, 0.20], [0.58, 0.30, 0.20], [0.60, 0.36, 0.24]],
 	},
+	# The Cloud-Sea Sky Railway: the Settle and Carlisle line's own track, tunnels, viaducts and stations (as
+	# "settle"), and over its valleys a sea of cloud. South of Blea Moor tunnel (the line's second) the train is under
+	# the cloud, in a grey drizzle; in the tunnel's dark the journey's stage changes and the train comes out above
+	# the cloud, in the sun: silver-gold meadows, wind-bent pines, cairns, the valleys an ocean of slow billows, and
+	# on it, away from the sun, the train's own shadow in a ring of colour. Two tellings: Dawn and Moonrise.
+	"cloudsea": {
+		"from": 40.0,
+		"wall_below": 300.0,
+		"fell_above": 320.0,
+		"wall_stone": [0.42, 0.41, 0.38, 0.74, 0.72, 0.66],
+		"fell": [["grass_silver_drift", 0.34], ["meadow_gold_drift", 0.16], ["heather_white", 0.16], ["cotton_gold", 0.14],
+				["edelweiss_drift", 0.1], ["thistle_silver", 0.1]],
+		"pasture": [["grass_silver_drift", 0.4], ["meadow_gold_drift", 0.3], ["buttercup_drift", 0.1], ["thistle_silver", 0.1],
+				["cotton_gold", 0.1]],
+		"bank": [["grass_silver_drift", 0.3], ["meadow_gold_drift", 0.22], ["heather_white", 0.18], ["thistle_silver", 0.1],
+				["edelweiss_drift", 0.1], ["cow_parsley", 0.1]],
+		"field_share": [0.5, 0.3, 0.2],
+		"trees_low": [["tree_birch_silver", 0.35], ["tree_rowan_white", 0.25], ["tree_pine_wind", 0.2], ["tree_ash", 0.1],
+				["tree_hawthorn", 0.1]],
+		"trees_high": [["tree_pine_wind", 0.5], ["tree_birch_silver", 0.3], ["tree_rowan_white", 0.2]],
+		"tree_high_above": 300.0,
+		"trees_roadside": [["tree_birch_silver", 0.4], ["tree_rowan_white", 0.3], ["tree_pine_wind", 0.3]],
+		"roadside_trees": 0.02,
+		"specimens": [["cairn", 240, 9.0, 40.0], ["chime_post", 520, 6.5, 11.0]],
+		# Ivory walls under pale slate and old gold.
+		"house_walls": [[0.86, 0.83, 0.74, 1.0], [0.78, 0.76, 0.70, 1.0], [0.92, 0.90, 0.84, 0.0]],
+		"house_roofs": [[0.44, 0.46, 0.50], [0.62, 0.52, 0.30]],
+		"land_mix": [0.60, 0.59, 0.44, 0.42],
+		"station_names": {"Settle": "Lowmere", "Horton-in-Ribblesdale": "Greywater", "Ribblehead": "Rainhead",
+				"Dent": "Skyreach", "Garsdale": "Sunhaven"},
+		"looks": {
+			# Dawn: the sun low in the east-north-east (the right of a train going north), the sky clear.
+			"morning": {"hour": 5.6, "sun_hour": 5.15, "dusk": 0.15, "top": [0.20, 0.36, 0.68], "low": [0.95, 0.84, 0.74],
+					"sun": [1.0, 0.86, 0.66], "sun_power": 1.0, "fog": 0.03, "clouds": 0.1, "mist": 0.0,
+					"sky": {"afterglow": 0.4, "glow": [1.0, 0.7, 0.4]}},
+			# Moonrise: a great full moon where the dawn's sun stood, the cloud silver under it.
+			"night": {"hour": 22.6, "sun_hour": 5.15, "dusk": 0.9, "top": [0.03, 0.05, 0.14], "low": [0.15, 0.19, 0.33],
+					"sun": [0.74, 0.82, 1.0], "sun_power": 0.6, "sun_disc": 0.0, "fog": 0.03, "clouds": 0.08, "mist": 0.0,
+					"fill": [0.02, 0.024, 0.035],
+					"sky": {"moon": 1.0, "moon_bearing": 67.5, "moon_altitude": 9.9, "moon_size": 5.0, "moon_phase": 1.0,
+							"stars": 1.0, "milky_way": 0.5, "afterglow": 0.0}},
+		},
+		"stages": {
+			"curtains": [2],
+			"later": "last",
+			"list": [
+				# Under the cloud: a lid of grey, a drizzle, no sun.
+				{"deck": "lid", "rain": 0.3, "wet": 0.75, "fog": 0.2, "clouds": 1.0, "looks": {
+					"morning": {"top": [0.40, 0.43, 0.48], "low": [0.55, 0.57, 0.60], "sun": [0.70, 0.72, 0.76],
+							"sun_power": 0.35, "sun_disc": 0.0, "sky": {"afterglow": 0.0}},
+					"night": {"top": [0.02, 0.025, 0.04], "low": [0.06, 0.07, 0.09], "sun_power": 0.15,
+							"sky": {"moon": 0.0, "stars": 0.0, "milky_way": 0.0}}}},
+				# Above it.
+				{"deck": "sea"},
+			],
+		},
+		"cloud_sea": {"level": 320.0, "margin": 26.0, "lid": 120.0, "spectre": 1.0, "spectre_film": 0.6},
+		"cabin_light": {"sun": 1.0},
+		"sightings": [
+			# A whale's back in the cloud, far off, once: on the way back, or in the credits.
+			{"card": "sky_whale", "legs": "back", "credits": true, "on": "deck", "side": 0.0, "near": 320.0, "far": 1000.0,
+					"sink": 4.0, "from": 0.02, "to": 0.98},
+		],
+	},
 	# The Amber Autumn Valley: the Wye road's line and heights (as "wye"), and on it a valley at the height of an
 	# autumn that does not end: beech, oak and maple in copper, russet and crimson, gold birch and larch, rust
 	# bracken, drifts of fallen leaves, mossy standing stones, the arches of an aqueduct far off. Its three
 	# tellings are a golden hour, a misty morning and a harvest moon; the low sun finds the cabin where the valley
 	# lets it; a fox sits by the road on the way out, a stag stands on a ridge on the way back.
+	# The Bioluminescent Exoplanet Drive: the Kirkstone road's own line over the pass and down to the lake, on a
+	# world that never was: an indigo night under a ringed gas giant, the land dark, its plants glowing blue, cyan
+	# and violet. They flare where the car's beams sweep them and fade behind it (the wake). Two tellings: Deep
+	# night (the giant high in the east) and Violet dusk (the giant low, the sky's edge violet).
+	"lumen": {
+		"from": 40.0,
+		"road_half": 2.9,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"verge": [["lumen_moss_drift", 0.3], ["lumen_reed_drift", 0.22], ["lumen_cups", 0.18], ["lumen_bulbs", 0.16],
+				["lumen_spiral", 0.14]],
+		"bank": [["lumen_fan", 0.22], ["lumen_spiral", 0.2], ["lumen_bulbs", 0.18], ["lumen_tendril", 0.16],
+				["lumen_cups", 0.12], ["lumen_reed_drift", 0.12]],
+		"pasture": [["lumen_moss_drift", 0.36], ["lumen_reed_drift", 0.26], ["lumen_fan", 0.14], ["lumen_bulbs", 0.12],
+				["lumen_tendril", 0.12]],
+		"wood_floor": [["lumen_moss_drift", 0.34], ["lumen_spiral", 0.3], ["lumen_cups", 0.2], ["lumen_bulbs", 0.16]],
+		"fell": [["lumen_moss_drift", 0.4], ["lumen_reed_drift", 0.3], ["lumen_fan", 0.16], ["lumen_tendril", 0.14]],
+		"field_share": [0.34, 0.34, 0.4],
+		"spacing": 0.3,
+		"trees_low": [["tree_lumen_umbrella", 0.4], ["tree_lumen_coral", 0.36], ["tree_lumen_spire", 0.24]],
+		"trees_high": [["tree_lumen_spire", 0.6], ["tree_lumen_coral", 0.4]],
+		"tree_high_above": 300.0,
+		"trees_roadside": [["tree_lumen_umbrella", 0.4], ["tree_lumen_coral", 0.34], ["tree_lumen_spire", 0.26]],
+		"roadside_trees": 0.08,
+		"specimens": [["lumen_pillar", 120, 8.0, 40.0]],
+		# Dark stone houses with cold lit windows (an outpost's).
+		"house_walls": [[0.16, 0.17, 0.22, 1.0], [0.12, 0.13, 0.18, 1.0], [0.20, 0.20, 0.26, 0.0]],
+		"house_roofs": [[0.08, 0.09, 0.13], [0.10, 0.10, 0.15]],
+		"land_mix": [0.05, 0.06, 0.12, 0.85],
+		"water": {"deep": [0.004, 0.02, 0.05], "shallow": [0.01, 0.06, 0.10]},
+		"looks": {
+			# Deep night: the ringed giant high in the east, its light blue-white on the land.
+			"night": {"hour": 23.5, "sun_hour": 7.5, "dusk": 1.0, "top": [0.012, 0.012, 0.06], "low": [0.06, 0.05, 0.17],
+					"sun": [0.62, 0.72, 1.0], "sun_power": 0.34, "sun_disc": 0.0, "fog": 0.03, "clouds": 0.05, "mist": 0.35,
+					"fill": [0.012, 0.014, 0.03],
+					"sky": {"moon": 1.0, "moon_ringed": 1.0, "moon_bearing": 95.5, "moon_altitude": 30.0, "moon_size": 25.0,
+							"moon_phase": 1.0, "stars": 1.0, "milky_way": 0.8, "afterglow": 0.0}},
+			# Violet dusk: the giant low and vast in the east-north-east, the sky's edge violet.
+			"dusk": {"hour": 22.2, "sun_hour": 5.4, "dusk": 0.9, "top": [0.03, 0.02, 0.10], "low": [0.24, 0.10, 0.34],
+					"sun": [0.72, 0.66, 1.0], "sun_power": 0.4, "sun_disc": 0.0, "fog": 0.04, "clouds": 0.1, "mist": 0.6,
+					"fill": [0.018, 0.014, 0.034],
+					"sky": {"moon": 1.0, "moon_ringed": 1.0, "moon_bearing": 70.5, "moon_altitude": 11.9, "moon_size": 30.0,
+							"moon_phase": 1.0, "stars": 0.8, "milky_way": 0.5, "afterglow": 0.3, "glow": [0.5, 0.2, 0.7]}},
+		},
+		# The wake: the plants keep 14 % of their glow till the car comes; 40 % once it has been up the road.
+		"wake": {"base": 0.14, "base_back": 0.4},
+		# The lake at the road's end glows.
+		"stages": {"curtains": [], "list": [{"sea_light": 0.62}]},
+		# Spores: they swirl round the car when the film is not the thing to look at.
+		"motes": {"count": 110, "colours": [[0.3, 0.9, 1.0, 0.9], [0.62, 0.42, 1.0, 0.85], [0.4, 1.0, 0.8, 0.8]],
+				"low": 0.4, "high": 9.0, "size": 0.35, "span": 46.0, "rise": 0.25, "when": "show", "level": 1.5},
+		"cabin_light": {"sun": 0.25, "dark": [0.30, 0.62, 1.0, 0.2], "show": [0.55, 0.42, 1.0, 0.25]},
+		"sightings": [
+			# A tall grazer with glowing flanks, standing by the road, once: on the way out.
+			{"card": "lumen_grazer", "legs": "out", "credits": true, "side": 0.0, "near": 18.0, "far": 60.0, "rise": 1.0,
+					"from": 0.2, "to": 0.85, "scale": 1.0},
+		],
+		"place_names": {"Ambleside": "Lowglow", "Kirkstone Pass": "Starfall Pass", "Hartsop": "Deepviolet",
+				"Patterdale": "Glimmerdale", "Glenridding": "Tidelume", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

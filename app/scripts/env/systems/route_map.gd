@@ -68,6 +68,12 @@ const SKINS := {
 			"done": Color(0.3, 0.86, 0.95), "ahead": Color(0.95, 0.97, 1.0), "dot": Color(0.4, 0.92, 1.0),
 			"edge": Color(0.05, 0.09, 0.15), "place": Color(1.0, 1.0, 1.0),
 			"words": Color(0.95, 0.98, 1.0), "outline": Color(0.04, 0.08, 0.14, 0.9), "case": Color(0.03, 0.04, 0.06)},
+	"lumen": {"low": Color(0.03, 0.035, 0.10), "high": Color(0.10, 0.20, 0.34), "out": Color(0.02, 0.02, 0.06),
+			"out_sea": Color(0.02, 0.08, 0.12), "sea_deep": Color(0.02, 0.16, 0.22), "sea_edge": Color(0.10, 0.62, 0.70),
+			"water": Color(0.08, 0.56, 0.66), "relief": 1.0,
+			"done": Color(0.72, 0.42, 1.0), "ahead": Color(0.30, 0.92, 1.0), "dot": Color(0.86, 0.62, 1.0),
+			"edge": Color(0.0, 0.01, 0.03), "place": Color(0.70, 1.0, 0.96),
+			"words": Color(0.74, 0.96, 1.0), "outline": Color(0.01, 0.02, 0.06, 0.9), "case": Color(0.02, 0.02, 0.05)},
 	"blossom": {"low": Color(0.60, 0.50, 0.50), "high": Color(0.44, 0.36, 0.38), "out": Color(0.50, 0.42, 0.43),
 			"out_sea": Color(0.36, 0.42, 0.44), "sea_deep": Color(0.30, 0.42, 0.44), "sea_edge": Color(0.42, 0.54, 0.52),
 			"water": Color(0.30, 0.48, 0.46), "relief": 0.65,
@@ -154,7 +160,7 @@ static func spec() -> Dictionary:
 			"dim_playing": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.4, "live": true,
 					"description": "its brightness while the film plays, as a part of `brightness`"},
 			"title": {"type": "string", "default": "", "description": "a name over the map (none: no line)"},
-			"skin": {"type": "enum", "values": ["screen", "parchment", "night", "chart", "ember", "frost", "blossom"],
+			"skin": {"type": "enum", "values": ["screen", "parchment", "night", "chart", "ember", "frost", "blossom", "lumen"],
 					"default": "screen",
 					"description": "the map's look: screen (a lit display, the real roads'), or a journey's own: "
 					+ "parchment (sepia ink on old paper), night (silver on deep blue), chart (a sea chart's greens), "

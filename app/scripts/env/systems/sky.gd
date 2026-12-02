@@ -190,6 +190,9 @@ static func spec() -> Dictionary:
 			"moon_phase": {"type": "float", "min": 0.02, "max": 1.0, "default": 0.22, "live": true,
 					"description": "how much of the Moon's face is lit: a young crescent 0.1 to 0.3, full 1; the lit "
 					+ "side faces where the sun went down (glow_bearing)"},
+			"moon_ringed": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "live": true,
+					"description": "over 0.5: not the Moon but a ringed gas giant (a world that never was); its rings "
+					+ "reach 2.3 times its radius"},
 			"cloud_glow": {"type": "color", "default": "#ff9a52",
 					"description": "the town's light on the clouds' undersides, strongest low over the walls"},
 			"cloud_glow_level": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "live": true,
@@ -718,6 +721,7 @@ func _apply_all() -> void:
 		mm.set_shader_parameter("moon_up", f[1])
 		mm.set_shader_parameter("moon_half", tan(deg_to_rad(float(params["moon_size"])) * 0.5))
 		mm.set_shader_parameter("halo", MOON_HALO)
+		mm.set_shader_parameter("ringed", float(params.get("moon_ringed", 0.0)))
 		mm.set_shader_parameter("sun", _moon_light())
 		mm.set_shader_parameter("model_radius", MOON_RADIUS * _far())
 	var sm := _stars.material_override as ShaderMaterial

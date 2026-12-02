@@ -183,9 +183,28 @@ void fragment() {
 		lit += base * sun_colour * (back_lobe * edge_thin * 0.32);
 	}
 
+	// A wave of light along the line (hillroad_fantasy.gd): a glowing card is lit where the wave's front has passed
+	// (the way out) or has not yet been left behind (the way back). How far ahead of the seat a card is: its place
+	// in the room (the way is -z).
+	vec3 glow_tint = vec3(1.0);
+	if (hill_stage.y > 2.5) {
+		// The wake (a profile's "wake"): a glowing card flares as the beams reach it and fades behind the car over
+		// some 100 m, a ribbon in the side and rear windows, its hue drifting to violet as it fades. Elsewhere it
+		// keeps `hill_stage.z` of its glow.
+		float ahead_m = -room_p.z;
+		float f = ahead_m >= 0.0 ? smoothstep(75.0, 12.0, ahead_m) : exp(ahead_m / 100.0);
+		own_glow *= mix(hill_stage.z, 1.3, f);
+		glow_tint = mix(vec3(1.0), vec3(0.74, 0.5, 1.3), clamp(-ahead_m / 160.0, 0.0, 1.0) * f);
+	} else if (hill_stage.y > 0.5) {
+		float lead = (hill_journey.w - hill_journey.x) * hill_journey.y;
+		float ahead_m = -room_p.z;
+		float lit_w = hill_stage.y < 1.5 ? smoothstep(lead + 30.0, lead - 30.0, ahead_m)
+				: smoothstep(lead - 30.0, lead + 30.0, ahead_m);
+		own_glow *= mix(hill_stage.z, 1.0, lit_w * hill_journey_b.w);
+	}
 	// Its own light: the picture's bright and coloured parts, after dark.
 	float bright = max(t.r, max(t.g, t.b));
-	lit += t.rgb * (own_glow * shine * smoothstep(0.3, 0.75, bright) * 1.15);
+	lit += t.rgb * glow_tint * (own_glow * shine * smoothstep(0.3, 0.75, bright) * 1.15);
 
 	ALBEDO = hill_haze_ext(lit, dist, world_p, local_y);
 	ALPHA = t.a;

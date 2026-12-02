@@ -58,6 +58,7 @@ const HILL_GLOBALS := {
 	"hill_viewer_world": Vector4(0.0, 1.2, 0.0, 1.0),
 	"hill_sun_world": Vector4(0.3, 0.6, 0.7, 0.25),
 	"hill_deck": Vector4(0.0, 0.0, 0.0, 0.0),
+	"hill_stage": Vector4(0.0, 0.0, 0.0, 0.0),
 	"hill_room_inv_x": Vector4(1.0, 0.0, 0.0, 0.0),
 	"hill_room_inv_y": Vector4(0.0, 1.0, 0.0, 0.0),
 	"hill_room_inv_z": Vector4(0.0, 0.0, 1.0, 0.0),
@@ -163,15 +164,37 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		# An amber autumn valley (the journeys that never were: docs/fantasy-journeys-ideas.md).
 		"bracken_rust": [1.5, 1.5], "fern_gold": [1.2, 1.2], "leaf_drift": [3.0, 0.8], "toadstools": [0.7, 0.7],
 		"grass_gold_drift": [2.4, 1.5], "rosehip": [1.9, 1.9], "bramble_autumn": [2.8, 1.85], "dogwood_red": [1.7, 1.7],
-		"stag": [2.5, 2.5], "fox": [0.8, 0.8], "stone_mossy": [3.2, 3.2]}
+		"stag": [2.5, 2.5], "fox": [0.8, 0.8], "stone_mossy": [3.2, 3.2],
+		# A railway above a sea of cloud.
+		"grass_silver_drift": [2.2, 2.2], "meadow_gold_drift": [2.6, 1.4], "edelweiss_drift": [1.0, 0.85],
+		"heather_white": [1.3, 1.1], "thistle_silver": [1.2, 1.2], "cotton_gold": [0.9, 0.9], "cairn": [2.4, 2.4],
+		"chime_post": [3.0, 3.0], "sky_whale": [60.0, 60.0],
+		# The Lantern Sea Express.
+		"lantern_post": [5.0, 5.0], "lantern_boat": [5.0, 4.0], "lantern_raft": [3.2, 1.3],
+		"lantern_stone": [2.2, 2.2], "lantern_ship": [46.0, 46.0],
+		# The Bioluminescent Exoplanet Drive.
+		"lumen_fan": [1.8, 1.8], "lumen_bulbs": [1.6, 1.6], "lumen_spiral": [1.5, 1.5], "lumen_moss_drift": [2.6, 1.0],
+		"lumen_reed_drift": [2.2, 2.2], "lumen_cups": [1.6, 1.2], "lumen_tendril": [2.4, 2.4], "lumen_pillar": [5.0, 5.0],
+		"lumen_grazer": [4.4, 4.4],
+		# The Sakura Blossom Line.
+		"azalea_pink": [1.6, 1.6], "azalea_white": [1.4, 1.4], "iris_violet_drift": [1.8, 1.8], "petal_drift": [2.6, 0.6],
+		"sasa_drift": [1.8, 1.0], "moss_rock": [1.8, 1.8], "wood_gate": [5.0, 5.0], "crane": [1.9, 1.9]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
 const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
-		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct"]
+		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct",
+		"cairn", "chime_post", "sky_whale", "lantern_post", "lantern_boat", "lantern_raft", "lantern_stone",
+		"lantern_ship", "lumen_pillar", "lumen_grazer", "moss_rock", "wood_gate",
+		"crane"]
 ## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
 ## picture are what shine.
 const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
 		"star_moss_drift": 0.9, "crystal": 1.0, "standing_stone": 0.7, "stone_arch": 0.8, "tree_ancient": 0.9,
-		"tree_silver": 0.8, "tree_mushroom": 1.0, "tree_willow_glow": 0.8, "tree_blossom_glow": 0.6}
+		"tree_silver": 0.8, "tree_mushroom": 1.0, "tree_willow_glow": 0.8, "tree_blossom_glow": 0.6,
+		"lantern_post": 1.2, "lantern_boat": 1.1, "lantern_raft": 1.1, "lantern_stone": 1.0, "lantern_ship": 1.0,
+		"tree_pine_lantern": 1.1,
+		"lumen_fan": 1.1, "lumen_bulbs": 1.2, "lumen_spiral": 1.1, "lumen_moss_drift": 1.2, "lumen_reed_drift": 1.2,
+		"lumen_cups": 1.1, "lumen_tendril": 1.1, "lumen_pillar": 1.0, "lumen_grazer": 1.0, "tree_lumen_umbrella": 1.2,
+		"tree_lumen_spire": 1.2, "tree_lumen_coral": 1.2}
 ## The trees are cards too (the owner, 2026-11-29: the cards are better than the library's impostors): [the card's
 ## side, metres]. A tree's picture is square, the tree standing in its middle from the bottom edge to its top.
 ## Each is whole to TREE_REACH, never thinned, and is one quad from further off than a small plant is.
@@ -188,7 +211,12 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"tree_blossom_glow": 8.0, "tree_dark_fir": 26.0,
 		"tree_maple_crimson": 12.0, "tree_beech_autumn": 22.0, "tree_birch_gold": 14.0, "tree_oak_autumn": 16.0,
 		"tree_larch_gold": 20.0, "tree_aspen_gold": 17.0, "tree_rowan_autumn": 8.0, "tree_cherry_autumn": 9.0,
-		"aqueduct": 26.0}
+		"aqueduct": 26.0,
+		"tree_pine_wind": 11.0, "tree_birch_silver": 12.0, "tree_rowan_white": 7.0,
+		"tree_pine_lantern": 11.0,
+		"tree_lumen_umbrella": 12.0, "tree_lumen_spire": 13.0, "tree_lumen_coral": 11.0,
+		"tree_sakura_pink": 11.0, "tree_sakura_white": 12.0, "tree_sakura_weeping": 10.0, "tree_maple_fresh": 8.0,
+		"tree_bamboo_grove": 10.0, "tree_pine_cloud": 8.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.
@@ -376,6 +404,8 @@ var _road_cells := {}
 var _plant_chunks: Array = []
 var _stream_in := 0.0
 var plant_count := 0
+## How many things have been planted standing in the sea (tests).
+var sea_specimens := 0
 var _head := {}
 var _n := 0
 var _step := 5.0
@@ -1780,6 +1810,8 @@ func _update_ambient() -> void:
 			shine_now = open_sky
 		elif _motes_when == "day":
 			shine_now = smoothstep(0.2, 0.6, _day_level) * open_sky
+		elif _motes_when == "show":
+			shine_now = open_sky * (float(_fx.show) if _fx != null else 0.0)
 		var show_motes := shine_now > 0.04
 		_motes_mmi.visible = show_motes
 		if show_motes:
@@ -2153,6 +2185,18 @@ func _house(b: int, ox: float, oz: float, verts: PackedVector3Array, norms: Pack
 
 ## Whether a place is water, or shore within a hand of the water's level (nothing is planted there): inside a
 ## lake's ring, or within WATER_SHORE of one and no higher than the water. y: the land's height there.
+## The water's level at a place: a lake's or a river's where the place is in one, the sea's where the land is under
+## it, else -1000.
+func water_level_at(x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	for w: Array in _waters:
+		if (w[1] as PackedVector2Array).size() >= 3 and (w[0] as Rect2).has_point(p) 				and Geometry2D.is_point_in_polygon(p, w[1]):
+			return float(w[2]) - 0.5
+	if _sea > -500.0 and ground(x, z) < _sea - 0.1:
+		return _sea
+	return -1000.0
+
+
 func in_water(x: float, z: float, y: float) -> bool:
 	var p := Vector2(x, z)
 	for w: Array in _waters:
@@ -2802,7 +2846,22 @@ func _plan_strip(c0: int) -> Array:
 				if road_distance(sx, sz, i, 14) < o_s - 1.0 or in_house(sx, sz, 2.0):
 					continue
 				var sy := _verge_y(i, sd, o_s) if o_s < 16.0 else ground(sx, sz)
-				if in_water(sx, sz, 1.0e9):
+				if sp.size() > 4 and str(sp[4]) == "sea":
+					# A thing that stands in the sea (a lantern's post by a sea wall): only where the sea is.
+					# (Or on the wet sand at its edge.)
+					var sg := ground(sx, sz)
+					if _sea < -500.0 or sg > _sea + 0.5:
+						continue
+					sy = maxf(_sea, sg) + 0.05
+					sea_specimens += 1
+				elif sp.size() > 4 and str(sp[4]) == "water":
+					# A thing that floats (a raft of lanterns on a river): on a lake's or a river's water, or the sea.
+					var wl := water_level_at(sx, sz)
+					if wl < -900.0:
+						continue
+					sy = wl + 0.05
+					sea_specimens += 1
+				elif in_water(sx, sz, 1.0e9):
 					continue
 				_put(trees if TREE_CARDS.has(str(sp[0])) else low, str(sp[0]), sx - ox, sy - 0.05, sz - oz,
 						_rand(i, side, 8200 + k), 0.92, 1.08)

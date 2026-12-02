@@ -110,8 +110,36 @@ void fragment() {
 	float streak = (r32 * 0.48 + r160 * 2.0) * sun_clear * glit_damp;
 	col += glitter_col * (streak * (0.35 + 0.65 * fres));
 
+	// A sea with its own light (the estuaries and shore waters too; a journey that never was: the profile's stages give `hill_stage.w`): from a third,
+	// lines of cold light on the swell near the shore; from two thirds, the whole sea glowing softly and, far out,
+	// a thousand small warm lights riding on it.
+	vec3 own = vec3(0.0);
+	if (hill_stage.w > 0.01) {
+		float sl = hill_stage.w;
+		// (The sea is a few great quads: the distance is found here, not at their far corners.)
+		float fd = length(world_p - hill_viewer_world.xyz);
+		float crest = sin(p1a) * 0.5 + sin(p1b) * 0.5;
+		// Thin wavy lines along the swell's crests, the nearer the brighter.
+		float ln = sin(p1a + 0.9 * sin(p1b * 0.7));
+		float lines = smoothstep(0.93, 1.0, ln) * (1.0 - smoothstep(60.0, 700.0, fd)) * (0.6 + 0.4 * sin(p1b * 1.7));
+		vec3 cold = vec3(0.10, 0.62, 0.78);
+		own += cold * lines * smoothstep(0.2, 0.45, sl) * 0.45;
+		float whole = smoothstep(0.55, 0.95, sl);
+		own += cold * (0.022 + 0.018 * crest) * whole;
+		vec2 cell = floor(local_p.xz / 23.0);
+		vec2 f = fract(local_p.xz / 23.0) - 0.5;
+		float hh = water_hash(cell);
+		vec2 at = (vec2(water_hash(cell + 7.7), water_hash(cell + 19.3)) - 0.5) * 0.7;
+		float d = length(f - at) * 23.0;
+		float size = 0.45 + fd * 0.005;
+		float lamp = smoothstep(size, size * 0.3, d) * step(0.6, hh)
+				* (0.75 + 0.25 * sin(TIME * (0.6 + hh) + hh * 40.0));
+		own += vec3(1.0, 0.66, 0.28) * lamp * whole * smoothstep(40.0, 160.0, fd) * (1.0 - smoothstep(1500.0, 3200.0, fd)) * 1.6;
+	}
+
 	// Soft headlamp bounce on immediately adjacent causeway / lakeside water.
 	col += body * hill_beams_n(room_p, hill_to_room_dir(n_world)) * 0.35;
 
-	ALBEDO = hill_haze_ext(col, dist, world_p, local_p.y);
+	// (Its own light is added after the haze: it is light, and it has its own fade with distance.)
+	ALBEDO = hill_haze_ext(col, dist, world_p, local_p.y) + own;
 }

@@ -474,6 +474,18 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   `flora/cards/fox.mtex`, `flora/cards/stone_mossy.mtex`, `flora/cards/aqueduct.mtex`): twenty pictures, each made
   for this app by an image model from a written description (`tools/flora/generate_card.py`), finished and packed
   as the other cards are; no photograph or other work was given to the model. The owner. CC0 1.0.
+- **Cloud-Sea Sky Railway cards** (`flora/cards/grass_silver_drift.mtex`, `flora/cards/meadow_gold_drift.mtex`,
+  `flora/cards/edelweiss_drift.mtex`, `flora/cards/heather_white.mtex`, `flora/cards/thistle_silver.mtex`,
+  `flora/cards/cotton_gold.mtex`, `flora/cards/tree_pine_wind.mtex`, `flora/cards/tree_birch_silver.mtex`,
+  `flora/cards/tree_rowan_white.mtex`, `flora/cards/cairn.mtex`, `flora/cards/chime_post.mtex`,
+  `flora/cards/sky_whale.mtex`): twelve
+  pictures, each made for this app by an image model from a written description (`tools/flora/generate_card.py`),
+  finished and packed as the other cards are; no photograph or other work was given to the model. The owner. CC0 1.0.
+- **Lantern Sea Express cards** (`flora/cards/lantern_post.mtex`, `flora/cards/lantern_boat.mtex`,
+  `flora/cards/lantern_raft.mtex`, `flora/cards/lantern_stone.mtex`, `flora/cards/tree_pine_lantern.mtex`,
+  `flora/cards/lantern_ship.mtex`): six
+  pictures, each made for this app by an image model from a written description (`tools/flora/generate_card.py`),
+  finished and packed as the other cards are; no photograph or other work was given to the model. The owner. CC0 1.0.
 - **Journey sounds** (`sounds/leaves_rustle.wav`, `sounds/leaf_gust.wav`, `sounds/wind_chimes.wav`): cut from three
   field recordings on Freesound, each **CC0 1.0** (each sound's page says "Creative Commons 0"): 378725 "Leaves
   Rustling in Wind - Zoom H6.wav" by lunchmoney (https://freesound.org/people/lunchmoney/sounds/378725/), 848978
@@ -481,6 +493,23 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   (https://freesound.org/people/gsparrysound/sounds/848978/), 644684 "Wind_Chime" by Cigaro30
   (https://freesound.org/people/Cigaro30/sounds/644684/). `tools/journey_samples/make.py` fetches them (and refuses
   a page that does not state the licence) and makes the sounds.
+- **Lantern Sea Express sounds** (`sounds/sea_wall_waves.wav`, `sounds/harbour_lap.wav`, `sounds/halt_bell.wav`): cut
+  from three recordings on Freesound, each **CC0 1.0** (each sound's page says "Creative Commons 0"): 640542 "Waves
+  on the rocks" by richwise (https://freesound.org/people/richwise/sounds/640542/), 838025 "bubble lapping wave on
+  concrete pier" by bruno.auzet (https://freesound.org/people/bruno.auzet/sounds/838025/), 390202 "BELL 01" by
+  ganapataye (https://freesound.org/people/ganapataye/sounds/390202/). Made by `tools/journey_samples/make.py`, as
+  the journey sounds above.
+- **Night and mountain sounds** (`sounds/night_crickets.wav`, `sounds/mountain_wind.wav`): cut from two recordings on
+  Freesound, each **CC0 1.0** (each sound's page says "Creative Commons 0"): 570994 "18090 Night summer insects thick
+  crickets field clean PEC" by TRP (https://freesound.org/people/TRP/sounds/570994/), 797666 "Mountain cabin wind" by
+  HenKonen (https://freesound.org/people/HenKonen/sounds/797666/). Made by `tools/journey_samples/make.py`.
+- **Bioluminescent Exoplanet Drive cards** (`flora/cards/lumen_fan.mtex`, `flora/cards/lumen_bulbs.mtex`,
+  `flora/cards/lumen_spiral.mtex`, `flora/cards/lumen_moss_drift.mtex`, `flora/cards/lumen_reed_drift.mtex`,
+  `flora/cards/lumen_cups.mtex`, `flora/cards/lumen_tendril.mtex`, `flora/cards/tree_lumen_umbrella.mtex`,
+  `flora/cards/tree_lumen_spire.mtex`, `flora/cards/tree_lumen_coral.mtex`, `flora/cards/lumen_pillar.mtex`,
+  `flora/cards/lumen_grazer.mtex`): twelve
+  pictures, each made for this app by an image model from a written description (`tools/flora/generate_card.py`),
+  finished and packed as the other cards are; no photograph or other work was given to the model. The owner. CC0 1.0.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 
