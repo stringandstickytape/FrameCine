@@ -48,6 +48,7 @@ extends RefCounted
 ##                     outside as the cabin has it
 ##   sightings         [{card, legs (out, back, all), credits, side (-1 left of the way it goes, 1 right, 0 either), near, far, rise,
 ##                     from, to (shares of the line), scale}]: a rare thing by the line, once a leg
+##   sightings         a land sighting's "lift": metres it hangs above the ground (a ray gliding, a jellyfish)
 ##   wake              {base, base_back}: the glowing cards flare where the car is and fade behind it (a ribbon in
 ##                     the side and rear windows); elsewhere they keep `base` of their glow, `base_back` after the
 ##                     first leg
@@ -949,6 +950,61 @@ const ALL := {
 					"from": 0.2, "to": 0.85, "scale": 1.0},
 		],
 		"place_names": {"Glossop": "Lanterngate", "Snake Pass": "Fox Pass", "*": ""},
+	},
+	# The Coral Highway (the Sunken Forest): the Exmoor coast road's line and heights (as "exmoor"), and on them a
+	# road along a sea bed's shelf: kelp as tall as trees, coral spires and fans, brain corals, anemones, sponges, sea
+	# grass; teal water for air, thick with haze; plankton rising; a manta ray, a jellyfish. The real sea below the
+	# road is the abyss, with its own cold light. Two tellings: Sunlit shallows and The abyss.
+	"coral": {
+		"from": 3300.0,
+		"road_half": 3.1,
+		"sea": 0.6,
+		"wall_below": -1000.0,
+		"fell_above": 250.0,
+		"verge": [["seagrass_drift", 0.5], ["anemone_drift", 0.3], ["tube_sponges", 0.2]],
+		"bank": [["seagrass_drift", 0.42], ["anemone_drift", 0.26], ["coral_fan", 0.1], ["tube_sponges", 0.14],
+				["coral_brain", 0.08]],
+		"fell": [["seagrass_drift", 0.5], ["coral_brain", 0.16], ["anemone_drift", 0.18], ["coral_fan", 0.16]],
+		"pasture": [["seagrass_drift", 0.54], ["anemone_drift", 0.22], ["tube_sponges", 0.14], ["coral_fan", 0.1]],
+		"wood_floor": [["seagrass_drift", 0.4], ["anemone_drift", 0.3], ["coral_fan", 0.3]],
+		"field_share": [0.4, 0.3, 0.3],
+		"trees_low": [["kelp_tall", 0.4], ["kelp_glow", 0.3], ["coral_spire", 0.3]],
+		"trees_high": [["coral_spire", 0.5], ["kelp_tall", 0.3], ["kelp_glow", 0.2]],
+		"tree_high_above": 300.0,
+		"trees_roadside": [["kelp_tall", 0.4], ["kelp_glow", 0.34], ["coral_spire", 0.26]],
+		"roadside_trees": 0.09,
+		# A drowned village's stone.
+		"house_walls": [[0.20, 0.30, 0.30, 1.0], [0.26, 0.36, 0.34, 1.0], [0.16, 0.26, 0.28, 1.0]],
+		"house_roofs": [[0.10, 0.22, 0.22], [0.14, 0.26, 0.24]],
+		"land_mix": [0.20, 0.34, 0.32, 0.8],
+		"water": {"deep": [0.0, 0.04, 0.06], "shallow": [0.02, 0.12, 0.14]},
+		"sea_water": {"deep": [0.0, 0.03, 0.06], "shallow": [0.01, 0.10, 0.14]},
+		"looks": {
+			# Sunlit shallows: the light comes down green-gold from above; teal haze close in.
+			"afternoon": {"hour": 12.5, "sun_hour": 12.5, "dusk": 0.25, "top": [0.03, 0.30, 0.36], "low": [0.06, 0.40, 0.42],
+					"sun": [0.70, 1.0, 0.86], "sun_power": 0.7, "sun_disc": 0.0, "fog": 0.34, "clouds": 0.0, "mist": 0.6,
+					"fill": [0.03, 0.10, 0.11],
+					"sky": {"moon": 0.0, "stars": 0.0, "milky_way": 0.0, "afterglow": 0.0}},
+			# The abyss: deep water; the corals' own light, and the car's beams.
+			"night": {"hour": 23.5, "sun_hour": 12.5, "dusk": 1.0, "top": [0.0, 0.03, 0.06], "low": [0.01, 0.07, 0.10],
+					"sun": [0.4, 0.8, 0.9], "sun_power": 0.16, "sun_disc": 0.0, "fog": 0.2, "clouds": 0.0, "mist": 0.5,
+					"fill": [0.008, 0.02, 0.028],
+					"sky": {"moon": 0.0, "stars": 0.0, "milky_way": 0.0, "afterglow": 0.0}},
+		},
+		"stages": {"curtains": [], "list": [{"sea_light": 0.5}]},
+		# Plankton: points of pale light that rise, all the time.
+		"motes": {"count": 110, "colours": [[0.7, 1.0, 0.95, 0.7], [0.5, 0.95, 1.0, 0.6], [0.9, 1.0, 0.8, 0.6]],
+				"low": 0.4, "high": 12.0, "size": 0.22, "span": 50.0, "rise": 0.4, "when": "always", "level": 0.9},
+		"cabin_light": {"sun": 0.5, "dark": [0.3, 0.9, 0.9, 0.2], "show": [0.4, 1.0, 0.9, 0.3]},
+		"sightings": [
+			# A manta ray gliding over the shelf, once: on the way out.
+			{"card": "manta_ray", "legs": "out", "credits": true, "side": 0.0, "near": 22.0, "far": 70.0, "rise": 0.0,
+					"lift": 7.0, "from": 0.2, "to": 0.85, "scale": 1.0},
+			# A great jellyfish by the road, once: on the way back.
+			{"card": "jellyfish", "legs": "back", "side": 0.0, "near": 9.0, "far": 26.0, "rise": 0.0, "lift": 3.0,
+					"from": 0.15, "to": 0.85, "scale": 1.0},
+		],
+		"place_names": {"Porlock": "Pearl Gate", "Oare": "Kelpstead", "Lynmouth": "Coralmouth", "*": ""},
 	},
 	"amber": {
 		"from": 150.0,

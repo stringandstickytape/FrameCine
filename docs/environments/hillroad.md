@@ -258,7 +258,7 @@ The profile's keys for these rooms:
 | `place_names` | a road's: `{the map's name: the name written; "": left out; "*": for every other}` (a railway's: `station_names`) |
 
 Also for these rooms: the weather's drifts (`falls` `leaves`, `petals` or `embers`: `docs/environments/atmosphere.md`),
-the route map's skins (below; `night`, `frost`, `lumen` and the others) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss`, `glacier`, `amberwood`, `lacquer` and
+the route map's skins (below; `night`, `frost`, `lumen` and the others) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss`, `glacier`, `amberwood`, `lacquer`, `lagoon` and
 `blossom`.
 
 | Room | Route | Profile | Page |
@@ -271,6 +271,7 @@ the route map's skins (below; `night`, `frost`, `lumen` and the others) and the 
 | Glass Fjord Aurora Line | `cambrian` | `fjord` | [`rooms/glass_fjord.md`](rooms/glass_fjord.md) |
 | Mushroom Hollow Road | `newforest` | `hollow` | [`rooms/mushroom_hollow.md`](rooms/mushroom_hollow.md) |
 | Paper-Lantern Mountain Pass | `snake` | `lanternpass` | [`rooms/lantern_pass.md`](rooms/lantern_pass.md) |
+| Coral Highway | `exmoor` | `coral` | [`rooms/coral_highway.md`](rooms/coral_highway.md) |
 
 A look that sets a moon (`sky: {moon, moon_bearing, ...}`) needs the room's sky system to have `moon` over 0 (0.01
 will do): the sky builds its Moon only then. `moon_ringed: 1` makes it a ringed gas giant.

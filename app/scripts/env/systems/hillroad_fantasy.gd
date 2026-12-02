@@ -437,7 +437,7 @@ func _place_sight(s: Dictionary) -> bool:
 	var sc := float(s.get("scale", 1.0))
 	# A card as any other (one of its bucket's pictures), a chunk of its own: the land's rebasing moves it.
 	var plan := {}
-	road._put(plan, key, best.x, best.y, best.z, 0.37, sc, sc)
+	road._put(plan, key, best.x, best.y + float(s.get("lift", 0.0)), best.z, 0.37, sc, sc)
 	for bkey: String in plan:
 		var before: int = road._chunks.size()
 		road._add_cards(bkey, plan[bkey], 0.0, 0.0)

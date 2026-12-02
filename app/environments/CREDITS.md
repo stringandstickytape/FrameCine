@@ -544,6 +544,17 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   `flora/cards/fern_rain_drift.mtex`, `flora/cards/white_fox.mtex`): seven pictures made for this app by an image
   model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked at before it was packed.
   The owner's, **CC0 1.0**.
+- **Coral Highway cards** (`flora/cards/kelp_tall.mtex`, `flora/cards/kelp_glow.mtex`,
+  `flora/cards/coral_spire.mtex`, `flora/cards/coral_fan.mtex`, `flora/cards/coral_brain.mtex`,
+  `flora/cards/anemone_drift.mtex`, `flora/cards/seagrass_drift.mtex`, `flora/cards/tube_sponges.mtex`,
+  `flora/cards/manta_ray.mtex`, `flora/cards/jellyfish.mtex`): ten pictures made for this app by an image model
+  (OpenAI's image API, through `tools/flora`) from written descriptions, each looked at before it was packed. The
+  owner's, **CC0 1.0**.
+- **Undersea sounds** (`sounds/undersea.wav`, `sounds/deep_sea.wav`, `sounds/whale_song.wav`): cut from three
+  recordings on Freesound, each **CC0 1.0** (each sound's page says "Creative Commons 0"): 504641 "Underwater
+  Ambience" by Fission9 (https://freesound.org/people/Fission9/sounds/504641/), 193822 "Deep Sea Ambience" by
+  jhumbucker (https://freesound.org/people/jhumbucker/sounds/193822/), 171945 "LowWhalesong" by RebekahDay
+  (https://freesound.org/people/RebekahDay/sounds/171945/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

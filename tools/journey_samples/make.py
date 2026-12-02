@@ -57,6 +57,9 @@ PAGES = {
     "745208": "https://freesound.org/people/Patrick_Corra/sounds/745208/",
     "864872": "https://freesound.org/people/sound368/sounds/864872/",
     "735744": "https://freesound.org/people/Vrymaa/sounds/735744/",
+    "504641": "https://freesound.org/people/Fission9/sounds/504641/",
+    "193822": "https://freesound.org/people/jhumbucker/sounds/193822/",
+    "171945": "https://freesound.org/people/RebekahDay/sounds/171945/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
@@ -84,10 +87,15 @@ LOOPS = {
     "lake_ice": ("737896", 20.0, 30.0, 50.0, 9000.0),
     # A tawny owl hooting in a wood at night.
     "owl_hoots": ("745208", 4.0, 30.0, 150.0, 6000.0),
+    # Under water: a soft close ambience, and the deep sea's.
+    "undersea": ("504641", 12.0, 30.0, 40.0, 5000.0),
+    "deep_sea": ("193822", 48.0, 30.0, 30.0, 4000.0),
 }
 SHOTS = {
     # A gust through a tree: the leaves all at once, then quiet.
     "leaf_gust": ("848978", 19.5, 8.0, 160.0, 7000.0),
+    # A whale's low song across the deep.
+    "whale_song": ("171945", 1.5, 13.0, 30.0, 4000.0),
 }
 # A struck thing: no fade in (its first 5 ms only), a long fade out.
 STRIKES = {
