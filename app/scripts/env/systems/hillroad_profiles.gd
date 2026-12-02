@@ -1351,6 +1351,55 @@ const ALL := {
 		"place_names": {"Pickering": "Stillwater Base", "Lockton": "Rille Crossing", "Sleights": "Earthrise Station",
 				"*": ""},
 	},
+	# The Obsidian Caldera: the Kirkstone Pass road's line and heights (as "kirkstone"), and on them a volcano's
+	# floor at night: charcoal land, ember grass, charred trees with fire in their bark, pools and vents of lava,
+	# basalt columns, shards of obsidian; the lakes are lava. Embers rise all the time. A salamander. Two tellings:
+	# Ember night and Ash dusk.
+	"caldera": {
+		"road_half": 3.3,
+		"wall_below": -1000.0,
+		"fell_above": 260.0,
+		"verge": [["ember_grass_drift", 0.8], ["fire_lily", 0.14], ["lava_pool_drift", 0.06]],
+		"bank": [["ember_grass_drift", 0.74], ["fire_lily", 0.12], ["obsidian_shard", 0.08], ["lava_pool_drift", 0.06]],
+		"fell": [["ember_grass_drift", 0.76], ["obsidian_shard", 0.14], ["lava_pool_drift", 0.1]],
+		"pasture": [["ember_grass_drift", 0.82], ["fire_lily", 0.1], ["lava_pool_drift", 0.08]],
+		"wood_floor": [["ember_grass_drift", 0.8], ["fire_lily", 0.2]],
+		"field_share": [0.3, 0.25, 0.0],
+		"spacing": 0.4,
+		"trees_low": [["tree_charred", 1.0]],
+		"trees_high": [["tree_charred", 1.0]],
+		"trees_roadside": [["tree_charred", 1.0]],
+		"roadside_trees": 0.04,
+		"specimens": [["lava_vent", 70, 30.0, 130.0], ["basalt_columns", 90, 12.0, 40.0]],
+		# Black stone.
+		"house_walls": [[0.10, 0.10, 0.11, 1.0], [0.14, 0.12, 0.12, 1.0], [0.08, 0.08, 0.09, 1.0]],
+		"house_roofs": [[0.06, 0.06, 0.07], [0.20, 0.08, 0.04]],
+		"land_mix": [0.075, 0.07, 0.075, 0.95],
+		"water": {"deep": [0.85, 0.22, 0.02], "shallow": [1.0, 0.55, 0.1]},
+		"looks": {
+			# Ember night: no moon; the sky's foot glows; the land is lit by its own fire.
+			"night": {"hour": 23.5, "sun_hour": 6.0, "dusk": 1.0, "top": [0.02, 0.012, 0.016], "low": [0.42, 0.12, 0.04],
+					"sun": [1.0, 0.5, 0.26], "sun_power": 0.3, "sun_disc": 0.0, "fog": 0.06, "clouds": 0.4, "mist": 0.3,
+					"fill": [0.05, 0.02, 0.012],
+					"sky": {"moon": 0.0, "stars": 0.25, "milky_way": 0.0, "afterglow": 0.8, "glow": [1.0, 0.3, 0.08]}},
+			# Ash dusk: a dull red sun through ash.
+			"dusk": {"hour": 20.6, "sun_hour": 19.8, "dusk": 0.45, "top": [0.16, 0.13, 0.14], "low": [0.80, 0.36, 0.16],
+					"sun": [1.0, 0.5, 0.3], "sun_power": 0.7, "fog": 0.09, "clouds": 0.6, "mist": 0.4,
+					"fill": [0.07, 0.045, 0.04],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.8, "glow": [1.0, 0.36, 0.14]}},
+		},
+		# Embers rising, all the time.
+		"motes": {"count": 120, "colours": [[1.0, 0.5, 0.12, 0.9], [1.0, 0.72, 0.24, 0.8], [1.0, 0.32, 0.08, 0.8]],
+				"low": 0.3, "high": 10.0, "size": 0.16, "span": 46.0, "rise": 0.7, "when": "always", "level": 0.9},
+		"cabin_light": {"sun": 0.4, "dark": [1.0, 0.42, 0.14, 0.2], "show": [1.0, 0.46, 0.16, 0.34]},
+		"sightings": [
+			# A great fire salamander on its rock, once: on the way out.
+			{"card": "salamander", "legs": "out", "credits": true, "side": 0.0, "near": 7.0, "far": 16.0, "rise": -2.0,
+					"from": 0.15, "to": 0.85, "scale": 1.6},
+		],
+		"place_names": {"Ambleside": "Cinderfoot", "Troutbeck": "Slagbeck", "Patterdale": "Emberdale",
+				"Glenridding": "Lavaside", "Windermere": "Ashmere", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

@@ -98,6 +98,7 @@ Real railway lines baked the same way (`category` `train`, listed under **Real t
 | 31 | Solarpunk Valley Road (Claude Fable 5.2; route `fosse`, profile `solarpunk`) | as the Garden Drive room | `hillroad` with a future that never was on the Fosse Way ([`solarpunk_valley.md`](solarpunk_valley.md)) | none | the thirteenth: lavender and poppies, orchards, white houses hung with gardens, glass domes, wind turbines, a stork; by day |
 | 32 | Salt Flats of a Dying Star (Claude Fable 5.2; route `norfolk`, profile `saltflat`) | as the North Norfolk coast room | `hillroad` with a salt flat that never was on the Norfolk coast road ([`salt_flats.md`](salt_flats.md)) | none | the fourteenth: white salt under a crimson sun, a mirror-wet road, pink salt spires, ruined brass dishes, a flamingo; then the stars |
 | 33 | Lunar Mare (Claude Fable 5.2; route `moors`, profile `lunar`) | as the North York Moors room | `hillroad` with the Moon on the North York Moors road ([`lunar_mare.md`](lunar_mare.md)) | none | the fifteenth: grey dust and boulders under a black sky, the Earth overhead, beacon masts, habitat domes, a rover; Lunar day and Earthlight |
+| 34 | Obsidian Caldera (Claude Fable 5.2; route `kirkstone`, profile `caldera`) | as the Kirkstone Pass room | `hillroad` with a volcano that never was on the Kirkstone Pass road ([`obsidian_caldera.md`](obsidian_caldera.md)) | none | the sixteenth: ember grass, charred trees, lava pools and vents, basalt columns, lakes of fire, embers rising, a salamander; Ember night and Ash dusk |
 
 ## Other worlds
 

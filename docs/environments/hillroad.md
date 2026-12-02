@@ -258,7 +258,7 @@ The profile's keys for these rooms:
 | `place_names` | a road's: `{the map's name: the name written; "": left out; "*": for every other}` (a railway's: `station_names`) |
 
 Also for these rooms: the weather's drifts (`falls` `leaves`, `petals` or `embers`: `docs/environments/atmosphere.md`),
-the route map's skins (below; `night`, `frost`, `lumen` and the others) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss`, `glacier`, `amberwood`, `lacquer`, `lagoon`, `brass`, `adobe`, `ermine`, `meadow`, `garnet`, `regolith` and
+the route map's skins (below; `night`, `frost`, `lumen` and the others) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss`, `glacier`, `amberwood`, `lacquer`, `lagoon`, `brass`, `adobe`, `ermine`, `meadow`, `garnet`, `regolith`, `basalt` and
 `blossom`.
 
 | Room | Route | Profile | Page |
@@ -278,6 +278,7 @@ the route map's skins (below; `night`, `frost`, `lumen` and the others) and the 
 | Solarpunk Valley Road | `fosse` | `solarpunk` | [`rooms/solarpunk_valley.md`](rooms/solarpunk_valley.md) |
 | Salt Flats of a Dying Star | `norfolk` | `saltflat` | [`rooms/salt_flats.md`](rooms/salt_flats.md) |
 | Lunar Mare | `moors` | `lunar` | [`rooms/lunar_mare.md`](rooms/lunar_mare.md) |
+| Obsidian Caldera | `kirkstone` | `caldera` | [`rooms/obsidian_caldera.md`](rooms/obsidian_caldera.md) |
 
 A look that sets a moon (`sky: {moon, moon_bearing, ...}`) needs the room's sky system to have `moon` over 0 (0.01
 will do): the sky builds its Moon only then. `moon_ringed: 1` makes it a ringed gas giant.

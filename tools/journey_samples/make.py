@@ -68,9 +68,16 @@ PAGES = {
     "315966": "https://freesound.org/people/MarekWojtaszek/sounds/315966/",
     "827927": "https://freesound.org/people/nicotep/sounds/827927/",
     "851794": "https://freesound.org/people/bruno.auzet/sounds/851794/",
+    "618013": "https://freesound.org/people/Jim-Bretherick/sounds/618013/",
+    "474850": "https://freesound.org/people/Fission9/sounds/474850/",
+    "459392": "https://freesound.org/people/SamuelGremaud/sounds/459392/",
+    "825476": "https://freesound.org/people/Filmscore/sounds/825476/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
+    "buoy_surf": ("825476", 0.5, 30.0, 60.0, 8000.0),
+    "fire_crackle": ("459392", 0.5, 26.0, 200.0, 10000.0),
+    "lava_bubble": ("618013", 62.5, 30.0, 40.0, 6000.0),
     "habitat_air": ("851794", 6.5, 30.0, 40.0, 6000.0),
     "turbine_hum": ("827927", 74.0, 30.0, 40.0, 5000.0),
     "lavender_bees": ("315966", 60.5, 30.0, 150.0, 9000.0),

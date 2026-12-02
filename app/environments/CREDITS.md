@@ -602,6 +602,15 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Habitat air** (`sounds/habitat_air.wav`): cut from a recording on Freesound, **CC0 1.0** (the sound's page says
   "Creative Commons 0"): 851794 "Domestic fridge in a silent kitchen" by bruno.auzet
   (https://freesound.org/people/bruno.auzet/sounds/851794/). Made by `tools/journey_samples/make.py`.
+- **Obsidian Caldera cards** (`flora/cards/lava_vent.mtex`, `flora/cards/basalt_columns.mtex`,
+  `flora/cards/obsidian_shard.mtex`, `flora/cards/ember_grass_drift.mtex`, `flora/cards/tree_charred.mtex`,
+  `flora/cards/lava_pool_drift.mtex`, `flora/cards/fire_lily.mtex`, `flora/cards/salamander.mtex`): eight pictures
+  made for this app by an image model (OpenAI's image API, through `tools/flora`) from written descriptions, each
+  looked at before it was packed. The owner's, **CC0 1.0**.
+- **Volcano sounds** (`sounds/lava_bubble.wav`, `sounds/fire_crackle.wav`): cut from two recordings on Freesound,
+  each **CC0 1.0** (each page says "Creative Commons 0"): 618013 "Bubbling lava flowing1" by Jim-Bretherick
+  (https://freesound.org/people/Jim-Bretherick/sounds/618013/), 459392 "FIRE - 2" by SamuelGremaud
+  (https://freesound.org/people/SamuelGremaud/sounds/459392/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 
