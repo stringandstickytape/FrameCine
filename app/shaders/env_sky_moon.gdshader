@@ -34,7 +34,7 @@ void vertex() {
 	// Clouds over it hide it (not wholly: the Moon glows through thin cloud); in space, no atmospheric extinction.
 	float cover = sky_cloud_cover(normalize(moon_dir), 3.0);
 	float air_vis = (1.0 - 0.75 * cover) * mix(0.6, 1.0, smoothstep(0.05, 0.3, moon_dir.y));
-	vis = moon * mix(air_vis, 1.0, space) * (1.0 - blackout);
+	vis = moon * mix(air_vis, 1.0, space) * (1.0 - blackout) * (1.0 - murk);
 }
 
 void fragment() {

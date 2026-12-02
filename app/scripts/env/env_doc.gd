@@ -26,7 +26,7 @@ const CHANNELS := {
 	"film.colour": "color", "film.brightness": "unit", "film.bass": "unit", "film.transient": "unit",
 	"film.quiet": "unit", "film.progress": "unit", "film.minutes": "raw", "time.of_day": "unit",
 	"playback.state": "name", "playback.playing": "unit", "comfort.motion": "unit",
-	"weather.rain": "unit", "weather.snow": "unit", "weather.wet": "unit",
+	"weather.rain": "unit", "weather.snow": "unit", "weather.wet": "unit", "weather.lightning": "unit",
 	# The passing system's (systems/passing.gd): how fast the journey goes now against its own speed, and how far
 	# along its route it is. 0 without one.
 	"journey.speed": "unit", "journey.progress": "unit", "journey.tunnel": "unit", "journey.daylight": "unit", "journey.bridge": "unit",

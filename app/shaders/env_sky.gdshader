@@ -147,6 +147,11 @@ void fragment() {
 			c = mix(c, lit, cover);
 		}
 	}
+	if (murk > 0.0) {
+		// The murk takes the cloud's glow (a town's, a storm's lightning), strongest low down.
+		vec3 mk = murk_colour + cloud_glow * cloud_glow_level * 0.3 * (1.0 - smoothstep(0.02, 0.75, d.y));
+		c = mix(c, mk, murk);
+	}
 	c *= 1.0 - blackout;
 	// A dither of half an 8-bit step (in the display's sRGB terms): the night's smooth gradient would otherwise show
 	// rings round the zenith where the dark levels step.

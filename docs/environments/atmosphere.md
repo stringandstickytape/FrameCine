@@ -51,6 +51,9 @@ Measured (`test_env_atmosphere.gd`): beam, four fog layers and breath: 6 draws, 
 | `intensity` | 1 | how much falls at the heaviest. Live |
 | `cycle_minutes`, `cycle_start` | 24, 0.3 | the cycle's length, and where in it the room starts |
 | `change_seconds`, `dry_minutes` | 40, 4 | how long a change of weather takes; how long the wet takes to dry |
+| `cabin` | none | the id of the room's cabin system: with no `areas` or `panes` given, the rain falls outside its windowed sides and the drops are on each of its windows |
+| `storm` | false | a thunderstorm (live): now and then sheet lightning, a slow swell in the sky's cloud and never a flash (the channel `weather.lightning`; the sky's `cloud_glow` and `cloud_glow_level` are the storm's for the swell), and thunder some seconds after (the sound bed with the id `thunder_roll` plays) |
+| `lightning` | true | whether a storm's lightning shows; false with Flickering lights off (the thunder is heard either way) |
 | `areas` | none | up to 3 boxes `{min, max}` the rain or snow falls through, top to floor: an open roof, the view outside a window |
 | `particles` | 1200 | drops or flakes over all the areas, shared by their floor area (the room's budget is 4000) |
 | `wind`, `colour` | 0.2 m/s along x, pale blue-grey | the drift; the drops' colour (lit by the room and the film) |

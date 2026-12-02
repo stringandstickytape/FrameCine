@@ -38,7 +38,14 @@ const CYCLE := [[0.0, 0.0], [0.4, 0.0], [0.47, LIGHT], [0.55, LIGHT], [0.62, 1.0
 ## Seconds wet surfaces take to catch up with rain.
 const WETTING := 20.0
 ## The channels the weather writes (env_doc.gd CHANNELS).
-const CHANNELS: Array[String] = ["weather.rain", "weather.snow", "weather.wet"]
+const CHANNELS: Array[String] = ["weather.rain", "weather.snow", "weather.wet", "weather.lightning"]
+const Cabin := preload("res://scripts/env/systems/cabin.gd")
+## A storm's lightning: seconds between swells, seconds a swell lasts, seconds till its thunder (hillroad.gd's).
+const STORM_EVERY := Vector2(11.0, 18.0)
+const SWELL := 1.15
+const THUNDER_AFTER := Vector2(2.2, 3.8)
+## The sky's cloud in a swell.
+const LIGHTNING_COLOUR := Color(0.72, 0.80, 1.0)
 ## The puddle's own uniforms (not copied from the screen).
 const PUDDLE_OWN: Array[String] = ["screen_inverse", "screen_size", "water_y", "half_size", "seed", "strength", "rain",
 		"has_picture", "water", "pc_deband"]
@@ -103,6 +110,16 @@ static func spec() -> Dictionary:
 			"pane_drift": {"type": "float", "min": -2.0, "max": 2.0, "default": 0.0, "live": true,
 					"motion": {"max": 2.0},
 					"description": "how much wind along the glass blows rain streaks aft (bind to journey.speed)"},
+			"cabin": {"type": "string", "default": "",
+					"description": "the id of the room's cabin system: with no areas or panes given, the rain falls "
+					+ "outside its windowed sides and the drops are on each of its windows"},
+			"storm": {"type": "bool", "default": false, "live": true,
+					"description": "a thunderstorm: now and then sheet lightning (a slow swell in the sky's cloud, "
+					+ "never a flash; the channel weather.lightning) and thunder after it (the sound bed with the id "
+					+ "thunder_roll plays)"},
+			"lightning": {"type": "bool", "default": true, "live": true, "flicker": true, "steady": false,
+					"description": "whether a storm's lightning shows (bind to setting.flicker); the thunder is heard "
+					+ "either way"},
 			"puddle": {"type": "bool", "default": false, "description": "a puddle on the floor that reflects the film"},
 			"puddle_center": {"type": "vec3", "min": -200.0, "max": 200.0, "default": [0.0, 0.0, -4.0],
 					"description": "the puddle's middle on the floor, the room's frame"},
@@ -139,9 +156,17 @@ var _override := {}
 var _led := false
 ## How much of the sky is open over the room (a road's: none in a tunnel), for a drift.
 var _open := 1.0
+## A storm's lightning now (0..1), its clock, and the sky's own cloud glow while a swell is over it ([] with none).
+var lightning := 0.0
+var _storm_clock := 4.0
+var _storm_next := 9.0
+var _thunder_in := -1.0
+var _sky_own: Array = []
+var _rng := RandomNumberGenerator.new()
 
 
 func setup() -> void:
+	_from_cabin()
 	_amount = _target()
 	_wet = _amount * float(params["intensity"])
 	var falls := str(params["falls"])
@@ -159,6 +184,39 @@ func setup() -> void:
 
 
 # --- Building ---------------------------------------------------------------------------------------------------------
+
+## A cabin's windows (`cabin`): where none are given, the areas outside its windowed sides and a pane on each window.
+func _from_cabin() -> void:
+	var cid := str(params.get("cabin", ""))
+	var cab: Node = host.system(cid) if cid != "" and host != null else null
+	if cab == null:
+		return
+	var q: Dictionary = Cabin.resolved(cab.params)
+	var boxes: Array = Cabin.window_boxes_for(cab.params)
+	if boxes.is_empty():
+		return
+	var lean := rad_to_deg(float(q["L"]))
+	if (params["panes"] as Array).is_empty() and not bool(params["pane"]):
+		var panes: Array = []
+		for b: Dictionary in boxes.slice(0, 16):
+			# A little inside the glass, on the wall's own slope.
+			var c: Vector3 = b["center"] + (b["normal"] as Vector3) * 0.05
+			var size: Vector2 = b["size"]
+			panes.append({"center": [c.x, c.y, c.z], "size": [size.x, size.y],
+					"yaw": 90.0 if float(b["side"]) < 0.0 else -90.0, "lean": lean})
+		params["panes"] = panes
+	if (params["areas"] as Array).is_empty():
+		var zs: Array = q["window_zs"]
+		var ww := float(q["window_width"])
+		var z0 := maxf(float(zs.min()) - ww - 1.5, float(q["front_z"]) - 1.0)
+		var z1 := minf(float(zs.max()) + ww + 1.5, float(q["back_z"]) + 1.0)
+		var areas: Array = []
+		for s: float in q["window_sides_s"]:
+			var near := float(q["cx"]) + s * (float(q["hw"]) + 0.35)
+			var far := near + s * 6.0
+			areas.append({"min": [minf(near, far), -1.5, z0], "max": [maxf(near, far), float(q["wall_height"]) + 2.0, z1]})
+		params["areas"] = areas
+
 
 func _build_areas(snow: bool) -> void:
 	var boxes: Array[AABB] = []
@@ -434,12 +492,47 @@ func tick(delta: float) -> void:
 	elapsed += delta
 	if not _led:
 		_ease(delta)
+	_storm(delta)
 	_publish()
 	_apply()
 	var s := _state_now()
 	if s != _state:
 		_state = s
 		weather_changed.emit(s)
+
+
+## A storm's course: a swell of sheet lightning now and then, its thunder some seconds after.
+func _storm(delta: float) -> void:
+	if bool(params["storm"]) and delta > 0.0:
+		_storm_clock += delta
+		if _storm_clock >= _storm_next:
+			_storm_clock = 0.0
+			_storm_next = _rng.randf_range(STORM_EVERY.x, STORM_EVERY.y)
+			_thunder_in = _rng.randf_range(THUNDER_AFTER.x, THUNDER_AFTER.y)
+		lightning = 0.0
+		if _storm_clock < SWELL and bool(params["lightning"]):
+			lightning = smoothstep(0.0, 0.25, _storm_clock) * (1.0 - smoothstep(0.28, SWELL, _storm_clock))
+		if _thunder_in > 0.0:
+			_thunder_in -= delta
+			if _thunder_in <= 0.0:
+				var bed: Node = host.system("thunder_roll") if host != null else null
+				if bed != null:
+					bed.call("act", "play", {})
+	else:
+		lightning = move_toward(lightning, 0.0, delta * 2.5)
+	# The sky's cloud takes the swell, and has its own glow back after it.
+	var sky: Node = host.system_of_kind("sky") if host != null else null
+	if sky == null:
+		return
+	if lightning > 0.004:
+		if _sky_own.is_empty():
+			_sky_own = [sky.params.get("cloud_glow"), float(sky.params.get("cloud_glow_level", 0.0))]
+			sky.call("set_param", "cloud_glow", [LIGHTNING_COLOUR.r, LIGHTNING_COLOUR.g, LIGHTNING_COLOUR.b])
+		sky.call("set_param", "cloud_glow_level", maxf(float(_sky_own[1]) * (1.0 - lightning), lightning * 0.85))
+	elif not _sky_own.is_empty():
+		sky.call("set_param", "cloud_glow", _sky_own[0])
+		sky.call("set_param", "cloud_glow_level", _sky_own[1])
+		_sky_own = []
 
 
 ## The weather's own course: towards the mode's amount (or an action's), the wet after it.
@@ -522,6 +615,7 @@ func _publish() -> void:
 	v["weather.rain"] = rain_amount()
 	v["weather.snow"] = snow_amount()
 	v["weather.wet"] = wet_amount()
+	v["weather.lightning"] = lightning
 
 
 func _apply() -> void:

@@ -35,6 +35,10 @@ static func check_beds(t: Object, label: String, room: Node3D, want: Dictionary,
 	var have := {}
 	for b: Node in beds(room):
 		have[str(b.id)] = str(b.params["sound"])
+	# Every ride has the weather's beds (test_ride_weather.gd checks them): not each room's to list.
+	for k: String in ["rain", "thunder_roll"]:
+		if not want.has(k):
+			have.erase(k)
 	t.check("%s: its sound beds %s (%s)" % [label, want, have], have == want)
 	var acoustics: Array = h.systems_of_kind("sound").filter(func(s: Node) -> bool: return s.get_script() == Acoustics)
 	if preset == "":

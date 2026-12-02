@@ -23,6 +23,7 @@ Way, clouds, an aurora, shooting stars, and Earth as seen from the Moon.
 | `space_mix` | 0 | live (0..1): smoothly fades an atmospheric `sky` dome into pitch-black orbital space while bringing stars and the Milky Way to full orbital clarity (`sky_lift`) |
 | `all_sky` | false | when true (with `mode` `space` or `space_mix`), draws stars and the Milky Way across the full 360-degree sphere including below the horizon |
 | `blackout` | 0 | live (0..1): smoothly scales the sky dome, stars, Moon and `sky_light()` down to pitch black for tunnels or shuttered crossings |
+| `murk`, `murk_colour` | 0, `#3a4250` | live: fog or thick weather. The whole sky goes to the colour, the stars and the Moon are lost in it, `sky_light()` goes to it and `moon_shine()` to none; a storm's lightning still swells in it (`cloud_glow`). A journey binds it to its Weather setting, with its mist's colour |
 | `stars` | 1 | the stars' brightness. Live, a brightness |
 | `faint_stars` | 1600 | generated faint stars besides the catalogue's bright ones (0..4000) |
 | `twinkle` | 0 | a slow, small twinkle, under 1 Hz; off by default for comfort. Live, a brightness |

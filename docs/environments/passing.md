@@ -213,6 +213,14 @@ the schema gets the plainest: a band of posts, a lamp at the journey's start, a 
 
 ## The journey's rules
 
+**Weather.** A journey has the setting Weather with clear, fog, rain, fog and rain, and thunderstorm (the older
+rooms with a rain or snow setting of their own have the same five in it, beside their own choices). The setting is
+mapped onto four things in the room's document: the weather system's `mode` and `storm` (rain or snow outside the
+cabin's windows and drops on its glass, from `cabin`; `docs/environments/atmosphere.md`), this system's `mist`, and
+the sky's `clouds` and `murk` (`docs/environments/sky.md`). The sound beds `rain` (follows `weather.rain`) and
+`thunder_roll` are in each room. Not: the Salon 1870 (under the sea), the Moon ferry and the Sky lift (in space).
+`test_ride_weather.gd` holds every room to it.
+
 Each tick, in this order:
 
 1. **The film.** Its position and duration, from the player (tests: the host's `snapshot_override`), and the

@@ -33,7 +33,8 @@ func run_tests() -> void:
 	RoomSound.check_beds(self, "narrowboat", room, {"owl": "tawny_owl", "bell": "church_bell",
 			"engine": "boat_engine", "water": "water_lap"}, "small_room")
 	RoomJourney.check_speed_bed(self, room, "engine", "the engine", 0.4)
-	RoomJourney.check_figures(self, "narrowboat", room, 26, 60000)
+	# 29: with the weather's three draws (the rain outside each side, the drops on the glass).
+	RoomJourney.check_figures(self, "narrowboat", room, 29, 60000)
 	await done(room)
 	await RoomSound.check_level(self, self, "narrowboat", doc)
 	await _render(doc)

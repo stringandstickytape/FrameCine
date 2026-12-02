@@ -67,6 +67,128 @@ func run_tests() -> void:
 			rides >= 41 and lacking.is_empty())
 	await _one("giants_meadow", false)
 	await _one("amber_autumn", true)
+	_older()
+	await _older_one()
+
+
+## The older journeys (scenery that goes by: the passing system): the same five, by each room's own setting. Not: the
+## Salon (under the sea), the Moon ferry and the Sky lift (in space).
+const OLDER := {
+	"airship_1931": ["weather", "clear", "rain"], "cinema_coach_1935": ["weather", "clear", "rain"],
+	"dome_car_1955": ["weather", "clear", "rain"], "jet_1964": ["weather", "clear", "rain"],
+	"liner_1936": ["weather", "clear", "rain"], "mars_train": ["weather", "clear", "rain"],
+	"narrowboat": ["weather", "clear", "rain"], "showboat_1927": ["weather", "clear", "rain"],
+	"back_seat_2004": ["rain", "none", "rain"], "coach_trip_1988": ["weather", "clear", "heavy"],
+	"night_ferry_1994": ["weather", "clear", "rain"], "night_sleeper_1929": ["snowfall", "clear", "heavy"],
+}
+
+
+func _older() -> void:
+	var lacking: Array[String] = []
+	for id: String in OLDER:
+		var doc: Dictionary = EnvDoc.load_file("res://environments/%s.env.json" % id)["doc"]
+		var o: Array = OLDER[id]
+		var why := ""
+		var setting := {}
+		for st: Dictionary in doc.get("settings", []):
+			if str(st.get("name", "")) == str(o[0]):
+				setting = st
+		var choices: Array = setting.get("choices", [])
+		for c: String in [str(o[1]), "fog", str(o[2]), "fog_rain", "storm"]:
+			if not choices.has(c):
+				why += " no choice %s;" % c
+		if (setting.get("labels", []) as Array).size() != choices.size():
+			why += " labels;"
+		var ids := {}
+		for s: Dictionary in doc.get("systems", []):
+			ids[str(s.get("id", s.get("system", "")))] = s
+			var ps: Dictionary = s.get("params", {})
+			match str(s.get("system", "")):
+				"weather":
+					var mode: Dictionary = ps["mode"]["map"] if ps.get("mode") is Dictionary else {}
+					for c: String in choices:
+						if not mode.has(c):
+							why += " the weather's mode has no %s;" % c
+					if str(mode.get("fog", "")) != "clear" or str(mode.get("storm", "")) != "heavy" 							or not (ps.get("storm") is Dictionary):
+						why += " fog is not dry, or the storm is not a storm;"
+				"passing", "sky":
+					var key := "mist" if str(s["system"]) == "passing" else "clouds"
+					var m: Dictionary = ps[key]["map"] if ps.get(key) is Dictionary else {}
+					for c: String in choices:
+						if not m.has(c):
+							why += " %s has no %s;" % [key, c]
+					if not m.is_empty() and float(m.get("fog", 0.0)) <= float(m.get(str(o[1]), 1.0)):
+						why += " %s is no more in fog;" % key
+		for bed: String in ["rain", "thunder_roll"]:
+			if not ids.has(bed) and not (bed == "rain" and id == "night_sleeper_1929"):
+				why += " no %s;" % bed
+		if why != "":
+			lacking.append(id + ":" + why)
+	check("each older journey has the five weathers by its own setting (%d; not: %s)" % [OLDER.size(), lacking],
+			lacking.is_empty())
+	for id: String in ["salon_1870", "moon_ferry", "sky_lift"]:
+		var doc: Dictionary = EnvDoc.load_file("res://environments/%s.env.json" % id)["doc"]
+		var has := false
+		for s: Dictionary in doc.get("systems", []):
+			has = has or str(s.get("system", "")) == "weather"
+		check("%s (under the sea, or in space) has no weather" % id, not has)
+
+
+## The narrowboat through the five.
+func _older_one() -> void:
+	var doc: Dictionary = EnvDoc.load_file("res://environments/narrowboat.env.json")["doc"]
+	var room: Node3D = EnvRoom.new()
+	room.doc = doc
+	root.add_child(room)
+	await process_frame
+	room.host.auto = false
+	room.host.snapshot_override = FILM
+	var weather: Node = room.host.system("weather")
+	var canal: Node = room.host.system("canal")
+	var sky: Node = room.host.system_of_kind("sky")
+	var cabin: Node = room.host.system("saloon")
+	check("narrowboat: the weather, the canal, the sky", weather != null and canal != null and sky != null and cabin != null)
+	if weather == null or canal == null or sky == null or cabin == null:
+		return
+	var windows: int = (cabin.get_script().call("window_boxes_for", cabin.params) as Array).size()
+	check("the drops are on each of the cabin's windows (%d panes, %d windows), the rain outside its sides (%d areas)" % [
+			(weather.params["panes"] as Array).size(), windows, (weather.params["areas"] as Array).size()],
+			windows > 0 and (weather.params["panes"] as Array).size() == windows and weather.areas().size() == 2
+			and weather.pane() != null)
+	var got := {}
+	var swell := 0.0
+	var glow_own := float(sky.params["cloud_glow_level"])
+	for c: String in FIVE:
+		room.host.set_setting("weather", c)
+		var peak := 0.0
+		for i in 400:
+			room.host.step(0.2)
+			peak = maxf(peak, float(room.host.signals.values.get("weather.lightning", 0.0)))
+		got[c] = [float(room.host.signals.values.get("weather.rain", -1.0)), float(canal.params["mist"]),
+				float(sky.params["clouds"])]
+		if c == "storm":
+			swell = peak
+	print("  narrowboat: %s; the storm's swell %.2f" % [got, swell])
+	check("clear: dry, no mist", got["clear"][0] < 0.01 and got["clear"][1] < 0.1)
+	check("fog: dry, the mist takes the far bank, the sky is closed", got["fog"][0] < 0.01 and got["fog"][1] > 0.9
+			and got["fog"][2] >= 0.8)
+	check("rain: it rains, some mist", got["rain"][0] > 0.9 and got["rain"][1] > 0.3 and got["rain"][1] < 0.6)
+	check("fog and rain: it rains in the mist", got["fog_rain"][0] > 0.9 and got["fog_rain"][1] > 0.85)
+	check("thunderstorm: it rains, and the lightning's slow swell (%.2f)" % swell, got["storm"][0] > 0.9 and swell > 0.5)
+	room.host.set_setting("weather", "clear")
+	for i in 30:
+		room.host.step(0.2)
+	check("after the storm the sky's cloud has its own glow back (%.2f)" % float(sky.params["cloud_glow_level"]),
+			is_equal_approx(float(sky.params["cloud_glow_level"]), glow_own))
+	room.host.set_setting("weather", "storm")
+	room.host.set_setting("flicker", false)
+	var steady := 0.0
+	for i in 400:
+		room.host.step(0.2)
+		steady = maxf(steady, float(room.host.signals.values.get("weather.lightning", 0.0)))
+	check("with Flickering lights off the storm has no lightning (%.2f)" % steady, steady < 0.01)
+	room.queue_free()
+	await process_frame
 
 
 ## One room through the five choices.

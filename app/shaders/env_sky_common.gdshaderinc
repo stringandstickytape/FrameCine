@@ -24,6 +24,9 @@ uniform float afterglow = 0.0;
 uniform vec3 belt_colour : source_color = vec3(0.62, 0.36, 0.42);
 // Smooth blackout (0..1) for enclosed stretches such as a railway tunnel.
 uniform float blackout = 0.0;
+// Fog or thick weather (0..1): the whole sky goes to murk_colour, and the stars and the Moon are lost in it.
+uniform float murk = 0.0;
+uniform vec3 murk_colour : source_color = vec3(0.227, 0.259, 0.314);
 
 // The clouds: a tiling noise (sky.gd noise_texture(): r, g two sizes of cloud, b the galaxy's mottling, a rays).
 uniform sampler2D sky_noise : filter_linear_mipmap, repeat_enable;

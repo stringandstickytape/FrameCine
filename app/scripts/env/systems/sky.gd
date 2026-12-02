@@ -91,6 +91,10 @@ static func spec() -> Dictionary:
 					"description": "where the sunset or dawn glow lies on the horizon (compass bearing)"},
 			"blackout": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "live": true,
 					"description": "darkens the sky dome, stars and Moon smoothly (e.g. a railway tunnel)"},
+			"murk": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "live": true,
+					"description": "fog or thick weather: the whole sky goes to murk_colour, the stars and the Moon lost in it"},
+			"murk_colour": {"type": "color", "default": "#3a4250", "live": true,
+					"description": "the murk's colour (a room with mist outside: its mist's colour)"},
 			"space_mix": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "live": true,
 					"description": "blends smoothly from atmospheric sky into black star-filled space (e.g. an orbital climb)"},
 			"all_sky": {"type": "bool", "default": false,
@@ -404,8 +408,10 @@ func sky_light() -> Dictionary:
 	var k := smoothstep(0.0, 1.0, float(params["dusk"]))
 	var air := 1.0 - clampf(float(params["space_mix"]), 0.0, 1.0)
 	var vis := (1.0 - clampf(float(params["blackout"]), 0.0, 1.0)) * air
-	return {"zenith": color_param("twilight_zenith").lerp(color_param("night_zenith"), k) * vis,
-			"horizon": color_param("twilight_horizon").lerp(color_param("night_horizon"), k) * vis,
+	var mk := clampf(float(params["murk"]), 0.0, 1.0)
+	var murk_col := color_param("murk_colour")
+	return {"zenith": color_param("twilight_zenith").lerp(color_param("night_zenith"), k).lerp(murk_col, mk) * vis,
+			"horizon": color_param("twilight_horizon").lerp(color_param("night_horizon"), k).lerp(murk_col, mk) * vis,
 			"dusk": float(params["dusk"])}
 
 
@@ -420,7 +426,8 @@ func moon_shine() -> Dictionary:
 	var dir := _moon_dir()
 	var dark := smoothstep(0.0, 1.0, float(params["dusk"]))
 	return {"direction": dir, "level": float(params["moon"]) * lerpf(0.6, 1.0, smoothstep(0.05, 0.3, dir.y))
-			* float(params["moon_phase"]) * lerpf(MOON_ROAD_IN_TWILIGHT, 1.0, dark)}
+			* float(params["moon_phase"]) * lerpf(MOON_ROAD_IN_TWILIGHT, 1.0, dark)
+			* (1.0 - clampf(float(params["murk"]), 0.0, 1.0))}
 
 
 # --- Building ------------------------------------------------------------------------------------------------------------
@@ -690,6 +697,8 @@ func _apply_all() -> void:
 	_set_all("afterglow", float(params["afterglow"]))
 	_set_all("belt_colour", color_param("belt_colour"))
 	_set_all("blackout", clampf(float(params["blackout"]), 0.0, 1.0))
+	_set_all("murk", clampf(float(params["murk"]), 0.0, 1.0))
+	_set_all("murk_colour", color_param("murk_colour"))
 	_set_all("radius", DOME_RADIUS * _far())
 	for k: String in ["dusk", "clouds"]:
 		_set_all(k, float(params[k]))
