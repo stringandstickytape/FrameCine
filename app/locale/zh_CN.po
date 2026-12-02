@@ -3728,6 +3728,12 @@ msgstr "云层天空"
 msgid "Airship 1931"
 msgstr "飞艇 1931"
 
+msgid "Amber Autumn Valley"
+msgstr "金秋河谷"
+
+msgid "Ancient Aqueduct Road"
+msgstr "古水道桥之路"
+
 #. A room: an atmospheric picture palace of 1928, a courtyard open to the twilight sky.
 msgid "Atmospheric 1928"
 msgstr "星空庭院影院 1928"
@@ -3751,6 +3757,12 @@ msgstr "溶洞天坑"
 msgid "Cinema coach 1935"
 msgstr "影院车厢 1935"
 
+msgid "Midnight Clockwork Express"
+msgstr "午夜发条特快"
+
+msgid "Cloud-Sea Sky Railway"
+msgstr "云海天空铁路"
+
 msgid "Cloud temple"
 msgstr "云端神殿"
 
@@ -3759,6 +3771,9 @@ msgstr "长途客车 1988"
 
 msgid "Conwy Valley Line"
 msgstr "康威河谷铁路"
+
+msgid "Coral Highway"
+msgstr "珊瑚公路"
 
 #. The Room tab: a room, a Moon base's cinema under a geodesic glass dome.
 msgid "Crater"
@@ -3790,8 +3805,14 @@ msgstr "旗舰影院"
 msgid "Garden Drive"
 msgstr "花园大道"
 
+msgid "The Giants Meadow"
+msgstr "巨人草地"
+
 msgid "Giants study"
 msgstr "巨人书房"
+
+msgid "Glass Fjord Aurora Line"
+msgstr "玻璃峡湾极光线"
 
 msgid "Hartside in Snow"
 msgstr "雪中的哈特赛德"
@@ -3811,6 +3832,12 @@ msgstr "柯克斯通山口"
 msgid "Kyoto garden pavilion"
 msgstr "京都庭院凉亭"
 
+msgid "Paper-Lantern Mountain Pass"
+msgstr "纸灯笼山口"
+
+msgid "Lantern Sea Express"
+msgstr "灯海特快"
+
 msgid "Lighthouse watchroom"
 msgstr "灯塔守望室"
 
@@ -3820,20 +3847,35 @@ msgstr "邮轮 1936"
 msgid "Llanberis Pass"
 msgstr "兰贝里斯山口"
 
+msgid "Bioluminescent Exoplanet Drive"
+msgstr "发光系外行星之旅"
+
+msgid "Lunar Mare"
+msgstr "月海"
+
 msgid "M1 Grand Tour"
 msgstr "M1 高速公路壮游"
 
 msgid "Mars train"
 msgstr "火星列车"
 
+msgid "Martian Canyon"
+msgstr "火星峡谷"
+
 msgid "Moon ferry"
 msgstr "月球渡轮"
+
+msgid "Mushroom Hollow Road"
+msgstr "蘑菇谷之路"
 
 msgid "Narrowboat"
 msgstr "运河窄船"
 
 msgid "Nave"
 msgstr "中殿"
+
+msgid "Neon Rain Express"
+msgstr "霓虹雨夜特快"
 
 msgid "New Forest Drives"
 msgstr "新森林林荫道"
@@ -3856,12 +3898,18 @@ msgstr "北诺福克海岸"
 msgid "North York Moors"
 msgstr "北约克荒原"
 
+msgid "Obsidian Caldera"
+msgstr "黑岩火山口"
+
 msgid "Orbital ring"
 msgstr "轨道环城"
 
 #. A room: the cinema hall of a 1970s palace of culture (a civic arts centre).
 msgid "Palace of Culture 1974"
 msgstr "文化宫 1974"
+
+msgid "Petrified Jungle"
+msgstr "石化丛林"
 
 #. A room's name: a child's bedroom with a fort of pillows, 1993.
 msgid "Pillow Fort 1993"
@@ -3877,12 +3925,24 @@ msgstr "雨夜树屋"
 msgid "Reclaimed"
 msgstr "荒野影院"
 
+msgid "Red Canyon Road"
+msgstr "红色峡谷公路"
+
+msgid "Rim Road"
+msgstr "环世界边缘公路"
+
 #. A room's name: an open-air summer cinema on a roof in Athens.
 msgid "Athens rooftop"
 msgstr "雅典屋顶影院"
 
+msgid "Sakura Blossom Line"
+msgstr "樱花线"
+
 msgid "The Salon 1870"
 msgstr "海底沙龙 1870"
+
+msgid "Salt Flats of a Dying Star"
+msgstr "垂死恒星下的盐滩"
 
 #. A room: a small multiplex screen of 1983 (the room list).
 msgid "Screen 3 - 1983"
@@ -3905,11 +3965,20 @@ msgstr "演艺船 1927"
 msgid "Sky lift"
 msgstr "太空电梯"
 
+msgid "Sky-Whale Canyon"
+msgstr "天鲸峡谷"
+
 msgid "Snake Pass"
 msgstr "斯内克山口"
 
 msgid "Snowed-in cabin"
 msgstr "雪夜木屋"
+
+msgid "Solarpunk Valley Road"
+msgstr "太阳朋克河谷公路"
+
+msgid "Starlight Archipelago"
+msgstr "星光群岛"
 
 #. A room: a 1937 cinema in the streamline style.
 msgid "Streamline 1937"
@@ -3959,8 +4028,17 @@ msgstr "电视 今天 - 当下"
 msgid "Venus aerostat"
 msgstr "金星浮空艇"
 
+msgid "Winter Glass Kingdom"
+msgstr "冬日玻璃王国"
+
 msgid "A 1931 rigid airship's promenade lounge: leaning-out observation windows in duralumin girders, a self-playing featherweight grand piano, and an endless moonlit sea of clouds far below."
 msgstr "1931 年硬式飞艇的观景休息厅：铝制骨架间向外倾斜的观景窗、自动演奏的轻质三角钢琴，以及下方无边无际的月光云海。"
+
+msgid "A drive up a river valley in an autumn that does not end, on the Wye road's real line: copper beeches, crimson maples, falling leaves, a low sun in the cabin, a fox and a stag."
+msgstr "沿河谷而上的行程，秋天永不结束，路线取自真实的瓦伊河谷公路：古铜色的大树、深红的枫树、飘落的叶子、照进车厢的低斜阳光，还有一只狐狸和一头雄鹿。"
+
+msgid "A drive that never was through a sun-bleached classical hill country, on the Llanberis Pass road's real line: golden grass, olives, cypresses, broken columns, colonnades and a far aqueduct."
+msgstr "一段从未存在过的行程，穿过阳光晒白的古典山乡，路线取自真实的兰贝里斯山口公路：金色的草、银绿色的老果树、柏树、断柱、柱廊和远处的水道桥。"
 
 msgid "A picture palace built as a Mediterranean courtyard at dusk: lit windows, iron balconies, a palace gate with an organ, a crescent moon and real stars."
 msgstr "一座建成地中海庭院模样的电影宫，正值黄昏：亮灯的窗户、铁艺阳台、带管风琴的宫门、一弯新月和真实的星空。"
@@ -3986,6 +4064,12 @@ msgstr "改建的电影院：阶梯座位，影片开始时幕布拉开，场灯
 msgid "A 1935 express railway cinema carriage rolling through autumn night: mahogany panelling, swaying brass lamps, telegraph poles, a dark railway tunnel mid-reel and a warm terminus with the credits."
 msgstr "驶过秋夜的 1935 年特快影院车厢：红木护墙板、轻摇的黄铜车灯、电线杆、影片中途的漆黑隧道，以及片尾字幕时抵达的温暖终点站。"
 
+msgid "A night train that never was, on the Hope Valley's real line: gas lamps, copper-leaved trees, great cogs in the moss, clock towers, and tunnels that open on a great moon."
+msgstr "一列从未存在过的夜车，走的是霍普谷的真实线路：煤气灯、铜色叶子的树、青苔里的大齿轮、钟楼，以及出口正对一轮大月亮的隧道。"
+
+msgid "A railway that never was, on the Settle and Carlisle's real line: out of a grey drizzle, through a long tunnel, and out above a sea of cloud in the sun, the train's shadow ringed with colour on it."
+msgstr "一条从未存在过的铁路，走的是塞特尔—卡莱尔铁路的真实线路：从灰色的细雨出发，穿过长隧道，来到阳光下的云海之上，列车的影子落在云上，带着一圈彩色光环。"
+
 msgid "An open-air white-marble sanctuary suspended above an endless golden-dusk sea of clouds: sixteen fluted columns, a sky-reflecting water basin, four bronze braziers, and rising stars."
 msgstr "悬浮在无边金色暮色云海之上的露天白大理石神殿：十六根石柱、倒映天色的水池、四座青铜火盆与升起的星河。"
 
@@ -3994,6 +4078,9 @@ msgstr "1988 年夜行长途客车：花纹绒面地毯、顶挂 4:3 显像管�
 
 msgid "Llandudno to Blaenau Ffestiniog: the Conwy's estuary under the castle, up the valley to Llanrwst and Betws-y-Coed, the Lledr's gorge, and the long tunnel to the slate town, from a window seat."
 msgstr "从兰迪德诺到布莱奈费斯蒂尼奥格：城堡下的康威河口，沿河谷到兰鲁斯特和贝图瑟科伊德，莱德尔河峡谷，再穿过长隧道到板岩小镇，尽在靠窗座位。"
+
+msgid "A drive that never was along a sea bed, on the Exmoor coast road's real line: kelp as tall as trees, glowing coral, teal water for air, plankton rising, a manta ray."
+msgstr "一段从未存在过的海底行程，路线取自真实的埃克斯穆尔海岸公路：像树一样高的海带、发光的珊瑚、当作空气的青绿色海水、上升的浮游生物，还有一条魔鬼鱼。"
 
 msgid "A Moon base's cinema under a geodesic glass dome: Earth turns slowly over the screen, the crater's peaks catch the sun, and the Milky Way comes out when the lights go down."
 msgstr "月球基地里网格玻璃圆顶下的影院：地球在银幕上方缓缓转动，环形山的峰顶映着阳光，灯光暗下时银河显现。"
@@ -4022,8 +4109,14 @@ msgstr "大型现代影院：陡峭的阶梯、暖黄灯光洗亮的折板吸音
 msgid "A long, easy road through a garden that never was: the line of the Fosse Way over the Cotswolds, between ivy-hung walls, flower borders, roses, lavender, blossom trees and old ruins."
 msgstr "一条漫长而平缓的路，穿过一座从未存在过的花园：沿着科茨沃尔德丘陵上的福斯古道，两旁是爬满常春藤的石墙、花境、玫瑰、紫色花带、花树和古老的废墟。"
 
+msgid "A drive that never was through a summer meadow seen from a mouse's height, on the Fosse Way's real line: daisies and dandelion clocks as tall as trees, toadstool pavilions, a snail, drifting seeds."
+msgstr "一段从未存在过的行程，从老鼠的高度穿过夏日草地，路线取自真实的福斯古道：像树一样高的小白菊和蒲公英绒球、蘑菇亭子、一只蜗牛、飘飞的种子。"
+
 msgid "Ten centimetres tall on a giant mahogany desk in a rainy late-night study: leather-bound books, steaming porcelain teacup, ticking brass pocket watch, banker's lamp, and a propped pocket display."
 msgstr "化作十厘米小人坐在雨夜巨人红木书桌上：巨型皮面精装书、冒热气的瓷茶杯、滴答作响的黄铜怀表、台灯与立起的掌上银幕。"
+
+msgid "An arctic train that never was, on the Cambrian Coast's real line: snow to a still sea, trees cased in ice, icebergs, a ringed moon, and an aurora that blooms beyond the tunnels."
+msgstr "一列从未存在过的北极列车，走的是坎布里亚海岸铁路的真实线路：雪一直铺到平静的海边，树木裹着冰，冰山，带光环的月亮，还有在隧道之后盛开的极光。"
 
 msgid "The A686 over Hartside in deep winter: from Melmerby up the hairpins to the summit and down the long fell road to Alston, snow lying and the road ploughed."
 msgstr "隆冬时节翻越哈特赛德的 A686 公路：从梅尔默比沿发夹弯上到山顶，再顺着长长的山路下到奥尔斯顿，遍地积雪，路面已经铲过。"
@@ -4043,6 +4136,12 @@ msgstr "从安布尔赛德沿“挣扎坡”爬上柯克斯通山口，再沿 A5
 msgid "A tranquil hinoki-cypress engawa pavilion opening onto a lantern-lit Kyoto night garden with animated koi pond, red footbridge, raked Zen gravel, stone lanterns, and seasonal trees."
 msgstr "三面通透的柏木长廊凉亭，面向灯火柔和的京都夜庭：锦鲤池塘、朱红拱桥、枯山水白砂、石灯笼与四季庭树。"
 
+msgid "A night drive that never was, on the Snake Pass's real line: stone lanterns on every bend, poles of crimson and gold paper lanterns, dark cedars, soft rain or mist, a white fox."
+msgstr "一段从未存在过的夜间行程，路线取自真实的斯内克山口：每个弯道都有石灯笼，一排排深红和金色的纸灯笼，深色的雪松，细雨或薄雾，还有一只白狐。"
+
+msgid "A night train that never was, on the sea wall's real line: a dark mirror of a sea, lanterns on posts in the water that light in a wave ahead of the train, and tunnels that open on a sea alight."
+msgstr "一列从未存在过的夜车，走的是海堤的真实线路：海面像一面暗镜，水中木桩上的灯笼在列车前方像波浪一样依次点亮，隧道的出口是一片亮起来的海。"
+
 msgid "A circular whitewashed-stone and cast-iron lighthouse watchroom perched high on a stormy Atlantic headland, crowned by a slowly turning brass Fresnel lens sweeping golden beams across the sea."
 msgstr "矗立于风暴海角高处的圆形白石铸铁灯塔守望室，头顶缓缓旋转的黄铜透镜将金色光束扫过夜海。"
 
@@ -4052,20 +4151,35 @@ msgstr "夜航远洋邮轮的摩登休息厅：船身平稳不晃，高大的天
 msgid "The A4086 from Capel Curig up to Pen-y-Pass and down between the crags of the Glyderau and Snowdon to the lakes at Llanberis."
 msgstr "从卡佩尔基里格沿 A4086 上到佩尼山口，再从格莱德劳群峰与斯诺登山的峭壁之间下到兰贝里斯的湖边。"
 
+msgid "A night drive on a world that never was, on the Kirkstone road's real line: a ringed giant in an indigo sky, plants that flare blue and violet as the car passes, a glowing lake."
+msgstr "一个从未存在过的世界上的夜间行程，路线取自真实的柯克斯通公路：深蓝天空里带光环的巨行星，车经过时闪出蓝光和紫光的植物，还有一个发光的湖。"
+
+msgid "A drive that never was across the Moon, on the North York Moors road's real line: grey dust and boulders under a black sky, the Earth overhead, beacon masts, habitat domes, a rover."
+msgstr "一段从未存在过的月面行程，路线取自真实的北约克荒原公路：黑色天空下的灰色月尘和巨石，头顶的地球，信标塔、居住舱圆顶和一辆月球车。"
+
 msgid "A 2004 British grand tourer cruising the real M1 motorway from London J1 to Leeds J48: twin-wing burr walnut, live synced screens, UK road signs, real terrain and British weather."
 msgstr "2004 年英伦豪华轿跑驰骋真实英国 M1 高速（伦敦 J1 至利兹 J48）：双翼胡桃木仪表、双屏同步、真实英国路牌、实景地形与英伦天气。"
 
 msgid "A pressurised Martian rover-train crossing a rust-ochre plain under a real blue Martian sunset: dust devils fade as starlight takes the sky, arriving at a glowing domed night colony."
 msgstr "在真实火星蓝色日落下穿越铁锈色平原的加压漫游列车：尘风渐歇、星光满天，最终抵达夜晚亮灯的圆顶基地。"
 
+msgid "A drive that never was on Mars, on the Snake Pass road's real line: rust-red dust and dark boulders under a butterscotch sky, weather masts, habitats, greenhouses, a dust devil; a blue sunset."
+msgstr "一段从未存在过的火星行程，路线取自真实的斯内克山口公路：奶油糖色天空下的铁锈红尘土和深色巨石，气象塔、居住舱、温室、一股尘卷风；还有蓝色的日落。"
+
 msgid "A retro-future cislunar passenger liner gliding silently through star-filled space: Earth shrinks astern while the cratered Moon grows ahead, ending in a gentle touchdown at the lunar Crater base."
 msgstr "在满天星海间无声滑行的复古未来地月客轮：后方地球渐小，前方环形山月球渐大，最终轻柔降落于月球环形山基地。"
+
+msgid "A twilight drive that never was, on the New Forest's real lanes: glowing amber and turquoise mushrooms that wake as the car passes, hollow oaks lit from inside, mist, an owl."
+msgstr "一段从未存在过的黄昏行程，走的是新森林的真实小路：发着暖黄和青绿色光的蘑菇，车经过时会醒来，从里面透出光的空心橡树，薄雾，还有一只猫头鹰。"
 
 msgid "A canal boat's saloon at walking pace: dusk falls as reeds, willows and a brick bridge slide past the windows, a village's lights come up, and the boat ties up at a lamp-lit wharf with the credits."
 msgstr "以步行速度前行的运河船舱：暮色降临，芦苇、柳树和砖砌拱桥从窗外缓缓滑过，村庄的灯火渐次亮起，片尾字幕时船停靠在灯火映照的码头。"
 
 msgid "A Gothic nave at night, the screen in the chancel: piers rising into rib vaults, candles on iron stands and coronae, coloured glass and a rose window in the moonlight."
 msgstr "夜晚的哥特式中殿，银幕在圣坛里：束柱升入肋拱，铁架与吊冠上的烛光，月光下的彩色玻璃与玫瑰窗。"
+
+msgid "A night train that never was through a city without end, on the Durham to Berwick line: rain on the glass, towers of lit windows, neon poles, cyan lamps, a koi of light."
+msgstr "一列从未存在过的夜车，穿过没有尽头的城市，走的是达勒姆至贝里克的线路：玻璃上的雨、窗户亮着的高楼、霓虹灯柱、青色的灯，还有一条光做的锦鲤。"
 
 msgid "The ornamental drives of the New Forest: old beeches and oaks at Bolderwood, the tall redwoods and rhododendrons of Rhinefield, bluebells under the trees and open heath between."
 msgstr "新森林的观赏林荫道：博尔德伍德的古老大树和橡树，莱茵菲尔德高大的红杉和杜鹃，树下的蓝铃花，其间是开阔的荒野。"
@@ -4088,11 +4202,17 @@ msgstr "七月的北诺福克海岸 A149 公路：靠海一侧是盐沼和大片
 msgid "The A169 from Pickering past the Hole of Horcum and over Fylingdales Moor in August, the heather in flower, down Blue Bank to Sleights."
 msgstr "八月荒原上紫花盛开时节的 A169 公路：从皮克灵出发，经霍库姆洼地，越过法伊林代尔斯荒原，沿蓝坡下到斯莱茨。"
 
+msgid "A night drive that never was across a volcano's floor, on the Kirkstone Pass road's real line: ember grass, charred trees, lava pools and vents, basalt columns, lakes of fire, embers rising."
+msgstr "一段从未存在过的夜间行程，穿过火山口的底部，路线取自真实的柯克斯通山口公路：余火色的草、烧焦的树、熔岩池和喷口、玄武岩石柱、火湖、上升的火星。"
+
 msgid "A cantilevered travertine and titanium observation terrace inside a rotating space habitat cylinder: upside-down valleys, silver rivers and night cities curve overhead between Milky Way windows."
 msgstr "旋转太空圆筒生态城内的悬挑石材与合金观景露台：倒悬的山谷、银色河流与夜色灯火城邦在银河天窗间环绕头顶。"
 
 msgid "A palace of culture, 1974: board-marked concrete, two great mosaics that glitter in the screen's light, a field of glowing globes, and snow falling through the open roof."
 msgstr "1974年的文化宫：木纹清水混凝土、两幅在银幕光下闪烁的巨幅马赛克、一片发光的球形吊灯，雪花从敞开的屋顶飘落。"
+
+msgid "A drive that never was through a primeval jungle gorge, on the Wye Valley road's real line: giant trees and tree ferns, lantern orchids, trunks turned to stone, old carved stones, fireflies."
+msgstr "一段从未存在过的行程，穿过远古丛林峡谷，路线取自真实的瓦伊河谷公路：巨树和高大的羊齿树、灯笼兰花、变成石头的树干、古老的雕刻石块、萤火虫。"
 
 msgid "A pillow fort in a bedroom, 1993: cushions and a bedsheet, fairy lights, rain on the window, and the telly filling the opening."
 msgstr "1993年卧室里的枕头堡：靠垫和床单、彩灯、窗上的雨，电视填满了堡的开口。"
@@ -4106,11 +4226,23 @@ msgstr "建于古老青苔橡树十四米高冠层中的雪松木板与铁皮顶
 msgid "An old picture house taken back by nature: half its roof gone to the stars, ivy and ferns, rain into a puddle that gives back the film."
 msgstr "被大自然收回的老影院：半个屋顶已向星空敞开，常春藤和野草，雨水落进映着影片的水洼。"
 
+msgid "A desert drive that never was, on the Llanberis Pass road's real line: red sandstone on fire in a low sun, arches and spires, junipers and sage, an oasis, an ibex on a rock."
+msgstr "一段从未存在过的沙漠行程，路线取自真实的兰贝里斯山口公路：低斜阳光下像着了火的红色砂岩，石拱和石塔，杜松和灌木，一片绿洲，岩石上的一只野山羊。"
+
+msgid "A drive that never was along the rim of a made world, on the Exmoor coast road's real line: emerald clifftops above a turquoise ocean, umbrella trees, white relay pylons, dishes and habitats."
+msgstr "一段从未存在过的行程，沿着一个人造世界的边缘，路线取自真实的埃克斯穆尔海岸公路：青绿色大海上方的翠绿崖顶，伞状的树，白色的中继塔，天线和居住舱。"
+
 msgid "A summer cinema on an Athens roof: director's chairs on terracotta tiles, bougainvillea, strings of bulbs, the picture painted on a blind wall, a floodlit temple on its hill, the city all round."
 msgstr "雅典屋顶上的夏日露天影院：赤陶地砖上的导演椅、三角梅、一串串灯泡、画在山墙上的银幕、山上灯火通明的神庙，四周是整座城市。"
 
+msgid "A spring train that never was, on the Conwy Valley's real line: hillsides in blossom, petals on the air, lanterns on the river, and a long tunnel that opens on a moonlit night."
+msgstr "一列从未存在过的春日列车，走的是康威河谷的真实线路：开满花的山坡，空中的花瓣，河上的灯笼，还有一条出口是月夜的长隧道。"
+
 msgid "A Victorian 1870 submarine salon in crimson velvet and mahogany: twin brass iris viewports spiral open to reveal swaying giant kelp, silver fish, a sunken wreck, and deep volcanic vents."
 msgstr "深红丝绒与红木装饰的 1870 年维多利亚潜艇沙龙：两侧黄铜光圈观景窗旋转开启，展现摇摆海带、银色鱼群、沉船与深海热泉。"
+
+msgid "A drive that never was over a white salt flat, on the Norfolk coast road's real line: a crimson sun, a mirror-wet road, spires of pink salt, ruined brass dishes, a flamingo; then the stars."
+msgstr "一段从未存在过的行程，越过白色的盐滩，路线取自真实的诺福克海岸公路：深红的太阳，像镜子一样湿的路面，粉色的盐塔，废弃的黄铜天线，一只火烈鸟；然后是星空。"
 
 msgid "A tired multiplex screen, 1983: plasterboard, a swirly carpet, a broken seat, smoke in the beam and a worn print."
 msgstr "1983年一间疲惫的多厅影院放映厅：石膏板墙、旋涡花纹地毯、一个坏座位、光束里的烟雾和一卷磨损的拷贝。"
@@ -4130,11 +4262,20 @@ msgstr "一座顺着宽阔大河漂流的水上剧场：黄昏时，杨树和堤
 msgid "An orbital elevator climber car ascending from an equatorial ocean tether platform through the cloud deck into black star-filled orbit, with Earth's glowing curved limb opening out beneath you."
 msgstr "从赤道海洋基座升空的轨道电梯轿厢：穿过云层进入漆黑星空轨道，脚下逐渐展开地球明亮的蓝色弧边。"
 
+msgid "A train that never was through a high green gorge country, on the Settle and Carlisle line: moss, gentians, mossed pines, lamp-lit shrines, flags, and beyond the long tunnel a whale in the air."
+msgstr "一列从未存在过的列车，穿过高处的绿色峡谷，走的是塞特尔—卡莱尔铁路的线路：青苔、龙胆花、长满青苔的松树、点着灯的小庙、旗子，长隧道之后还有一头在空中的鲸。"
+
 msgid "The A57 from Glossop over the peat moor and down through the plantations to the Ladybower causeway."
 msgstr "从格洛索普出发的 A57 公路，翻过泥炭荒原，穿过人工林，下到莱迪鲍尔水库的堤道。"
 
 msgid "A steep alpine timber A-frame chalet snowed in on a moonlit winter night: roaring river-stone hearth, woven Nordic rug, steaming cocoa, sleeping loft, and snow-laden spruces outside."
 msgstr "冬夜大雪封门的陡顶高山木屋：熊熊燃烧的河石壁炉、编织地毯、热气腾腾的可可、木质睡阁与窗外积雪松林。"
+
+msgid "A drive that never was through a kinder future, on the Fosse Way's real line: lavender and poppies, orchards, white houses hung with gardens, glass domes, wind turbines on the skyline."
+msgstr "一段从未存在过的行程，穿过一个更美好的未来，路线取自真实的福斯古道：紫色花田和红色野花、果园、挂满花园的白房子、玻璃圆顶、天边的风力发电机。"
+
+msgid "A night drive that never was along a chain of islands, on the Norfolk coast road's real line: starlit sea grass, bent pines, white lighthouses, a glowing sea with islets and lamp-lit boats, a whale."
+msgstr "一段从未存在过的夜间行程，沿着一串岛屿，路线取自真实的诺福克海岸公路：星光下的海草、弯曲的松树、白色灯塔、发光的大海、小岛和亮着灯的小船，还有一头鲸。"
 
 msgid "A streamline cinema, 1937: coves that glow and change colour, a stepped proscenium round a rising sun, faience bands round the hall, an organ that rises from the pit, a festoon."
 msgstr "1937年的流线型影院：发光变色的灯槽、环绕旭日的阶梯式台口、环绕大厅的釉面砖带、从乐池升起的管风琴和一道花彩幕布。"
@@ -4184,21 +4325,44 @@ msgstr "悬停于金星五十二公里高空金色云峡中的红铜与黄铜装
 msgid "Nothing but black and a mirror floor that gives back the film, with a ripple where you move."
 msgstr "只有黑暗和一面映出影片的镜面地板，你移动的地方会泛起波纹。"
 
+msgid "A winter drive that never was, on the Hartside road's real line: lanterns of ice by the road, firs hung with lights, arches and far castles of blue ice, a full moon on the snow."
+msgstr "一段从未存在过的冬日行程，路线取自真实的哈特赛德公路：路边的冰灯笼、挂满彩灯的冷杉、蓝冰的拱门和远处的城堡、雪地上的满月。"
+
 msgid "Lounge piano"
 msgstr "休息厅钢琴"
 
 msgid "Cove glow"
 msgstr "灯槽光晕"
 
+msgid "Weather"
+msgstr "天气"
+
+msgid "Direction"
+msgstr "行驶方向"
+
+msgid "Speed (mph)"
+msgstr "速度（英里/小时）"
+
+msgid "Cornering speed"
+msgstr "过弯速度"
+
+msgid "Follow the hill"
+msgstr "随坡倾斜"
+
+msgid "Cabin"
+msgstr "车厢"
+
+msgid "Cabin trim"
+msgstr "座舱内饰"
+
+msgid "Telling"
+msgstr "讲法"
+
 msgid "Clouds"
 msgstr "云"
 
 msgid "Organ before the film"
 msgstr "影片开始前的管风琴"
-
-#. Rain on the window: the choices.
-msgid "Rain"
-msgstr "雨"
 
 msgid "Dash glow"
 msgstr "仪表盘微光"
@@ -4216,17 +4380,15 @@ msgstr "鲸鱼"
 msgid "Reading lamps"
 msgstr "阅读台灯"
 
+#. Rain on the window: the choices.
+msgid "Rain"
+msgstr "雨"
+
 msgid "Grandfather clock"
 msgstr "落地摆钟"
 
-msgid "Direction"
-msgstr "行驶方向"
-
 msgid "Service"
 msgstr "班次"
-
-msgid "Speed (mph)"
-msgstr "速度（英里/小时）"
 
 msgid "Journey"
 msgstr "行程"
@@ -4239,9 +4401,6 @@ msgstr "车厢内饰"
 
 msgid "Season"
 msgstr "季节"
-
-msgid "Weather"
-msgstr "天气"
 
 msgid "Sky and shaft"
 msgstr "天窗光柱"
@@ -4291,18 +4450,6 @@ msgstr "星光"
 
 msgid "Window speaker"
 msgstr "车窗扬声器"
-
-msgid "Cornering speed"
-msgstr "过弯速度"
-
-msgid "Follow the hill"
-msgstr "随坡倾斜"
-
-msgid "Cabin"
-msgstr "车厢"
-
-msgid "Cabin trim"
-msgstr "座舱内饰"
 
 msgid "Traffic"
 msgstr "车流密度"
@@ -4382,9 +4529,6 @@ msgstr "花房薄雾"
 msgid "Night lamp"
 msgstr "夜灯"
 
-msgid "Snowfall"
-msgstr "降雪"
-
 msgid "Habitat time"
 msgstr "环城时辰"
 
@@ -4433,6 +4577,9 @@ msgstr "影片中的壁灯"
 
 msgid "Player piano"
 msgstr "自动钢琴"
+
+msgid "Snowfall"
+msgstr "降雪"
 
 msgid "Hearth fire"
 msgstr "壁炉炉火"
@@ -4503,14 +4650,47 @@ msgstr "轻质三角钢琴会在开场前、中场休息和散场后自动演奏
 msgid "Indirect light along the screen proscenium and upper deckhead coves."
 msgstr "银幕边框与上方顶棚灯槽的柔和间接照明。"
 
+msgid "The weather on the way: clear, fog, rain, rain in fog, or a thunderstorm."
+msgstr "路上的天气：晴朗、雾、雨、雾中有雨，或雷雨。"
+
+msgid "Which way to drive the valley first; at the end of the road the car turns back."
+msgstr "先朝哪个方向开过河谷；到了路的尽头，车会掉头回来。"
+
+msgid "The speed on the straights; the car slows for bends."
+msgstr "直道上的速度；过弯时车会减速。"
+
+msgid "How fast the car takes a bend: lower is slower and gentler."
+msgstr "过弯的速度：数值越低越慢、越平缓。"
+
+msgid "How much the car tilts with the slope: at zero the cabin stays level."
+msgstr "车身随坡度倾斜的程度：为零时车厢保持水平。"
+
+msgid "A small map of the road in the cabin, with the car's place on it."
+msgstr "车厢里的一张小地图，显示这条路和汽车所在的位置。"
+
+msgid "What you ride in: the 2004 grand tourer, a modern saloon with quilted seats, or the lounge of a touring coach, high over the road with glass all round, sofas and a large screen."
+msgstr "你乘坐的车：2004 年的大旅行车、带菱格座椅的现代轿车，或者旅游大巴的休息厅——高高地坐在路面之上，四周都是玻璃，有沙发和大屏幕。"
+
+msgid "The hide and the walnut of the cabin: the seats, the sofas and the woodwork."
+msgstr "车内的皮革和胡桃木：座椅、沙发和木饰。"
+
+msgid "The valley's three tellings: a golden hour with the sun low down the valley, a morning of mist on the river, or a night under a great harvest moon."
+msgstr "河谷的三种讲法：太阳低低照进河谷的金色时光，河上起雾的清晨，或是一轮大丰收月下的夜晚。"
+
+msgid "Which way to drive first; at the road's end the car turns back."
+msgstr "先朝哪个方向行驶；到了路的尽头，车会掉头回来。"
+
+msgid "Golden afternoon: high sun, a deep blue sky. Rose evening: the stone turned rose and gold, a long afterglow."
+msgstr "金色午后：太阳高照，天空深蓝。玫瑰色傍晚：石头变成玫瑰色和金色，晚霞久久不散。"
+
 msgid "How much of the open sky the clouds cover. They catch the film's light."
 msgstr "露天天空中云的多少。云会映出影片的光。"
 
 msgid "The theatre organ behind the grilles plays for a minute or so when the room opens and between films, and finishes as the film starts."
 msgstr "格栅后的剧院管风琴会在放映厅开场时和两部影片之间演奏一分钟左右，并在影片开始时收尾。"
 
-msgid "Steady motorway rain streaking sideways across the car glass, light drizzle, passing showers, or a dry night."
-msgstr "高速雨夜里横向划过车窗的细雨、小雨、阵雨，或干燥晴夜。"
+msgid "Steady motorway rain streaking sideways across the car glass, light drizzle, passing showers, a dry night, fog, rain in fog, or a thunderstorm."
+msgstr "高速公路上持续的雨水斜着划过车窗、小雨、阵雨、干燥的夜晚、雾、雾中有雨，或雷雨。"
 
 msgid "The glowing 2004 instrument dials, stereo faceplate and climate control rings ahead between the front seats."
 msgstr "前排座椅之间亮起的 2004 年仪表表盘、音响面板与空调旋钮光环。"
@@ -4564,8 +4744,8 @@ msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。
 msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
 msgstr "从早晨到深夜的固定光照，或随旅程平滑变化。"
 
-msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
-msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨雾、细雨或雷雨。"
+msgid "Organic British weather along the miles, or hold clear skies, valley fog, rain, rain in fog or a rolling storm."
+msgstr "一路上自然变化的英伦天气，或保持晴空、河谷雾、雨、雾中有雨或滚滚雷雨。"
 
 msgid "The light pouring through the overhead jungle oculus: silver moonlight, warm tropical dusk, or quiet starlight."
 msgstr "从头顶丛林天窗洒下的天光：银色月光、温暖热带黄昏，或宁静星光。"
@@ -4585,6 +4765,21 @@ msgstr "影片放映时及穿过铁路隧道期间，黄铜银幕灯槽与顶部
 msgid "1935 back-projection newsreel film print with gentle weave, dust and lamp hotspot, or a clean picture."
 msgstr "带有轻微抖动、微尘与光斑的 1935 年背投新闻片质感，或清晰画面。"
 
+msgid "To Midnight Terminus: through the two long tunnels, where the telling changes. To Brasswick: from beyond them, so their far side's sky all the way."
+msgstr "往午夜终点站：穿过两条长隧道，讲法在隧道里改变。往黄铜镇：从隧道另一头出发，一路都是那一头的天空。"
+
+msgid "Stopping: the valley's stations, Great Viaduct and Meridian Central. Fast: Great Viaduct and Meridian Central only. Every station: the halts too."
+msgstr "慢车：停靠河谷各站、大高架桥和子午中央站。快车：只停大高架桥和子午中央站。站站停：小站也停。"
+
+msgid "Gaslight evening: a brass dusk, a great moon beyond the first long tunnel, midnight beyond the second. The small hours: night, then first light beyond the second tunnel."
+msgstr "煤气灯傍晚：黄铜色的黄昏，第一条长隧道之后是一轮大月亮，第二条之后是午夜。凌晨：先是夜晚，第二条隧道之后是第一道晨光。"
+
+msgid "To Sunhaven: from under the cloud, up through the long tunnel and out above it. To Lowmere: from above the cloud down into the grey. At the end of the line the train comes back."
+msgstr "往太阳港：从云下出发，穿过长隧道上到云海之上。往低湖镇：从云上下到灰色的云下。到了线路尽头，列车会原路返回。"
+
+msgid "Dawn: the sun low on the right of the train as it comes out above the cloud. Moonrise: a great full moon over a silver sea of cloud, and the stars."
+msgstr "黎明：列车开到云上时，太阳低低地在右侧。月出：一轮大满月照着银色的云海，还有星星。"
+
 msgid "Let golden dusk deepen into the Milky Way over the film, or hold the sky at sunset or starlight."
 msgstr "让金色暮色随影片渐入银河，或固定在黄金日落或满天星光。"
 
@@ -4603,11 +4798,17 @@ msgstr "通过头顶小电视的单声道扬声器播放影片声音。"
 msgid "Low night-travel strips along the aisle floor and overhead parcel racks."
 msgstr "过道地面与头顶行李架下方柔和的夜行灯带。"
 
-msgid "Light night motorway drizzle on the coach glass, steady rain, or a clear autumn night."
-msgstr "客车车窗上的夜间高速小雨、细雨，或晴朗秋夜。"
+msgid "Light night motorway drizzle on the coach glass, steady rain, a clear autumn night, fog, rain in fog, or a thunderstorm."
+msgstr "夜间高速公路上落在车窗上的小雨、持续的雨、晴朗的秋夜、雾、雾中有雨，或雷雨。"
 
 msgid "Stopping: Deganwy, Llandudno Junction, North Llanrwst, Llanrwst, Betws-y-Coed and Dolwyddelan. Fast: Llandudno Junction and Betws-y-Coed. Every station: the halts too."
 msgstr "慢车：停靠德甘威、兰迪德诺枢纽、北兰鲁斯特、兰鲁斯特、贝图瑟科伊德和多尔威泽兰。快车：停靠兰迪德诺枢纽和贝图瑟科伊德。站站停：小站也停。"
+
+msgid "Which way to drive the shelf first; at the road's end the car turns back."
+msgstr "先朝哪个方向开过海底大陆架；到了路的尽头，车会掉头回来。"
+
+msgid "Sunlit shallows: green-gold light from above through teal water. The abyss: deep water; the corals' own light and the car's beams."
+msgstr "阳光浅海：金绿色的光从上方穿过青绿色的海水。深海：深水；只有珊瑚自己的光和车灯。"
 
 msgid "How fast Earth turns in the sky. At 1 x it turns once in two hours, about once a film."
 msgstr "地球在天空中转动的速度。1 倍时两小时转一圈，大约一部影片转一圈。"
@@ -4630,29 +4831,8 @@ msgstr "慢车：停靠切斯特勒斯特里特、纽卡斯尔、克拉姆灵顿
 msgid "Which way to drive the road."
 msgstr "沿这条路朝哪个方向行驶。"
 
-msgid "The speed on the straights; the car slows for bends."
-msgstr "直道上的速度；过弯时车会减速。"
-
-msgid "How fast the car takes a bend: lower is slower and gentler."
-msgstr "过弯的速度：数值越低越慢、越平缓。"
-
-msgid "How much the car tilts with the slope: at zero the cabin stays level."
-msgstr "车身随坡度倾斜的程度：为零时车厢保持水平。"
-
-msgid "A small map of the road in the cabin, with the car's place on it."
-msgstr "车厢里的一张小地图，显示这条路和汽车所在的位置。"
-
-msgid "What you ride in: the 2004 grand tourer, a modern saloon with quilted seats, or the lounge of a touring coach, high over the road with glass all round, sofas and a large screen."
-msgstr "你乘坐的车：2004 年的大旅行车、带菱格座椅的现代轿车，或者旅游大巴的休息厅——高高地坐在路面之上，四周都是玻璃，有沙发和大屏幕。"
-
-msgid "The hide and the walnut of the cabin: the seats, the sofas and the woodwork."
-msgstr "车内的皮革和胡桃木：座椅、沙发和木饰。"
-
 msgid "The forest at its endless dusk, or in deep night with only its own lights."
 msgstr "永远的黄昏中的森林，或者只有它自己的光的深夜。"
-
-msgid "A clear dusk, mist among the trees, or rain."
-msgstr "晴朗的黄昏、林间的薄雾，或者下雨。"
 
 msgid "Fixed lighting from crisp British morning to late night, or smooth progression across the drive."
 msgstr "固定为清晨至深夜的某一英伦光影时段，或随车程自然过渡。"
@@ -4663,6 +4843,9 @@ msgstr "对向来车的多少：对向车道上的轿车和厢式货车。"
 msgid "Pinholes of light in the ceiling between the baffles."
 msgstr "吸音板之间的天花上点点针孔光。"
 
+msgid "High summer: a warm low sun through the stalks. Dewy morning: cool and misty, the sun pale."
+msgstr "盛夏：温暖的低斜阳光穿过草茎。带露水的清晨：清凉有雾，太阳发白。"
+
 msgid "The soaring banker's desk lamp over the blotter: warm brass glow, emerald green glass, or dim."
 msgstr "俯照在皮革桌垫上的高大银行家台灯：暖黄铜光、翠绿玻璃光，或微暗。"
 
@@ -4672,8 +4855,17 @@ msgstr "落在高大铅框书房窗外并挂满玻璃的秋夜细雨。"
 msgid "The deep slow tick of the giant brass pocket watch beside the stack of books."
 msgstr "巨型书堆旁黄铜怀表低沉舒缓的滴答声。"
 
-msgid "Winter weather over the pass: clear and cold, grey, freezing fog, falling snow, or showers that come and go."
-msgstr "山口的冬季天气：晴冷、阴天、冻雾、下雪，或者时下时停的阵雪。"
+msgid "To Northlight: the aurora blooms beyond the rock galleries. To Frosthaven: from under the full aurora. At the line's end the train comes back."
+msgstr "往北光镇：极光在岩石廊道之后盛开。往霜港：从满天极光下出发。到了线路尽头，列车会原路返回。"
+
+msgid "Stopping: the larger stations, Icemouth to Icicle Point. Fast: Palewater, Aurora Bridge, Glasskeep, Port Boreal and Castle Rime. Every station: the halts too."
+msgstr "慢车：停靠从冰河口到冰柱角的较大车站。快车：停靠白水、极光桥、玻璃堡、北风港和霜堡。站站停：小站也停。"
+
+msgid "Blue twilight: a ringed pale moon over the sea, a thread of aurora that grows. Polar night: no moon; the stars, the Milky Way and the aurora are the light."
+msgstr "蓝色黄昏：海上一轮带光环的白月亮，一丝极光渐渐变强。极夜：没有月亮；只有星星、银河和极光照亮。"
+
+msgid "Winter weather over the pass: clear and cold, grey, freezing fog, falling snow, snow in the fog, a snowstorm with thunder, or showers that come and go."
+msgstr "山口上的冬季天气：晴冷、阴沉、冻雾、降雪、雾中降雪、带雷的暴风雪，或时下时停的阵雪。"
 
 msgid "Stopping: the Hope Valley stations, Stockport and Manchester. Fast: Stockport and Manchester only. Every station: the suburban ones too."
 msgstr "慢车：停靠霍普谷各站、斯托克波特和曼彻斯特。快车：只停斯托克波特和曼彻斯特。每站都停：郊区小站也停。"
@@ -4702,6 +4894,21 @@ msgstr "角落木框纸灯、花岗岩石灯笼、透光障子拉门与池面倒
 msgid "The presence of the bamboo shishi-odoshi water-clack beside the port verandah."
 msgstr "左侧长廊旁竹筒流水敲石声的响度与频率。"
 
+msgid "Which way to drive the pass first; at the road's end the car turns back."
+msgstr "先朝哪个方向开过山口；到了路的尽头，车会掉头回来。"
+
+msgid "Mountain mist: a dry night, a moon through thin cloud, mist in the valleys. Soft rain: a dark wet night, rain on the roof and the glass."
+msgstr "山间薄雾：干燥的夜晚，月亮透过薄云，山谷里有雾。细雨：又黑又湿的夜晚，雨落在车顶和玻璃上。"
+
+msgid "To Moonhaven: the lanterns light ahead of the train and each tunnel opens on a richer sea. To Emberquay: from the sea alight back to the dark."
+msgstr "往月港：灯笼在列车前方点亮，每过一条隧道，海面就更亮一些。往余火码头：从亮着的海回到黑暗里。"
+
+msgid "Stopping: Starwater, Glimmer Sands, Lanternmouth and Tidelight. Fast: Lanternmouth and Tidelight. Every station: the halts too."
+msgstr "慢车：停靠星水、微光沙滩、灯笼河口和潮光。快车：停靠灯笼河口和潮光。站站停：小站也停。"
+
+msgid "Festival night: a great full moon low over the sea. New moon: no moon; the lanterns and the stars are all the light there is."
+msgstr "节日之夜：一轮大满月低低地在海上。新月：没有月亮；只有灯笼和星星照亮。"
+
 msgid "Sweep the overhead brass Fresnel lens slowly across the night, hold the beam seaward, or keep a warm dome glow."
 msgstr "让头顶黄铜透镜缓缓扫过夜空、固定朝向海面，或仅保留柔和暖顶光。"
 
@@ -4714,6 +4921,15 @@ msgstr "下方海角远处雾号在夜海上传来的响度与频率。"
 msgid "The proscenium coves' colour before the film. During the film they soften towards the picture."
 msgstr "影片开始前台口灯槽的颜色。放映时会柔化并趋近画面色彩。"
 
+msgid "Which way to drive the pass first. At the road's end the car turns back, and the valley remembers: the plants it woke still glow faintly."
+msgstr "先朝哪个方向开过山口。到了路的尽头，车会掉头回来，而山谷会记得：被车唤醒的植物还发着淡淡的光。"
+
+msgid "Deep night: the ringed giant high in the east, the stars and the Milky Way. Violet dusk: the giant low and vast, the sky's edge violet."
+msgstr "深夜：带光环的巨行星高高在东方，还有星星和银河。紫色黄昏：巨行星又低又大，天边发紫。"
+
+msgid "Lunar day: a hard white sun in a black sky, sharp shadows. Earthlight: the sun below the rim, the land lit blue by the Earth, the Milky Way."
+msgstr "月球白天：黑色天空里刺眼的白太阳，影子分明。地球光：太阳在山边以下，大地被地球照成蓝色，还有银河。"
+
 msgid "How much of the landscape is drawn: plants, how far their detail reaches, and the view's depth."
 msgstr "绘制多少景观：植物、细节延伸的距离，以及视野的深度。"
 
@@ -4722,9 +4938,6 @@ msgstr "选择从哪一处真实的 M1 高速路口或地标路段开始行驶�
 
 msgid "Cruise northbound from London towards Yorkshire, or southbound back towards London."
 msgstr "从伦敦北上前往约克郡，或自北向南驶回伦敦。"
-
-msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
-msgstr "你乘坐的车：2004 年的豪华旅行车，或座椅更新式的现代轿车。"
 
 msgid "Hand-stitched hide and book-matched walnut veneer trim for the grand tourer interior."
 msgstr "豪华轿跑座舱的手工缝线真皮与对称纹胡桃木饰面风格。"
@@ -4738,17 +4951,32 @@ msgstr "头顶线槽、银幕边框与过道地面的柔和间接灯带。"
 msgid "Authentic blue Martian sunset fading to the Milky Way, heightened clear starlight, or faint constellation lines."
 msgstr "真实火星蓝色日落渐入银河、明亮清晰星光，或淡淡的星座连线。"
 
+msgid "Butterscotch noon: a small pale sun in a tan sky. Blue sunset: the sky dark above and cold blue round the low sun, as on Mars."
+msgstr "奶油糖色正午：棕黄色天空里一个又小又白的太阳。蓝色日落：天空上方很暗，低低的太阳周围是冷蓝色，就像在火星上。"
+
 msgid "Recessed orbital valance, cornice and aisle floor-guide lighting along the cislunar cabin."
 msgstr "地月客舱顶部嵌入式灯槽、边线与过道地面引导照明。"
 
 msgid "Full cislunar Milky Way across the glazed canopy, quiet starlight, or faint constellation lines."
 msgstr "铺满玻璃天顶的深空银河、宁静星光，或淡淡的星座连线。"
 
+msgid "Which way to drive the wood first. At the road's end the car turns back, and the wood remembers: the mushrooms it woke still glow."
+msgstr "先朝哪个方向开过树林。到了路的尽头，车会掉头回来，而树林会记得：被车唤醒的蘑菇还在发光。"
+
+msgid "Mushroom twilight: the last green light through the trees, mist on the road. Owl-light: full night; the mushrooms and the stars are all the light there is."
+msgstr "蘑菇黄昏：最后的绿光穿过树林，路上有雾。猫头鹰时分：完全入夜；只有蘑菇和星星照亮。"
+
 msgid "None: the church by moonlight and the film alone. A few: two candle stands either side of the screen, the coronae over the nave and the votive lights. Many: four stands a side."
 msgstr "无：只有月光下的教堂和影片。少量：银幕两侧各两座烛台，中殿上方的吊冠和许愿烛。多：每侧四座烛台。"
 
-msgid "Passing Channel squalls, steady rain on the storm glass, or a clear crossing."
-msgstr "阵阵海峡风雨、持续打在船窗上的夜雨，或晴朗的夜航。"
+msgid "Stopping: Canal Street, Neon Central, Sodium Yards, Umbrella Market and Harbour Lights. Fast: Neon Central and Harbour Lights only. Every station: the halts too."
+msgstr "慢车：停靠运河街、霓虹中央站、黄灯货场、雨伞市场和港口灯火。快车：只停霓虹中央站和港口灯火。站站停：小站也停。"
+
+msgid "Midnight rain: the cloud lit magenta from below. Blue hour: the last cold light, the signs just lit. Rain in both."
+msgstr "午夜的雨：云层被下方的灯光照成洋红色。蓝色时分：最后的冷光，招牌刚刚亮起。两种都下雨。"
+
+msgid "Passing Channel squalls, steady rain on the storm glass, a clear crossing, sea fog, rain in fog, or a thunderstorm."
+msgstr "海峡上一阵阵的风雨、落在防风玻璃上的持续的雨、晴朗的航程、海雾、雾中有雨，或雷雨。"
 
 msgid "The overhead 1994 CRT and video tape look, clean CRT glass, or a modern clean picture."
 msgstr "上方 1994 年显像管与录像带质感、清晰显像管玻璃，或现代清晰画面。"
@@ -4771,14 +4999,17 @@ msgstr "贴着红陶地砖缓缓飘散的温暖花房湿润水雾。"
 msgid "The sleeper compartment's ceiling night lamp. Keeps a soft glow once the reading sconces dim."
 msgstr "卧铺包厢顶部的夜灯。阅读壁灯调暗后仍保持柔和微光。"
 
-msgid "Winter snow drifting past the compartment window: light flurries, heavy snowfall, or clear starlight."
-msgstr "掠过包厢车窗的冬雪：轻柔小雪、漫天大雪，或晴朗星夜。"
+msgid "Winter weather past the compartment window: light flurries, heavy snowfall, clear starlight, freezing fog, snow in the fog, or a snowstorm with thunder."
+msgstr "包厢窗外的冬季天气：小雪、大雪、晴朗的星空、冻雾、雾中降雪，或带雷的暴风雪。"
 
 msgid "Subtle 16 mm home-projector weave, dust, lamp flicker and vignette, or a clean picture."
 msgstr "细微的 16 毫米家用放映机画面抖动、微尘、灯泡闪烁与暗角，或清晰画面。"
 
 msgid "Stopping: Starfall Summit, Hollow Oak, Silverwater and Moonbridge Road. Fast: Hollow Oak only. Every station: the halts too."
 msgstr "慢车：停靠星落峰、空心橡树、银水和月桥路。快车：只停空心橡树。站站停：小站也停。"
+
+msgid "Ember night: no moon, the sky's foot glowing, the land lit by its own fire. Ash dusk: a dull red sun through ash."
+msgstr "余火之夜：没有月亮，天边发着红光，大地被自己的火照亮。灰色黄昏：透过火山灰的暗红太阳。"
 
 msgid "Lighting inside the rotating cylinder: glowing night cities, sunlit golden valleys, or rose-violet twilight."
 msgstr "旋转圆筒生态城内的光景：万家灯火夜城、金色阳光山谷，或玫瑰紫暮色。"
@@ -4791,6 +5022,9 @@ msgstr "透过圆筒三条敞开天窗望见的深空：明亮银河、星座连
 
 msgid "Snow through the open back of the roof, over the birches outside."
 msgstr "雪从屋顶敞开的后部飘进来，也落在外面的树林里。"
+
+msgid "Emerald morning: a green light through mist. Lantern dusk: deep green dark, the orchids and the fireflies the only lights."
+msgstr "翠绿清晨：穿过薄雾的绿光。灯笼黄昏：深绿色的黑暗，只有兰花和萤火虫发光。"
 
 msgid "Rain on the glass and in the street, a drizzle, rain that comes and goes, or a dry night."
 msgstr "玻璃上和街上的雨、毛毛雨、时下时停的雨，或无雨的夜晚。"
@@ -4814,8 +5048,26 @@ msgstr "在支起的木百叶窗外古老橡树枝叶间飘浮的金绿色萤火
 msgid "Rain through the broken roof, a misty drizzle, a clear night, or each in turn."
 msgstr "雨从破屋顶落下、带雾的细雨、晴朗的夜晚，或依次轮换。"
 
+msgid "Which way to drive the canyon first; at the road's end the car turns back."
+msgstr "先朝哪个方向开过峡谷；到了路的尽头，车会掉头回来。"
+
+msgid "Golden hour: a low sun, the red rock on fire. Desert stars: a clear moonless night, the Milky Way over the canyon."
+msgstr "金色时光：太阳低斜，红色岩石像着了火。沙漠星空：晴朗无月的夜晚，银河在峡谷上方。"
+
+msgid "Bright noon: a clean deep sky above a turquoise sea. Long evening: violet above, a cyan-gold band at the sea's edge, the pylons' rings lit."
+msgstr "明亮正午：青绿色大海上方干净的深色天空。漫长傍晚：上方发紫，海边一条青金色的光带，中继塔的光环亮着。"
+
 msgid "How brightly the temple on the hill is lit. At the bottom: dark."
 msgstr "山上的神庙被照亮的程度。拉到最低：熄灭。"
+
+msgid "To Moonslate: up the valley and through the long tunnel, where the telling changes. To Hanamachi: from beyond the tunnel, so its far side's sky all the way."
+msgstr "往月石镇：沿河谷而上，穿过长隧道，讲法在隧道里改变。往花街：从隧道另一头出发，一路都是那一头的天空。"
+
+msgid "Stopping: Tidegate, Willow Junction, Petal Halt, Blossom Bridge, Maplewood and Lantern Hollow. Fast: Willow Junction and Maplewood. Every station: the halts too."
+msgstr "慢车：停靠潮门、柳树枢纽、花瓣小站、花桥、枫林和灯笼谷。快车：停靠柳树枢纽和枫林。站站停：小站也停。"
+
+msgid "Blossom dusk: a rose sky, then beyond the long tunnel a moonlit night with the lanterns lit. Spring morning: mist on the river that lifts beyond the tunnel."
+msgstr "花开黄昏：玫瑰色的天空，长隧道之后是点着灯笼的月夜。春日清晨：河上的雾在隧道之后散去。"
 
 msgid "When the riveted brass iris shutters over both circular viewports spiral open to reveal the seabed."
 msgstr "控制两侧圆形观景窗上的黄铜光圈百叶何时旋转开启以展现海底。"
@@ -4825,6 +5077,9 @@ msgstr "后部维多利亚管风琴在开场前、中场休息和散场后轻柔
 
 msgid "Indirect glow along the gilded screen proscenium and vaulted iron hull eaves."
 msgstr "金色银幕边框与拱形铁质船体顶部边缘处的柔和间接光。"
+
+msgid "Blood sun: a crimson sun on the horizon, the salt rose-red. Mirror of stars: the star gone, the Milky Way, a pale moon six times the Moon's size."
+msgstr "血色太阳：地平线上深红的太阳，盐滩一片玫瑰红。星空之镜：那颗恒星已经落下，只有银河和一轮比月亮大六倍的白月亮。"
 
 msgid "How much the worn print drifts in the gate, and how crooked the projector stands. At the bottom: steady and straight."
 msgstr "旧拷贝在片门中漂移的程度，以及放映机歪斜的程度。拉到最低：稳定且端正。"
@@ -4841,6 +5096,12 @@ msgstr "嵌入式天顶灯槽、舱壁洗墙灯、对接光环与地面引导灯
 msgid "Full orbital Milky Way wrapping all round in space, quiet starlight, or faint constellation lines."
 msgstr "环绕太空四周的轨道银河、宁静星光，或淡淡的星座连线。"
 
+msgid "To High Shrine: through the long tunnel, where the telling changes and the whale waits. To Mossgate: from beyond it, its far side's sky all the way; a goat by the line."
+msgstr "往高山小庙：穿过长隧道，讲法在隧道里改变，鲸在那里等着。往青苔门：从隧道另一头出发，一路都是那一头的天空；线路旁有一只山羊。"
+
+msgid "Golden evening: a low gold sun, then violet twilight beyond the long tunnel. Misty dawn: grey-green mist, then a clear morning beyond it."
+msgstr "金色傍晚：低斜的金色太阳，长隧道之后是紫色的黄昏。有雾的黎明：灰绿色的雾，隧道之后是晴朗的早晨。"
+
 msgid "Winter snow falling outside the gable windows and pines: drifting blizzard, gentle flurries, or clear moonlit night."
 msgstr "飘落在山墙大窗与松树外的冬雪：大雪纷飞、轻柔小雪，或晴朗月夜。"
 
@@ -4849,6 +5110,12 @@ msgstr "右侧河石壁炉燃烧跳跃的火光与声响强弱。"
 
 msgid "Indirect uplight along the A-frame scissor trusses and screen frame: warm amber, cool frost blue, or dim."
 msgstr "沿着斜顶木屋架与银幕木框向上漫射的间接灯光：暖琥珀、清冷霜蓝，或微光。"
+
+msgid "Summer morning: a clear sun in the east, a few high clouds. Golden evening: a low sun in the west-north-west."
+msgstr "夏日清晨：东方明亮的太阳，几朵高云。金色傍晚：太阳低低地在西北偏西方向。"
+
+msgid "Starlight: no moon, the Milky Way, the sea's own light. Lamplighting: the last of a green-gold dusk, the first stars, the lamps just lit."
+msgstr "星光：没有月亮，只有银河和大海自己的光。点灯时分：最后一点金绿色的黄昏，最早的几颗星，灯刚刚点亮。"
 
 msgid "The cove lights' colour before the film. Changing: they move through the colours. In the film they take the film's colour."
 msgstr "影片开始前灯槽灯光的颜色。变换：在各种颜色之间轮换。影片放映时它们取影片的颜色。"
@@ -4928,11 +5195,83 @@ msgstr "在下方金星深云层中缓慢轻柔绽放的远方片状微闪。"
 msgid "A faint ring on the floor where you move. At the bottom: none."
 msgstr "你移动时地面上出现的淡淡波纹。拉到最低：无。"
 
+msgid "Which way to drive the kingdom first; at the road's end the car turns back."
+msgstr "先朝哪个方向开过王国；到了路的尽头，车会掉头回来。"
+
+msgid "Diamond night: a high full moon on the snow, the stars thick. Blue hour: the sun just down, the snow blue, a rose line in the south-west."
+msgstr "钻石之夜：高高的满月照着雪地，星星很密。蓝色时分：太阳刚落，雪地发蓝，西南方有一道玫瑰色的光。"
+
+msgid "The weather on the way: clear and cold, freezing fog, falling snow, snow in the fog, or a snowstorm with thunder."
+msgstr "路上的天气：晴冷、冻雾、降雪、雾中降雪，或带雷的暴风雪。"
+
 msgid "Champagne"
 msgstr "淡金色"
 
 msgid "Moonlight silver"
 msgstr "月光银"
+
+msgid "Fog"
+msgstr "雾"
+
+msgid "Fog & rain"
+msgstr "雾和雨"
+
+msgid "Thunderstorm"
+msgstr "雷雨"
+
+msgid "To Harvest End"
+msgstr "往丰收尽头"
+
+msgid "To Russetgate"
+msgstr "往红叶门"
+
+msgid "2004 grand tourer"
+msgstr "2004 年豪华旅行车"
+
+msgid "Modern saloon"
+msgstr "现代轿车"
+
+msgid "Touring coach lounge"
+msgstr "旅游大巴休息厅"
+
+msgid "Russet & Honey Walnut"
+msgstr "红棕皮与蜜色胡桃木"
+
+msgid "Saddle & Burr Walnut"
+msgstr "马鞍棕皮与胡桃木"
+
+msgid "Charcoal & Dark Walnut"
+msgstr "深炭黑皮与暗胡桃木"
+
+msgid "Oxblood & Dark Walnut"
+msgstr "暗红真皮与暗胡桃木"
+
+msgid "Linen & Dark Walnut"
+msgstr "亚麻色与深胡桃木"
+
+msgid "Golden hour"
+msgstr "金色时光"
+
+msgid "Misty morning"
+msgstr "有雾的清晨"
+
+msgid "Harvest moon"
+msgstr "丰收月"
+
+msgid "To Aquae Clarae"
+msgstr "往清泉镇"
+
+msgid "To Fontana"
+msgstr "往喷泉镇"
+
+msgid "Marble & Olive Wood"
+msgstr "大理石白与浅色果木"
+
+msgid "Golden afternoon"
+msgstr "金色午后"
+
+msgid "Rose evening"
+msgstr "玫瑰色傍晚"
 
 msgid "Steady rain"
 msgstr "持续细雨"
@@ -5022,18 +5361,6 @@ msgstr "头等座车厢"
 msgid "Private sleeping car"
 msgstr "私人卧铺车厢"
 
-msgid "Saddle & Burr Walnut"
-msgstr "马鞍棕皮与胡桃木"
-
-msgid "Charcoal & Dark Walnut"
-msgstr "深炭黑皮与暗胡桃木"
-
-msgid "Oxblood & Dark Walnut"
-msgstr "暗红真皮与暗胡桃木"
-
-msgid "Linen & Dark Walnut"
-msgstr "亚麻色与深胡桃木"
-
 msgid "Spring"
 msgstr "春"
 
@@ -5052,9 +5379,6 @@ msgstr "清晨"
 msgid "Afternoon"
 msgstr "午后"
 
-msgid "Golden hour"
-msgstr "金色时光"
-
 msgid "Progress with journey"
 msgstr "随旅程推进"
 
@@ -5067,8 +5391,8 @@ msgstr "阴天"
 msgid "Valley mist & fog"
 msgstr "河谷薄雾与浓雾"
 
-msgid "Thunderstorm"
-msgstr "雷雨"
+msgid "Fog & steady rain"
+msgstr "雾和持续的雨"
 
 msgid "Moonlight shaft"
 msgstr "月光光柱"
@@ -5103,6 +5427,36 @@ msgstr "新闻片质感"
 msgid "Clean picture"
 msgstr "清晰画面"
 
+msgid "To Midnight Terminus"
+msgstr "往午夜终点站"
+
+msgid "To Brasswick"
+msgstr "往黄铜镇"
+
+msgid "Bottle Green & Brass"
+msgstr "深瓶绿与黄铜"
+
+msgid "Gaslight evening"
+msgstr "煤气灯傍晚"
+
+msgid "The small hours"
+msgstr "凌晨"
+
+msgid "To Sunhaven"
+msgstr "往太阳港"
+
+msgid "To Lowmere"
+msgstr "往低湖镇"
+
+msgid "Ivory & Pale Oak"
+msgstr "象牙白与浅色橡木"
+
+msgid "Dawn"
+msgstr "黎明"
+
+msgid "Moonrise"
+msgstr "月出"
+
 msgid "Sunset to stars"
 msgstr "日落入星空"
 
@@ -5135,6 +5489,18 @@ msgstr "向南（往布莱奈费斯蒂尼奥格）"
 
 msgid "North (to Llandudno)"
 msgstr "向北（往兰迪德诺）"
+
+msgid "To Coralmouth"
+msgstr "往珊瑚口"
+
+msgid "To Pearl Gate"
+msgstr "往珍珠门"
+
+msgid "Lagoon & Driftwood"
+msgstr "浅海蓝与浮木"
+
+msgid "The abyss"
+msgstr "深海"
 
 msgid "West (to Newton Abbot)"
 msgstr "向西（往牛顿阿伯特）"
@@ -5172,15 +5538,6 @@ msgstr "向北（往河谷上游）"
 msgid "South (down the valley)"
 msgstr "向南（往河谷下游）"
 
-msgid "2004 grand tourer"
-msgstr "2004 年豪华旅行车"
-
-msgid "Modern saloon"
-msgstr "现代轿车"
-
-msgid "Touring coach lounge"
-msgstr "旅游大巴休息厅"
-
 msgid "Endless dusk"
 msgstr "永远的黄昏"
 
@@ -5211,11 +5568,41 @@ msgstr "向南（去赛伦塞斯特）"
 msgid "North (to Stow-on-the-Wold)"
 msgstr "向北（去斯托昂泽沃尔德）"
 
+msgid "To Dandelion Down"
+msgstr "往蒲公英坡"
+
+msgid "To Cloverholm"
+msgstr "往三叶草岛"
+
+msgid "Buttercup & Leaf Green"
+msgstr "明黄与叶绿"
+
+msgid "High summer"
+msgstr "盛夏"
+
+msgid "Dewy morning"
+msgstr "带露水的清晨"
+
 msgid "Warm brass"
 msgstr "暖黄铜光"
 
 msgid "Green banker's glow"
 msgstr "翠绿台灯光"
+
+msgid "To Northlight"
+msgstr "往北光镇"
+
+msgid "To Frosthaven"
+msgstr "往霜港"
+
+msgid "Glacier & Grey Ash"
+msgstr "冰川蓝与灰色白蜡木"
+
+msgid "Blue twilight"
+msgstr "蓝色黄昏"
+
+msgid "Polar night"
+msgstr "极夜"
 
 msgid "East (to Alston)"
 msgstr "向东（去奥尔斯顿）"
@@ -5231,6 +5618,12 @@ msgstr "晴冷"
 
 msgid "Freezing fog"
 msgstr "冻雾"
+
+msgid "Snow in freezing fog"
+msgstr "冻雾中降雪"
+
+msgid "Snowstorm & thunder"
+msgstr "暴风雪和雷"
 
 msgid "West (to Manchester)"
 msgstr "向西（往曼彻斯特）"
@@ -5283,6 +5676,36 @@ msgstr "平稳敲石"
 msgid "Soft and distant"
 msgstr "轻柔远闻"
 
+msgid "Over Fox Pass"
+msgstr "翻过狐狸山口"
+
+msgid "To Lanterngate"
+msgstr "往灯笼门"
+
+msgid "Red Lacquer & Black"
+msgstr "红漆与黑"
+
+msgid "Mountain mist"
+msgstr "山间薄雾"
+
+msgid "Soft rain"
+msgstr "细雨"
+
+msgid "To Moonhaven"
+msgstr "往月港"
+
+msgid "To Emberquay"
+msgstr "往余火码头"
+
+msgid "Midnight & Dark Walnut"
+msgstr "午夜蓝与暗胡桃木"
+
+msgid "Festival night"
+msgstr "节日之夜"
+
+msgid "New moon"
+msgstr "新月"
+
 msgid "Sweeping beam"
 msgstr "旋转光束"
 
@@ -5318,6 +5741,30 @@ msgstr "向西（去兰贝里斯）"
 
 msgid "East (to Capel Curig)"
 msgstr "向东（去卡佩尔基里格）"
+
+msgid "To Tidelume"
+msgstr "往潮光镇"
+
+msgid "To Lowglow"
+msgstr "往低光镇"
+
+msgid "Violet dusk"
+msgstr "紫色黄昏"
+
+msgid "To Earthrise Station"
+msgstr "往地出站"
+
+msgid "To Stillwater Base"
+msgstr "往静水基地"
+
+msgid "Moon Grey & Graphite"
+msgstr "月灰与石墨黑"
+
+msgid "Lunar day"
+msgstr "月球白天"
+
+msgid "Earthlight"
+msgstr "地球光"
 
 msgid "Low"
 msgstr "低"
@@ -5355,6 +5802,9 @@ msgstr "北行（前往利兹）"
 msgid "Southbound (towards London)"
 msgstr "南行（前往伦敦）"
 
+msgid "Touring coach"
+msgstr "旅游大巴"
+
 msgid "Habitat amber"
 msgstr "基地琥珀色"
 
@@ -5367,11 +5817,41 @@ msgstr "蓝色日落入星空"
 msgid "Clear starlight"
 msgstr "清晰星光"
 
+msgid "To Greenhouse Row"
+msgstr "往温室街"
+
+msgid "To Rustgate"
+msgstr "往铁锈门"
+
+msgid "Rust & Pale Ash"
+msgstr "铁锈红与浅色白蜡木"
+
+msgid "Butterscotch noon"
+msgstr "奶油糖色正午"
+
+msgid "Blue sunset"
+msgstr "蓝色日落"
+
 msgid "Ice blue"
 msgstr "冰蓝色"
 
 msgid "Deep Milky Way"
 msgstr "深空银河"
+
+msgid "Into the hollow"
+msgstr "进入山谷"
+
+msgid "Out of the hollow"
+msgstr "离开山谷"
+
+msgid "Amber & Bog Oak"
+msgstr "暖黄与沼泽橡木"
+
+msgid "Mushroom twilight"
+msgstr "蘑菇黄昏"
+
+msgid "Owl-light"
+msgstr "猫头鹰时分"
 
 msgid "None"
 msgstr "无"
@@ -5381,6 +5861,18 @@ msgstr "少量"
 
 msgid "Many"
 msgstr "大量"
+
+msgid "To Skyline Terminus"
+msgstr "往天际线终点站"
+
+msgid "To Lowtown"
+msgstr "往低城"
+
+msgid "Black & Magenta"
+msgstr "黑与洋红"
+
+msgid "Blue hour"
+msgstr "蓝色时分"
 
 msgid "South (to Brockenhurst)"
 msgstr "向南（去布罗肯赫斯特）"
@@ -5454,6 +5946,21 @@ msgstr "向北（去斯莱茨）"
 msgid "South (to Pickering)"
 msgstr "向南（去皮克灵）"
 
+msgid "Over the rim"
+msgstr "翻过火山口边"
+
+msgid "Back over the rim"
+msgstr "翻回火山口边"
+
+msgid "Basalt & Ember Wood"
+msgstr "玄武岩灰与余火木"
+
+msgid "Ember night"
+msgstr "余火之夜"
+
+msgid "Ash dusk"
+msgstr "灰色黄昏"
+
 msgid "Night city lights"
 msgstr "灯火夜城"
 
@@ -5472,6 +5979,21 @@ msgstr "银河"
 msgid "No snow"
 msgstr "无雪"
 
+msgid "To the Old Stones"
+msgstr "往古石阵"
+
+msgid "To Stonewood Gate"
+msgstr "往石木门"
+
+msgid "Fern & Teak"
+msgstr "羊齿绿与深色硬木"
+
+msgid "Emerald morning"
+msgstr "翠绿清晨"
+
+msgid "Lantern dusk"
+msgstr "灯笼黄昏"
+
 msgid "Coming and going"
 msgstr "时下时停"
 
@@ -5488,6 +6010,48 @@ msgstr "少量"
 msgid "Changing"
 msgstr "变换"
 
+msgid "To Mirror Oasis"
+msgstr "往镜子绿洲"
+
+msgid "To Cottonwood Wells"
+msgstr "往杨树井"
+
+msgid "Terracotta & Dark Walnut"
+msgstr "陶土红与暗胡桃木"
+
+msgid "Desert stars"
+msgstr "沙漠星空"
+
+msgid "To Farpoint"
+msgstr "往远点"
+
+msgid "To Anchorhead"
+msgstr "往锚地"
+
+msgid "Pearl & Teal"
+msgstr "珍珠白与青绿"
+
+msgid "Bright noon"
+msgstr "明亮正午"
+
+msgid "Long evening"
+msgstr "漫长傍晚"
+
+msgid "To Moonslate"
+msgstr "往月石镇"
+
+msgid "To Hanamachi"
+msgstr "往花街"
+
+msgid "Blossom & Cherry Wood"
+msgstr "花粉色与樱桃木"
+
+msgid "Blossom dusk"
+msgstr "花开黄昏"
+
+msgid "Spring morning"
+msgstr "春日清晨"
+
 msgid "Open for the film"
 msgstr "放映时开启"
 
@@ -5500,6 +6064,21 @@ msgstr "半开"
 msgid "Sea turquoise"
 msgstr "海松石绿"
 
+msgid "To Last Light"
+msgstr "往最后的光"
+
+msgid "To Brinegate"
+msgstr "往盐水门"
+
+msgid "Garnet & Black"
+msgstr "石榴红与黑"
+
+msgid "Blood sun"
+msgstr "血色太阳"
+
+msgid "Mirror of stars"
+msgstr "星空之镜"
+
 msgid "North (to Garsdale)"
 msgstr "向北（往加斯代尔）"
 
@@ -5508,6 +6087,21 @@ msgstr "向南（往塞特尔）"
 
 msgid "Amber night"
 msgstr "琥珀夜色"
+
+msgid "To High Shrine"
+msgstr "往高山小庙"
+
+msgid "To Mossgate"
+msgstr "往青苔门"
+
+msgid "Gentian & Gold Oak"
+msgstr "龙胆蓝与金色橡木"
+
+msgid "Golden evening"
+msgstr "金色傍晚"
+
+msgid "Misty dawn"
+msgstr "有雾的黎明"
 
 msgid "East (to Ladybower)"
 msgstr "向东（去莱迪鲍尔水库）"
@@ -5538,6 +6132,30 @@ msgstr "霜冷月蓝"
 
 msgid "Dim hearthlight"
 msgstr "微暗炉光"
+
+msgid "To Windrow"
+msgstr "往风车田"
+
+msgid "To Sunmarket"
+msgstr "往太阳集市"
+
+msgid "Oat Linen & Pale Oak"
+msgstr "麦色亚麻与浅色橡木"
+
+msgid "Summer morning"
+msgstr "夏日清晨"
+
+msgid "To Star Haven"
+msgstr "往星港"
+
+msgid "To First Light"
+msgstr "往第一道光"
+
+msgid "Midnight Blue & Dark Walnut"
+msgstr "午夜蓝与暗胡桃木"
+
+msgid "Lamplighting"
+msgstr "点灯时分"
 
 msgid "Gold"
 msgstr "金色"
@@ -5589,6 +6207,42 @@ msgstr "风暴流金"
 
 msgid "Distant glow"
 msgstr "远云微闪"
+
+msgid "To Glasshaven"
+msgstr "往玻璃港"
+
+msgid "To Frostgate"
+msgstr "往霜门"
+
+msgid "Ermine & Pale Birch"
+msgstr "雪白与浅色原木"
+
+msgid "Diamond night"
+msgstr "钻石之夜"
+
+#~ msgid "Steady motorway rain streaking sideways across the car glass, light drizzle, passing showers, or a dry night."
+#~ msgstr "高速雨夜里横向划过车窗的细雨、小雨、阵雨，或干燥晴夜。"
+
+#~ msgid "Organic British motorway weather along the miles, or hold clear skies, valley fog, rain or a rolling storm."
+#~ msgstr "随里程自然演变的英国高速天气，或保持晴朗、河谷晨雾、细雨或雷雨。"
+
+#~ msgid "Light night motorway drizzle on the coach glass, steady rain, or a clear autumn night."
+#~ msgstr "客车车窗上的夜间高速小雨、细雨，或晴朗秋夜。"
+
+#~ msgid "A clear dusk, mist among the trees, or rain."
+#~ msgstr "晴朗的黄昏、林间的薄雾，或者下雨。"
+
+#~ msgid "Winter weather over the pass: clear and cold, grey, freezing fog, falling snow, or showers that come and go."
+#~ msgstr "山口的冬季天气：晴冷、阴天、冻雾、下雪，或者时下时停的阵雪。"
+
+#~ msgid "The car you ride in: the 2004 grand tourer, or a modern saloon with quilted seats."
+#~ msgstr "你乘坐的车：2004 年的豪华旅行车，或座椅更新式的现代轿车。"
+
+#~ msgid "Passing Channel squalls, steady rain on the storm glass, or a clear crossing."
+#~ msgstr "阵阵海峡风雨、持续打在船窗上的夜雨，或晴朗的夜航。"
+
+#~ msgid "Winter snow drifting past the compartment window: light flurries, heavy snowfall, or clear starlight."
+#~ msgstr "掠过包厢车窗的冬雪：轻柔小雪、漫天大雪，或晴朗星夜。"
 
 #~ msgid "The hide of the seats and the wood of the tables."
 #~ msgstr "座椅的皮革和桌子的木料。"
