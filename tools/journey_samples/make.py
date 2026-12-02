@@ -82,6 +82,8 @@ LOOPS = {
     "bamboo_wind": ("667575", 8.0, 30.0, 150.0, 8000.0),
     # A frozen lake's ice fracturing, far and near.
     "lake_ice": ("737896", 20.0, 30.0, 50.0, 9000.0),
+    # A tawny owl hooting in a wood at night.
+    "owl_hoots": ("745208", 4.0, 30.0, 150.0, 6000.0),
 }
 SHOTS = {
     # A gust through a tree: the leaves all at once, then quiet.

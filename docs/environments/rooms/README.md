@@ -89,6 +89,7 @@ Real railway lines baked the same way (`category` `train`, listed under **Real t
 | 22 | Bioluminescent Exoplanet Drive (Claude Fable 5.2; route `kirkstone`, profile `lumen`) | as the Kirkstone room | `hillroad` with another world on the Kirkstone road's line ([`lumen_drive.md`](lumen_drive.md)) | none | the fourth: glowing plants that flare as the car passes and fade behind it, a ringed giant in the sky, a glowing lake, a grazer by the road; Deep night and Violet dusk |
 | 23 | Sakura Blossom Line (Claude Fable 5.2; route `conwy`, profile `sakura`) | as the Conwy Valley room | `hillroad` with a spring that never was on the Conwy Valley line ([`sakura_line.md`](sakura_line.md)) | none | the fifth: hillsides in blossom, petals on the air, lantern rafts on the river, and the long tunnel that opens on a moonlit night |
 | 24 | Glass Fjord Aurora Line (Claude Fable 5.2; route `cambrian`, profile `fjord`) | as the Cambrian Coast room | `hillroad` with an arctic that never was on the Cambrian Coast line ([`glass_fjord.md`](glass_fjord.md)) | none | the sixth: snow to a still sea, trees cased in ice, icebergs, a ringed moon, an aurora that grows tunnel by tunnel |
+| 25 | Mushroom Hollow Road (Claude Fable 5.2; route `newforest`, profile `hollow`) | as the New Forest room | `hillroad` with a wood that never was on the New Forest drives ([`mushroom_hollow.md`](mushroom_hollow.md)) | none | the seventh: glowing amber and turquoise mushrooms that wake as the car passes, hollow oaks lit from inside, mist, an owl |
 
 ## Other worlds
 

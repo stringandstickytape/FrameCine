@@ -839,6 +839,64 @@ const ALL := {
 		"place_names": {"Ambleside": "Lowglow", "Kirkstone Pass": "Starfall Pass", "Hartsop": "Deepviolet",
 				"Patterdale": "Glimmerdale", "Glenridding": "Tidelume", "*": ""},
 	},
+	# The Mushroom Hollow Road: the New Forest drives' line and heights (as "newforest"), and on them an old wood at
+	# deep twilight where the mushrooms are the lamps: amber and turquoise caps, stumps tiered with glowing brackets,
+	# moss dotted with spore lights, willows with embers in their roots, mushrooms as tall as trees, hollow oaks lit
+	# from inside. The headlights wake them (the Exoplanet Drive's wake); the wood remembers on the way back.
+	# Two tellings: Mushroom twilight and Owl-light.
+	"hollow": {
+		"from": 500.0,
+		"road_half": 2.5,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"verge": [["moss_glow_drift", 0.34], ["fern_dusk_drift", 0.28], ["shroom_amber_cluster", 0.2],
+				["shroom_teal_tall", 0.18]],
+		"bank": [["fern_dusk_drift", 0.3], ["moss_glow_drift", 0.24], ["shroom_amber_cluster", 0.18],
+				["shroom_teal_tall", 0.16], ["shroom_shelf_stump", 0.12]],
+		"pasture": [["moss_glow_drift", 0.42], ["fern_dusk_drift", 0.3], ["shroom_teal_tall", 0.14],
+				["shroom_amber_cluster", 0.14]],
+		"wood_floor": [["fern_dusk_drift", 0.32], ["moss_glow_drift", 0.3], ["shroom_amber_cluster", 0.16],
+				["shroom_teal_tall", 0.12], ["shroom_shelf_stump", 0.1]],
+		"fell": [["moss_glow_drift", 0.5], ["fern_dusk_drift", 0.34], ["shroom_teal_tall", 0.16]],
+		"field_share": [0.6, 0.4, 0.5],
+		"spacing": 0.3,
+		"trees_low": [["tree_oak_hollow", 0.34], ["tree_willow_roots", 0.3], ["tree_shroom_giant", 0.2],
+				["tree_ancient", 0.16]],
+		"trees_high": [["tree_oak_hollow", 0.5], ["tree_shroom_giant", 0.3], ["tree_willow_roots", 0.2]],
+		"tree_high_above": 9999.0,
+		"trees_roadside": [["tree_willow_roots", 0.34], ["tree_oak_hollow", 0.3], ["tree_shroom_giant", 0.36]],
+		"roadside_trees": 0.1,
+		# Dark timber and thatch.
+		"house_walls": [[0.22, 0.17, 0.13, 1.0], [0.30, 0.26, 0.20, 0.0], [0.18, 0.15, 0.13, 1.0]],
+		"house_roofs": [[0.20, 0.16, 0.10], [0.16, 0.14, 0.10]],
+		"land_mix": [0.05, 0.10, 0.06, 0.75],
+		"water": {"deep": [0.01, 0.04, 0.04], "shallow": [0.03, 0.10, 0.09]},
+		"looks": {
+			# Mushroom twilight: the last green-blue light through the trees, mist low on the road.
+			"dusk": {"hour": 21.8, "sun_hour": 5.4, "dusk": 0.86, "top": [0.03, 0.07, 0.12], "low": [0.12, 0.24, 0.24],
+					"sun": [0.62, 0.86, 0.84], "sun_power": 0.36, "sun_disc": 0.0, "fog": 0.07, "clouds": 0.2, "mist": 1.0,
+					"fill": [0.016, 0.03, 0.028],
+					"sky": {"moon": 0.0, "stars": 0.5, "milky_way": 0.2, "afterglow": 0.3, "glow": [0.3, 0.7, 0.6]}},
+			# Owl-light: full night, a thin moon, the mushrooms all the light there is.
+			"night": {"hour": 23.6, "sun_hour": 6.4, "dusk": 1.0, "top": [0.008, 0.016, 0.03], "low": [0.03, 0.06, 0.07],
+					"sun": [0.6, 0.78, 0.9], "sun_power": 0.2, "sun_disc": 0.0, "fog": 0.06, "clouds": 0.1, "mist": 0.8,
+					"fill": [0.01, 0.016, 0.018],
+					"sky": {"moon": 0.0, "stars": 1.0, "milky_way": 0.7, "afterglow": 0.0}},
+		},
+		# The wake: the mushrooms keep 30 % of their glow till the car comes; 55 % once it has been up the road.
+		"wake": {"base": 0.3, "base_back": 0.55},
+		# Spores: they drift round the car when the film is not the thing to look at.
+		"motes": {"count": 120, "colours": [[1.0, 0.72, 0.3, 0.9], [0.3, 1.0, 0.85, 0.85], [1.0, 0.86, 0.5, 0.8]],
+				"low": 0.3, "high": 7.0, "size": 0.3, "span": 40.0, "rise": 0.3, "when": "show", "level": 1.5},
+		"cabin_light": {"sun": 0.25, "dark": [0.4, 1.0, 0.8, 0.16], "show": [1.0, 0.7, 0.3, 0.25]},
+		"sightings": [
+			# An owl on a stump by the road, once: on the way out.
+			{"card": "hollow_owl", "legs": "out", "credits": true, "side": 0.0, "near": 6.0, "far": 16.0, "rise": 0.0,
+					"from": 0.2, "to": 0.85, "scale": 1.0},
+		],
+		"place_names": {"Mogshade Hill": "Mosshade", "Bolderwood Hill": "Boletewood", "Acres Down": "Sporefall",
+				"*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

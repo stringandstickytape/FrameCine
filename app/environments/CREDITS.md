@@ -531,6 +531,14 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Fjord ice** (`sounds/lake_ice.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says "Creative
   Commons 0"): 737896 "Ice - Lake fractures" by Vrymaa (https://freesound.org/people/Vrymaa/sounds/737896/). Made by
   `tools/journey_samples/make.py`.
+- **Mushroom Hollow Road cards** (`flora/cards/shroom_amber_cluster.mtex`, `flora/cards/shroom_teal_tall.mtex`,
+  `flora/cards/shroom_shelf_stump.mtex`, `flora/cards/moss_glow_drift.mtex`, `flora/cards/fern_dusk_drift.mtex`,
+  `flora/cards/tree_willow_roots.mtex`, `flora/cards/tree_shroom_giant.mtex`, `flora/cards/tree_oak_hollow.mtex`,
+  `flora/cards/hollow_owl.mtex`): nine pictures made for this app by an image model (OpenAI's image API, through
+  `tools/flora`) from written descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **Owl** (`sounds/owl_hoots.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says "Creative Commons
+  0"): 745208 "Tawny owl hooting" by Patrick_Corra (https://freesound.org/people/Patrick_Corra/sounds/745208/). Made
+  by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 
