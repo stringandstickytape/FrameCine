@@ -72,9 +72,13 @@ PAGES = {
     "474850": "https://freesound.org/people/Fission9/sounds/474850/",
     "459392": "https://freesound.org/people/SamuelGremaud/sounds/459392/",
     "825476": "https://freesound.org/people/Filmscore/sounds/825476/",
+    "539790": "https://freesound.org/people/denkmal/sounds/539790/",
+    "676675": "https://freesound.org/people/felix.blume/sounds/676675/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
+    "jungle_morning": ("676675", 99.5, 30.0, 100.0, 10000.0),
+    "cicadas": ("539790", 17.0, 28.0, 300.0, 11000.0),
     "buoy_surf": ("825476", 0.5, 30.0, 60.0, 8000.0),
     "fire_crackle": ("459392", 0.5, 26.0, 200.0, 10000.0),
     "lava_bubble": ("618013", 62.5, 30.0, 40.0, 6000.0),

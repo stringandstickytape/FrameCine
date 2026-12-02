@@ -218,7 +218,9 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		# The Starlight Archipelago.
 		"lighthouse_white": [34.0, 34.0], "sea_stack": [28.0, 28.0], "island_pines": [22.0, 22.0],
 		"star_grass_drift": [2.4, 1.2], "sea_thrift_night": [1.0, 1.0], "fishing_boat_lamp": [8.0, 8.0],
-		"star_whale": [26.0, 26.0]}
+		"star_whale": [26.0, 26.0],
+		# The Ancient Aqueduct Road.
+		"aqueduct_arches": [70.0, 70.0], "marble_colonnade": [14.0, 14.0], "column_broken": [5.0, 5.0], "rosemary_drift": [2.2, 1.1], "goat_white": [1.9, 1.9]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
 const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
 		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct",
@@ -233,7 +235,8 @@ const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column"
 		"moon_boulder", "moon_rocks_drift", "moon_spire", "beacon_mast", "habitat_dome", "solar_array", "lunar_rover",
 		"lava_vent", "basalt_columns", "obsidian_shard", "lava_pool_drift", "salamander",
 		"mars_boulder", "mars_rocks_drift", "mars_mesa", "mars_spire", "mars_greenhouse", "mars_habitat", "mars_mast",
-		"lighthouse_white", "sea_stack", "island_pines", "fishing_boat_lamp", "star_whale"]
+		"lighthouse_white", "sea_stack", "island_pines", "fishing_boat_lamp", "star_whale",
+		"aqueduct_arches", "marble_colonnade", "column_broken", "goat_white"]
 ## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
 ## picture are what shine.
 const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
@@ -291,7 +294,8 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"tree_juniper_twisted": 7.0, "tree_palm_oasis": 13.0, "tree_cottonwood_gold": 14.0,
 		"tree_fir_lights": 17.0, "tree_orchard": 7.0, "tree_dead_white": 8.0,
 		"moon_spire": 11.0, "tree_charred": 9.0, "mars_spire": 13.0,
-		"tree_pine_star": 10.0}
+		"tree_pine_star": 10.0,
+		"tree_olive": 7.0, "tree_stone_pine": 16.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.

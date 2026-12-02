@@ -98,6 +98,7 @@ const TRIMS := {
 	"regolith": {"hide": Color(0.66, 0.67, 0.70), "walnut": Color(0.17, 0.17, 0.19)},
 	"basalt":   {"hide": Color(0.085, 0.085, 0.095), "walnut": Color(0.36, 0.13, 0.04)},
 	"rust":     {"hide": Color(0.46, 0.20, 0.12), "walnut": Color(0.70, 0.68, 0.64)},
+	"marble": {"hide": Color(0.84, 0.8, 0.72), "walnut": Color(0.4, 0.34, 0.2)},
 	"lagoon":   {"hide": Color(0.10, 0.34, 0.38), "walnut": Color(0.40, 0.34, 0.26)},
 	"glacier":  {"hide": Color(0.60, 0.66, 0.88), "walnut": Color(0.30, 0.26, 0.24)},
 	"blossom":  {"hide": Color(0.80, 0.50, 0.56), "walnut": Color(0.40, 0.24, 0.17)},

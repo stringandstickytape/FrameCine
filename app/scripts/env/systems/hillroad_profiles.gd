@@ -1508,6 +1508,56 @@ const ALL := {
 		"place_names": {"Brancaster": "First Light", "Holkham": "Pinehold", "Wells-next-the-Sea": "Lanternquay",
 				"Blakeney": "Whale Sound", "Cley next the Sea": "Star Haven", "*": ""},
 	},
+	# The Ancient Aqueduct Road: the Llanberis Pass road's line and heights (as "llanberis"), and on them a
+	# sun-bleached classical hill country: golden grass and poppies, rosemary, olives, cypresses and stone pines;
+	# broken columns by the road, colonnades, and far off the tiers of an aqueduct. A white goat on a marble block.
+	# Two tellings: Golden afternoon and Rose evening.
+	"aqueduct": {
+		"from": 250.0,
+		"road_half": 3.0,
+		"wall_below": -1000.0,
+		"fell_above": 150.0,
+		"verge": [["grass_gold_drift", 0.7], ["rosemary_drift", 0.3]],
+		"bank": [["grass_gold_drift", 0.6], ["rosemary_drift", 0.34], ["column_broken", 0.06]],
+		"fell": [["grass_gold_drift", 0.7], ["rosemary_drift", 0.3]],
+		"pasture": [["grass_gold_drift", 0.8], ["rosemary_drift", 0.2]],
+		"wood_floor": [["grass_gold_drift", 0.6], ["rosemary_drift", 0.4]],
+		"field_share": [0.3, 0.25, 0.0],
+		"spacing": 0.45,
+		"trees_low": [["tree_olive", 0.6], ["tree_cypress", 0.25], ["tree_stone_pine", 0.15]],
+		"trees_high": [["tree_stone_pine", 0.5], ["tree_cypress", 0.3], ["tree_olive", 0.2]],
+		"trees_roadside": [["tree_cypress", 0.7], ["tree_olive", 0.3]],
+		"roadside_trees": 0.07,
+		"specimens": [["marble_colonnade", 140, 14.0, 50.0], ["aqueduct_arches", 90, 160.0, 520.0]],
+		# Pale stone and lime wash under terracotta.
+		"house_walls": [[0.90, 0.84, 0.72, 0.0], [0.84, 0.74, 0.60, 0.0], [0.94, 0.90, 0.82, 0.0]],
+		"house_roofs": [[0.70, 0.36, 0.22], [0.62, 0.32, 0.20]],
+		"land_mix": [0.66, 0.56, 0.32, 0.8],
+		"water": {"deep": [0.03, 0.22, 0.30], "shallow": [0.16, 0.50, 0.52]},
+		"looks": {
+			# Golden afternoon: high sun, a deep blue sky, heat.
+			"afternoon": {"hour": 15.5, "sun_hour": 15.5, "dusk": 0.0, "top": [0.16, 0.36, 0.74], "low": [0.78, 0.80, 0.78],
+					"sun": [1.0, 0.93, 0.76], "sun_power": 1.1, "fog": 0.03, "clouds": 0.08, "mist": 0.0,
+					"fill": [0.10, 0.09, 0.07],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.0}},
+			# Rose evening: the stone turned rose and gold.
+			"dusk": {"hour": 19.6, "sun_hour": 19.4, "dusk": 0.4, "top": [0.22, 0.26, 0.52], "low": [0.98, 0.62, 0.46],
+					"sun": [1.0, 0.62, 0.40], "sun_power": 0.8, "fog": 0.04, "clouds": 0.2, "mist": 0.1,
+					"fill": [0.09, 0.06, 0.06],
+					"sky": {"moon": 0.0, "stars": 0.05, "afterglow": 0.9, "glow": [1.0, 0.5, 0.36]}},
+		},
+		# Thistledown and gold dust in the low light, in the show.
+		"motes": {"count": 70, "colours": [[1.0, 0.92, 0.66, 0.6], [1.0, 1.0, 0.92, 0.5]],
+				"low": 0.3, "high": 5.0, "size": 0.12, "span": 40.0, "rise": 0.12, "when": "show", "level": 0.8},
+		"cabin_light": {"sun": 1.0, "dark": [1.0, 0.8, 0.6, 0.1], "show": [1.0, 0.82, 0.56, 0.24]},
+		"sightings": [
+			# A white goat on a block of marble by the road, once: on the way out.
+			{"card": "goat_white", "legs": "out", "credits": true, "side": 0.0, "near": 7.0, "far": 16.0, "rise": -2.0,
+					"from": 0.15, "to": 0.85, "scale": 1.7},
+		],
+		"place_names": {"Capel Curig": "Fontana", "Pen-y-Pass": "Col of the Winds", "Nant Peris": "Olivetum",
+				"Llanberis": "Aquae Clarae", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,
