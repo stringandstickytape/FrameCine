@@ -1558,6 +1558,57 @@ const ALL := {
 		"place_names": {"Capel Curig": "Fontana", "Pen-y-Pass": "Col of the Winds", "Nant Peris": "Olivetum",
 				"Llanberis": "Aquae Clarae", "*": ""},
 	},
+	# The Petrified Jungle: the Wye Valley road's line and heights (as "wye"), and on them a primeval jungle
+	# gorge: giant buttressed trees hung with lianas, tree ferns and cycads, emerald ferns and horsetails, orchids
+	# that glow like lanterns; fallen trunks turned to banded stone, and old carved stones. A giant dragonfly.
+	# Two tellings: Emerald morning and Lantern dusk.
+	"jungle": {
+		"from": 150.0,
+		"road_half": 2.9,
+		"wall_below": 9999.0,
+		"fell_above": 9999.0,
+		"verge": [["fern_emerald_drift", 0.6], ["horsetail_drift", 0.28], ["orchid_lantern", 0.12]],
+		"bank": [["fern_emerald_drift", 0.64], ["horsetail_drift", 0.2], ["orchid_lantern", 0.16]],
+		"fell": [["fern_emerald_drift", 0.8], ["horsetail_drift", 0.2]],
+		"pasture": [["fern_emerald_drift", 0.7], ["horsetail_drift", 0.3]],
+		"wood_floor": [["fern_emerald_drift", 0.74], ["orchid_lantern", 0.26]],
+		"field_share": [0.5, 0.45, 0.3],
+		"spacing": 0.3,
+		"trees_low": [["tree_fern_giant", 0.5], ["tree_cycad", 0.25], ["tree_jungle_giant", 0.25]],
+		"trees_high": [["tree_jungle_giant", 0.6], ["tree_fern_giant", 0.4]],
+		"trees_roadside": [["tree_fern_giant", 0.6], ["tree_cycad", 0.4]],
+		"roadside_trees": 0.3,
+		"specimens": [["petrified_trunk", 60, 7.0, 22.0], ["stone_idol", 110, 7.0, 20.0]],
+		# Mossed stone.
+		"house_walls": [[0.36, 0.40, 0.34, 1.0], [0.44, 0.44, 0.38, 1.0], [0.30, 0.36, 0.30, 1.0]],
+		"house_roofs": [[0.16, 0.26, 0.16], [0.24, 0.22, 0.18]],
+		"land_mix": [0.07, 0.24, 0.10, 0.7],
+		"water": {"deep": [0.02, 0.16, 0.12], "shallow": [0.14, 0.42, 0.30]},
+		"looks": {
+			# Emerald morning: a green light through mist, the sun soft.
+			"morning": {"hour": 8.5, "sun_hour": 8.5, "dusk": 0.0, "top": [0.34, 0.56, 0.52], "low": [0.72, 0.86, 0.72],
+					"sun": [0.90, 1.0, 0.80], "sun_power": 0.8, "fog": 0.12, "clouds": 0.3, "mist": 0.8,
+					"fill": [0.06, 0.10, 0.07],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.0}},
+			# Lantern dusk: deep green dark; the orchids are the light.
+			"dusk": {"hour": 20.8, "sun_hour": 20.2, "dusk": 0.75, "top": [0.03, 0.08, 0.10], "low": [0.20, 0.34, 0.26],
+					"sun": [0.7, 0.9, 0.7], "sun_power": 0.35, "sun_disc": 0.0, "fog": 0.10, "clouds": 0.3, "mist": 0.7,
+					"fill": [0.03, 0.05, 0.04],
+					"sky": {"moon": 0.0, "stars": 0.3, "afterglow": 0.4, "glow": [0.5, 0.9, 0.5]}},
+		},
+		# Fireflies and drifting spores near the road, all the time.
+		"motes": {"count": 90, "colours": [[0.86, 1.0, 0.5, 0.8], [1.0, 0.84, 0.5, 0.7], [0.7, 1.0, 0.8, 0.6]],
+				"low": 0.3, "high": 6.0, "size": 0.12, "span": 40.0, "rise": 0.1, "when": "always", "level": 0.8},
+		"cabin_light": {"sun": 0.6, "dark": [0.6, 1.0, 0.6, 0.14], "show": [1.0, 0.8, 0.5, 0.26]},
+		"sightings": [
+			# A giant dragonfly at rest by the road, once: on the way out.
+			{"card": "dragonfly_giant", "legs": "out", "credits": true, "side": 0.0, "near": 7.0, "far": 15.0, "rise": -2.0,
+					"lift": 1.2, "from": 0.15, "to": 0.85, "scale": 1.5},
+		],
+		"place_names": {"St Arvans": "Stonewood Gate", "Tintern": "Fernhold", "Brockweir": "Cycad Ford",
+				"Llandogo": "Orchid Falls", "Whitebrook": "Lianabrook", "Redbrook": "Amberford", "Monmouth": "The Old Stones",
+				"*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

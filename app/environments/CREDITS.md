@@ -632,6 +632,14 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Cicadas** (`sounds/cicadas.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says "Creative
   Commons 0"): 539790 "Cicadas_Mediterranean" by denkmal (https://freesound.org/people/denkmal/sounds/539790/). Made
   by `tools/journey_samples/make.py`.
+- **Petrified Jungle cards** (`flora/cards/tree_fern_giant.mtex`, `flora/cards/tree_jungle_giant.mtex`,
+  `flora/cards/tree_cycad.mtex`, `flora/cards/orchid_lantern.mtex`, `flora/cards/fern_emerald_drift.mtex`,
+  `flora/cards/horsetail_drift.mtex`, `flora/cards/petrified_trunk.mtex`, `flora/cards/stone_idol.mtex`,
+  `flora/cards/dragonfly_giant.mtex`): nine pictures made for this app by an image model (OpenAI's image API,
+  through `tools/flora`) from written descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **Jungle morning** (`sounds/jungle_morning.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says
+  "Creative Commons 0"): 676675, a forest atmosphere in the morning recorded in the Amazon, by felix.blume
+  (https://freesound.org/people/felix.blume/sounds/676675/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 
