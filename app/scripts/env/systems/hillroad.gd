@@ -228,7 +228,9 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		# The Neon Rain Express.
 		"tower_cyan": [60.0, 60.0], "tower_magenta": [50.0, 50.0], "tower_amber": [44.0, 44.0], "neon_sign_post": [9.0, 9.0], "street_lamp_cyan": [8.0, 8.0], "fern_wet_drift": [2.4, 1.2], "umbrella_stall": [5.0, 5.0], "holo_koi": [14.0, 14.0],
 		# Sky-Whale Canyon.
-		"gorge_whale": [44.0, 44.0], "cliff_shrine": [5.0, 5.0], "prayer_flags": [8.0, 8.0], "moss_emerald_drift": [2.4, 1.2], "gentian_drift": [2.2, 1.1], "mountain_goat": [2.0, 2.0]}
+		"gorge_whale": [44.0, 44.0], "cliff_shrine": [5.0, 5.0], "prayer_flags": [8.0, 8.0], "moss_emerald_drift": [2.4, 1.2], "gentian_drift": [2.2, 1.1], "mountain_goat": [2.0, 2.0],
+		# The Giant's Meadow.
+		"giant_clover_drift": [7.0, 3.5], "giant_buttercup": [6.0, 6.0], "giant_toadstool": [16.0, 16.0], "giant_snail": [6.0, 6.0], "giant_ladybird": [12.0, 12.0], "giant_acorn": [4.4, 4.4]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
 const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
 		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct",
@@ -248,7 +250,8 @@ const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column"
 		"petrified_trunk", "stone_idol", "dragonfly_giant",
 		"relay_pylon", "relay_dish", "habitat_white", "sea_bird_white",
 		"tower_cyan", "tower_magenta", "tower_amber", "neon_sign_post", "street_lamp_cyan", "umbrella_stall", "holo_koi",
-		"gorge_whale", "cliff_shrine", "prayer_flags", "mountain_goat"]
+		"gorge_whale", "cliff_shrine", "prayer_flags", "mountain_goat",
+		"giant_toadstool", "giant_snail", "giant_ladybird", "giant_acorn"]
 ## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
 ## picture are what shine.
 const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
@@ -315,7 +318,8 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"tree_fern_giant": 9.0, "tree_jungle_giant": 30.0, "tree_cycad": 6.0,
 		"tree_umbrella": 12.0, "tree_blue_palm": 10.0,
 		"tree_neon_wire": 7.0,
-		"tree_mossy_pine": 13.0, "tree_rhododendron": 6.0}
+		"tree_mossy_pine": 13.0, "tree_rhododendron": 6.0,
+		"tree_giant_daisy": 26.0, "tree_giant_dandelion": 30.0, "tree_giant_grass": 22.0, "tree_giant_foxglove": 28.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.

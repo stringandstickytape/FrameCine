@@ -662,6 +662,16 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   `flora/cards/moss_emerald_drift.mtex`, `flora/cards/gentian_drift.mtex`, `flora/cards/mountain_goat.mtex`): eight
   pictures made for this app by an image model (OpenAI's image API, through `tools/flora`) from written
   descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **The Giant's Meadow cards** (`flora/cards/tree_giant_daisy.mtex`, `flora/cards/tree_giant_dandelion.mtex`,
+  `flora/cards/tree_giant_grass.mtex`, `flora/cards/tree_giant_foxglove.mtex`,
+  `flora/cards/giant_clover_drift.mtex`, `flora/cards/giant_buttercup.mtex`, `flora/cards/giant_toadstool.mtex`,
+  `flora/cards/giant_snail.mtex`, `flora/cards/giant_ladybird.mtex`, `flora/cards/giant_acorn.mtex`): ten pictures
+  made for this app by an image model (OpenAI's image API, through `tools/flora`) from written descriptions, each
+  looked at before it was packed. The owner's, **CC0 1.0**.
+- **Meadow sounds** (`sounds/meadow_ground.wav`, `sounds/bumblebee_pass.wav`): cut from two recordings on Freesound,
+  each **CC0 1.0** (each page says "Creative Commons 0"): 529670 "french meadow on the ground" by bruno.auzet
+  (https://freesound.org/people/bruno.auzet/sounds/529670/), 647661, a bumblebee passing close, by ValentinPetiteau
+  (https://freesound.org/people/ValentinPetiteau/sounds/647661/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

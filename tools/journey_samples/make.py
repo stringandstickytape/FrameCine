@@ -77,9 +77,12 @@ PAGES = {
     "829207": "https://freesound.org/people/bruno.auzet/sounds/829207/",
     "723696": "https://freesound.org/people/HECKFRICKER/sounds/723696/",
     "453496": "https://freesound.org/people/kyles/sounds/453496/",
+    "529670": "https://freesound.org/people/bruno.auzet/sounds/529670/",
+    "647661": "https://freesound.org/people/ValentinPetiteau/sounds/647661/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
+    "meadow_ground": ("529670", 142.5, 30.0, 150.0, 10000.0),
     "neon_buzz": ("453496", 60.0, 28.0, 80.0, 10000.0),
     "city_night": ("723696", 126.0, 30.0, 40.0, 8000.0),
     "harbour_gulls": ("829207", 45.5, 30.0, 200.0, 9000.0),
@@ -130,6 +133,7 @@ SHOTS = {
 }
 # A struck thing: no fade in (its first 5 ms only), a long fade out.
 STRIKES = {
+    "bumblebee_pass": ("647661", 3.0, 5.0, 100.0, 9000.0),
     "sleigh_bells": ("484391", 5.5, 12.0, 300.0, 10000.0),
     "hawk_cry": ("770032", 0.0, 8.0, 400.0, 9000.0),
     # One stroke of a bell at a halt, and its ring.

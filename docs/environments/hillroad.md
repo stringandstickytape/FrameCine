@@ -258,7 +258,7 @@ The profile's keys for these rooms:
 | `place_names` | a road's: `{the map's name: the name written; "": left out; "*": for every other}` (a railway's: `station_names`) |
 
 Also for these rooms: the weather's drifts (`falls` `leaves`, `petals` or `embers`: `docs/environments/atmosphere.md`),
-the route map's skins (below; `night`, `frost`, `lumen` and the others) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss`, `glacier`, `amberwood`, `lacquer`, `lagoon`, `brass`, `adobe`, `ermine`, `meadow`, `garnet`, `regolith`, `basalt`, `rust`, `marble`, `fern`, `pearl`, `neon`, `gentian` and
+the route map's skins (below; `night`, `frost`, `lumen` and the others) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss`, `glacier`, `amberwood`, `lacquer`, `lagoon`, `brass`, `adobe`, `ermine`, `meadow`, `garnet`, `regolith`, `basalt`, `rust`, `marble`, `fern`, `pearl`, `neon`, `gentian`, `buttercup` and
 `blossom`.
 
 | Room | Route | Profile | Page |
@@ -286,6 +286,7 @@ the route map's skins (below; `night`, `frost`, `lumen` and the others) and the 
 | Rim Road | `exmoor` | `rim` | [`rooms/rim_road.md`](rooms/rim_road.md) |
 | Neon Rain Express | `berwick` | `neon` | [`rooms/neon_rain_express.md`](rooms/neon_rain_express.md) |
 | Sky-Whale Canyon | `settle` | `skywhale` | [`rooms/sky_whale_canyon.md`](rooms/sky_whale_canyon.md) |
+| The Giants Meadow | `fosse` | `giantmeadow` | [`rooms/giants_meadow.md`](rooms/giants_meadow.md) |
 
 A look that sets a moon (`sky: {moon, moon_bearing, ...}`) needs the room's sky system to have `moon` over 0 (0.01
 will do): the sky builds its Moon only then. `moon_ringed: 1` makes it a ringed gas giant.

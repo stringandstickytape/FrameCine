@@ -1788,6 +1788,58 @@ const ALL := {
 					"from": 0.1, "to": 0.9, "scale": 1.7},
 		],
 	},
+	# The Giant's Meadow: the Fosse Way's line and heights (as "fosse"), and on them a summer meadow seen from
+	# a mouse's height: daisies, dandelion clocks, foxgloves and grass blades as tall as great trees, clover and
+	# buttercups the size of bushes, toadstools like pavilions, acorns like boulders, a snail the size of a van.
+	# Dandelion seeds drift over the road all the time. A ladybird climbs a stalk. Two tellings: High summer and
+	# Dewy morning.
+	"giantmeadow": {
+		"from": 200.0,
+		"road_half": 3.1,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"verge": [["giant_clover_drift", 0.8], ["giant_buttercup", 0.2]],
+		"bank": [["giant_clover_drift", 0.7], ["giant_buttercup", 0.24], ["giant_acorn", 0.06]],
+		"fell": [["giant_clover_drift", 0.8], ["giant_buttercup", 0.2]],
+		"pasture": [["giant_clover_drift", 0.74], ["giant_buttercup", 0.26]],
+		"wood_floor": [["giant_clover_drift", 0.9], ["giant_acorn", 0.1]],
+		"field_share": [0.5, 0.5, 0.35],
+		"spacing": 0.9,
+		"trees_low": [["tree_giant_grass", 0.4], ["tree_giant_daisy", 0.25], ["tree_giant_dandelion", 0.2],
+				["tree_giant_foxglove", 0.15]],
+		"trees_high": [["tree_giant_grass", 0.5], ["tree_giant_foxglove", 0.3], ["tree_giant_daisy", 0.2]],
+		"trees_roadside": [["tree_giant_dandelion", 0.4], ["tree_giant_daisy", 0.35], ["tree_giant_grass", 0.25]],
+		"roadside_trees": 0.2,
+		"specimens": [["giant_toadstool", 80, 12.0, 44.0], ["giant_snail", 260, 8.0, 22.0]],
+		# Acorn-brown and straw: the houses of small folk.
+		"house_walls": [[0.62, 0.46, 0.28, 0.0], [0.80, 0.72, 0.50, 0.0], [0.52, 0.38, 0.24, 0.0]],
+		"house_roofs": [[0.78, 0.16, 0.12], [0.44, 0.30, 0.16]],
+		"land_mix": [0.22, 0.46, 0.14, 0.6],
+		"water": {"deep": [0.06, 0.26, 0.36], "shallow": [0.40, 0.70, 0.74]},
+		"looks": {
+			# High summer: a warm low sun through the stalks.
+			"afternoon": {"hour": 17.5, "sun_hour": 17.5, "dusk": 0.1, "top": [0.20, 0.44, 0.82], "low": [0.92, 0.90, 0.72],
+					"sun": [1.0, 0.92, 0.70], "sun_power": 1.05, "fog": 0.03, "clouds": 0.15, "mist": 0.1,
+					"fill": [0.10, 0.10, 0.07],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.2, "glow": [1.0, 0.8, 0.5]}},
+			# Dewy morning: cool and misty, the sun pale.
+			"morning": {"hour": 6.4, "sun_hour": 6.2, "dusk": 0.1, "top": [0.36, 0.52, 0.72], "low": [0.86, 0.90, 0.86],
+					"sun": [1.0, 0.96, 0.86], "sun_power": 0.8, "fog": 0.09, "clouds": 0.3, "mist": 0.9,
+					"fill": [0.08, 0.09, 0.085],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.3, "glow": [1.0, 0.86, 0.7]}},
+		},
+		# Dandelion seeds and pollen drift over the road, all the time; more in the show.
+		"motes": {"count": 130, "colours": [[1.0, 1.0, 0.96, 0.85], [1.0, 0.9, 0.5, 0.7], [1.0, 1.0, 1.0, 0.7]],
+				"low": 0.5, "high": 14.0, "size": 0.22, "span": 50.0, "rise": 0.06, "when": "always", "level": 0.7},
+		"cabin_light": {"sun": 1.0, "dark": [1.0, 0.9, 0.6, 0.1], "show": [1.0, 0.9, 0.56, 0.24]},
+		"sightings": [
+			# A ladybird the size of a car climbs a stalk by the road, once: on the way out.
+			{"card": "giant_ladybird", "legs": "out", "credits": true, "side": 0.0, "near": 9.0, "far": 20.0, "rise": 0.0,
+					"from": 0.15, "to": 0.85, "scale": 1.0},
+		],
+		"place_names": {"Stow-on-the-Wold": "Cloverholm", "Bourton-on-the-Water": "Dewpond",
+				"Northleach": "Buttercup Cross", "Fossebridge": "Snail Bridge", "Fosse Cross": "Dandelion Down", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,
