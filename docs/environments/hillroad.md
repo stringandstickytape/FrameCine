@@ -193,6 +193,9 @@ does the cars' seats. The M1 room does not have the coach yet (its road system h
 
 ## The route map
 
+The map's `skin` gives its colours: `screen` (the default), `parchment`, `night`, `chart`, `ember`, `frost` or
+`blossom` (`route_map.gd`, `SKINS`).
+
 A panel between the front seats, below the film: the land's relief and lakes drawn once from the road system's own
 data, north at the top; the road over it, the part driven in amber and the part ahead pale; the car a ringed dot that
 breathes slowly; the towns and villages along the way named; two lines of words: what is next and how far, and how far
@@ -211,6 +214,49 @@ nothing.
 
 A road system serves it with `outline()`, `road_length()`, `current_km()`, `going_forward()`, and, where it has them,
 `places()`, `waters()`, `ground(x, z)` and `land_box()`.
+
+## Journeys that never were
+
+A room may put another land on a real line: the road system's `profile` names a profile other than the route's own
+(`"profile": "amber"` on the route `wye`). The line, the heights, the water and the buildings' places are the
+route's; the plants, the colours, the light and the names are the profile's. Three shared pieces serve these rooms
+(`app/scripts/env/systems/hillroad_fantasy.gd`; ideas and the catalogue: `docs/fantasy-journeys-ideas.md`).
+
+**1. The journey's place, for shaders.** Two globals every hill road shader has: `hill_journey` (metres along the
+line, the way it goes (1 or -1), metres a second, the wave's front in metres) and `hill_journey_b` (the leg, the
+show (0 to 1), a clock in seconds, the wave's level).
+
+**2. Legs, tunnels and the show, for cues.** Channels: `journey.leg` (0 on the way out, 1 on the way back, then 2,
+3...), `journey.outbound` (1 or 0), `journey.tunnel_index` (the tunnel the train is in or last left, counted from
+1), `journey.show` (0 in the film; 1, eased over 3 s, before it and when it is paused, in an intermission, in the
+credits or ended), `journey.sun`, `journey.light`, `journey.light_level`, `journey.wave`. A cue may carry `if`
+(`docs/environments.md`, "Cues"): `"if": [{"signal": "journey.leg", "above": 0.5}]` fires only on the way back.
+
+**3. The light outside, in the cabin.** The light system's `outside_colour` and `outside_level` (live; a room binds
+them to `journey.light` and `journey.light_level`) add to the cabin's fill, `outside_gain` at the most. The journey
+gives them from the profile's `cabin_light`: the sun where the land does not hide it (a march of ten steps along the
+sun's line over the land's heights, nothing in a tunnel), and a colour and level for a bridge, a tunnel, a station,
+the dark, the wave and the show. It is eased: never faster than 0.75 of its range in a second.
+
+The profile's keys for these rooms:
+
+| Key | What |
+|---|---|
+| `looks` | `{time mode: {...}}`: what a time of day is here (a room's tellings). `hour`, `dusk`, `sun_hour` (where the light comes from: a sun's place or a moon's); `top`, `low`, `sun` (colours: the sky overhead and at the horizon, the light); `sun_power`; `sun_disc` (0: none drawn); `fog`, `clouds`, `mist` (in fair weather); `fill` (added to the land's light); `sky` (the sky system's own parameters) |
+| `motes` | `{count, colours, low, high, size, span, rise, when (dark, day, always), level}`: drifting points of light |
+| `cabin_light` | `{sun: share, always, bridge, tunnel, station, dark, wave, show: [r, g, b, level]}` |
+| `sightings` | `[{card, legs (out, back, all), credits, side, near, far, rise, from, to, scale}]`: a rare thing by the line, once a leg: placed 900 m ahead on open ground at least `rise` metres above the line, dropped 500 m behind |
+| `wave` | `{speed, least, ahead, back, behind}`: a front that runs ahead of the journey (for a land that wakes as it comes) |
+| `water`, `sea_water` | `{deep, shallow}`: colours |
+| `place_names` | a road's: `{the map's name: the name written; "": left out; "*": for every other}` (a railway's: `station_names`) |
+
+Also for these rooms: the weather's drifts (`falls` `leaves`, `petals` or `embers`: `docs/environments/atmosphere.md`),
+the route map's skins (below) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss` and
+`blossom`.
+
+| Room | Route | Profile | Page |
+|---|---|---|---|
+| Amber Autumn Valley | `wye` | `amber` | [`rooms/amber_autumn.md`](rooms/amber_autumn.md) |
 
 ## Baking a route
 

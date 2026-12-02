@@ -28,7 +28,8 @@ const NAMES: Array[String] = ["chime", "gong", "rumble", "tick", "noise", "whale
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "bridge_whoosh", "thunder_roll",
 		"rain_panel", "rain_hard", "rain_soft",
 		"train_running", "train_wheels", "train_tunnel", "train_idle", "train_horn", "train_doors", "train_knock",
-		"rail_bridge", "crossing_bell"]
+		"rail_bridge", "crossing_bell",
+		"leaves_rustle", "wind_chimes", "leaf_gust"]
 ## The sounds that are recordings, not synthesised: cut from CC0 field recordings (environments/CREDITS.md;
 ## tools/rain_samples/make.py and tools/train_samples/make.py make them). 16-bit mono PCM, read as they are.
 const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
@@ -39,7 +40,11 @@ const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
 		"train_tunnel": "res://environments/sounds/train_tunnel.wav",
 		"train_idle": "res://environments/sounds/train_idle.wav",
 		"train_horn": "res://environments/sounds/train_horn.wav",
-		"train_doors": "res://environments/sounds/train_doors.wav"}
+		"train_doors": "res://environments/sounds/train_doors.wav",
+		# The journeys that never were (tools/journey_samples/make.py).
+		"leaves_rustle": "res://environments/sounds/leaves_rustle.wav",
+		"wind_chimes": "res://environments/sounds/wind_chimes.wav",
+		"leaf_gust": "res://environments/sounds/leaf_gust.wav"}
 ## Seconds each lasts (a loop: its loop's length).
 const LENGTHS := {"chime": 2.5, "gong": 4.0, "rumble": 3.0, "tick": 0.08, "noise": 4.0, "whale": 5.0, "creak": 1.2,
 		"projector": 4.0, "wall_rumble": 8.0, "cicadas": 6.0, "moped": 8.0, "train": 40.0, "huskies": 7.0,
@@ -68,7 +73,8 @@ const LOOPS: Array[String] = ["noise", "projector", "wall_rumble", "cicadas", "r
 		"cavern_hum", "cloud_wind", "aerostat_hum", "giant_clock",
 		"ocean_surf", "rain_tin", "grand_clock",
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "rain_panel", "rain_hard", "rain_soft",
-		"train_running", "train_wheels", "train_tunnel", "train_idle", "rail_bridge"]
+		"train_running", "train_wheels", "train_tunnel", "train_idle", "rail_bridge",
+		"leaves_rustle", "wind_chimes"]
 ## Sample rates below RATE for the far and low sounds (less to make, nothing lost above their band).
 const RATES := {"wall_rumble": 22050, "train": 22050, "huskies": 22050, "radiator": 22050, "moped": 32000,
 		"hull_creak": 32000, "purr": 22050, "crickets": 32000, "fire": 32000, "drips": 32000, "wind": 22050,

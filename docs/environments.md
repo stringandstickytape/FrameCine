@@ -282,6 +282,7 @@ whale sings as it passes, so the cue needs no `sound` step.
 | `name` | the cue's name |
 | `when` | the trigger: `{"state": "starting"}` or a list of states (on entering one); `{"signal": "<channel>", "above" or "below": x, "for": seconds}` (once each time it crosses); `{"every": seconds}` |
 | `requires` | `[{"setting": "<name>", "is": value}]`: settings that must hold (`is` left out: the setting is on). The common `ritual` setting is one |
+| `if` | `[{"signal": "<channel>", "above" or "below": x}]`: channel levels that must hold when it would fire (a journey's leg: `docs/environments/hillroad.md`, "Journeys that never were") |
 | `states` | the states it may fire in |
 | `chance` | 0..1, rolled each time it would fire |
 | `cooldown` | seconds before it may fire again (the whale: at most once in 15 minutes) |

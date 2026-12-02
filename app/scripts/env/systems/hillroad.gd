@@ -31,12 +31,14 @@ const ProcCache := preload("res://scripts/env/proc_cache.gd")
 const Profiles := preload("res://scripts/env/systems/hillroad_profiles.gd")
 const HillTraffic := preload("res://scripts/env/systems/hillroad_traffic.gd")
 const Rail := preload("res://scripts/env/systems/hillroad_rail.gd")
+const Fantasy := preload("res://scripts/env/systems/hillroad_fantasy.gd")
 const LAND_SHADER := preload("res://shaders/env_hillroad_land.gdshader")
 const ROAD_SHADER := preload("res://shaders/env_hillroad_road.gdshader")
 const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
 const HOUSE_SHADER := preload("res://shaders/env_hillroad_house.gdshader")
 const RUIN_SHADER := preload("res://shaders/env_hillroad_ruin.gdshader")
 const WATER_SHADER := preload("res://shaders/env_hillroad_water.gdshader")
+const DECK_SHADER := preload("res://shaders/env_hillroad_deck.gdshader")
 const CARD_SHADER := preload("res://shaders/env_hillroad_card.gdshader")
 const CARD_ARRAY_SHADER := preload("res://shaders/env_hillroad_card_array.gdshader")
 const TREE_SHADER := preload("res://shaders/env_hillroad_tree.gdshader")
@@ -55,9 +57,14 @@ const HILL_GLOBALS := {
 	"hill_beam_at": Vector4(0.0, 0.65, -2.1, 0.93),
 	"hill_viewer_world": Vector4(0.0, 1.2, 0.0, 1.0),
 	"hill_sun_world": Vector4(0.3, 0.6, 0.7, 0.25),
+	"hill_deck": Vector4(0.0, 0.0, 0.0, 0.0),
 	"hill_room_inv_x": Vector4(1.0, 0.0, 0.0, 0.0),
 	"hill_room_inv_y": Vector4(0.0, 1.0, 0.0, 0.0),
 	"hill_room_inv_z": Vector4(0.0, 0.0, 1.0, 0.0),
+	# The journey's place for shaders (hillroad_fantasy.gd): x metres along the line, y the way it goes, z its
+	# speed, w the wave's front; and x the leg, y the show's level, z seconds, w the wave's level.
+	"hill_journey": Vector4(0.0, 1.0, 0.0, 0.0),
+	"hill_journey_b": Vector4(0.0, 0.0, 0.0, 0.0),
 }
 
 const ROUTE_DIR := "res://environments/routes/"
@@ -152,10 +159,14 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		# An enchanted forest.
 		"mushroom_cluster": [1.3, 1.3], "mushroom_blue": [0.9, 0.9], "lantern_flower": [1.3, 1.3], "glow_fern": [1.1, 1.1],
 		"moon_lily": [1.3, 1.3], "star_moss_drift": [3.0, 0.7], "crystal": [1.8, 1.8], "standing_stone": [3.0, 3.0],
-		"stone_arch": [5.0, 5.0]}
+		"stone_arch": [5.0, 5.0],
+		# An amber autumn valley (the journeys that never were: docs/fantasy-journeys-ideas.md).
+		"bracken_rust": [1.5, 1.5], "fern_gold": [1.2, 1.2], "leaf_drift": [3.0, 0.8], "toadstools": [0.7, 0.7],
+		"grass_gold_drift": [2.4, 1.5], "rosehip": [1.9, 1.9], "bramble_autumn": [2.8, 1.85], "dogwood_red": [1.7, 1.7],
+		"stag": [2.5, 2.5], "fox": [0.8, 0.8], "stone_mossy": [3.2, 3.2]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
 const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
-		"crystal", "standing_stone", "stone_arch", "windmill"]
+		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct"]
 ## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
 ## picture are what shine.
 const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
@@ -174,7 +185,10 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"tree_hawthorn_snow": 5.5, "tree_larch_snow": 18.0,
 		"tree_corsican_pine": 22.0, "tree_poplar": 22.0, "windmill": 18.0,
 		"tree_ancient": 30.0, "tree_silver": 18.0, "tree_mushroom": 10.0, "tree_willow_glow": 14.0,
-		"tree_blossom_glow": 8.0, "tree_dark_fir": 26.0}
+		"tree_blossom_glow": 8.0, "tree_dark_fir": 26.0,
+		"tree_maple_crimson": 12.0, "tree_beech_autumn": 22.0, "tree_birch_gold": 14.0, "tree_oak_autumn": 16.0,
+		"tree_larch_gold": 20.0, "tree_aspen_gold": 17.0, "tree_rowan_autumn": 8.0, "tree_cherry_autumn": 9.0,
+		"aqueduct": 26.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.
@@ -215,6 +229,8 @@ var house_count := 0
 var ruin_km: Array[float] = []
 var _mat_water: ShaderMaterial
 var _mat_sea: ShaderMaterial
+## The sea of cloud's plane (a profile's `cloud_sea`), or null.
+var _deck: MeshInstance3D
 var _mat_lake: ShaderMaterial
 var _mat_wall: ShaderMaterial
 static var _land_pictures := {}
@@ -266,6 +282,10 @@ var _from := END_MARGIN
 var _road_half := ROAD_HALF
 ## A railway (the route's file has "rail"): the line's own builder and its stops (hillroad_rail.gd), or null.
 var _rail: RefCounted
+## The journey's place, legs, light and moments (hillroad_fantasy.gd).
+var _fx: RefCounted
+## The profile's looks: what a time of day is here ({time mode: {...}}; see _look_for()).
+var _looks := {}
 ## How far left of the line's middle the vehicle is (a car keeps to its lane; a train is on its track).
 var _lane := CAR_LEFT
 var _accel := ACCEL
@@ -393,6 +413,10 @@ var _motes_mmi: MultiMeshInstance3D
 var _motes_mat: ShaderMaterial
 var _motes_buf := PackedFloat32Array()
 var _motes_data: Array = []
+var _motes_when := "dark"
+var _motes_span := 90.0
+var _motes_rise := 0.0
+var _motes_level := 1.35
 
 
 static func spec() -> Dictionary:
@@ -405,6 +429,9 @@ static func spec() -> Dictionary:
 				+ "woods where the map has them, plants and trees as picture cards, time of day and weather.",
 		"params": {
 			"route": {"type": "enum", "values": ROUTES, "default": "kirkstone", "description": "which bundled route"},
+			"profile": {"type": "string", "max": 40, "default": "",
+					"description": "what is drawn on the route's land (hillroad_profiles.gd): the route's own if not "
+					+ "given; another for a journey that never was on a real line (amber on the Wye's road)"},
 			"direction": {"type": "enum", "values": ["north", "south"], "default": "north", "live": true,
 					"description": "which way along the route"},
 			"cruise_mph": {"type": "float", "min": 5.0, "max": 125.0, "default": 30.0, "live": true,
@@ -532,7 +559,10 @@ func _init_card_buckets() -> void:
 				list.append(k)
 				_tree_slot[k] = [bkey, layer_idx]
 				_tree_layer[k] = layer_idx
-	for table: Array in [_verge, _bank, _fell, _pasture, _wood_floor, _specimens, _marsh]:
+	var sight_cards: Array = []
+	for sg: Dictionary in profile().get("sightings", []):
+		sight_cards.append([str(sg.get("card", ""))])
+	for table: Array in [_verge, _bank, _fell, _pasture, _wood_floor, _specimens, _marsh, sight_cards]:
 		for e: Array in table:
 			var k := str(e[0])
 			if CARDS.has(k) and not _card_slot.has(k):
@@ -564,7 +594,8 @@ func setup() -> void:
 	if not ROUTES.has(route):
 		route = "kirkstone"
 	var path := ROUTE_DIR + route + ".hill"
-	var prof: Dictionary = PROFILES.get(route, {})
+	var prof := profile()
+	_looks = prof.get("looks", {})
 	_wall_below = float(prof.get("wall_below", WALL_BELOW))
 	_fell = prof.get("fell", FELL)
 	_pasture = prof.get("pasture", PASTURE)
@@ -616,12 +647,40 @@ func setup() -> void:
 		_traffic.name = "HillTraffic"
 		_world.add_child(_traffic)
 		_traffic.call("setup", self)
+	_fx = Fantasy.new()
+	_fx.setup(self)
 	_build_ambient(route)
 	_step_weather(0.0)
 	_update_car(0.0)
 	_place()
 	_want_strips()
 	_reset_traffic()
+
+
+## What is drawn on the route's land: the profile asked for, or the route's own.
+func profile() -> Dictionary:
+	var key := str(params.get("profile", ""))
+	if key == "" or not PROFILES.has(key):
+		key = str(params.get("route", "kirkstone"))
+	return PROFILES.get(key, {})
+
+
+## The profile's own account of a time of day (its "looks"): {} where it has none.
+func _look_for(tm: String) -> Dictionary:
+	var l: Variant = _looks.get(tm, {})
+	var look: Dictionary = l if l is Dictionary else {}
+	# The journey's stage (which side of a curtain tunnel it is on) has its own say over the look.
+	var st: Dictionary = _fx.stage_now() if _fx != null else {}
+	if st.has("look") or st.has("looks"):
+		look = look.duplicate()
+		look.merge(st.get("look", {}), true)
+		look.merge((st.get("looks", {}) as Dictionary).get(tm, {}), true)
+	return look
+
+
+## The journey's place, legs, light and moments (tests, the cabin kit).
+func fantasy() -> RefCounted:
+	return _fx
 
 
 func _reset_traffic() -> void:
@@ -643,7 +702,7 @@ var _running_base_db := NAN
 func _set_service() -> void:
 	if _rail == null:
 		return
-	var names: Array = ((PROFILES.get(str(params.get("route", "")), {}) as Dictionary).get("services", {}) as Dictionary).get(str(params.get("service", "all")), [])
+	var names: Array = (profile().get("services", {}) as Dictionary).get(str(params.get("service", "all")), [])
 	_rail.calls = {}
 	for nm: String in names:
 		_rail.calls[nm] = true
@@ -677,6 +736,8 @@ func act(action: String, args: Dictionary) -> void:
 		# The stretches to plant, nearest the new place first; those left behind let go.
 		_want_strips()
 		_reset_traffic()
+		if _fx != null:
+			_fx.jumped()
 
 
 # --- The file -----------------------------------------------------------------------------------------------------------
@@ -746,6 +807,7 @@ func _load(path: String) -> bool:
 		_build_strip(edge)
 	_build_lakes(raw, off)
 	_build_sea()
+	_build_deck()
 	_read_houses(raw, off)
 	_place_ruins()
 	if _rail == null:
@@ -814,10 +876,17 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 	_mat_sea.set_shader_parameter("shallow_colour", Vector3(0.09, 0.18, 0.195) if route == "norfolk" else Vector3(0.075, 0.195, 0.245))
 	_mat_sea.set_shader_parameter("ripple_scale", 1.1)
 	_mat_sea.set_shader_parameter("is_sea", 1.0)
+	# A profile's own water ("water": {"deep": [r, g, b], "shallow": [r, g, b]}; "sea_water" the same for the sea).
+	for wk: Array in [["water", _mat_lake], ["sea_water", _mat_sea]]:
+		var wd: Dictionary = profile().get(str(wk[0]), {})
+		for ck: String in ["deep", "shallow"]:
+			if wd.has(ck):
+				var c: Array = wd[ck]
+				(wk[1] as ShaderMaterial).set_shader_parameter(ck + "_colour", Vector3(float(c[0]), float(c[1]), float(c[2])))
 	_mat_wall = ShaderMaterial.new()
 	_mat_wall.shader = WALL_SHADER
 	_mat_wall.set_shader_parameter("height", WALL_HEIGHT)
-	var prof: Dictionary = PROFILES.get(route, {})
+	var prof := profile()
 	if prof.has("wall_stone"):
 		var ws: Array = prof["wall_stone"]
 		_mat_wall.set_shader_parameter("stone_dark", Vector3(float(ws[0]), float(ws[1]), float(ws[2])))
@@ -1333,6 +1402,37 @@ func _build_sea() -> void:
 	_waters.append([Rect2(-1.0e7, -1.0e7, 2.0e7, 2.0e7), PackedVector2Array(), _sea])
 
 
+## A sea of cloud (the profile's `cloud_sea`): one plane over the whole land and far past it, its height the
+## journey's (hillroad_fantasy.gd: under the line where the journey is above the cloud, a lid over it where below).
+func _build_deck() -> void:
+	var cs: Dictionary = profile().get("cloud_sea", {})
+	if cs.is_empty():
+		return
+	var x0 := float(_head["x0"])
+	var z0 := float(_head["z0"])
+	var w := float(_head["far_w"]) * float(_head["far_cell"])
+	var d := float(_head["far_h"]) * float(_head["far_cell"])
+	var out := 14000.0
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-out, 0.0, -out), Vector3(w + out, 0.0, -out),
+			Vector3(w + out, 0.0, d + out), Vector3(-out, 0.0, d + out)])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mat := ShaderMaterial.new()
+	mat.shader = DECK_SHADER
+	for k: String in ["top_colour", "shade_colour", "under_colour"]:
+		if cs.has(k.trim_suffix("_colour")):
+			var c: Array = cs[k.trim_suffix("_colour")]
+			mat.set_shader_parameter(k, Vector3(float(c[0]), float(c[1]), float(c[2])))
+	mesh.surface_set_material(0, mat)
+	triangles += 2
+	_deck = _add(mesh, x0, z0, "CloudSea")
+	_deck.visible = false
+
+
 ## Helper: appends one front-facing CW quad (bl, br, tr, tl viewed from outside) into road-furniture arrays.
 static func _furn_quad(bl: Vector3, br: Vector3, tr: Vector3, tl: Vector3, n: Vector3,
 		u0: float, u1: float, v0: float, v1: float, uv2: Vector2, col: Color,
@@ -1580,18 +1680,31 @@ func _build_ambient(route: String) -> void:
 		_birds_mmi.add_to_group("env_outside")
 		_world.add_child(_birds_mmi)
 		triangles += count * 4
-	if route in ["wye", "enchanted", "heartwales"]:
-		# 48 drifting warm golden / ethereal blue motes (2 tris each = 96 tris total, 1 draw call, dusk/night only).
+	var motes: Dictionary = profile().get("motes", {})
+	if motes.is_empty() and route in ["wye", "enchanted", "heartwales"] and str(params.get("profile", "")) in ["", route]:
+		motes = {"count": 48}
+	_motes_when = str(motes.get("when", "dark"))
+	_motes_span = float(motes.get("span", 90.0))
+	_motes_rise = float(motes.get("rise", 0.0))
+	if not motes.is_empty():
+		# Drifting motes of light (2 triangles each, one draw): an enchanted forest's gold and blue after dark, or
+		# what the profile asks ("motes": {count, colours [[r, g, b, a], ...], low, high, size, span, rise m/s,
+		# when: dark, day or always, level}).
 		_motes_mat = ShaderMaterial.new()
 		_motes_mat.shader = GLOW_SHADER
 		_motes_mat.set_shader_parameter("intensity", 0.0)
-		_motes_mat.set_shader_parameter("fade_near", 35.0)
-		_motes_mat.set_shader_parameter("fade_far", 95.0)
+		_motes_mat.set_shader_parameter("fade_near", _motes_span * 0.39)
+		_motes_mat.set_shader_parameter("fade_far", _motes_span * 1.05)
+		_motes_level = float(motes.get("level", 1.35))
+		var m_size := float(motes.get("size", 1.0))
+		var m_low := float(motes.get("low", 1.0))
+		var m_high := float(motes.get("high", 5.5))
+		var m_cols: Array = motes.get("colours", [])
 		var m_arr := []
 		m_arr.resize(Mesh.ARRAY_MAX)
 		m_arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([
-			Vector3(-0.14, -0.14, 0.0), Vector3(0.14, -0.14, 0.0),
-			Vector3(0.14, 0.14, 0.0), Vector3(-0.14, 0.14, 0.0),
+			Vector3(-0.14, -0.14, 0.0) * m_size, Vector3(0.14, -0.14, 0.0) * m_size,
+			Vector3(0.14, 0.14, 0.0) * m_size, Vector3(-0.14, 0.14, 0.0) * m_size,
 		])
 		m_arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
 		m_arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
@@ -1599,7 +1712,7 @@ func _build_ambient(route: String) -> void:
 		var mmesh := ArrayMesh.new()
 		mmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m_arr)
 		mmesh.surface_set_material(0, _motes_mat)
-		var count := 48
+		var count := clampi(int(motes.get("count", 48)), 1, 400)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
@@ -1610,10 +1723,13 @@ func _build_ambient(route: String) -> void:
 		for i in count:
 			var warm := _rand(i, 7, 7500) < 0.62
 			var col := Color(1.0, 0.84, 0.36, 0.92) if warm else Color(0.42, 0.86, 1.0, 0.90)
+			if not m_cols.is_empty():
+				var mc: Array = m_cols[int(_rand(i, 8, 7500) * m_cols.size()) % m_cols.size()]
+				col = Color(float(mc[0]), float(mc[1]), float(mc[2]), float(mc[3]) if mc.size() > 3 else 0.9)
 			_motes_data.append([
-				(_rand(i, 1, 7500) - 0.5) * 90.0,
-				(_rand(i, 2, 7500) - 0.5) * 90.0,
-				lerpf(1.0, 5.5, _rand(i, 3, 7500)),
+				(_rand(i, 1, 7500) - 0.5) * _motes_span,
+				(_rand(i, 2, 7500) - 0.5) * _motes_span,
+				lerpf(m_low, m_high, _rand(i, 3, 7500)),
 				lerpf(0.28, 0.58, _rand(i, 4, 7500)),
 				_rand(i, 5, 7500) * TAU,
 				col,
@@ -1660,11 +1776,15 @@ func _update_ambient() -> void:
 			_birds_mmi.multimesh.buffer = _birds_buf
 	if _motes_mmi != null:
 		var shine_now := (1.0 - smoothstep(0.25, 0.8, _day_level)) * open_sky
+		if _motes_when == "always":
+			shine_now = open_sky
+		elif _motes_when == "day":
+			shine_now = smoothstep(0.2, 0.6, _day_level) * open_sky
 		var show_motes := shine_now > 0.04
 		_motes_mmi.visible = show_motes
 		if show_motes:
-			_motes_mat.set_shader_parameter("intensity", shine_now * 1.35)
-			var span := 90.0
+			_motes_mat.set_shader_parameter("intensity", shine_now * _motes_level)
+			var span := _motes_span
 			var bb := _car_xf.basis
 			for i in _motes_data.size():
 				var d: Array = _motes_data[i]
@@ -1673,6 +1793,9 @@ func _update_ambient() -> void:
 				var az := car_abs_z + fposmod(float(d[1]) - car_abs_z + span * 0.5, span) - span * 0.5 + cos(ph * 0.6) * 1.4
 				var gy := ground(ax, az)
 				var wy := gy + float(d[2]) + sin(ph * 1.3) * 0.65
+				if _motes_rise != 0.0:
+					# Rising (a lantern let go, a spark): up through its own height's span, and round again.
+					wy = gy + fposmod(float(d[2]) + _drive_time * _motes_rise * (0.6 + 0.8 * float(d[3])), 26.0)
 				# Keep motes outside the vehicle cabin envelope.
 				var dx := ax - car_abs_x
 				var dz := az - car_abs_z
@@ -3017,6 +3140,8 @@ func tick(delta: float) -> void:
 			var want_db := clampf(_running_base_db + float(_rail.running_boost_db()), -30.0, 6.0)
 			if absf(want_db - cur_db) > 0.05:
 				run_bed.call("set_param", "gain_db", want_db)
+	if turned and _fx != null:
+		_fx.turned()
 	if _traffic != null:
 		if turned:
 			_reset_traffic()
@@ -3024,6 +3149,8 @@ func tick(delta: float) -> void:
 		_traffic.call("step", dt, _s, _dir, 0.0 if state == "paused" else motion)
 	_update_car(dt)
 	_place()
+	if _fx != null:
+		_fx.step(dt, state)
 	if _planter != null:
 		_plant_more()
 		_stream_in -= dt
@@ -3182,6 +3309,7 @@ func _follow_sky() -> void:
 	var sun_disc := clampf(smoothstep(0.02, 0.35, _day_level) * (1.0 - _rain_level * 0.85)
 			* (1.0 - clampf(_fog_density * 2.5, 0.0, 1.0))
 			* (1.0 - (float(_rail.tunnel_level()) if _rail != null else 0.0)), 0.0, 1.0)
+	sun_disc *= float(_look_for(str(params.get("time_mode", "afternoon"))).get("sun_disc", 1.0))
 	if absf(sun_disc - _sun_disc_sent) > 0.02:
 		_sun_disc_sent = sun_disc
 		sky_sys.call("set_param", "sun_disc", sun_disc)
@@ -3221,7 +3349,14 @@ func _step_weather(dt: float) -> void:
 			hour = lerpf(17.8, 22.8, p)
 			dusk = smoothstep(0.08, 0.78, p)
 			sun_hour = lerpf(17.0, 19.0, p)
+	# The profile's own account of this time of day (a journey that never was: its tellings).
+	var lk := _look_for(tm)
+	hour = float(lk.get("hour", hour))
+	dusk = float(lk.get("dusk", dusk))
+	sun_hour = float(lk.get("sun_hour", sun_hour))
 	var wm := str(params.get("weather_mode", "clear"))
+	if _fx != null and _fx.stage_now().has("weather"):
+		wm = str(_fx.stage_now()["weather"])
 	var target_rain := 0.0
 	var target_wet := 0.0
 	var target_fog := 0.04
@@ -3259,6 +3394,18 @@ func _step_weather(dt: float) -> void:
 			target_wet = smoothstep(0.45, 0.82, w_phase) * 0.88
 			target_fog = 0.04 + high * 0.1 + target_rain * 0.12
 			clouds = 0.36 + w_phase * 0.52
+	# The journey's stage may give its own weather (a drizzle under the cloud: "rain", "wet", "fog", "clouds").
+	var stage: Dictionary = _fx.stage_now() if _fx != null else {}
+	target_rain = float(stage.get("rain", target_rain))
+	target_wet = float(stage.get("wet", target_wet))
+	if stage.has("fog"):
+		target_fog = float(stage["fog"])
+	if stage.has("clouds"):
+		clouds = float(stage["clouds"])
+	# The look's own air, in fair weather: how thick, and how much cloud.
+	if wm == "clear" and not stage.has("fog"):
+		target_fog = float(lk.get("fog", target_fog))
+		clouds = float(lk.get("clouds", clouds))
 	if dt > 0.0:
 		_rain_level = move_toward(_rain_level, target_rain, dt * 0.35)
 		_wet_level = move_toward(_wet_level, target_wet, dt * 0.25)
@@ -3297,7 +3444,7 @@ func _step_weather(dt: float) -> void:
 		# The rain is out of doors: lit by the day, and none falls in a railway's tunnel.
 		var sky_now := Vector3(_fill_col.r, _fill_col.g, _fill_col.b) * (0.12 + 0.75 * _day_level)
 		var open_sky: float = 1.0 - _rail.tunnel_level() if _rail != null else 1.0
-		w_sys.call("lead", _rain_level * open_sky, _wet_level, sky_now * open_sky)
+		w_sys.call("lead", _rain_level * open_sky, _wet_level, sky_now * open_sky, open_sky)
 	_sent["age"] = float(_sent["age"]) + dt
 	if _look_due or absf(_rain_level - float(_sent["rain"])) > 0.004 or absf(_wet_level - float(_sent["wet"])) > 0.004 \
 			or absf(_fog_density - float(_sent["fog"])) > 0.003 or absf(_lightning - float(_sent["lightning"])) > 0.002 \
@@ -3337,6 +3484,15 @@ static func _rgb(c: Color) -> Array:
 	return [c.r, c.g, c.b]
 
 
+static func _col3(v: Variant) -> Color:
+	var a: Array = v
+	return Color(float(a[0]), float(a[1]), float(a[2]))
+
+
+## The sky's parameters a look gives that cloud hides: its value is for an open sky.
+const SKY_DIMMED: Array[String] = ["stars", "milky_way", "moon", "aurora", "afterglow", "meteors"]
+
+
 ## The sky's colours to the sky system, and this system's own light to its materials and the plants.
 func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: float, sun_hour: float) -> void:
 	looks_sent += 1
@@ -3357,6 +3513,13 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		sun_col = Color(0.24, 0.28, 0.42)
 	elif tm == "morning":
 		sun_col = Color(1.0, 0.90, 0.76)
+	var lk := _look_for(tm)
+	if lk.has("top"):
+		sky_top = _col3(lk["top"])
+	if lk.has("low"):
+		sky_low = _col3(lk["low"])
+	if lk.has("sun"):
+		sun_col = _col3(lk["sun"])
 	# A profile's own twilight (an enchanted forest's violet and teal), by how dark it is.
 	if _twilight.size() >= 2:
 		var tw := smoothstep(0.3, 0.8, dusk)
@@ -3393,6 +3556,11 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 			"cloud_glow_level": clampf(glow_level + _lightning * 0.85, 0.0, 1.0),
 			"ground": _rgb(fog_col * 0.9),
 		}
+		# The look's own sky: any of the sky system's parameters, as they are in fair weather.
+		var own_sky: Dictionary = lk.get("sky", {})
+		for k: String in own_sky:
+			var v: Variant = own_sky[k]
+			sets[k] = float(v) * open_sky if (v is float or v is int) and k in SKY_DIMMED else v
 		if sky_sys.has_method("set_params"):
 			sky_sys.call("set_params", sets)
 		else:
@@ -3401,7 +3569,8 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	# This system's own light: the sun where the hour puts it (none below the horizon), the sky's fill, the air.
 	_sun_abs = sun_direction(sun_hour)
 	var sun_up := smoothstep(-0.02, 0.12, _sun_abs.y)
-	var sun_power := sun_up * (1.0 - overcast * 0.92) * storm_dim * (0.8 if tm == "golden" else 1.0)
+	var sun_power := sun_up * (1.0 - overcast * 0.92) * storm_dim * (0.8 if tm == "golden" else 1.0) \
+			* float(lk.get("sun_power", 1.0))
 	var sun_lin := sun_col.srgb_to_linear()
 	var top_lin := sky_top.srgb_to_linear()
 	var low_lin := sky_low.srgb_to_linear()
@@ -3411,6 +3580,8 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	var amb := lerpf(0.75, 1.7, overcast) * day
 	var sky_fill := Vector3(top_lin.r * 0.45 + low_lin.r * 0.55, top_lin.g * 0.45 + low_lin.g * 0.55,
 			top_lin.b * 0.45 + low_lin.b * 0.55) * amb + Vector3(0.012, 0.014, 0.02) + _fill
+	if lk.has("fill"):
+		sky_fill += Vector3(float(lk["fill"][0]), float(lk["fill"][1]), float(lk["fill"][2]))
 	_fog_lin = fog_col.srgb_to_linear()
 	var vis := visibility()
 	var sun_light := Vector3(sun_lin.r, sun_lin.g, sun_lin.b) * (0.86 * sun_power)
@@ -3420,6 +3591,7 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 	var carriage_x := float(params.get("seat_left", 0.93)) if _rail != null else 0.0
 	var shine_level := 1.0 - smoothstep(0.25, 0.8, _day_level)
 	var mist_time := 0.55 if tm == "morning" else (0.40 if tm in ["dusk", "golden"] else (0.28 * dusk if tm == "progress" else 0.10))
+	mist_time = float(lk.get("mist", mist_time))
 	var mist_strength := clampf(mist_time * (0.45 + 0.55 * _day_level) + _fog_density * 1.1 + _wet_level * 0.25, 0.0, 0.85)
 	_look = {
 		"sun_dir": _sun_abs,
@@ -3507,7 +3679,7 @@ func places() -> Array:
 	if _rail != null and not (_rail.stations as Array).is_empty():
 		var out: Array = []
 		var sts: Array = _rail.stations
-		var services: Dictionary = (PROFILES.get(str(params.get("route", "")), {}) as Dictionary).get("services", {})
+		var services: Dictionary = profile().get("services", {})
 		var fast: Array = services.get("fast", [])
 		var stopping: Array = services.get("stopping", [])
 		for k in sts.size():
@@ -3517,7 +3689,20 @@ func places() -> Array:
 			var kind := "town" if (k == 0 or k == sts.size() - 1 or fast.has(nm)) else ("village" if stopping.has(nm) else "hamlet")
 			out.append([nm, kind, float(pt) * _step, 0.0, float(_px[pt]), float(_pz[pt])])
 		return out
-	return _head.get("places", [])
+	var renamed: Dictionary = profile().get("place_names", {})
+	if renamed.is_empty():
+		return _head.get("places", [])
+	var named: Array = []
+	for p: Variant in _head.get("places", []):
+		if not (p is Array) or (p as Array).is_empty():
+			continue
+		var nm := str(renamed.get(str(p[0]), renamed.get("*", str(p[0]))))
+		if nm == "":
+			continue
+		var q: Array = (p as Array).duplicate()
+		q[0] = nm
+		named.append(q)
+	return named
 
 
 ## The road's line as the map draws it: every `every`-th point, (x east, z south) in metres.

@@ -1,0 +1,149 @@
+"""The recorded sounds of the journeys that never were (app/environments/sounds/, docs/environments/sound.md
+"Recorded beds", docs/fantasy-journeys-ideas.md "Sounds").
+
+Cuts, filters and loops lengths of CC0 recordings (the authors are named in app/environments/CREDITS.md). Each
+page states its licence: Freesound "Creative Commons 0".
+  378725  leaves rustling in the wind, close                 https://freesound.org/people/lunchmoney/sounds/378725/
+  848978  wind rustling the leaves of one tree               https://freesound.org/people/gsparrysound/sounds/848978/
+  644684  a wind chime in a light wind                       https://freesound.org/people/Cigaro30/sounds/644684/
+
+  python tools/journey_samples/make.py fetch <a folder>      gets each page, checks that it says Creative Commons 0,
+                                                             and saves its preview (<number>.mp3) in the folder
+  python tools/journey_samples/make.py measure <a folder>    prints, for each recording, how steady it is and where
+                                                             its steadiest length begins (the lengths were chosen
+                                                             by this measure, blind: judge them by ear)
+  python tools/journey_samples/make.py cut <a folder> app/environments/sounds
+
+Needs ffmpeg, numpy and scipy. Each file: mono 16-bit PCM with a plain header (env_synth.gd _recorded() reads no
+other), at the app's reference level (-20 dBFS RMS; a one-shot's loudest second). A loop's level is held even over
+its length and its end is faded into its start; a one-shot is faded in and out (tools/train_samples/make.py does the
+same for the railway's).
+"""
+import glob
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+import wave
+
+import numpy as np
+from scipy import signal
+
+RATE = 24000
+# number: the page (the author's name is in it)
+PAGES = {
+    "378725": "https://freesound.org/people/lunchmoney/sounds/378725/",
+    "848978": "https://freesound.org/people/gsparrysound/sounds/848978/",
+    "644684": "https://freesound.org/people/Cigaro30/sounds/644684/",
+}
+# name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
+LOOPS = {
+    # Autumn leaves in a light wind, heard through a car's glass.
+    "leaves_rustle": ("378725", 4.5, 28.0, 180.0, 7000.0),
+    # A wind chime at a halt, some way off.
+    "wind_chimes": ("644684", 0.5, 16.0, 300.0, 9000.0),
+}
+SHOTS = {
+    # A gust through a tree: the leaves all at once, then quiet.
+    "leaf_gust": ("848978", 19.5, 8.0, 160.0, 7000.0),
+}
+FADE = 1.5
+
+
+def fetch(folder):
+    os.makedirs(folder, exist_ok=True)
+    for number, page in PAGES.items():
+        req = urllib.request.Request(page, headers={"User-Agent": "Mozilla/5.0"})
+        html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+        if "creativecommons.org/publicdomain/zero/1.0/" not in html or "Creative Commons 0" not in html:
+            sys.exit("%s does not say Creative Commons 0: not taken" % page)
+        m = re.search(r"https://cdn\.freesound\.org/previews/\d+/%s_\d+-hq\.mp3" % number, html)
+        if not m:
+            sys.exit("%s: no preview found" % page)
+        out = os.path.join(folder, number + ".mp3")
+        req = urllib.request.Request(m.group(0), headers={"User-Agent": "Mozilla/5.0"})
+        with open(out, "wb") as f:
+            f.write(urllib.request.urlopen(req, timeout=120).read())
+        print("%s: Creative Commons 0, %d kB" % (page, os.path.getsize(out) // 1024))
+
+
+def read(src, rec, start, seconds):
+    paths = glob.glob(os.path.join(src, "*%s*" % rec))
+    if not paths:
+        sys.exit("no recording %s in %s" % (rec, src))
+    cmd = ["ffmpeg", "-v", "error", "-ss", str(start)]
+    if seconds > 0.0:
+        cmd += ["-t", str(seconds)]
+    cmd += ["-i", paths[0], "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+
+
+def band(x, hp, lp):
+    x = signal.sosfiltfilt(signal.butter(2, hp, "highpass", fs=RATE, output="sos"), x)
+    return signal.sosfiltfilt(signal.butter(4, lp, "lowpass", fs=RATE, output="sos"), x)
+
+
+def measure(src):
+    """How steady each recording is (the level's spread over half seconds, dB), how much its 300-3400 Hz band
+    moves at the rate of speech (2-8 Hz; under 0.25 is not a voice), and where its steadiest 30 s begins."""
+    for rec in PAGES:
+        x = read(src, rec, 0.0, 0.0)
+        hop = RATE // 2
+        lev = np.array([20 * np.log10(np.sqrt((x[i:i + hop] ** 2).mean()) + 1e-9) for i in range(0, len(x) - hop, hop)])
+        sp = np.abs(signal.hilbert(band(x, 300.0, 3400.0)))
+        sp = signal.sosfiltfilt(signal.butter(2, 20.0, "lowpass", fs=RATE, output="sos"), sp)[::240]
+        mod = signal.sosfiltfilt(signal.butter(2, [2.0, 8.0], "bandpass", fs=100, output="sos"), sp)
+        want = min(60, len(lev))
+        best = min(range(0, len(lev) - want + 1), key=lambda k: lev[k:k + want].std()) if len(lev) > want else 0
+        print("%s: %.0f s, level spread %.1f dB (steadiest 30 s from %.1f s: %.1f dB), speech-rate movement %.2f"
+              % (rec, len(x) / RATE, lev.std(), best / 2.0, lev[best:best + want].std(), mod.std() / (sp.mean() + 1e-9)))
+
+
+def write(out, name, x, shot):
+    sec = signal.fftconvolve(x * x, np.ones(RATE) / RATE, mode="valid") if len(x) > RATE else np.array([(x * x).mean()])
+    loud = np.sqrt(max(sec.max() if shot else (x * x).mean(), 1e-12))
+    x = x * min(10.0 ** (-20.5 / 20.0) / loud, 10.0 ** (-1.0 / 20.0) / np.abs(x).max())
+    with wave.open(os.path.join(out, name + ".wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes((x * 32767.0).astype("<i2").tobytes())
+    rms = 20 * np.log10(np.sqrt((x ** 2).mean()))
+    print("%s: %.1f s at %d Hz, RMS %.1f dBFS, %.2f MB" % (name, len(x) / RATE, RATE, rms, len(x) * 2 / 1e6))
+
+
+def cut(src, out):
+    for name, (rec, start, seconds, hp, lp) in LOOPS.items():
+        x = band(read(src, rec, start, seconds + 2.0 * FADE), hp, lp)
+        if len(x) < RATE * (seconds + FADE):
+            sys.exit("%s: recording %s is shorter than %s s from %s s" % (name, rec, seconds, start))
+        # Hold the level even: divide by the RMS over 6 s either side.
+        win = int(RATE * 6.0)
+        env = np.sqrt(np.maximum(signal.fftconvolve(x * x, np.ones(win) / win, mode="same"), 1e-12))
+        edge = np.sqrt(np.maximum(signal.fftconvolve(np.ones(len(x)), np.ones(win) / win, mode="same"), 1e-9))
+        x = x / np.maximum(env / edge, 1e-6)
+        n, f = int(RATE * seconds), int(RATE * FADE)
+        f = min(f, len(x) - n)
+        t = np.linspace(0.0, np.pi / 2.0, f)
+        loop = x[:n].copy()
+        loop[:f] = x[:f] * np.sin(t) + x[n:n + f] * np.cos(t)
+        write(out, name, loop, False)
+    for name, (rec, start, seconds, hp, lp) in SHOTS.items():
+        x = band(read(src, rec, start, seconds), hp, lp)
+        a, b = int(RATE * 0.8), int(RATE * 2.0)
+        x[:a] *= np.linspace(0.0, 1.0, a) ** 2
+        x[-b:] *= np.linspace(1.0, 0.0, b) ** 2
+        write(out, name, x, True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3 or sys.argv[1] not in ("fetch", "measure", "cut"):
+        sys.exit(__doc__)
+    if sys.argv[1] == "fetch":
+        fetch(sys.argv[2])
+    elif sys.argv[1] == "measure":
+        measure(sys.argv[2])
+    else:
+        cut(sys.argv[2], sys.argv[3])

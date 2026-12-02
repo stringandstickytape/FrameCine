@@ -83,6 +83,7 @@ Real railway lines baked the same way (`category` `train`, listed under **Real t
 | 16 | Conwy Valley Line (Claude Fable 5.2; route `conwy`, a railway) | as room 13, on the route `conwy` | as room 12, with the route's own profile | as room 12 | the Conwy's estuary, the Lledr valley, the 3.5 km tunnel under Moel Dyrnogydd, 13 stations | | |
 | 17 | Durham to Berwick (Claude Fable 5.2; route `berwick`, a railway) | as room 13, on the route `berwick` | as room 12, with the route's own profile | as room 12 | 131 km under the wires, the Tyne's bridges, the sea by Lindisfarne, the Royal Border Bridge, 12 stations | | |
 | 18 | Night Train to Evermere (Claude Fable 5.2; route `heartwales`, a railway) | as room 13, on the route `heartwales` | as room 12, with the route's own profile | as room 12 | the fantasy look of the Enchanted Forest on a railway; the stations carry invented names (the profile's `station_names`) | | |
+| 19 | Amber Autumn Valley (Claude Fable 5.2; route `wye`, profile `amber`) | as room 11 | `hillroad` with another land on the Wye's line ([`amber_autumn.md`](amber_autumn.md)) | falling leaves (`weather`, a drift) | the first of the journeys that never were: three tellings, a fox on the way out, a stag on the way back, the low sun in the cabin | | |
 
 ## Other worlds
 

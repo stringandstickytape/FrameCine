@@ -179,6 +179,11 @@ func allowed(c: Dictionary) -> bool:
 				return false
 		elif not bool(v):
 			return false
+	# Channels that must be over or under a level now (a journey's leg, which tunnel it is in).
+	for r: Dictionary in c.get("if", []):
+		var v := float(host.channel(str(r["signal"])))
+		if (r.has("above") and not v > float(r["above"])) or (r.has("below") and not v < float(r["below"])):
+			return false
 	if _last_fired.has(n) and clock - float(_last_fired[n]) < float(c.get("cooldown", 0.0)):
 		return false
 	return true

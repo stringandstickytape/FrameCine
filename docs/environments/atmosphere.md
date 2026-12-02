@@ -45,7 +45,9 @@ Measured (`test_env_atmosphere.gd`): beam, four fog layers and breath: 6 draws, 
 | Parameter | Default | What |
 |---|---|---|
 | `mode` | `changing` | `clear`, `light` (a drizzle or flurries), `heavy` (rain or snow), or `changing`: the cycle. Live |
-| `falls` | `rain` | `rain` or `snow` (built once) |
+| `falls` | `rain` | `rain`, `snow`, or a drift: `leaves`, `petals` or `embers` (built once). A drift is not weather: nothing is wet, it does not follow a road's rain, and it keeps its own `mode` and `intensity` (`drift_amount()`) |
+| `colour_b` | none | a drift's second colour (each piece is between `colour` and this) |
+| `size` | 1 | a drift's pieces, times their own size |
 | `intensity` | 1 | how much falls at the heaviest. Live |
 | `cycle_minutes`, `cycle_start` | 24, 0.3 | the cycle's length, and where in it the room starts |
 | `change_seconds`, `dry_minutes` | 40, 4 | how long a change of weather takes; how long the wet takes to dry |

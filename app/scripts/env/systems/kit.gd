@@ -154,6 +154,9 @@ const PARAMS := {
 			"description": "minimum share of cove brightness kept when house lamps dim (night-crossing strips)"},
 	"cove_colour": {"type": "color", "default": [1.0, 0.74, 0.42], "live": true,
 			"description": "the coves' light (a setting or a cue moves it)"},
+	"accent_film": {"type": "color", "default": [0.18, 0.40, 1.0],
+			"description": "a vehicle's low accent strips while the film plays (the touring coach's toe strips): "
+			+ "blue, or a journey's own (lantern gold, spore cyan, lava orange)"},
 	"cove_film_colour": {"type": "color", "default": [1.0, 0.74, 0.42], "live": true,
 			"description": "the coves' light in the film (bind it to film.colour)"},
 	"cove_film": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "live": true,

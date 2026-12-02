@@ -30,7 +30,11 @@ const CHANNELS := {
 	# The passing system's (systems/passing.gd): how fast the journey goes now against its own speed, and how far
 	# along its route it is. 0 without one.
 	"journey.speed": "unit", "journey.progress": "unit", "journey.tunnel": "unit", "journey.daylight": "unit", "journey.bridge": "unit",
-	"journey.station": "unit", "journey.passing": "unit"}
+	"journey.station": "unit", "journey.passing": "unit",
+	# A journey's legs, tunnels, show and light (systems/hillroad_fantasy.gd).
+	"journey.leg": "raw", "journey.outbound": "unit", "journey.tunnel_index": "raw", "journey.show": "unit",
+	"journey.sun": "unit", "journey.light": "color", "journey.light_level": "unit", "journey.wave": "unit",
+	"journey.stage": "raw"}
 const SETTING_PREFIX := "setting."
 ## The timeline's states (env_timeline.gd).
 const STATES: Array[String] = ["preshow", "starting", "playing", "paused", "intermission", "credits", "ended"]
@@ -648,7 +652,7 @@ static func _cues(v: Variant, ctx: Dictionary, errors: Array) -> void:
 			errors.append(_e(path, "{name, when, steps}"))
 			continue
 		var c: Dictionary = list[i]
-		var known := ["name", "when", "requires", "states", "chance", "cooldown", "stop_in", "steps"]
+		var known := ["name", "when", "requires", "if", "states", "chance", "cooldown", "stop_in", "steps"]
 		for k: Variant in c:
 			if not (str(k) in known):
 				errors.append(_e("%s.%s" % [path, k], "unknown (known: %s)" % ", ".join(known)))
@@ -661,6 +665,8 @@ static func _cues(v: Variant, ctx: Dictionary, errors: Array) -> void:
 		_when(c.get("when"), path + ".when", ctx, errors)
 		if c.has("requires"):
 			_requires(c["requires"], path + ".requires", ctx, errors)
+		if c.has("if"):
+			_if(c["if"], path + ".if", ctx, errors)
 		if c.has("states"):
 			if not (c["states"] is Array) or not (c["states"] as Array).all(func(s: Variant) -> bool: return s in STATES):
 				errors.append(_e(path + ".states", "a list of states: %s" % ", ".join(STATES)))
@@ -717,6 +723,29 @@ static func _when(w: Variant, path: String, ctx: Dictionary, errors: Array) -> v
 				errors.append(_e("%s.%s" % [path, k], "an every trigger has only every"))
 	else:
 		errors.append(_e(path, "{state}, {signal, above or below, for} or {every}"))
+
+
+## A cue's "if": channels that must be over or under a level when it would fire (a leg, a tunnel).
+static func _if(v: Variant, path: String, ctx: Dictionary, errors: Array) -> void:
+	if not (v is Array) or (v as Array).is_empty() or (v as Array).size() > 6:
+		errors.append(_e(path, "a list of 1 to 6 {signal, above or below}"))
+		return
+	for i in (v as Array).size():
+		var r: Variant = v[i]
+		var p := "%s[%d]" % [path, i]
+		if not (r is Dictionary) or not (r as Dictionary).has("signal"):
+			errors.append(_e(p, "{signal, above or below}"))
+			continue
+		var d: Dictionary = r
+		if not (channel_kind(str(d["signal"]), ctx) in ["unit", "raw", "setting"]):
+			errors.append(_e(p + ".signal", "a channel with a number"))
+		if not d.has("above") and not d.has("below"):
+			errors.append(_e(p, "above, below or both"))
+		for k: Variant in d:
+			if not (str(k) in ["signal", "above", "below"]):
+				errors.append(_e("%s.%s" % [p, k], "unknown (known: signal, above, below)"))
+			elif str(k) != "signal" and not _num(d[k]):
+				errors.append(_e("%s.%s" % [p, k], "a number"))
 
 
 static func _requires(v: Variant, path: String, ctx: Dictionary, errors: Array) -> void:

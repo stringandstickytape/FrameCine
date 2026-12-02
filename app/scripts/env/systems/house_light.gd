@@ -38,6 +38,13 @@ static func spec() -> Dictionary:
 			"daylight": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
 					"description": "how much of the fill is there now (a carriage's daylight: none in a tunnel, "
 					+ "little at night; bind it to journey.daylight)"},
+			"outside_colour": {"type": "color", "default": [0.0, 0.0, 0.0], "live": true,
+					"description": "the light outside that reaches in (a low sun round a bend, a lantern, an aurora, "
+					+ "a lava glow): its colour (bind it to journey.light)"},
+			"outside_level": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "live": true, "brightness": true,
+					"description": "how much of it (bind it to journey.light_level, smoothed)"},
+			"outside_gain": {"type": "float", "min": 0.0, "max": 3.0, "default": 0.6,
+					"description": "how strongly the light outside lights the cabin at its full level"},
 			"spill": {"type": "float", "min": 0.0, "max": 6.0, "default": 3.0,
 					"description": "how much the surfaces catch the screen's light (the unlit rooms' is 1)"},
 			"lamp_colour": {"type": "color", "default": [1.0, 0.68, 0.42],
@@ -172,8 +179,12 @@ func _set_fill(m: ShaderMaterial, k: float) -> void:
 	k *= clampf(float(params.get("daylight", 1.0)), 0.0, 1.0)
 	var t := _fill_top()
 	var b := _fill_bottom()
-	m.set_shader_parameter("sky_top", Vector3(t.r, t.g, t.b) * k)
-	m.set_shader_parameter("sky_bottom", Vector3(b.r, b.g, b.b) * k)
+	# The light outside comes in at the windows, whatever the day is: the lower parts get less of it.
+	var oc := color_param("outside_colour")
+	var o := Vector3(oc.r, oc.g, oc.b) * (clampf(float(params.get("outside_level", 0.0)), 0.0, 1.0)
+			* float(params.get("outside_gain", 0.6)))
+	m.set_shader_parameter("sky_top", Vector3(t.r, t.g, t.b) * k + o)
+	m.set_shader_parameter("sky_bottom", Vector3(b.r, b.g, b.b) * k + o * 0.55)
 
 
 func lamp_material(colour: Color, energy: float, follows_house: float, group := "accent") -> ShaderMaterial:
@@ -234,7 +245,7 @@ func _param_changed(param: String, _value: Variant) -> void:
 	elif param in ["glow_colour", "glow_mix"]:
 		for e: Array in _lamp_materials:
 			(e[0] as ShaderMaterial).set_shader_parameter("colour", _shown_colour(e[3], str(e[2])))
-	elif param == "daylight":
+	elif param in ["daylight", "outside_colour", "outside_level"]:
 		for m in _static_materials:
 			_set_fill(m, float(params["baked_fill"]) if _baked else 1.0)
 		for m in _seat_materials:

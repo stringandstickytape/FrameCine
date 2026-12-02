@@ -19,10 +19,19 @@ func run_tests() -> void:
 			HillRoad.TREES_ROADSIDE]:
 		for e: Array in t:
 			used[str(e[0])] = true
-	for route: String in HillRoad.ROUTES:
-		check("%s: its baked file is there" % route, FileAccess.file_exists(HillRoad.ROUTE_DIR + route + ".hill"))
+	# Every profile: a route's own, and the others (a journey that never was on a real line: a room's `profile`).
+	var names: Array = HillRoad.ROUTES.duplicate()
+	for key: String in Profiles.ALL:
+		if not names.has(key):
+			names.append(key)
+	for route: String in names:
 		var prof: Dictionary = Profiles.ALL.get(route, {})
-		check("%s: has a profile or is Kirkstone" % route, route == "kirkstone" or not prof.is_empty())
+		if HillRoad.ROUTES.has(route):
+			check("%s: its baked file is there" % route, FileAccess.file_exists(HillRoad.ROUTE_DIR + route + ".hill"))
+			check("%s: has a profile or is Kirkstone" % route, route == "kirkstone" or not prof.is_empty())
+		for sg: Dictionary in prof.get("sightings", []):
+			used[str(sg["card"])] = true
+			check("%s: the sighting %s is a card" % [route, sg["card"]], HillRoad.CARDS.has(str(sg["card"])))
 		var unknown: Array[String] = []
 		for table: String in TABLES:
 			var total := 0.0
@@ -54,6 +63,10 @@ func run_tests() -> void:
 		var doc: Dictionary = EnvDoc.load_file("res://environments/" + f)["doc"]
 		for sysd: Dictionary in doc.get("systems", []):
 			if str(sysd.get("system", "")) == "hillroad":
-				rooms += 1
-				check("%s: its route is one the system has" % f, HillRoad.ROUTES.has(str((sysd.get("params", {}) as Dictionary).get("route", ""))))
-	check("a room for every route (%d rooms, %d routes)" % [rooms, HillRoad.ROUTES.size()], rooms == HillRoad.ROUTES.size())
+				var rp: Dictionary = sysd.get("params", {})
+				check("%s: its route is one the system has" % f, HillRoad.ROUTES.has(str(rp.get("route", ""))))
+				if str(rp.get("profile", "")) == "":
+					rooms += 1
+				else:
+					check("%s: its profile %s is one there is" % [f, rp["profile"]], Profiles.ALL.has(str(rp["profile"])))
+	check("a room of its own for every route (%d rooms, %d routes)" % [rooms, HillRoad.ROUTES.size()], rooms == HillRoad.ROUTES.size())

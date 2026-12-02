@@ -277,7 +277,7 @@ func setup(p_road: Node) -> void:
 	spans = head.get("spans", [])
 	stations = head.get("stations", [])
 	# A line that never was writes its own names on the real line's stations (the profile's "station_names").
-	var prof: Dictionary = road.PROFILES.get(str(road.params.get("route", "")), {})
+	var prof: Dictionary = road.profile()
 	var renamed: Dictionary = prof.get("station_names", {})
 	for st: Array in stations:
 		st[0] = renamed.get(str(st[0]), st[0])

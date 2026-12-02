@@ -83,6 +83,12 @@ const TRIMS := {
 	"charcoal": {"hide": Color(0.14, 0.16, 0.21), "walnut": Color(0.18, 0.092, 0.055)},
 	"oxblood":  {"hide": Color(0.46, 0.10, 0.12), "walnut": Color(0.20, 0.095, 0.058)},
 	"linen":    {"hide": Color(0.92, 0.92, 0.90), "walnut": Color(0.16, 0.085, 0.05)},
+	# The journeys that never were (docs/fantasy-journeys-ideas.md), each its own.
+	"russet":   {"hide": Color(0.58, 0.27, 0.12), "walnut": Color(0.30, 0.15, 0.06)},
+	"ivory":    {"hide": Color(0.90, 0.86, 0.74), "walnut": Color(0.42, 0.27, 0.11)},
+	"midnight": {"hide": Color(0.10, 0.14, 0.30), "walnut": Color(0.15, 0.08, 0.05)},
+	"moss":     {"hide": Color(0.13, 0.24, 0.20), "walnut": Color(0.12, 0.08, 0.06)},
+	"blossom":  {"hide": Color(0.84, 0.66, 0.68), "walnut": Color(0.40, 0.26, 0.18)},
 }
 
 ## A variant's own slot materials: [library, colour, repeats of the mesh's UV, roughness scale, normal strength,
@@ -256,6 +262,7 @@ static func _build_dash_and_live(c: Object) -> void:
 	rig.windscreen = WINDSCREENS.get(variant, rig.windscreen)
 	rig.wiper_arm = float(WIPER_ARMS.get(variant, rig.wiper_arm))
 	rig.light = c.kit._light
+	rig.film_accent = c.kit.color_param("accent_film")
 	rig.setup_rig(c.room, mats, anchors)
 	c.halls.append(rig)
 
@@ -315,6 +322,8 @@ class GtLiveRig extends Node3D:
 	var _toe_mat: ShaderMaterial
 	var _pool_mat: ShaderMaterial
 	var _film := 0.0
+	## The toe strips' colour while the film plays (the kit's accent_film).
+	var film_accent := BUS_TOE_FILM
 	var variant := "gt_2004"
 	var dash_screen_size := Vector2(0.156, 0.088)
 	var windscreen: Array = [1.60, 1.38, 0.84, 0.05]
@@ -528,7 +537,7 @@ class GtLiveRig extends Node3D:
 		_film = move_toward(_film, 1.0 if playing else 0.0, delta / BUS_FILM_FADE) if delta > 0.0 \
 				else (1.0 if playing else 0.0)
 		var k := smoothstep(0.0, 1.0, _film)
-		var col := BUS_TOE_WARM.lerp(BUS_TOE_FILM, k)
+		var col := BUS_TOE_WARM.lerp(film_accent, k)
 		var group := float(light.call("_group_level", "accent")) if light != null else 1.0
 		if _toe_mat != null:
 			_toe_mat.set_shader_parameter("colour", col)

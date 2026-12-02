@@ -28,6 +28,10 @@ const LIGHT := 0.3
 ## Metres a second a drop or a flake falls.
 const RAIN_SPEED := 7.5
 const SNOW_SPEED := 0.75
+## The drifts that are not weather, and each one's look: [the quad's side in metres, its speed (m/s; embers upward),
+## its opacity].
+const DRIFTS: Array[String] = ["leaves", "petals", "embers"]
+const DRIFT_LOOK := [[0.075, 1.15, 0.95], [0.034, 0.6, 0.92], [0.022, 0.9, 1.0]]
 ## The cycle's amount over its phase (0..1): clear, drizzle, rain, easing off, clear.
 const CYCLE := [[0.0, 0.0], [0.4, 0.0], [0.47, LIGHT], [0.55, LIGHT], [0.62, 1.0], [0.78, 1.0], [0.86, LIGHT],
 		[0.93, 0.0], [1.0, 0.0]]
@@ -49,8 +53,14 @@ static func spec() -> Dictionary:
 			"mode": {"type": "enum", "values": ["clear", "light", "heavy", "changing"], "default": "changing",
 					"live": true, "description": "clear; light (drizzle or flurries); heavy (rain or snow); or "
 					+ "changing: the cycle. Map a room setting onto it to turn the weather off"},
-			"falls": {"type": "enum", "values": ["rain", "snow"], "default": "rain",
-					"description": "what falls"},
+			"falls": {"type": "enum", "values": ["rain", "snow", "leaves", "petals", "embers"], "default": "rain",
+					"description": "what falls: rain, snow, or a drift that is not weather (autumn leaves, blossom "
+					+ "petals, a fire's embers going up): a drift wets nothing, follows mode and intensity even "
+					+ "where a road leads the rain, and a shower is a gust of it"},
+			"colour_b": {"type": "color", "default": [0.75, 0.8, 0.9],
+					"description": "a drift's second colour: each leaf or petal is somewhere between the two"},
+			"size": {"type": "float", "min": 0.2, "max": 5.0, "default": 1.0,
+					"description": "a drift's leaves or petals this many times their own size"},
 			"intensity": {"type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "live": true,
 					"description": "how much of it falls at the heaviest"},
 			"cycle_minutes": {"type": "float", "min": 4.0, "max": 240.0, "default": 24.0,
@@ -127,6 +137,8 @@ var _state := ""
 var _override := {}
 ## Another system leads (lead()).
 var _led := false
+## How much of the sky is open over the room (a road's: none in a tunnel), for a drift.
+var _open := 1.0
 
 
 func setup() -> void:
@@ -135,6 +147,7 @@ func setup() -> void:
 	var falls := str(params["falls"])
 	if int(params["particles"]) > 0 and not (params["areas"] as Array).is_empty():
 		_build_areas(falls == "snow")
+		_fall_material.set_shader_parameter("sky_light", Vector3(0.5, 0.5, 0.5) if is_drift() else Vector3.ZERO)
 	if not (params["panes"] as Array).is_empty():
 		_build_panes()
 	elif bool(params["pane"]):
@@ -163,13 +176,24 @@ func _build_areas(snow: bool) -> void:
 	_fall_material.set_shader_parameter("flake", snow)
 	_fall_material.set_shader_parameter("colour", color_param("colour"))
 	_fall_material.set_shader_parameter("opacity", 0.75 if snow else 0.45)
+	var drift_kind := DRIFTS.find(str(params["falls"])) + 1
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.03, 0.03) if snow else Vector2(0.006, 0.24)
+	if drift_kind > 0:
+		var look: Array = DRIFT_LOOK[drift_kind - 1]
+		_fall_material.set_shader_parameter("flake", true)
+		_fall_material.set_shader_parameter("sprite", drift_kind)
+		_fall_material.set_shader_parameter("colour_b", color_param("colour_b"))
+		_fall_material.set_shader_parameter("opacity", float(look[2]))
+		quad.size = Vector2.ONE * float(look[0]) * float(params.get("size", 1.0))
 	quad.material = _fall_material
 	var total := int(params["particles"])
 	var wv: Array = params["wind"]
 	var wind := Vector3(float(wv[0]), 0.0, float(wv[1]))
 	var speed := SNOW_SPEED if snow else RAIN_SPEED
+	if drift_kind > 0:
+		speed = float(DRIFT_LOOK[drift_kind - 1][1])
+	snow = snow or drift_kind > 0
 	var fade := Gradient.new()
 	fade.offsets = PackedFloat32Array([0.0, 0.06, 0.9, 1.0])
 	fade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0.2)])
@@ -183,7 +207,8 @@ func _build_areas(snow: bool) -> void:
 		var pm := ParticleProcessMaterial.new()
 		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 		pm.emission_box_extents = Vector3(box.size.x / 2.0, 0.02, box.size.z / 2.0)
-		var v := Vector3(wind.x, -speed, wind.z)
+		# Embers go up: let out at the box's floor.
+		var v := Vector3(wind.x, speed if drift_kind == 3 else -speed, wind.z)
 		pm.direction = v.normalized()
 		pm.spread = 6.0 if snow else 1.0
 		pm.initial_velocity_min = v.length() * (0.85 if snow else 0.95)
@@ -202,10 +227,12 @@ func _build_areas(snow: bool) -> void:
 		p.draw_pass_1 = quad
 		# Upwind of the box, so what falls drifts across it and lands inside.
 		var top := Vector3(box.get_center().x, box.end.y, box.get_center().z) - drift / 2.0
+		if drift_kind == 3:
+			top.y = box.position.y
 		p.position = top
 		var reach := Vector3(box.size.x / 2.0 + absf(drift.x) + 0.5, 0.0, box.size.z / 2.0 + absf(drift.z) + 0.5)
 		p.visibility_aabb = AABB(Vector3(-reach.x, -box.size.y - 0.5, -reach.z),
-				Vector3(reach.x * 2.0, box.size.y + 1.0, reach.z * 2.0))
+				Vector3(reach.x * 2.0, box.size.y * (2.0 if drift_kind == 3 else 1.0) + 1.0, reach.z * 2.0))
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		own(p)
 		_areas.append([p, pm, box])
@@ -388,7 +415,13 @@ func act(action: String, args: Dictionary) -> void:
 ## actions are not followed while it leads; the particles, the panes, the channels and weather_changed go on as ever.
 ## `sky`: the day's light on the rain and through the panes (a road room: its rain is out of doors, where the cabin's
 ## lamps do not reach, and was unseen once they dimmed for the film; the user, 2026-11-29).
-func lead(amount: float, wet: float, sky := Vector3.ZERO) -> void:
+func lead(amount: float, wet: float, sky := Vector3.ZERO, open := 1.0) -> void:
+	if is_drift():
+		# A drift is not the road's rain: it keeps its own mode; the road gives the light on it and the open sky.
+		_open = clampf(open, 0.0, 1.0)
+		if _fall_material != null:
+			_fall_material.set_shader_parameter("sky_light", sky * 1.6 + Vector3(0.03, 0.03, 0.03))
+		return
 	_led = true
 	_amount = clampf(amount, 0.0, 1.0)
 	_wet = clampf(wet, 0.0, 1.0)
@@ -430,11 +463,25 @@ func _ease(delta: float) -> void:
 
 ## What falls now, 0..1 (the eased amount times the intensity).
 func falling_amount() -> float:
-	return clampf(_amount * float(params["intensity"]), 0.0, 1.0)
+	return clampf(_amount * float(params["intensity"]), 0.0, 1.0) * _open
+
+
+## A drift (leaves, petals, embers): not weather; nothing is wet by it.
+func is_drift() -> bool:
+	return str(params["falls"]) in DRIFTS
+
+
+## A drift's amount now (0 for rain or snow), for a test or a room's own sounds.
+func drift_amount() -> float:
+	return falling_amount() if is_drift() else 0.0
 
 
 func rain_amount() -> float:
 	return falling_amount() if str(params["falls"]) == "rain" else 0.0
+
+
+func _wet_now() -> float:
+	return 0.0 if is_drift() else clampf(_wet, 0.0, 1.0)
 
 
 func snow_amount() -> float:
@@ -442,7 +489,7 @@ func snow_amount() -> float:
 
 
 func wet_amount() -> float:
-	return clampf(_wet, 0.0, 1.0)
+	return _wet_now()
 
 
 ## clear, drizzle, rain or clearing (snow: clear, flurries, snow, clearing).

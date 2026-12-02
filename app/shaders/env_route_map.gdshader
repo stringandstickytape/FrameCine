@@ -14,18 +14,24 @@ uniform vec2 car = vec2(0.5);
 // The panel's width over its height.
 uniform float aspect = 1.5;
 uniform float level = 1.0;
+// The look (route_map.gd SKINS): the line driven and ahead, the car's dot, the edge under the line, the places.
+uniform vec3 done_colour : source_color = vec3(1.0, 0.62, 0.2);
+uniform vec3 ahead_colour : source_color = vec3(0.88, 0.87, 0.8);
+uniform vec3 dot_colour : source_color = vec3(1.0, 0.72, 0.25);
+uniform vec3 edge_colour : source_color = vec3(0.02, 0.03, 0.04);
+uniform vec3 place_colour : source_color = vec3(1.0, 0.98, 0.93);
 
 void fragment() {
 	vec3 colour = texture(land, UV).rgb;
 	vec4 r = texture(road, UV);
 	// A dark edge under the line and viaducts so they read over pale land or sea.
-	colour = mix(colour, vec3(0.02, 0.03, 0.04), smoothstep(0.0, 0.6, max(r.r, r.a * 0.85)) * 0.62);
+	colour = mix(colour, edge_colour, smoothstep(0.0, 0.6, max(r.r, r.a * 0.85)) * 0.62);
 	// Bridge / viaduct warm-gold flanking highlight.
 	colour = mix(colour, vec3(0.95, 0.76, 0.30), smoothstep(0.25, 0.85, r.a) * 0.92);
-	vec3 line = r.g <= progress + 0.002 ? vec3(1.0, 0.62, 0.2) : vec3(0.88, 0.87, 0.8);
+	vec3 line = r.g <= progress + 0.002 ? done_colour : ahead_colour;
 	line = mix(line, vec3(1.0, 0.85, 0.44), smoothstep(0.35, 0.9, r.a) * 0.42);
 	colour = mix(colour, line, smoothstep(0.35, 0.9, r.r));
-	colour = mix(colour, vec3(1.0, 0.98, 0.93), r.b * 0.95);
+	colour = mix(colour, place_colour, r.b * 0.95);
 	// The car: a dot, a clear ring round it, and a wider ring that breathes (2.4 s, never a flash).
 	vec2 d = (UV - car) * vec2(aspect, 1.0);
 	float dist = length(d);
@@ -34,9 +40,9 @@ void fragment() {
 	float ring = smoothstep(0.008, 0.0, abs(dist - ring_r)) * mix(0.9, 0.35, breathe);
 	float dot_in = smoothstep(0.024, 0.019, dist);
 	float dot_edge = smoothstep(0.032, 0.027, dist);
-	colour = mix(colour, vec3(0.02, 0.03, 0.05), dot_edge);
-	colour = mix(colour, vec3(1.0, 0.72, 0.25), dot_in);
-	colour = mix(colour, vec3(1.0, 0.72, 0.25), ring);
+	colour = mix(colour, edge_colour, dot_edge);
+	colour = mix(colour, dot_colour, dot_in);
+	colour = mix(colour, dot_colour, ring);
 	// A soft edge to the panel's picture.
 	vec2 e = min(UV, 1.0 - UV);
 	colour *= smoothstep(0.0, 0.012, min(e.x * aspect, e.y));

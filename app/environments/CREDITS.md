@@ -465,6 +465,22 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   "Стук колёс поезда" (wheels over rail joints, from a carriage) by Ural-66, **CC0 1.0** (the file's page).
   BigSoundBank.com: 2846 (a train's horn) by Joseph Sardin, 3343 (a train's door) by Joseph Sardin and Axeline T.,
   **CC0 1.0** (each sound's page; https://bigsoundbank.com/licenses.html). `tools/train_samples/make.py` makes them.
+- **Amber Autumn Valley cards** (`flora/cards/tree_maple_crimson.mtex`, `flora/cards/tree_beech_autumn.mtex`,
+  `flora/cards/tree_birch_gold.mtex`, `flora/cards/tree_oak_autumn.mtex`, `flora/cards/tree_larch_gold.mtex`,
+  `flora/cards/tree_aspen_gold.mtex`, `flora/cards/tree_rowan_autumn.mtex`, `flora/cards/tree_cherry_autumn.mtex`,
+  `flora/cards/bracken_rust.mtex`, `flora/cards/fern_gold.mtex`, `flora/cards/leaf_drift.mtex`,
+  `flora/cards/toadstools.mtex`, `flora/cards/grass_gold_drift.mtex`, `flora/cards/rosehip.mtex`,
+  `flora/cards/bramble_autumn.mtex`, `flora/cards/dogwood_red.mtex`, `flora/cards/stag.mtex`,
+  `flora/cards/fox.mtex`, `flora/cards/stone_mossy.mtex`, `flora/cards/aqueduct.mtex`): twenty pictures, each made
+  for this app by an image model from a written description (`tools/flora/generate_card.py`), finished and packed
+  as the other cards are; no photograph or other work was given to the model. The owner. CC0 1.0.
+- **Journey sounds** (`sounds/leaves_rustle.wav`, `sounds/leaf_gust.wav`, `sounds/wind_chimes.wav`): cut from three
+  field recordings on Freesound, each **CC0 1.0** (each sound's page says "Creative Commons 0"): 378725 "Leaves
+  Rustling in Wind - Zoom H6.wav" by lunchmoney (https://freesound.org/people/lunchmoney/sounds/378725/), 848978
+  "Wind rustling leaves through tree Cardiff" by gsparrysound
+  (https://freesound.org/people/gsparrysound/sounds/848978/), 644684 "Wind_Chime" by Cigaro30
+  (https://freesound.org/people/Cigaro30/sounds/644684/). `tools/journey_samples/make.py` fetches them (and refuses
+  a page that does not state the licence) and makes the sounds.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

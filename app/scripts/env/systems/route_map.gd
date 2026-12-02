@@ -28,6 +28,53 @@ const CASE_SHADER := preload("res://shaders/env_unlit.gdshader")
 const SurfaceFrame := preload("res://ui/surface_frame.gd")
 const Pointing := preload("res://scripts/pointing/pointing.gd")
 const SECTION := "route_map"
+## The map's looks (`skin`): the land low and high, what lies outside it, the sea deep and at its edge, inland
+## water, how strongly the relief shades it; the line driven and ahead, the car's dot, the edge under the line, the
+## places' dots; the words and their outline, the case behind the panel.
+const SKINS := {
+	"screen": {"low": Color(0.07, 0.11, 0.115), "high": Color(0.2, 0.22, 0.19), "out": Color(0.06, 0.085, 0.1),
+			"out_sea": Color(0.05, 0.13, 0.22), "sea_deep": Color(0.06, 0.19, 0.31), "sea_edge": Color(0.18, 0.34, 0.46),
+			"water": Color(0.1, 0.24, 0.38), "relief": 1.0,
+			"done": Color(1.0, 0.62, 0.2), "ahead": Color(0.88, 0.87, 0.8), "dot": Color(1.0, 0.72, 0.25),
+			"edge": Color(0.02, 0.03, 0.04), "place": Color(1.0, 0.98, 0.93),
+			"words": Color(0.96, 0.95, 0.9), "outline": Color(0.03, 0.05, 0.07, 0.9), "case": Color(0.03, 0.03, 0.035)},
+	"parchment": {"low": Color(0.60, 0.50, 0.33), "high": Color(0.42, 0.33, 0.20), "out": Color(0.52, 0.43, 0.28),
+			"out_sea": Color(0.42, 0.44, 0.36), "sea_deep": Color(0.36, 0.42, 0.38), "sea_edge": Color(0.46, 0.50, 0.42),
+			"water": Color(0.30, 0.40, 0.42), "relief": 0.7,
+			"done": Color(0.60, 0.13, 0.06), "ahead": Color(0.17, 0.12, 0.08), "dot": Color(0.66, 0.12, 0.05),
+			"edge": Color(0.70, 0.60, 0.42), "place": Color(0.14, 0.09, 0.06),
+			"words": Color(0.15, 0.10, 0.06), "outline": Color(0.66, 0.56, 0.38, 0.85), "case": Color(0.10, 0.06, 0.035)},
+	"night": {"low": Color(0.035, 0.05, 0.11), "high": Color(0.12, 0.15, 0.27), "out": Color(0.02, 0.03, 0.07),
+			"out_sea": Color(0.015, 0.03, 0.08), "sea_deep": Color(0.02, 0.05, 0.13), "sea_edge": Color(0.10, 0.20, 0.36),
+			"water": Color(0.08, 0.18, 0.36), "relief": 0.9,
+			"done": Color(1.0, 0.80, 0.42), "ahead": Color(0.62, 0.70, 0.88), "dot": Color(1.0, 0.86, 0.5),
+			"edge": Color(0.0, 0.01, 0.03), "place": Color(0.86, 0.92, 1.0),
+			"words": Color(0.82, 0.88, 1.0), "outline": Color(0.01, 0.02, 0.06, 0.9), "case": Color(0.015, 0.02, 0.045)},
+	"chart": {"low": Color(0.20, 0.27, 0.19), "high": Color(0.36, 0.38, 0.24), "out": Color(0.10, 0.17, 0.17),
+			"out_sea": Color(0.08, 0.20, 0.22), "sea_deep": Color(0.09, 0.24, 0.27), "sea_edge": Color(0.26, 0.44, 0.42),
+			"water": Color(0.14, 0.32, 0.36), "relief": 0.8,
+			"done": Color(0.95, 0.42, 0.22), "ahead": Color(0.92, 0.9, 0.78), "dot": Color(1.0, 0.56, 0.3),
+			"edge": Color(0.03, 0.06, 0.06), "place": Color(1.0, 0.97, 0.86),
+			"words": Color(0.96, 0.94, 0.84), "outline": Color(0.03, 0.07, 0.07, 0.9), "case": Color(0.03, 0.045, 0.04)},
+	"ember": {"low": Color(0.07, 0.055, 0.05), "high": Color(0.20, 0.13, 0.10), "out": Color(0.04, 0.03, 0.03),
+			"out_sea": Color(0.16, 0.04, 0.01), "sea_deep": Color(0.42, 0.10, 0.02), "sea_edge": Color(0.9, 0.38, 0.06),
+			"water": Color(0.8, 0.3, 0.05), "relief": 1.0,
+			"done": Color(1.0, 0.7, 0.2), "ahead": Color(0.74, 0.66, 0.6), "dot": Color(1.0, 0.8, 0.3),
+			"edge": Color(0.02, 0.01, 0.01), "place": Color(1.0, 0.9, 0.76),
+			"words": Color(1.0, 0.88, 0.74), "outline": Color(0.04, 0.02, 0.01, 0.9), "case": Color(0.03, 0.02, 0.02)},
+	"frost": {"low": Color(0.30, 0.38, 0.47), "high": Color(0.62, 0.68, 0.76), "out": Color(0.16, 0.22, 0.31),
+			"out_sea": Color(0.10, 0.18, 0.30), "sea_deep": Color(0.10, 0.20, 0.33), "sea_edge": Color(0.34, 0.5, 0.62),
+			"water": Color(0.42, 0.58, 0.7), "relief": 0.8,
+			"done": Color(0.3, 0.86, 0.95), "ahead": Color(0.95, 0.97, 1.0), "dot": Color(0.4, 0.92, 1.0),
+			"edge": Color(0.05, 0.09, 0.15), "place": Color(1.0, 1.0, 1.0),
+			"words": Color(0.95, 0.98, 1.0), "outline": Color(0.04, 0.08, 0.14, 0.9), "case": Color(0.03, 0.04, 0.06)},
+	"blossom": {"low": Color(0.60, 0.50, 0.50), "high": Color(0.44, 0.36, 0.38), "out": Color(0.50, 0.42, 0.43),
+			"out_sea": Color(0.36, 0.42, 0.44), "sea_deep": Color(0.30, 0.42, 0.44), "sea_edge": Color(0.42, 0.54, 0.52),
+			"water": Color(0.30, 0.48, 0.46), "relief": 0.65,
+			"done": Color(0.70, 0.16, 0.30), "ahead": Color(0.20, 0.14, 0.16), "dot": Color(0.76, 0.16, 0.32),
+			"edge": Color(0.70, 0.60, 0.60), "place": Color(0.17, 0.10, 0.12),
+			"words": Color(0.17, 0.10, 0.12), "outline": Color(0.68, 0.58, 0.58, 0.85), "case": Color(0.09, 0.05, 0.06)},
+}
 ## A small window: its bar is a larger share of it than a big window's, to be hit with a laser.
 const BAR_SHARE := 0.12
 const STICK_DEAD := 0.2
@@ -107,6 +154,11 @@ static func spec() -> Dictionary:
 			"dim_playing": {"type": "float", "min": 0.0, "max": 1.0, "default": 0.4, "live": true,
 					"description": "its brightness while the film plays, as a part of `brightness`"},
 			"title": {"type": "string", "default": "", "description": "a name over the map (none: no line)"},
+			"skin": {"type": "enum", "values": ["screen", "parchment", "night", "chart", "ember", "frost", "blossom"],
+					"default": "screen",
+					"description": "the map's look: screen (a lit display, the real roads'), or a journey's own: "
+					+ "parchment (sepia ink on old paper), night (silver on deep blue), chart (a sea chart's greens), "
+					+ "ember (red gold on basalt), frost (white on ice blue), blossom (rose ink on pale paper)"},
 		},
 		"cost": {"draws": 20, "triangles": 80, "lights": 0, "particles": 0, "texture_mb": 4},
 	}
@@ -157,7 +209,9 @@ func setup() -> void:
 	case_mesh.size = Vector3(size.x + 0.016, size.y + 0.016, 0.012)
 	var case_mat := ShaderMaterial.new()
 	case_mat.shader = CASE_SHADER
-	case_mat.set_shader_parameter("albedo", Color(0.03, 0.03, 0.035))
+	case_mat.set_shader_parameter("albedo", _skin()["case"])
+	for sk: String in ["done", "ahead", "dot", "edge", "place"]:
+		_mat.set_shader_parameter(sk + "_colour", _skin()[sk])
 	case_mat.set_shader_parameter("spill", 0.35)
 	case_mat.set_shader_parameter("floor_darkening", 0.15)
 	var case_mi := MeshInstance3D.new()
@@ -173,17 +227,17 @@ func setup() -> void:
 	_label_places(size)
 	if _is_rail:
 		_status = _label("", Vector3(-size.x * 0.5 + 0.012, -size.y * 0.5 + FOOT * size.y * 0.72, 0.002), _unit * 0.056,
-				Color(1.0, 0.86, 0.56), HORIZONTAL_ALIGNMENT_LEFT)
+				_skin()["words"].lerp(_skin()["done"], 0.35), HORIZONTAL_ALIGNMENT_LEFT)
 		_status.name = "RouteMapStatus"
 		_readout = _label("", Vector3(-size.x * 0.5 + 0.012, -size.y * 0.5 + FOOT * size.y * 0.28, 0.002), _unit * 0.052,
-				Color(0.84, 0.86, 0.88), HORIZONTAL_ALIGNMENT_LEFT)
+				_skin()["words"], HORIZONTAL_ALIGNMENT_LEFT)
 	else:
 		_readout = _label("", Vector3(-size.x * 0.5 + 0.012, -size.y * 0.5 + FOOT * size.y * 0.5, 0.002), _unit * 0.062,
-				Color(0.93, 0.9, 0.82), HORIZONTAL_ALIGNMENT_LEFT)
+				_skin()["words"], HORIZONTAL_ALIGNMENT_LEFT)
 	var title := str(params.get("title", ""))
 	if title != "":
 		_label(tr(title), Vector3(-size.x * 0.5 + 0.012, size.y * 0.5 - _unit * 0.06, 0.002), _unit * 0.058,
-				Color(0.7, 0.76, 0.84), HORIZONTAL_ALIGNMENT_LEFT)
+				_skin()["words"].lerp(_skin()["ahead"], 0.4), HORIZONTAL_ALIGNMENT_LEFT)
 	_level = _target_level()
 	_level_to = _level
 	_show()
@@ -549,7 +603,8 @@ func _load_or_draw(job: Dictionary) -> void:
 		_finish_draw_task(false)
 	var route_id := str((_road.get("params") as Dictionary).get("route", "")) if _road.get("params") is Dictionary else ""
 	var svc_tag := _service_seen if _is_rail else ""
-	_cache_key = "route_map.gd:map2:%s:%d:%d:%.3f:%s" % [route_id, _points.size(), int(_length), _aspect, svc_tag]
+	_cache_key = "route_map.gd:map3:%s:%d:%d:%.3f:%s:%s:%d" % [route_id, _points.size(), int(_length), _aspect, svc_tag,
+			str(params.get("skin", "screen")), hash(job["named"])]
 	if _pictures.has(_cache_key):
 		_apply_pictures(_pictures[_cache_key] as Array)
 		return
@@ -652,6 +707,7 @@ func _snapshot_job() -> Dictionary:
 		"is_rail": _is_rail,
 		"rail_spans": _collect_rail_spans() if _is_rail else [],
 		"rail_stations": _rail_stations.duplicate(true),
+		"skin": _skin(),
 	}
 
 
@@ -732,9 +788,11 @@ static func _draw_from_job(job: Dictionary, w: int) -> Array[Image]:
 	if lo == INF:
 		lo = sea if has_sea else 0.0
 		hi = lo + 1.0
-	var sea_deep := Color(0.06, 0.19, 0.31)
-	var sea_edge := Color(0.18, 0.34, 0.46)
-	var out_col := Color(0.05, 0.13, 0.22) if has_sea else Color(0.06, 0.085, 0.1)
+	var sk: Dictionary = job.get("skin", SKINS["screen"])
+	var sea_deep: Color = sk["sea_deep"]
+	var sea_edge: Color = sk["sea_edge"]
+	var out_col: Color = sk["out_sea"] if has_sea else sk["out"]
+	var relief := float(sk["relief"])
 	var land := Image.create_empty(lw, lh, false, Image.FORMAT_RGB8)
 	for j in lh:
 		var wz := origin.y + (j + 0.5) * step_y
@@ -753,14 +811,14 @@ static func _draw_from_job(job: Dictionary, w: int) -> Array[Image]:
 				else:
 					var slope := clampf(((here - west) + (here - north)) / maxf(step_x, 1.0) * 1.6, -1.0, 1.0)
 					var up := clampf((here - lo) / maxf(hi - lo, 1.0), 0.0, 1.0)
-					c = Color(0.07, 0.11, 0.115).lerp(Color(0.2, 0.22, 0.19), up)
-					c = c.lightened(maxf(-slope, 0.0) * 0.28).darkened(maxf(slope, 0.0) * 0.4)
+					c = (sk["low"] as Color).lerp(sk["high"], up)
+					c = c.lightened(maxf(-slope, 0.0) * 0.28 * relief).darkened(maxf(slope, 0.0) * 0.4 * relief)
 					if has_sea and (west <= sea + 0.15 or east <= sea + 0.15 or north <= sea + 0.15 or south <= sea + 0.15):
 						c = c.lerp(sea_edge, 0.32)
 			land.set_pixel(i, j, c)
 	land.resize(w, h, Image.INTERPOLATE_CUBIC)
 	# Inland water (lakes) over it.
-	var water := Color(0.1, 0.24, 0.38)
+	var water: Color = sk["water"]
 	for ring: PackedVector2Array in job["waters"]:
 		if ring.is_empty():
 			continue
@@ -1052,8 +1110,13 @@ func _label_places(size: Vector2) -> void:
 		# To the right of its dot, or to the left when the panel's edge is near.
 		var right := uv.x < 0.62
 		var at := Vector3((uv.x - 0.5) * size.x + (0.012 if right else -0.012), (0.5 - uv.y) * size.y, 0.002)
-		_label(str(p[0]), at, _unit * 0.052, Color(0.96, 0.95, 0.9),
+		_label(str(p[0]), at, _unit * 0.052, _skin()["words"],
 				HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+## The map's look (`skin`).
+func _skin() -> Dictionary:
+	return SKINS.get(str(params.get("skin", "screen")), SKINS["screen"])
 
 
 ## A line of words on the panel, `high` metres tall.
@@ -1062,7 +1125,7 @@ func _label(text: String, at: Vector3, high: float, colour: Color, align: Horizo
 	l.text = text
 	l.font_size = 48
 	l.outline_size = 10
-	l.outline_modulate = Color(0.03, 0.05, 0.07, 0.9)
+	l.outline_modulate = _skin()["outline"]
 	l.pixel_size = high / 48.0
 	l.modulate = colour
 	l.shaded = false

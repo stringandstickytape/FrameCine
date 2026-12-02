@@ -33,6 +33,23 @@ extends RefCounted
 ##   station_names     a railway's: {the map's name: the name written}, for a line that never was
 ##   rail_track        a railway's track: "welded" (fast main line: regular joint beat fades out 35-55 mph),
 ##                     "mixed" (default: fades 50-75 mph), or "jointed" (branch line: keeps beat up to 65-85 mph)
+##
+## A profile is the route's own (its key the route's name) or another's, asked for by the road system's `profile`:
+## a journey that never was on a real line ("amber" on the Wye's road). Keys for those (hillroad_fantasy.gd):
+##   looks             {time mode: {...}}: what a time of day is here (the room's tellings). hour, dusk, sun_hour (the
+##                     hour the light comes from: the sun's place, or a moon's); top, low, sun ([r, g, b]: the sky
+##                     overhead and at the horizon, the light's colour); sun_power, sun_disc (0: no disc drawn);
+##                     fog, clouds, mist (in fair weather); fill ([r, g, b] added to the land's light); sky ({the sky
+##                     system's own parameters})
+##   motes             {count, colours [[r, g, b, a], ...], low, high, size, span, rise, when (dark, day, always),
+##                     level}: drifting lights
+##   cabin_light       {sun: share, always, bridge, tunnel, station, dark, wave, show: [r, g, b, level]}: the light
+##                     outside as the cabin has it
+##   sightings         [{card, legs (out, back, all), credits, side (-1 left of the way it goes, 1 right, 0 either), near, far, rise,
+##                     from, to (shares of the line), scale}]: a rare thing by the line, once a leg
+##   wave              {speed, least, ahead, back ("behind"), behind}: a wave that runs ahead of the journey
+##   water, sea_water  {deep: [r, g, b], shallow: [r, g, b]}
+##   place_names       a road's: {the map's name: the name written; "": left out; "*": for every other}
 const ALL := {
 	"snake": {
 		"wall_below": 300.0,
@@ -449,6 +466,73 @@ const ALL := {
 		# Knapped flint with red brick, under orange pantiles.
 		"house_walls": [[0.50, 0.49, 0.47, 1.0], [0.62, 0.38, 0.28, 1.0], [0.58, 0.56, 0.52, 1.0], [0.86, 0.84, 0.78, 0.0]],
 		"house_roofs": [[0.66, 0.33, 0.20], [0.58, 0.30, 0.20], [0.60, 0.36, 0.24]],
+	},
+	# The Amber Autumn Valley: the Wye road's line and heights (as "wye"), and on it a valley at the height of an
+	# autumn that does not end: beech, oak and maple in copper, russet and crimson, gold birch and larch, rust
+	# bracken, drifts of fallen leaves, mossy standing stones, the arches of an aqueduct far off. Its three
+	# tellings are a golden hour, a misty morning and a harvest moon; the low sun finds the cabin where the valley
+	# lets it; a fox sits by the road on the way out, a stag stands on a ridge on the way back.
+	"amber": {
+		"from": 150.0,
+		"road_half": 2.9,
+		"wall_below": 9999.0,
+		"fell_above": 9999.0,
+		"wall_stone": [0.20, 0.18, 0.13, 0.50, 0.45, 0.33],
+		"wall_ivy": 0.3,
+		"verge": [["leaf_drift", 0.26], ["fern_gold", 0.2], ["bracken_rust", 0.2], ["grass_gold_drift", 0.16],
+				["dogwood_red", 0.1], ["toadstools", 0.08]],
+		"bank": [["bracken_rust", 0.24], ["fern_gold", 0.16], ["bramble_autumn", 0.16], ["rosehip", 0.14],
+				["dogwood_red", 0.12], ["leaf_drift", 0.12], ["ivy_mound", 0.06]],
+		"pasture": [["grass_gold_drift", 0.46], ["bracken_rust", 0.2], ["leaf_drift", 0.1], ["rosehip", 0.08],
+				["bramble_autumn", 0.08], ["heather_drift", 0.08]],
+		"wood_floor": [["leaf_drift", 0.4], ["fern_gold", 0.24], ["bracken_rust", 0.2], ["toadstools", 0.08],
+				["holly", 0.08]],
+		"field_share": [0.4, 0.4, 0.4],
+		"spacing": 0.3,
+		"trees_low": [["tree_beech_autumn", 0.24], ["tree_oak_autumn", 0.2], ["tree_maple_crimson", 0.16],
+				["tree_birch_gold", 0.14], ["tree_aspen_gold", 0.08], ["tree_cherry_autumn", 0.08], ["tree_pine", 0.06],
+				["tree_holly", 0.04]],
+		"trees_high": [["tree_larch_gold", 0.4], ["tree_birch_gold", 0.2], ["tree_oak_autumn", 0.15], ["tree_pine", 0.15],
+				["tree_rowan_autumn", 0.1]],
+		"tree_high_above": 140.0,
+		"trees_roadside": [["tree_maple_crimson", 0.24], ["tree_birch_gold", 0.2], ["tree_cherry_autumn", 0.16],
+				["tree_rowan_autumn", 0.16], ["tree_beech_autumn", 0.14], ["tree_aspen_gold", 0.1]],
+		"roadside_trees": 0.1,
+		"specimens": [["stone_mossy", 150, 5.0, 12.0], ["aqueduct", 520, 70.0, 170.0]],
+		"ruins": 0.5,
+		# Honey stone under russet tiles.
+		"house_walls": [[0.70, 0.58, 0.38, 1.0], [0.62, 0.52, 0.36, 1.0], [0.82, 0.76, 0.62, 0.0]],
+		"house_roofs": [[0.50, 0.26, 0.16], [0.42, 0.24, 0.17], [0.30, 0.26, 0.22]],
+		"land_mix": [0.36, 0.26, 0.09, 0.62],
+		"water": {"deep": [0.05, 0.07, 0.07], "shallow": [0.17, 0.16, 0.10]},
+		"looks": {
+			# Golden hour: the sun low in the west-north-west, the valley in warm haze.
+			"golden": {"hour": 19.2, "sun_hour": 19.1, "dusk": 0.3, "top": [0.20, 0.31, 0.55], "low": [0.99, 0.68, 0.36],
+					"sun": [1.0, 0.68, 0.32], "sun_power": 1.25, "fog": 0.05, "clouds": 0.3, "mist": 0.5,
+					"sky": {"afterglow": 0.45, "glow": [1.0, 0.6, 0.26]}},
+			# A misty morning: the sun low in the east through the river's mist.
+			"morning": {"hour": 6.0, "sun_hour": 5.6, "dusk": 0.1, "top": [0.50, 0.56, 0.64], "low": [0.98, 0.84, 0.68],
+					"sun": [1.0, 0.84, 0.62], "sun_power": 0.95, "fog": 0.27, "clouds": 0.42, "mist": 1.0,
+					"sky": {"afterglow": 0.25, "glow": [1.0, 0.78, 0.5]}},
+			# Harvest moon: the light is a great moon's, low in the east (where the sun stands at half past five).
+			"dusk": {"hour": 21.4, "sun_hour": 5.4, "dusk": 0.86, "top": [0.06, 0.07, 0.17], "low": [0.34, 0.20, 0.17],
+					"sun": [1.0, 0.74, 0.48], "sun_power": 0.5, "sun_disc": 0.0, "fog": 0.04, "clouds": 0.2, "mist": 0.45,
+					"fill": [0.02, 0.018, 0.02],
+					"sky": {"moon": 1.0, "moon_bearing": 70.5, "moon_altitude": 11.9, "moon_size": 6.5, "moon_phase": 1.0,
+							"stars": 0.7, "milky_way": 0.15, "afterglow": 0.2, "glow": [0.9, 0.5, 0.26]}},
+		},
+		# Gold dust in the low light: by day, slow, a few metres up.
+		"motes": {"count": 90, "colours": [[1.0, 0.82, 0.42, 0.55], [1.0, 0.70, 0.30, 0.5], [1.0, 0.92, 0.66, 0.45]],
+				"low": 0.8, "high": 7.0, "size": 0.5, "span": 70.0, "when": "always", "level": 0.7},
+		"cabin_light": {"sun": 0.9},
+		"sightings": [
+			{"card": "fox", "legs": "out", "side": 0.0, "near": 7.0, "far": 14.0, "rise": 1.0, "from": 0.2, "to": 0.7,
+					"scale": 1.15},
+			{"card": "stag", "legs": "back", "credits": true, "side": 0.0, "near": 55.0, "far": 140.0, "rise": 4.0,
+					"from": 0.15, "to": 0.85, "scale": 1.7},
+		],
+		"place_names": {"St Arvans": "Russetgate", "Tintern": "Amberwell", "Brockweir": "Copperbeech", "Llandogo": "Goldenfall",
+				"Whitebrook": "Fernbrook", "Redbrook": "Rowanford", "Monmouth": "Harvest End", "*": ""},
 	},
 	# The Enchanted Forest: the A466's line and heights up the Wye Valley's gorge from St Arvans past Tintern to
 	# Monmouth, and on it a forest that never was, at an endless dusk: immense old trees, mushrooms as tall as
