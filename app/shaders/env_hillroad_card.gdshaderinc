@@ -48,6 +48,9 @@ varying flat vec3 v_sun_local;
 // x = array layer, y = height/width aspect (1.0 for square tree cards).
 varying flat vec2 v_arr;
 #endif
+// How much of a glowing sea's light the card stands in (a journey that never was: `hill_stage.w`): all of it with
+// its foot at the sea's level, none a few metres above it. A sea stack or a boat at night is black on black without.
+varying flat float v_sea;
 // xyz = world position, w = view distance.
 varying vec4 v_world_dist;
 // xyz = room position (for headlamps), w = land-frame altitude (for valley mist).
@@ -128,6 +131,8 @@ void vertex() {
 	front = length(front) > 0.0001 ? normalize(front) : vec3(0.0, 0.0, 1.0);
 	v_sun_local = vec3(dot(across, hill_sun_world.xyz), dot(up, hill_sun_world.xyz), dot(front, hill_sun_world.xyz));
 	v_meta = vec4(INSTANCE_CUSTOM.g, gl, fs, foliage);
+	// (The sea's level is the mist's floor where there is a sea: hillroad.gd _compute_mist_base_y().)
+	v_sea = hill_stage.w * (1.0 - smoothstep(mist_base_y + 0.8, mist_base_y + 3.0, foot.y));
 
 	vec3 rp = hill_to_room(world);
 	// MultiMesh node sits at land Y = 0, and `up` is land +Y in world space -> exact land elevation.
@@ -201,6 +206,10 @@ void fragment() {
 		float lit_w = hill_stage.y < 1.5 ? smoothstep(lead + 30.0, lead - 30.0, ahead_m)
 				: smoothstep(lead - 30.0, lead + 30.0, ahead_m);
 		own_glow *= mix(hill_stage.z, 1.0, lit_w * hill_journey_b.w);
+	}
+	// A glowing sea's light on what stands in it: cold, from below, strongest at the waterline.
+	if (v_sea > 0.01) {
+		lit += base * vec3(0.30, 0.78, 1.0) * (v_sea * shine * mix(0.78, 0.22, smoothstep(0.0, 0.8, 1.0 - UV.y)));
 	}
 	// Its own light: the picture's bright and coloured parts, after dark.
 	float bright = max(t.r, max(t.g, t.b));

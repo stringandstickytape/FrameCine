@@ -76,12 +76,12 @@ Added for the way back and the later runs (made and checked the same way): `star
 - In the test renders the sea is a thin dark band beyond the marsh: the lighthouses show well (two seen at once
   at one place), but the stacks, the islets and the boats were not made out. The whale was brought nearer and
   made larger (80 to 300 m, 1.6 times); in the next render its tail showed over a roof, 299 m off. The boats
-  were brought in to 40 to 220 m; seven more sea renders showed the lighthouses again and still no boat. The stacks and islets were then given a faint glow (0.35) and the boats a stronger one (1.6): seven more renders, still none seen. The cause, read from the code afterwards: a sea thing is placed only where the ground at its place is at or under the sea (level 0.9 here), and on this road the sea is mostly further off than the 40 to 520 m the things are placed in, so few or none are placed. The sea level was then raised from 0.9 to 2.6: in six more renders water lies near the road in two places, with a pine islet seen in one; stacks and boats were still not made out. The raised sea floods low marsh: judge the shore in the headset.
+  were brought in to 40 to 220 m; seven more sea renders showed the lighthouses again and still no boat. The stacks and islets were then given a faint glow (0.35) and the boats a stronger one (1.6): seven more renders, still none seen. The cause, read from the code afterwards: a sea thing is placed only where the ground at its place is at or under the sea (level 0.9 here), and on this road the sea is mostly further off than the 40 to 520 m the things are placed in, so few or none are placed. The sea level was then raised from 0.9 to 2.6: in six more renders water lies near the road in two places, with a pine islet seen in one; stacks and boats were still not made out. The raised sea floods low marsh: judge the shore in the headset. Found on 2026-12-02: that reading of the code was wrong. The stacks, islets and boats were there all along (19 within 640 m of the car at km 1.8, counted), but they are dark pictures against a night sky and the renders were 95 degrees wide: black on black, a few degrees tall. A card that stands in a glowing sea is now lit by the sea from below (the card shader, `v_sea`), and renders aimed at them with a narrow view show the stacks and the pine islets beyond the houses. The boats' lamps are small at their distance: judge them in the headset.
 
 ## To judge in the headset
 
 - The star grass: bright white against a black land. Too bright round a film? Too even?
-- The sea: how often is it seen, and do the islets, stacks and boats read? (Not seen in the renders.)
+- The sea: how often is it seen, and do the islets, stacks and boats read? (Stacks and islets seen in narrow renders since 2026-12-02; the boats not.)
 - The whale: is it seen at 80 to 300 m?
 - The bell buoy in the surf loop: does its ring get tiresome under a film?
 - Lamplighting's green-gold sky.
