@@ -1959,11 +1959,11 @@ const ALL := {
 		"cabin_light": {"sun": 1.0, "dark": [1.0, 0.9, 0.6, 0.1], "show": [1.0, 0.9, 0.56, 0.24]},
 		"sightings": [
 			# A huge bumblebee on a huge pink clover flower: once, on the way back.
-			{"card": "giant_bumblebee", "legs": "back", "side": 0.0, "near": 10.0, "far": 20.0, "rise": -3.0,
-					"lift": 6.0, "from": 0.1, "to": 0.9, "scale": 1.4},
+			{"card": "giant_bumblebee", "legs": "back", "side": 0.0, "near": 5.0, "far": 9.0, "rise": -3.0,
+					"from": 0.1, "to": 0.9, "scale": 0.5},
 			# A huge green grasshopper clinging to a thick grass stem: once, on a later run (the third leg on).
-			{"card": "giant_grasshopper", "legs": "later", "side": 0.0, "near": 10.0, "far": 20.0, "rise": -3.0,
-					"lift": 5.0, "from": 0.1, "to": 0.9, "scale": 1.4},
+			{"card": "giant_grasshopper", "legs": "later", "side": 0.0, "near": 5.0, "far": 9.0, "rise": -3.0,
+					"from": 0.1, "to": 0.9, "scale": 0.42},
 			# A ladybird the size of a car climbs a stalk by the road, once: on the way out.
 			{"card": "giant_ladybird", "legs": "out", "credits": true, "side": 0.0, "near": 9.0, "far": 20.0, "rise": 0.0,
 					"from": 0.15, "to": 0.85, "scale": 1.0},

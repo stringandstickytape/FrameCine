@@ -4,9 +4,9 @@ Written 2026-12-02 at the end of the overnight run. All **24** journeys of [`fan
 
 ## The run
 
-- **Time:** about 7 hours 15 minutes of the 8 hours.
+- **Time:** about 7 hours 40 minutes of the 8 hours.
 - **Image calls:** 274 (the limit was 500).
-- **Commits:** 31, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `a3db7d3`.
+- **Commits:** 32, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `c444c39`.
 - **Worked alone:** no agents.
 - **Order:** Amber Autumn, Cloud-Sea, Lantern Sea, Bioluminescent, Sakura, then the catalogue, The Giant's Meadow last.
 
@@ -25,12 +25,12 @@ Renders: `build/out/journey-renders/<room>/` (not in git).
 - **Starlight Archipelago's sea is a thin dark band in the renders:** the lighthouses show; the stacks, islets and boats were not made out. The whale was brought nearer and made larger in the second pass: its tail then showed over a roof, 299 m off.
 - **The Giant's Meadow is cards, not meshes**, against the ideas page's own advice. It looked good in the renders; the headset may show it soft and flat.
 - **Sightings are still cards.** Nothing swims, flies or turns. Close ones are two crossed cards: the white deer and the ice swan read as two animals in the renders.
-- **The return and later-run sightings were added in a second pass** (44 cards, one image call each, all looked at). Each was rendered up to seven times, and re-placed, enlarged or brightened where it did not show. 42 of the 44 can be made out; two cannot: the bumblebee and the grasshopper of The Giant's Meadow. Some small animals are now larger than life. The ember goat's card was made twice (the first, a black goat, never showed against black rock). The list is below.
+- **The return and later-run sightings were added in a second pass** (44 cards, one image call each, all looked at). Each was rendered up to ten times, and re-placed, resized or brightened where it did not show. 43 of the 44 can be made out; one cannot: the grasshopper of The Giant's Meadow (its stem shows, the insect was behind the door pillar). Some small animals are now larger than life. The ember goat's card was made twice (the first, a black goat, never showed against black rock). The list is below.
 - **The frame-rate budget** is checked in each room's test against its base room's allowance (draws, triangles, blended layers), not on the headset. **The comfort checks** are the eased cabin light in each room's test and the base rooms' own speed and motion settings, which no journey changes.
 
 ## The second pass: moments made out in the renders
 
-Renders: `build/out/journey-renders/<room>/back_<card>.png` and `later_<card>.png`, with `_side` to `_side6` for the later tries. "Seen" means the thing can be told in a 960-pixel render from one seat; "not made out" means it was placed (the engine said where) but the render does not show it.
+Renders: `build/out/journey-renders/<room>/back_<card>.png` and `later_<card>.png`, with `_side` to `_side9` for the later tries. "Seen" means the thing can be told in a 960-pixel render from one seat; "not made out" means it was placed (the engine said where) but the render does not show it.
 
 | Journey | The way back | Later runs |
 |---|---|---|
@@ -57,7 +57,7 @@ Renders: `build/out/journey-renders/<room>/back_<card>.png` and `later_<card>.pn
 | Rim Road | white deer: seen (reads as two) | drone: seen, large, over the grass |
 | Neon Rain Express | cat: seen through the rain, 36 m off | drone and lantern: seen |
 | Sky-Whale Canyon | the goat (first pass) | whale calf: seen over the valley, 229 m off, after it was given the low side of the line as the whale has |
-| The Giant's Meadow | bumblebee: not made out in six renders (a clover flower shows where it should be, no bee told) | grasshopper: not made out in six renders (a giant acorn stands in front) |
+| The Giant's Meadow | bumblebee: seen on its clover, 9 m off (the card had been so tall and near that only its foot was in the window; it is half the size now) | grasshopper: its stem seen 7 m off, the insect behind the door pillar: not made out (the card is 0.42 of its first size now, for the same reason as the bee) |
 
 Judge the "not made out" ones in the headset first: some are hidden only from the render's seat, some are too small or too dark and need a larger scale or more glow.
 
@@ -88,29 +88,29 @@ Run one at a time after the last commit.
 | `test_room_rim_road` | 23 | all passed |
 | `test_room_neon_rain_express` | 24 | all passed |
 | `test_room_sky_whale_canyon` | 29 | all passed |
+| `test_room_mushroom_hollow` | 28 | all passed |
+| `test_room_obsidian_caldera` | 22 | all passed |
 | `test_journey_moments` | 268 | all passed |
 | `test_hillroad_profiles` | 874 | all passed |
 | `test_room_giants_meadow` | 22 | all passed |
-| `test_room_mushroom_hollow` | 28 | all passed |
-| `test_room_obsidian_caldera` | 22 | all passed |
 | `test_environments` | 1091 | 14 FAILED |
 
 `test_environments` (every room in the app; 1091 checks) has 14 failing checks, all of one kind: a railway room's build time against a limit of 4.0. The base railway rooms fail it too (Hope Valley, Durham to Berwick, Settle and Carlisle, Cambrian Coast, Conwy Valley, Dawlish, Night Train to Evermere), so it was failing before this run; the seven journeys on those lines inherit it. The check has a waiver list (`EnvChecks.BUILD_WAIVED`); no room was added to it: that is a judgement for the owner. Solarpunk Valley Road failed it by a little (4.2) in the first pass; its low plants were spaced a little wider (0.3 to 0.4) and it now passes. The lines:
 
-- `FAIL: cambrian_coast.env.json: builds in 35.8 (2305 ms here), at most 4.0`
-- `FAIL: clockwork_express.env.json: builds in 32.6 (2097 ms here), at most 4.0`
-- `FAIL: cloud_sea.env.json: builds in 12.6 (810 ms here), at most 4.0`
-- `FAIL: conwy_valley.env.json: builds in 19.6 (1261 ms here), at most 4.0`
-- `FAIL: dawlish_sea_wall.env.json: builds in 13.3 (856 ms here), at most 4.0`
-- `FAIL: durham_berwick.env.json: builds in 74.5 (4797 ms here), at most 4.0`
-- `FAIL: glass_fjord.env.json: builds in 35.6 (2290 ms here), at most 4.0`
-- `FAIL: hope_valley.env.json: builds in 32.3 (2077 ms here), at most 4.0`
-- `FAIL: lantern_sea.env.json: builds in 13.0 (835 ms here), at most 4.0`
-- `FAIL: neon_rain_express.env.json: builds in 74.7 (4809 ms here), at most 4.0`
-- `FAIL: night_train_evermere.env.json: builds in 17.1 (1103 ms here), at most 4.0`
-- `FAIL: sakura_line.env.json: builds in 20.1 (1296 ms here), at most 4.0`
-- `FAIL: settle_carlisle.env.json: builds in 12.3 (789 ms here), at most 4.0`
-- `FAIL: sky_whale_canyon.env.json: builds in 12.1 (778 ms here), at most 4.0`
+- `FAIL: cambrian_coast.env.json: builds in 34.5 (2314 ms here), at most 4.0`
+- `FAIL: clockwork_express.env.json: builds in 31.3 (2098 ms here), at most 4.0`
+- `FAIL: cloud_sea.env.json: builds in 11.7 (786 ms here), at most 4.0`
+- `FAIL: conwy_valley.env.json: builds in 18.6 (1246 ms here), at most 4.0`
+- `FAIL: dawlish_sea_wall.env.json: builds in 12.7 (852 ms here), at most 4.0`
+- `FAIL: durham_berwick.env.json: builds in 71.9 (4815 ms here), at most 4.0`
+- `FAIL: glass_fjord.env.json: builds in 34.8 (2332 ms here), at most 4.0`
+- `FAIL: hope_valley.env.json: builds in 32.3 (2162 ms here), at most 4.0`
+- `FAIL: lantern_sea.env.json: builds in 12.7 (853 ms here), at most 4.0`
+- `FAIL: neon_rain_express.env.json: builds in 71.9 (4820 ms here), at most 4.0`
+- `FAIL: night_train_evermere.env.json: builds in 16.1 (1076 ms here), at most 4.0`
+- `FAIL: sakura_line.env.json: builds in 18.5 (1240 ms here), at most 4.0`
+- `FAIL: settle_carlisle.env.json: builds in 11.8 (794 ms here), at most 4.0`
+- `FAIL: sky_whale_canyon.env.json: builds in 11.5 (771 ms here), at most 4.0`
 
 ## The journeys
 
