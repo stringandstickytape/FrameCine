@@ -184,14 +184,17 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		"frost_stag": [2.6, 2.6],
 		# The Mushroom Hollow Road.
 		"shroom_amber_cluster": [1.5, 1.5], "shroom_teal_tall": [1.9, 1.9], "shroom_shelf_stump": [2.6, 2.6],
-		"moss_glow_drift": [2.4, 0.8], "fern_dusk_drift": [1.6, 1.6], "hollow_owl": [1.1, 1.1]}
+		"moss_glow_drift": [2.4, 0.8], "fern_dusk_drift": [1.6, 1.6], "hollow_owl": [1.1, 1.1],
+		# The Paper-Lantern Mountain Pass.
+		"lantern_pole_red": [3.4, 3.4], "lantern_pole_gold": [3.4, 3.4], "wayside_shrine": [2.4, 2.4],
+		"fern_rain_drift": [2.2, 0.9], "white_fox": [0.9, 0.9]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
 const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
 		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct",
 		"cairn", "chime_post", "sky_whale", "lantern_post", "lantern_boat", "lantern_raft", "lantern_stone",
 		"lantern_ship", "lumen_pillar", "lumen_grazer", "moss_rock", "wood_gate",
 		"crane", "ice_spire", "ice_shards", "obsidian_rock", "iceberg", "frost_stag",
-		"shroom_shelf_stump", "hollow_owl"]
+		"shroom_shelf_stump", "hollow_owl", "lantern_pole_red", "lantern_pole_gold", "wayside_shrine", "white_fox"]
 ## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
 ## picture are what shine.
 const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
@@ -205,7 +208,8 @@ const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 
 		"ice_spire": 0.7, "ice_shards": 0.7, "iceberg": 0.6,
 		"shroom_amber_cluster": 1.2, "shroom_teal_tall": 1.2, "shroom_shelf_stump": 1.0, "moss_glow_drift": 1.1,
 		"fern_dusk_drift": 0.6, "tree_willow_roots": 1.0, "tree_shroom_giant": 1.2, "tree_oak_hollow": 1.0,
-		"hollow_owl": 0.8}
+		"hollow_owl": 0.8,
+		"lantern_pole_red": 1.2, "lantern_pole_gold": 1.2, "wayside_shrine": 1.0}
 ## The trees are cards too (the owner, 2026-11-29: the cards are better than the library's impostors): [the card's
 ## side, metres]. A tree's picture is square, the tree standing in its middle from the bottom edge to its top.
 ## Each is whole to TREE_REACH, never thinned, and is one quad from further off than a small plant is.
@@ -229,7 +233,8 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"tree_sakura_pink": 11.0, "tree_sakura_white": 12.0, "tree_sakura_weeping": 10.0, "tree_maple_fresh": 8.0,
 		"tree_bamboo_grove": 10.0, "tree_pine_cloud": 8.0,
 		"tree_pine_crystal": 15.0, "tree_spruce_crystal": 16.0, "tree_birch_ice": 11.0,
-		"tree_willow_roots": 13.0, "tree_shroom_giant": 12.0, "tree_oak_hollow": 17.0}
+		"tree_willow_roots": 13.0, "tree_shroom_giant": 12.0, "tree_oak_hollow": 17.0,
+		"tree_cedar_dark": 20.0, "tree_cedar_tall": 26.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.

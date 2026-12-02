@@ -539,6 +539,11 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Owl** (`sounds/owl_hoots.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says "Creative Commons
   0"): 745208 "Tawny owl hooting" by Patrick_Corra (https://freesound.org/people/Patrick_Corra/sounds/745208/). Made
   by `tools/journey_samples/make.py`.
+- **Paper-Lantern Mountain Pass cards** (`flora/cards/tree_cedar_dark.mtex`, `flora/cards/tree_cedar_tall.mtex`,
+  `flora/cards/lantern_pole_red.mtex`, `flora/cards/lantern_pole_gold.mtex`, `flora/cards/wayside_shrine.mtex`,
+  `flora/cards/fern_rain_drift.mtex`, `flora/cards/white_fox.mtex`): seven pictures made for this app by an image
+  model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked at before it was packed.
+  The owner's, **CC0 1.0**.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

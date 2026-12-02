@@ -897,6 +897,59 @@ const ALL := {
 		"place_names": {"Mogshade Hill": "Mosshade", "Bolderwood Hill": "Boletewood", "Acres Down": "Sporefall",
 				"*": ""},
 	},
+	# The Paper-Lantern Mountain Pass: the Snake Pass's line and heights (as "snake"), and on them a mountain road at
+	# night marked on every bend by stone lanterns, with poles of crimson and gold paper lanterns, wayside shrines,
+	# dark cedars, bamboo and wet ferns. Two tellings: Soft rain and Mountain mist. Sky lanterns in the show.
+	"lanternpass": {
+		"from": 150.0,
+		"road_half": 3.3,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"verge": [["fern_rain_drift", 0.6], ["sasa_drift", 0.4]],
+		"bank": [["fern_rain_drift", 0.5], ["sasa_drift", 0.42], ["moss_rock", 0.08]],
+		"pasture": [["sasa_drift", 0.5], ["fern_rain_drift", 0.4], ["moss_rock", 0.1]],
+		"wood_floor": [["fern_rain_drift", 0.6], ["moss_rock", 0.2], ["sasa_drift", 0.2]],
+		"fell": [["sasa_drift", 0.56], ["fern_rain_drift", 0.3], ["moss_rock", 0.14]],
+		"field_share": [0.5, 0.4, 0.34],
+		"trees_low": [["tree_cedar_dark", 0.4], ["tree_cedar_tall", 0.26], ["tree_bamboo_grove", 0.18],
+				["tree_pine_cloud", 0.1], ["tree_maple_fresh", 0.06]],
+		"trees_high": [["tree_cedar_tall", 0.5], ["tree_cedar_dark", 0.36], ["tree_pine_cloud", 0.14]],
+		"tree_high_above": 380.0,
+		"trees_roadside": [["tree_cedar_dark", 0.5], ["tree_cedar_tall", 0.3], ["tree_bamboo_grove", 0.2]],
+		"roadside_trees": 0.09,
+		# The lanterns: stone ones close by the road's edge all the way (they mark the bends), poles of paper lanterns
+		# a little further out, a shrine now and then.
+		"specimens": [["lantern_stone", 3, 3.9, 4.3], ["lantern_pole_red", 9, 4.4, 6.0],
+				["lantern_pole_gold", 13, 4.6, 7.0], ["wayside_shrine", 120, 6.0, 10.0]],
+		# Dark timber and pale plaster under grey tiles.
+		"house_walls": [[0.24, 0.18, 0.14, 1.0], [0.72, 0.68, 0.60, 0.0], [0.20, 0.16, 0.14, 1.0]],
+		"house_roofs": [[0.16, 0.17, 0.19], [0.20, 0.20, 0.22]],
+		"land_mix": [0.05, 0.09, 0.07, 0.6],
+		"water": {"deep": [0.01, 0.03, 0.05], "shallow": [0.03, 0.08, 0.10]},
+		"looks": {
+			# Soft rain: a dark wet night, cloud on the tops.
+			"night": {"hour": 23.2, "sun_hour": 6.0, "dusk": 1.0, "top": [0.012, 0.016, 0.03], "low": [0.05, 0.06, 0.09],
+					"sun": [0.6, 0.68, 0.9], "sun_power": 0.16, "sun_disc": 0.0, "fog": 0.09, "clouds": 0.9, "mist": 0.8,
+					"fill": [0.012, 0.014, 0.02],
+					"sky": {"moon": 0.0, "stars": 0.0, "milky_way": 0.0, "afterglow": 0.0}},
+			# Mountain mist: a dry night, a half moon through thin cloud, mist in the valleys.
+			"dusk": {"hour": 22.4, "sun_hour": 5.6, "dusk": 0.94, "top": [0.02, 0.03, 0.07], "low": [0.10, 0.11, 0.18],
+					"sun": [0.78, 0.82, 1.0], "sun_power": 0.3, "sun_disc": 0.0, "fog": 0.07, "clouds": 0.35, "mist": 1.0,
+					"fill": [0.016, 0.018, 0.03],
+					"sky": {"moon": 1.0, "moon_bearing": 150.0, "moon_altitude": 34.0, "moon_size": 2.4, "moon_phase": 1.0,
+							"stars": 0.6, "milky_way": 0.2, "afterglow": 0.0}},
+		},
+		# Sky lanterns: they rise round the road when the film is not the thing to look at.
+		"motes": {"count": 120, "colours": [[1.0, 0.56, 0.22, 0.95], [1.0, 0.76, 0.36, 0.9], [1.0, 0.36, 0.24, 0.9]],
+				"low": 2.0, "high": 30.0, "size": 1.4, "span": 90.0, "rise": 0.5, "when": "show", "level": 1.6},
+		"cabin_light": {"sun": 0.25, "dark": [1.0, 0.62, 0.3, 0.2], "show": [1.0, 0.56, 0.26, 0.3]},
+		"sightings": [
+			# A white fox sitting by the road, once: on the way out.
+			{"card": "white_fox", "legs": "out", "credits": true, "side": 0.0, "near": 6.0, "far": 16.0, "rise": 0.0,
+					"from": 0.2, "to": 0.85, "scale": 1.0},
+		],
+		"place_names": {"Glossop": "Lanterngate", "Snake Pass": "Fox Pass", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,
