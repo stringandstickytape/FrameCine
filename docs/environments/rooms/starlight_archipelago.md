@@ -70,8 +70,9 @@ packed: `lighthouse_white`, `sea_stack`, `island_pines`, `tree_pine_star`, `star
 - It is a road on one coast, not causeways from island to island: the sea is on one side only.
 - The lighthouses' beams do not turn.
 - The stars are not mirrored in the sea.
-- The test renders did not catch the sea, the boats or the whale: the road is mostly behind the marsh there. Only
-  the land was judged by eye.
+- In the test renders the sea is a thin dark band beyond the marsh: the lighthouses show well (two seen at once
+  at one place), but the stacks, the islets, the boats and the whale were not made out. The whale was placed 306 m
+  off in the last render and not seen.
 
 ## To judge in the headset
 

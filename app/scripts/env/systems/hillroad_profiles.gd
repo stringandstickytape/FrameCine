@@ -49,6 +49,8 @@ extends RefCounted
 ##   sightings         [{card, legs (out, back, all), credits, side (-1 left of the way it goes, 1 right, 0 either), near, far, rise,
 ##                     from, to (shares of the line), scale}]: a rare thing by the line, once a leg
 ##   sightings         a land sighting's "lift": metres it hangs above the ground (a ray gliding, a jellyfish)
+##                     a land sighting's "low": true puts it where the land is the furthest below the line (its
+##                     "rise" is then the least drop, in metres): a thing that hangs over a valley
 ##   wake              {base, base_back}: the glowing cards flare where the car is and fade behind it (a ribbon in
 ##                     the side and rear windows); elsewhere they keep `base` of their glow, `base_back` after the
 ##                     first leg
@@ -1781,8 +1783,8 @@ const ALL := {
 		"cabin_light": {"sun": 1.0, "dark": [0.8, 0.6, 1.0, 0.14], "show": [1.0, 0.8, 0.6, 0.26]},
 		"sightings": [
 			# A great pale whale in the air over the valley, once: on the way out, beyond the tunnel.
-			{"card": "gorge_whale", "legs": "out", "credits": true, "side": 0.0, "near": 110.0, "far": 260.0, "rise": 0.0,
-					"lift": 8.0, "from": 0.72, "to": 0.97, "scale": 1.0},
+			{"card": "gorge_whale", "legs": "out", "credits": true, "side": 0.0, "near": 130.0, "far": 260.0, "rise": 5.0,
+					"low": true, "lift": 20.0, "from": 0.72, "to": 0.97, "scale": 1.7},
 			# A white goat on a rock by the line, once: on the way back.
 			{"card": "mountain_goat", "legs": "back", "side": 0.0, "near": 8.0, "far": 18.0, "rise": -2.0,
 					"from": 0.1, "to": 0.9, "scale": 1.7},

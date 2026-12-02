@@ -125,6 +125,11 @@ func run_tests() -> void:
 	check("a great whale hangs in the air beyond the tunnel on the way out, once (%d shown)" % int(fx.sightings_shown),
 			whale != null and int(fx.leg) == 0 and int(fx.sightings_shown) == 1)
 	check("the cabin's light is eased: never faster than 0.75 of its range a second (%.2f)" % fastest, fastest < 0.75)
+	var sp: Vector3 = fx.get("_sight_pos")
+	var drop: float = float(hr.ground(hr.get("_px")[int(float(fx.get("_sight_at")) / float(hr.get("_step")))],
+			hr.get("_pz")[int(float(fx.get("_sight_at")) / float(hr.get("_step")))])) - sp.y
+	print("  the whale's place is %.1f m below the land at the line" % drop)
+	check("the whale hangs over the low side: the land at its place is below the line (%.1f m)" % drop, drop > 2.0)
 	room.host.snapshot_override = PAUSED
 	for i in 30:
 		room.host.step(0.5)

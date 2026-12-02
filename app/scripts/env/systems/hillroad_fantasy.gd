@@ -400,6 +400,8 @@ func _place_sight(s: Dictionary) -> bool:
 	var line_y: float = road._py[i]
 	var best := Vector3.ZERO
 	var best_rise := -1.0e9
+	# "low": the place the furthest below the line (a thing that hangs over a valley), not the furthest above it.
+	var low := bool(s.get("low", false))
 	for sd: float in sides:
 		var side: float = sd * road._dir
 		for k in 8:
@@ -426,8 +428,9 @@ func _place_sight(s: Dictionary) -> bool:
 						hidden = true
 			if hidden:
 				continue
-			if g - line_y > best_rise:
-				best_rise = g - line_y
+			var r: float = (line_y - g) if low else (g - line_y)
+			if r > best_rise:
+				best_rise = r
 				best = Vector3(x, g, z)
 		if best_rise >= float(s.get("rise", 3.0)):
 			break

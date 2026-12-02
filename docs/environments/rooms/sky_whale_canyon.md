@@ -34,7 +34,7 @@ this room's own (the profile `skywhale`). The shared pieces are described in
 
 | When | What |
 |---|---|
-| The way out, beyond the tunnel | a great pale whale with long fins, lit violet and gold, 110 to 260 m off, once |
+| The way out, beyond the tunnel | a great pale whale with long fins, lit violet and gold, over the valley 130 to 260 m off, once |
 | The way back | a white goat stands on a rock 8 to 18 m from the line, once; the far side's sky all the way |
 | A station | wind chimes |
 | Paused, intermission, credits, ended | a whale sings far off; seeds drift in the light |
@@ -71,19 +71,18 @@ was first made as `sky_whale`; the Cloud-Sea Express has a card of that name, so
 
 ## Not done
 
-- **The whale was not seen in any test render.** The test shows it is placed, once, beyond the tunnel; but in
-  three renders it stood above a steep hillside beside the line, out of the window's view from the seat. A land
-  sighting stands on the land at its place: where the land rises beside the line, so does the whale. It may show
-  well elsewhere on the line (the place is picked as the train runs); this needs the headset, or a sighting that
-  hangs over the valley's low side.
+- The whale hangs where the land is the furthest below the line (a land sighting's `low`, added for this room):
+  it needs a drop of 5 m or more within 130 to 260 m. In the test render it stood over the valley beside a
+  viaduct, 268 m off and well seen, but small in the window and below the horizon. Where the drop is small it
+  will stand higher. It was seen in one place only.
 - It is not a canyon: the Settle line runs on moors and hillsides, with walls beside the track.
 - One whale, still; no pod, no slow swim.
 - No waterfalls, no rope bridges.
 
 ## To judge in the headset
 
-- The whale: is it seen at all from a seat, and from which side? This is the room's one great moment and it is
-  not proved.
+- The whale: its size and height from a seat (it is 75 m long, 130 to 260 m off, over the low side). It was seen
+  in one render only.
 - The change in Blea Moor tunnel: gold evening to violet twilight.
 - The land: moss and gentians in even drifts; the mossed pines and rhododendrons are the best of it in the renders.
 - The lineside walls in a fantasy land.
