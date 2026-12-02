@@ -199,7 +199,10 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		"sage_drift": [2.2, 1.2], "agave": [2.4, 2.4], "cactus_bloom": [1.0, 1.0], "red_grass_drift": [1.8, 1.3],
 		"canyon_ibex": [2.2, 2.2],
 		# The Winter Glass Kingdom.
-		"ice_castle": [44.0, 44.0], "ice_arch": [9.0, 9.0], "ice_lamp": [1.7, 1.7], "reindeer": [2.4, 2.4]}
+		"ice_castle": [44.0, 44.0], "ice_arch": [9.0, 9.0], "ice_lamp": [1.7, 1.7], "reindeer": [2.4, 2.4],
+		# The Solarpunk Valley Road.
+		"wind_turbine": [70.0, 70.0], "eco_house": [14.0, 14.0], "glass_dome": [11.0, 11.0],
+		"lavender_drift": [2.4, 1.2], "white_stork": [1.6, 1.6]}
 ## Cards of stone: they do not sway, and a far one is not drawn larger to stand for its neighbours.
 const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column", "boulder_snow", "snow_pole", "boat",
 		"crystal", "standing_stone", "stone_arch", "windmill", "stag", "fox", "stone_mossy", "aqueduct",
@@ -209,7 +212,7 @@ const SOLID: Array[String] = ["boulder", "boulder_b", "urn", "sundial", "column"
 		"shroom_shelf_stump", "hollow_owl", "lantern_pole_red", "lantern_pole_gold", "wayside_shrine", "white_fox",
 		"coral_brain", "manta_ray", "lamp_gas", "astrolabe", "clock_tower", "gear_half", "brass_stag",
 		"sandstone_arch", "sandstone_spire", "obelisk_ruin", "agave", "cactus_bloom", "canyon_ibex",
-		"ice_castle", "ice_arch", "ice_lamp", "reindeer"]
+		"ice_castle", "ice_arch", "ice_lamp", "reindeer", "wind_turbine", "eco_house", "glass_dome", "white_stork"]
 ## Cards that shine with their own light after dark (an enchanted forest): how strongly. The bright parts of the
 ## picture are what shine.
 const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 1.0, "glow_fern": 0.8, "moon_lily": 0.8,
@@ -258,7 +261,7 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"kelp_tall": 16.0, "kelp_glow": 13.0, "coral_spire": 9.0,
 		"tree_fir_night": 22.0, "tree_copperleaf": 13.0,
 		"tree_juniper_twisted": 7.0, "tree_palm_oasis": 13.0, "tree_cottonwood_gold": 14.0,
-		"tree_fir_lights": 17.0}
+		"tree_fir_lights": 17.0, "tree_orchard": 7.0}
 const TREE_LOD := [70.0, 130.0]
 ## Every tree is one kind of plant to a chunk ("trees": one draw), its picture a layer of one array of pictures,
 ## TREE_PIXELS a side; which layer and how large ride with each tree.

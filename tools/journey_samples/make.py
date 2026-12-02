@@ -65,9 +65,13 @@ PAGES = {
     "579250": "https://freesound.org/people/Danjocross/sounds/579250/",
     "770032": "https://freesound.org/people/Vrymaa/sounds/770032/",
     "484391": "https://freesound.org/people/ktandry/sounds/484391/",
+    "315966": "https://freesound.org/people/MarekWojtaszek/sounds/315966/",
+    "827927": "https://freesound.org/people/nicotep/sounds/827927/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
+    "turbine_hum": ("827927", 74.0, 30.0, 40.0, 5000.0),
+    "lavender_bees": ("315966", 60.5, 30.0, 150.0, 9000.0),
     "desert_wind": ("579250", 20.5, 30.0, 60.0, 7000.0),
     # Autumn leaves in a light wind, heard through a car's glass.
     "leaves_rustle": ("378725", 4.5, 28.0, 180.0, 7000.0),

@@ -581,6 +581,14 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Sleigh bells** (`sounds/sleigh_bells.wav`): cut from a recording on Freesound, **CC0 1.0** (the sound's page
   says "Creative Commons 0"): 484391 "Antique sleigh bells" by ktandry
   (https://freesound.org/people/ktandry/sounds/484391/). Made by `tools/journey_samples/make.py`.
+- **Solarpunk Valley Road cards** (`flora/cards/wind_turbine.mtex`, `flora/cards/eco_house.mtex`,
+  `flora/cards/glass_dome.mtex`, `flora/cards/lavender_drift.mtex`, `flora/cards/tree_orchard.mtex`,
+  `flora/cards/white_stork.mtex`): six pictures made for this app by an image model (OpenAI's image API, through
+  `tools/flora`) from written descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **Solarpunk sounds** (`sounds/lavender_bees.wav`, `sounds/turbine_hum.wav`): cut from two recordings on Freesound,
+  each **CC0 1.0** (each sound's page says "Creative Commons 0"): 315966 "Bees in lavender" by MarekWojtaszek
+  (https://freesound.org/people/MarekWojtaszek/sounds/315966/), 827927 "EoliennesVitteaux2" by nicotep
+  (https://freesound.org/people/nicotep/sounds/827927/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

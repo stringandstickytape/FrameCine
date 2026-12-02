@@ -258,7 +258,7 @@ The profile's keys for these rooms:
 | `place_names` | a road's: `{the map's name: the name written; "": left out; "*": for every other}` (a railway's: `station_names`) |
 
 Also for these rooms: the weather's drifts (`falls` `leaves`, `petals` or `embers`: `docs/environments/atmosphere.md`),
-the route map's skins (below; `night`, `frost`, `lumen` and the others) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss`, `glacier`, `amberwood`, `lacquer`, `lagoon`, `brass`, `adobe`, `ermine` and
+the route map's skins (below; `night`, `frost`, `lumen` and the others) and the kit's `accent_film` and trims `russet`, `ivory`, `midnight`, `moss`, `glacier`, `amberwood`, `lacquer`, `lagoon`, `brass`, `adobe`, `ermine`, `meadow` and
 `blossom`.
 
 | Room | Route | Profile | Page |
@@ -275,6 +275,7 @@ the route map's skins (below; `night`, `frost`, `lumen` and the others) and the 
 | Midnight Clockwork Express | `hope` | `clockwork` | [`rooms/clockwork_express.md`](rooms/clockwork_express.md) |
 | Red Canyon Road | `llanberis` | `canyon` | [`rooms/red_canyon.md`](rooms/red_canyon.md) |
 | Winter Glass Kingdom | `hartside` | `winterglass` | [`rooms/winter_glass.md`](rooms/winter_glass.md) |
+| Solarpunk Valley Road | `fosse` | `solarpunk` | [`rooms/solarpunk_valley.md`](rooms/solarpunk_valley.md) |
 
 A look that sets a moon (`sky: {moon, moon_bearing, ...}`) needs the room's sky system to have `moon` over 0 (0.01
 will do): the sky builds its Moon only then. `moon_ringed: 1` makes it a ringed gas giant.

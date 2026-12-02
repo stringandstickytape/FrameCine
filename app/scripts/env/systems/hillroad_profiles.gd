@@ -1198,6 +1198,54 @@ const ALL := {
 		],
 		"place_names": {"Melmerby": "Frostgate", "Hartside": "Crown Pass", "Alston": "Glasshaven", "*": ""},
 	},
+	# The Solarpunk Valley Road: the Fosse Way's line and heights (as "fosse"), and on them a green valley of a
+	# kinder future: lavender and poppies by the road, orchards and poplars, white terraced houses with gardens on
+	# every balcony, glass garden domes, tall white wind turbines on the skyline. A stork. Two tellings: Summer
+	# morning and Golden evening.
+	"solarpunk": {
+		"from": 200.0,
+		"road_half": 3.1,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"verge": [["lavender_drift", 0.3], ["poppy_drift", 0.22], ["grass_drift", 0.3], ["buttercup_drift", 0.18]],
+		"bank": [["grass_drift", 0.36], ["lavender_drift", 0.26], ["poppy_drift", 0.2], ["buttercup_drift", 0.18]],
+		"fell": [["grass_drift", 0.5], ["buttercup_drift", 0.26], ["poppy_drift", 0.24]],
+		"pasture": [["grass_drift", 0.44], ["poppy_drift", 0.2], ["buttercup_drift", 0.2], ["lavender_drift", 0.16]],
+		"wood_floor": [["grass_drift", 0.7], ["buttercup_drift", 0.3]],
+		"field_share": [0.5, 0.5, 0.35],
+		"spacing": 0.3,
+		"trees_low": [["tree_orchard", 0.4], ["tree_poplar", 0.3], ["tree_oak", 0.2], ["tree_birch", 0.1]],
+		"trees_high": [["tree_poplar", 0.5], ["tree_oak", 0.3], ["tree_birch", 0.2]],
+		"trees_roadside": [["tree_orchard", 0.5], ["tree_poplar", 0.5]],
+		"roadside_trees": 0.07,
+		"specimens": [["eco_house", 80, 14.0, 40.0], ["glass_dome", 110, 14.0, 44.0],
+				["wind_turbine", 45, 140.0, 520.0]],
+		# White walls under dark solar roofs.
+		"house_walls": [[0.92, 0.92, 0.88, 0.0], [0.86, 0.88, 0.84, 0.0], [0.94, 0.90, 0.82, 0.0]],
+		"house_roofs": [[0.10, 0.14, 0.24], [0.14, 0.18, 0.28]],
+		"land_mix": [0.30, 0.52, 0.22, 0.35],
+		"water": {"deep": [0.03, 0.22, 0.30], "shallow": [0.20, 0.56, 0.58]},
+		"looks": {
+			# Summer morning: a clear sun in the east, a few high clouds.
+			"morning": {"hour": 8.6, "sun_hour": 8.4, "dusk": 0.0, "top": [0.22, 0.50, 0.92], "low": [0.80, 0.90, 0.98],
+					"sun": [1.0, 0.97, 0.90], "sun_power": 1.25, "fog": 0.012, "clouds": 0.22, "mist": 0.15},
+			# Golden evening: a low sun in the west-north-west.
+			"golden": {"hour": 19.6, "sun_hour": 19.3, "dusk": 0.18, "top": [0.28, 0.46, 0.80], "low": [0.99, 0.80, 0.52],
+					"sun": [1.0, 0.80, 0.52], "sun_power": 1.1, "fog": 0.03, "clouds": 0.2, "mist": 0.3,
+					"sky": {"afterglow": 0.4, "glow": [1.0, 0.68, 0.36]}},
+		},
+		# Pollen and thistledown in the sun, near the road, all the time.
+		"motes": {"count": 70, "colours": [[1.0, 0.98, 0.84, 0.5], [1.0, 1.0, 1.0, 0.45]],
+				"low": 0.4, "high": 5.0, "size": 0.14, "span": 40.0, "rise": 0.12, "when": "always", "level": 0.5},
+		"cabin_light": {"sun": 1.0, "show": [1.0, 0.94, 0.8, 0.2]},
+		"sightings": [
+			# A white stork in the grass, once: on the way out.
+			{"card": "white_stork", "legs": "out", "credits": true, "side": 0.0, "near": 8.0, "far": 18.0, "rise": 0.0,
+					"from": 0.15, "to": 0.85, "scale": 1.5},
+		],
+		"place_names": {"Stow-on-the-Wold": "Sunmarket", "Bourton-on-the-Water": "Watermeadows",
+				"Northleach": "Orchard Cross", "Fossebridge": "Greenbridge", "Fosse Cross": "Windrow", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

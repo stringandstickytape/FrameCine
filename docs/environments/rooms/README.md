@@ -95,6 +95,7 @@ Real railway lines baked the same way (`category` `train`, listed under **Real t
 | 28 | Midnight Clockwork Express (Claude Fable 5.2; route `hope`, profile `clockwork`) | as the Hope Valley room | `hillroad` with a night that never was on the Hope Valley line ([`clockwork_express.md`](clockwork_express.md)) | none | the tenth: gas lamps, copper-leaved trees, great cogs, clock towers; a great moon beyond Totley tunnel, midnight beyond Cowburn; a brass stag |
 | 29 | Red Canyon Road (Claude Fable 5.2; route `llanberis`, profile `canyon`) | as the Llanberis Pass room | `hillroad` with a desert that never was on the Llanberis Pass road ([`red_canyon.md`](red_canyon.md)) | none | the eleventh: red sandstone in a low sun, arches and spires, junipers and sage, an oasis, an ibex; Golden hour and Desert stars |
 | 30 | Winter Glass Kingdom (Claude Fable 5.2; route `hartside`, profile `winterglass`) | as the Hartside winter room | `hillroad` with a kingdom of ice that never was on the Hartside road ([`winter_glass.md`](winter_glass.md)) | none | the twelfth: lanterns of ice by the road, firs hung with lights, arches and far castles of blue ice, a full moon on the snow, a reindeer |
+| 31 | Solarpunk Valley Road (Claude Fable 5.2; route `fosse`, profile `solarpunk`) | as the Garden Drive room | `hillroad` with a future that never was on the Fosse Way ([`solarpunk_valley.md`](solarpunk_valley.md)) | none | the thirteenth: lavender and poppies, orchards, white houses hung with gardens, glass domes, wind turbines, a stork; by day |
 
 ## Other worlds
 
