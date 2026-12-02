@@ -510,6 +510,19 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   `flora/cards/lumen_grazer.mtex`): twelve
   pictures, each made for this app by an image model from a written description (`tools/flora/generate_card.py`),
   finished and packed as the other cards are; no photograph or other work was given to the model. The owner. CC0 1.0.
+- **Sakura Blossom Line cards** (`flora/cards/tree_sakura_pink.mtex`, `flora/cards/tree_sakura_white.mtex`,
+  `flora/cards/tree_sakura_weeping.mtex`, `flora/cards/tree_maple_fresh.mtex`, `flora/cards/tree_bamboo_grove.mtex`,
+  `flora/cards/tree_pine_cloud.mtex`, `flora/cards/azalea_pink.mtex`, `flora/cards/azalea_white.mtex`,
+  `flora/cards/iris_violet_drift.mtex`, `flora/cards/petal_drift.mtex`, `flora/cards/sasa_drift.mtex`,
+  `flora/cards/moss_rock.mtex`, `flora/cards/wood_gate.mtex`, `flora/cards/crane.mtex`): fourteen pictures made for
+  this app by an image model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked at
+  before it was packed. The owner's, **CC0 1.0**.
+- **Spring valley sounds** (`sounds/valley_brook.wav`, `sounds/spring_birds.wav`, `sounds/nightingale.wav`,
+  `sounds/bamboo_wind.wav`): cut from four recordings on Freesound, each **CC0 1.0** (each sound's page says
+  "Creative Commons 0"): 819768 by pepasystem (https://freesound.org/people/pepasystem/sounds/819768/), 566147 by
+  jakubp.jp (https://freesound.org/people/jakubp.jp/sounds/566147/), 816644 by maucigo
+  (https://freesound.org/people/maucigo/sounds/816644/), 667575 by Yoyodaman234
+  (https://freesound.org/people/Yoyodaman234/sounds/667575/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

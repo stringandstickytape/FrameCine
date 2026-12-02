@@ -22,6 +22,7 @@ extends RefCounted
 ##   spacing           the room a low plant keeps: none stands nearer another than this share of the two cards'
 ##                     widths added (default 0: set by chance alone, thick and overlapping, as bracken grows)
 ##   specimens         [[card, one in this many road points, nearest metres from the road's middle, furthest], ...]
+##                     (a fifth element: "sea" stands it in the sea, "water" floats it on a lake, a river or the sea)
 ##   ruins             roofless shells a kilometre, 30 to 150 m from the road
 ##   house_walls       [[r, g, b, how much coursed stone shows], ...]; house_roofs [[r, g, b], ...]
 ##   land_mix          [r, g, b, amount]: the land's colour drawn towards this
@@ -332,12 +333,12 @@ const ALL := {
 		"rail_track": "jointed",
 		"wall_below": -1000.0,
 		"fell_above": 260.0,
-		"fell": [["sasa_drift", 0.34], ["azalea_pink", 0.2], ["petal_drift", 0.18], ["azalea_white", 0.14],
-				["moss_rock", 0.08], ["iris_violet_drift", 0.06]],
-		"pasture": [["petal_drift", 0.3], ["sasa_drift", 0.24], ["iris_violet_drift", 0.16], ["azalea_pink", 0.14],
-				["azalea_white", 0.1], ["moss_rock", 0.06]],
-		"bank": [["azalea_pink", 0.24], ["azalea_white", 0.16], ["sasa_drift", 0.2], ["iris_violet_drift", 0.16],
-				["petal_drift", 0.16], ["moss_rock", 0.08]],
+		"fell": [["sasa_drift", 0.5], ["petal_drift", 0.2], ["moss_rock", 0.14], ["azalea_white", 0.08],
+				["azalea_pink", 0.05], ["iris_violet_drift", 0.03]],
+		"pasture": [["sasa_drift", 0.4], ["petal_drift", 0.34], ["moss_rock", 0.1], ["iris_violet_drift", 0.07],
+				["azalea_white", 0.05], ["azalea_pink", 0.04]],
+		"bank": [["sasa_drift", 0.36], ["petal_drift", 0.24], ["azalea_white", 0.1], ["azalea_pink", 0.08],
+				["iris_violet_drift", 0.1], ["moss_rock", 0.12]],
 		"wood_floor": [["sasa_drift", 0.4], ["petal_drift", 0.3], ["moss_rock", 0.16], ["azalea_white", 0.14]],
 		"field_share": [0.5, 0.36, 0.3],
 		"trees_low": [["tree_sakura_pink", 0.34], ["tree_sakura_white", 0.22], ["tree_sakura_weeping", 0.12],
@@ -382,7 +383,7 @@ const ALL := {
 		"stages": {"curtains": [7], "later": "last", "later_from": 1,
 				"list": [{}, {"sea_light": 0.0, "looks": {
 					"dusk": {"hour": 22.6, "sun_hour": 5.4, "dusk": 0.95, "top": [0.03, 0.04, 0.12], "low": [0.16, 0.12, 0.24],
-							"sun": [0.80, 0.84, 1.0], "sun_power": 0.5, "sun_disc": 0.0, "fog": 0.04, "clouds": 0.15,
+							"sun": [0.80, 0.84, 1.0], "sun_power": 0.34, "sun_disc": 0.0, "fog": 0.04, "clouds": 0.15,
 							"mist": 0.5, "fill": [0.02, 0.018, 0.03],
 							"sky": {"moon": 1.0, "moon_bearing": 70.5, "moon_altitude": 11.9, "moon_size": 5.0,
 									"moon_phase": 1.0, "stars": 0.8, "milky_way": 0.3, "afterglow": 0.0}},
@@ -395,8 +396,8 @@ const ALL := {
 				"low": 0.6, "high": 6.0, "size": 0.45, "span": 60.0, "when": "always", "level": 0.6},
 		"sightings": [
 			# A crane standing by the water, once: on the way out.
-			{"card": "crane", "legs": "out", "credits": true, "side": 0.0, "near": 14.0, "far": 45.0, "rise": 0.0,
-					"from": 0.1, "to": 0.8, "scale": 1.0},
+			{"card": "crane", "legs": "out", "credits": true, "side": 0.0, "near": 12.0, "far": 30.0, "rise": 0.0,
+					"from": 0.1, "to": 0.8, "scale": 1.3},
 		],
 	},
 	# The East Coast main line (a railway), Durham to Berwick: barley and pasture behind hawthorn hedges, buff

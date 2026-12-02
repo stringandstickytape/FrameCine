@@ -67,6 +67,14 @@ LOOPS = {
     "night_crickets": ("570994", 110.5, 28.0, 400.0, 10000.0),
     # A steady wind round a mountain cabin: a high pass, the air over a sea of cloud.
     "mountain_wind": ("797666", 16.0, 30.0, 60.0, 5000.0),
+    # A brook over stones: a river valley's water, heard through a carriage's glass.
+    "valley_brook": ("819768", 16.0, 30.0, 120.0, 8000.0),
+    # Birds in the country on a morning in early spring.
+    "spring_birds": ("566147", 14.0, 30.0, 300.0, 10000.0),
+    # A nightingale: a spring night.
+    "nightingale": ("816644", 32.5, 30.0, 400.0, 10000.0),
+    # Wind in bamboo leaves.
+    "bamboo_wind": ("667575", 8.0, 30.0, 150.0, 8000.0),
 }
 SHOTS = {
     # A gust through a tree: the leaves all at once, then quiet.

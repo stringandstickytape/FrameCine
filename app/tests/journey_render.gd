@@ -3,7 +3,7 @@ extends SceneTree
 ## Pictures of a journey room's moments (the journeys that never were: docs/fantasy-journeys-ideas.md), one for each
 ## entry of a list. Not a test (no test_ prefix): the pictures are judged by eye.
 ## JOURNEY_SHOTS: a JSON file {"doc": "res://environments/<room>.env.json", "tag": "<prefix>", "shots": [...]}.
-## A shot: {"name", "settings": {name: value}, "km": where on the line, "back": true (the return leg),
+## A shot: {"name", "settings": {name: value}, "km": where on the line, "back": true (the return leg), "stage": n (the journey's stage, as a real way back keeps it),
 ##   "state": "pre" | "film" | "paused" | "credits", "run": seconds driven before the picture, "sun": true (then on
 ##   to where the sun is on the train),
 ##   "look": [x, y, z] (from the seat; default ahead) or "sighting" (drives until one stands, then looks at it),
@@ -49,6 +49,10 @@ func _run() -> void:
 			hr.set("_dir", -1.0 if back else 1.0)
 			hr.act("jump_km", {"km": float(shot["km"])})
 			hr.set("_dir", -1.0 if back else 1.0)
+		if shot.has("stage"):
+			# The stage a real journey would be in by here (a way back keeps the last one it reached).
+			fx.stage = int(shot["stage"])
+			hr.set("_look_due", true)
 		var state := str(shot.get("state", "film"))
 		match state:
 			"pre":

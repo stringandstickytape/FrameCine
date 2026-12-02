@@ -252,7 +252,7 @@ The profile's keys for these rooms:
 | `wave` | `{speed, least, ahead, back, behind, lights, unlit}`: a front that runs ahead of the journey (for a land that wakes as it comes). `lights: true`: the cards that glow are lit where the front has passed on the way out, where it has not yet left them behind on the way back, and all from the third leg; `unlit` is their glow elsewhere |
 | `stages` | `{curtains: [tunnel numbers], later: "last", later_from, list: [{deck (sea, lid, none), weather, rain, wet, fog, clouds, sea_light, look, looks}]}`: the journey's stages, one more past the middle of each curtain tunnel (by place, so the change is made in the dark, whichever way the train goes). `later: "last"`: from the third leg (or the leg `later_from`) the stage only rises. A stage may set the weather, put its own values over the looks, put a cloud over or under the line and give the sea its own light (0 to 1: lines of cold light on the swell, then the whole sea glowing with small warm lights on it) |
 | `cloud_sea` | `{level, margin, lid, spectre, spectre_film}`: the cloud's height (a sea: never less than `margin` under the line; a lid: `lid` over it; `app/shaders/env_hillroad_deck.gdshader`) and the Brocken spectre's strength in the show and its share of that in the film |
-| `specimens` | `[[card, one in so many points, near, far, "sea"]]`: things that stand about; with `"sea"`, only in the sea or at its edge |
+| `specimens` | `[[card, one in so many points, near, far, "sea"]]`: things that stand about; with `"sea"`, only in the sea or at its edge; with `"water"`, afloat on a lake, a river or the sea |
 | `wall_below` | lineside walls only where the line is lower than this |
 | `water`, `sea_water` | `{deep, shallow}`: colours |
 | `place_names` | a road's: `{the map's name: the name written; "": left out; "*": for every other}` (a railway's: `station_names`) |
@@ -267,6 +267,7 @@ the route map's skins (below; `night`, `frost`, `lumen` and the others) and the 
 | Cloud-Sea Sky Railway | `settle` | `cloudsea` | [`rooms/cloud_sea.md`](rooms/cloud_sea.md) |
 | Lantern Sea Express | `dawlish` | `lanternsea` | [`rooms/lantern_sea.md`](rooms/lantern_sea.md) |
 | Bioluminescent Exoplanet Drive | `kirkstone` | `lumen` | [`rooms/lumen_drive.md`](rooms/lumen_drive.md) |
+| Sakura Blossom Line | `conwy` | `sakura` | [`rooms/sakura_line.md`](rooms/sakura_line.md) |
 
 A look that sets a moon (`sky: {moon, moon_bearing, ...}`) needs the room's sky system to have `moon` over 0 (0.01
 will do): the sky builds its Moon only then. `moon_ringed: 1` makes it a ringed gas giant.
