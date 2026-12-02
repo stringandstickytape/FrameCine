@@ -921,8 +921,8 @@ const ALL := {
 		"cabin_light": {"sun": 0.25, "dark": [0.4, 1.0, 0.8, 0.16], "show": [1.0, 0.7, 0.3, 0.25]},
 		"sightings": [
 			# A hedgehog beside two small softly glowing mushrooms: once, on the way back.
-			{"card": "hollow_hedgehog", "legs": "back", "side": 0.0, "near": 5.0, "far": 8.0, "rise": -3.0,
-					"lift": 0.9, "from": 0.1, "to": 0.9, "scale": 2.4},
+			{"card": "hollow_hedgehog", "legs": "back", "side": 0.0, "near": 3.0, "far": 5.0, "rise": -3.0,
+					"lift": 1.0, "from": 0.1, "to": 0.9, "scale": 2.4},
 			# A badger beside a softly glowing mushroom: once, on a later run (the third leg on).
 			{"card": "hollow_badger", "legs": "later", "side": 0.0, "near": 7.0, "far": 14.0, "rise": -3.0,
 					"lift": 0.5, "from": 0.1, "to": 0.9, "scale": 2.2},
@@ -1478,7 +1478,7 @@ const ALL := {
 					"from": 0.1, "to": 0.9, "scale": 1.6},
 			# A black goat with horns that glow like embers: once, on a later run (the third leg on).
 			{"card": "ember_goat", "legs": "later", "side": 0.0, "near": 6.0, "far": 10.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 2.6},
+					"from": 0.1, "to": 0.9, "scale": 1.8},
 			# A great fire salamander on its rock, once: on the way out.
 			{"card": "salamander", "legs": "out", "credits": true, "side": 0.0, "near": 7.0, "far": 16.0, "rise": -2.0,
 					"from": 0.15, "to": 0.85, "scale": 1.6},
@@ -1959,11 +1959,11 @@ const ALL := {
 		"cabin_light": {"sun": 1.0, "dark": [1.0, 0.9, 0.6, 0.1], "show": [1.0, 0.9, 0.56, 0.24]},
 		"sightings": [
 			# A huge bumblebee on a huge pink clover flower: once, on the way back.
-			{"card": "giant_bumblebee", "legs": "back", "side": 0.0, "near": 6.0, "far": 10.0, "rise": -3.0,
-					"lift": 4.0, "from": 0.1, "to": 0.9, "scale": 1.4},
+			{"card": "giant_bumblebee", "legs": "back", "side": 0.0, "near": 10.0, "far": 20.0, "rise": -3.0,
+					"lift": 6.0, "from": 0.1, "to": 0.9, "scale": 1.4},
 			# A huge green grasshopper clinging to a thick grass stem: once, on a later run (the third leg on).
-			{"card": "giant_grasshopper", "legs": "later", "side": 0.0, "near": 6.0, "far": 10.0, "rise": -3.0,
-					"lift": 3.0, "from": 0.1, "to": 0.9, "scale": 1.4},
+			{"card": "giant_grasshopper", "legs": "later", "side": 0.0, "near": 10.0, "far": 20.0, "rise": -3.0,
+					"lift": 5.0, "from": 0.1, "to": 0.9, "scale": 1.4},
 			# A ladybird the size of a car climbs a stalk by the road, once: on the way out.
 			{"card": "giant_ladybird", "legs": "out", "credits": true, "side": 0.0, "near": 9.0, "far": 20.0, "rise": 0.0,
 					"from": 0.15, "to": 0.85, "scale": 1.0},

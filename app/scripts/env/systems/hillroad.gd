@@ -306,7 +306,7 @@ const GLOW := {"mushroom_cluster": 1.0, "mushroom_blue": 1.1, "lantern_flower": 
 		"lantern_heron": 0.6, "lantern_seal": 0.6, "lumen_drifter": 1.2, "lumen_strider": 1.0, "fjord_fox": 0.3,
 		"fjord_owl": 0.3, "hollow_hedgehog": 1.2, "hollow_badger": 1.2, "pass_crane": 0.6, "pass_deer": 0.6,
 		"brass_owl": 0.9, "brass_fox": 0.9, "winter_hare": 0.6, "ice_swan": 0.8, "lunar_lander": 0.3,
-		"lunar_telescope": 0.4, "fire_bird": 1.2, "ember_goat": 3.0, "mars_rover": 0.2, "mars_lander": 0.2,
+		"lunar_telescope": 0.4, "fire_bird": 1.2, "ember_goat": 1.5, "mars_rover": 0.2, "mars_lander": 0.2,
 		"star_seal": 0.6, "star_swan": 0.8, "butterfly_giant": 0.3, "ring_drone": 0.6, "neon_cat": 1.0,
 		"neon_drone": 1.2, "whale_calf": 1.0}
 ## The trees are cards too (the owner, 2026-11-29: the cards are better than the library's impostors): [the card's

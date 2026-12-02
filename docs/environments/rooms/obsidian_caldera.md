@@ -33,7 +33,7 @@ pieces are described in [`docs/environments/hillroad.md`](../hillroad.md), "Jour
 |---|---|
 | The way out | a great fire salamander lies on its rock 7 to 16 m from the road, once |
 | The way back | a bird with feathers of glowing orange and gold fire, 8 to 18 m from the line, once |
-| Later runs (the third leg on) | a black goat with horns that glow like embers, 6 to 10 m from the road, once (not made out in the renders) |
+| Later runs (the third leg on) | a goat whose coat is glowing embers, on a black rock 6 to 10 m from the road, once |
 | Paused, intermission, credits, ended | fire crackles close by; the cabin's light brighter |
 | Credits | the salamander (if it has not yet shown) |
 

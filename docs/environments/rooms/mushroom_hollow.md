@@ -39,7 +39,7 @@ pieces are described in [`docs/environments/hillroad.md`](../hillroad.md), "Jour
 | When | What |
 |---|---|
 | The way out | the wake; an owl on a stump 6 to 16 m from the road, its eyes lit, once |
-| The way back | the wood remembers: the mushrooms the car woke still glow, and flare again as it passes; a hedgehog beside two small softly glowing mushrooms, 5 to 8 m from the road, once (not made out in the renders) |
+| The way back | the wood remembers: the mushrooms the car woke still glow, and flare again as it passes; a hedgehog beside two small softly glowing mushrooms, 3 to 5 m from the road, once |
 | Later runs (the third leg on) | as the way back; a badger beside a softly glowing mushroom, 7 to 14 m from the road, once |
 | Paused, intermission, credits, ended | the spores; an owl hooting; leaves in the wind; the crickets louder |
 | Credits | the owl (if it has not yet shown) |
