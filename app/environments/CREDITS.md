@@ -523,6 +523,14 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   jakubp.jp (https://freesound.org/people/jakubp.jp/sounds/566147/), 816644 by maucigo
   (https://freesound.org/people/maucigo/sounds/816644/), 667575 by Yoyodaman234
   (https://freesound.org/people/Yoyodaman234/sounds/667575/). Made by `tools/journey_samples/make.py`.
+- **Glass Fjord & Aurora Line cards** (`flora/cards/tree_pine_crystal.mtex`, `flora/cards/tree_spruce_crystal.mtex`,
+  `flora/cards/tree_birch_ice.mtex`, `flora/cards/ice_spire.mtex`, `flora/cards/ice_shards.mtex`,
+  `flora/cards/obsidian_rock.mtex`, `flora/cards/iceberg.mtex`, `flora/cards/frost_stag.mtex`): eight pictures made
+  for this app by an image model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked
+  at before it was packed. The owner's, **CC0 1.0**.
+- **Fjord ice** (`sounds/lake_ice.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says "Creative
+  Commons 0"): 737896 "Ice - Lake fractures" by Vrymaa (https://freesound.org/people/Vrymaa/sounds/737896/). Made by
+  `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

@@ -110,7 +110,13 @@ func _run() -> void:
 		cam.fov = float(shot.get("fov", 95.0))
 		await process_frame
 		await RoomRender.shot(self, vc, eye, look, "%s_%s" % [tag, shot["name"]])
-		print("%s: km %.1f, leg %d, show %.2f, light %.2f, state %s" % [shot["name"], float(hr.current_km()), int(fx.leg),
-				float(fx.show), float(fx.light_level), state])
+		# What the view from the seat costs: the draw calls and triangles of the picture's own viewport.
+		var vp_rid: RID = (vc[0] as SubViewport).get_viewport_rid() if vc[0] is SubViewport else get_root().get_viewport_rid()
+		print("%s: km %.1f, leg %d, show %.2f, light %.2f, state %s; %d draws, %d triangles in view" % [shot["name"],
+				float(hr.current_km()), int(fx.leg), float(fx.show), float(fx.light_level), state,
+				RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+				RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+				RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+				RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)])
 	await RoomRender.close(self, vc)
 	quit()

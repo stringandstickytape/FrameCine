@@ -294,6 +294,90 @@ const ALL := {
 			"fast": ["Tywyn", "Barmouth", "Harlech", "Porthmadog", "Criccieth"],
 		},
 	},
+	# The Glass Fjord & Aurora Line: the Cambrian Coast line's own track, tunnels, bridges and stations in an arctic
+	# that never was. Snow to the water's edge, pines and birches cased in ice, spires of blue ice, boulders of black
+	# glass, icebergs in a still sea, a ringed pale moon. The rock galleries by the estuary are the curtain: out of
+	# the fourth the aurora blooms and the sea takes its light; past the fifth, more. Two tellings: Blue twilight and
+	# Polar night.
+	"fjord": {
+		"from": 375.0,
+		"sea": 0.7,
+		"rail_track": "jointed",
+		"snow": 1.0,
+		"wall_below": -1000.0,
+		"fell_above": 200.0,
+		"verge": [["snow_tussock", 0.58], ["rushes_snow", 0.32], ["ice_shards", 0.1]],
+		"bank": [["snow_tussock", 0.46], ["rushes_snow", 0.22], ["heather_snow", 0.14], ["ice_shards", 0.06],
+				["boulder_snow", 0.06], ["obsidian_rock", 0.06]],
+		"fell": [["snow_tussock", 0.52], ["heather_snow", 0.28], ["obsidian_rock", 0.05], ["boulder_snow", 0.08],
+				["ice_shards", 0.07]],
+		"pasture": [["snow_tussock", 0.56], ["rushes_snow", 0.26], ["ice_shards", 0.1], ["obsidian_rock", 0.08]],
+		"field_share": [0.2, 0.14, 0.0],
+		"trees_low": [["tree_pine_crystal", 0.34], ["tree_birch_ice", 0.3], ["tree_spruce_crystal", 0.26],
+				["tree_bare_snow", 0.1]],
+		"trees_high": [["tree_spruce_crystal", 0.5], ["tree_pine_crystal", 0.35], ["tree_birch_ice", 0.15]],
+		"tree_high_above": 120.0,
+		"trees_roadside": [["tree_birch_ice", 0.4], ["tree_pine_crystal", 0.35], ["tree_spruce_crystal", 0.25]],
+		"roadside_trees": 0.07,
+		# Spires of ice by the line; icebergs in the sea.
+		"specimens": [["ice_spire", 90, 16.0, 60.0], ["iceberg", 40, 90.0, 420.0, "sea"]],
+		# Dark timber and pale stone under snow.
+		"house_walls": [[0.26, 0.22, 0.22, 1.0], [0.70, 0.74, 0.80, 0.0], [0.36, 0.34, 0.36, 1.0]],
+		"house_roofs": [[0.80, 0.84, 0.90], [0.72, 0.78, 0.86]],
+		"water": {"deep": [0.01, 0.04, 0.08], "shallow": [0.04, 0.12, 0.18]},
+		"sea_water": {"deep": [0.01, 0.04, 0.08], "shallow": [0.05, 0.14, 0.20]},
+		"station_names": {"Machynlleth": "Frosthaven", "Dovey Junction": "Glass Junction", "Penhelyg": "Rime Halt",
+				"Aberdyfi": "Icemouth", "Tywyn": "Palewater", "Tonfanau": "Shardness", "Llwyngwril": "Whitecliff",
+				"Fairbourne": "Fairfrost", "Morfa Mawddach": "Mirror Sands", "Barmouth": "Aurora Bridge",
+				"Llanaber": "Stillwater", "Talybont": "Cold Ford", "Dyffryn Ardudwy": "Silverglen",
+				"Llanbedr": "Hoarfrost", "Pensarn": "Bluefloe", "Llandanwg": "Seal Rock", "Harlech": "Glasskeep",
+				"Tygwyn": "Snowlight Halt", "Talsarnau": "Tidefrost", "Llandecwyn": "Crystal Halt",
+				"Penrhyndeudraeth": "Two Waters", "Minffordd": "Wayside", "Porthmadog": "Port Boreal",
+				"Criccieth": "Castle Rime", "Penychain": "Icicle Point", "Abererch": "Paleshore",
+				"Pwllheli": "Northlight"},
+		"services": {
+			"stopping": ["Glass Junction", "Icemouth", "Palewater", "Whitecliff", "Fairfrost", "Aurora Bridge", "Silverglen",
+					"Glasskeep", "Tidefrost", "Two Waters", "Wayside", "Port Boreal", "Castle Rime", "Icicle Point"],
+			"fast": ["Palewater", "Aurora Bridge", "Glasskeep", "Port Boreal", "Castle Rime"],
+		},
+		"looks": {
+			# Blue twilight: the sun long down, a band of pale green-gold low in the north, a ringed pale moon over the
+			# sea in the west; a first thread of aurora.
+			"dusk": {"hour": 22.4, "sun_hour": 16.6, "dusk": 0.80, "top": [0.04, 0.08, 0.22], "low": [0.22, 0.38, 0.52],
+					"sun": [0.72, 0.84, 1.0], "sun_power": 0.42, "sun_disc": 0.0, "fog": 0.03, "clouds": 0.1, "mist": 0.3,
+					"fill": [0.03, 0.045, 0.075],
+					"sky": {"moon": 1.0, "moon_bearing": 255.0, "moon_altitude": 21.0, "moon_size": 11.0, "moon_phase": 1.0,
+							"stars": 0.7, "milky_way": 0.3, "afterglow": 0.25, "aurora": 0.22, "aurora_bearing": 320.0}},
+			# Polar night: no moon; the stars, the Milky Way and the aurora are the light.
+			"night": {"hour": 23.6, "sun_hour": 20.0, "dusk": 1.0, "top": [0.01, 0.02, 0.07], "low": [0.05, 0.10, 0.16],
+					"sun": [0.62, 0.9, 0.84], "sun_power": 0.26, "sun_disc": 0.0, "fog": 0.03, "clouds": 0.05, "mist": 0.2,
+					"fill": [0.02, 0.035, 0.05],
+					"sky": {"moon": 0.0, "stars": 1.0, "milky_way": 0.9, "afterglow": 0.0, "aurora": 0.35,
+							"aurora_bearing": 320.0}},
+		},
+		# The curtains: the fourth tunnel (the last of the rock galleries by the first estuary) and the fifth.
+		"stages": {"curtains": [4, 5], "later": "last", "later_from": 1,
+				"list": [{"sea_light": 0.0},
+					{"sea_light": 0.4, "looks": {"dusk": {"sky": {"moon": 1.0, "moon_bearing": 255.0, "moon_altitude": 21.0,
+							"moon_size": 11.0, "moon_phase": 1.0, "stars": 0.7, "milky_way": 0.3, "afterglow": 0.2,
+							"aurora": 0.7, "aurora_bearing": 320.0}},
+						"night": {"sky": {"moon": 0.0, "stars": 1.0, "milky_way": 0.9, "afterglow": 0.0, "aurora": 0.8,
+							"aurora_bearing": 320.0}}}},
+					{"sea_light": 0.7, "looks": {"dusk": {"sky": {"moon": 1.0, "moon_bearing": 255.0, "moon_altitude": 21.0,
+							"moon_size": 11.0, "moon_phase": 1.0, "stars": 0.75, "milky_way": 0.35, "afterglow": 0.15,
+							"aurora": 1.0, "aurora_bearing": 320.0}},
+						"night": {"sky": {"moon": 0.0, "stars": 1.0, "milky_way": 0.95, "afterglow": 0.0, "aurora": 1.0,
+							"aurora_bearing": 320.0}}}}]},
+		"cabin_light": {"sun": 0.5, "station": [1.0, 0.76, 0.5, 0.25], "show": [0.4, 1.0, 0.7, 0.3]},
+		# Ice crystals in the air ("diamond dust"), in the show.
+		"motes": {"count": 110, "colours": [[0.8, 0.95, 1.0, 0.8], [0.7, 1.0, 0.88, 0.7], [0.9, 0.86, 1.0, 0.7]],
+				"low": 0.5, "high": 14.0, "size": 0.3, "span": 60.0, "rise": 0.1, "when": "show", "level": 1.3},
+		"sightings": [
+			# A white stag with antlers of ice, by the line, once: on the way out.
+			{"card": "frost_stag", "legs": "out", "credits": true, "side": 0.0, "near": 14.0, "far": 40.0, "rise": 0.0,
+					"from": 0.2, "to": 0.9, "scale": 1.0},
+		],
+	},
 	# The Conwy Valley (a railway), Llandudno to Blaenau Ffestiniog: the estuary's marsh, oak woods and bracken up the
 	# valley, heather and rock above, blue-grey slate in every wall and roof.
 	"conwy": {

@@ -52,6 +52,11 @@ PAGES = {
     "566147": "https://freesound.org/people/jakubp.jp/sounds/566147/",
     "816644": "https://freesound.org/people/maucigo/sounds/816644/",
     "667575": "https://freesound.org/people/Yoyodaman234/sounds/667575/",
+    "737896": "https://freesound.org/people/Vrymaa/sounds/737896/",
+    "818918": "https://freesound.org/people/mentos987/sounds/818918/",
+    "745208": "https://freesound.org/people/Patrick_Corra/sounds/745208/",
+    "864872": "https://freesound.org/people/sound368/sounds/864872/",
+    "735744": "https://freesound.org/people/Vrymaa/sounds/735744/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
@@ -75,6 +80,8 @@ LOOPS = {
     "nightingale": ("816644", 32.5, 30.0, 400.0, 10000.0),
     # Wind in bamboo leaves.
     "bamboo_wind": ("667575", 8.0, 30.0, 150.0, 8000.0),
+    # A frozen lake's ice fracturing, far and near.
+    "lake_ice": ("737896", 20.0, 30.0, 50.0, 9000.0),
 }
 SHOTS = {
     # A gust through a tree: the leaves all at once, then quiet.
