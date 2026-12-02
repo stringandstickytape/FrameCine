@@ -38,7 +38,7 @@ are described in [`docs/environments/hillroad.md`](../hillroad.md), "Journeys th
 |---|---|
 | The way out | a manta ray glides 22 to 70 m from the road, once |
 | The way back | a great jellyfish hangs 9 to 26 m from the road, once |
-| Later runs (the third leg on) | a green sea turtle swimming 7 m up, 9 to 24 m from the road, once |
+| Later runs (the third leg on) | a green sea turtle swimming 3.5 m up, 14 to 30 m from the road, once |
 | Paused, intermission, credits, ended | the deep's sound; a whale's low song far off every 38 s or so; the cabin's light brighter |
 | Credits | the manta ray (if it has not yet shown) |
 

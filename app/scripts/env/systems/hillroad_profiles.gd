@@ -268,7 +268,7 @@ const ALL := {
 					"from": 0.1, "to": 0.9, "scale": 1.6},
 			# A seal resting on a rock beside a small glowing paper lantern: once, on a later run (the third leg on).
 			{"card": "lantern_seal", "legs": "later", "side": 0.0, "near": 8.0, "far": 20.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 1.6},
+					"from": 0.1, "to": 0.9, "scale": 2.4},
 			# A lantern-hung ship far out, once: on the way out.
 			{"card": "lantern_ship", "legs": "out", "credits": true, "on": "sea", "side": 0.0, "near": 350.0, "far": 900.0,
 					"sink": 0.3, "from": 0.3, "to": 0.95},
@@ -921,11 +921,11 @@ const ALL := {
 		"cabin_light": {"sun": 0.25, "dark": [0.4, 1.0, 0.8, 0.16], "show": [1.0, 0.7, 0.3, 0.25]},
 		"sightings": [
 			# A hedgehog beside two small softly glowing mushrooms: once, on the way back.
-			{"card": "hollow_hedgehog", "legs": "back", "side": 0.0, "near": 6.0, "far": 12.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 1.7},
+			{"card": "hollow_hedgehog", "legs": "back", "side": 0.0, "near": 5.0, "far": 8.0, "rise": -3.0,
+					"lift": 0.9, "from": 0.1, "to": 0.9, "scale": 2.4},
 			# A badger beside a softly glowing mushroom: once, on a later run (the third leg on).
 			{"card": "hollow_badger", "legs": "later", "side": 0.0, "near": 7.0, "far": 14.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 1.6},
+					"lift": 0.5, "from": 0.1, "to": 0.9, "scale": 2.2},
 			# An owl on a stump by the road, once: on the way out.
 			{"card": "hollow_owl", "legs": "out", "credits": true, "side": 0.0, "near": 6.0, "far": 16.0, "rise": 0.0,
 					"from": 0.2, "to": 0.85, "scale": 1.0},
@@ -1039,8 +1039,8 @@ const ALL := {
 		"cabin_light": {"sun": 0.5, "dark": [0.3, 0.9, 0.9, 0.2], "show": [0.4, 1.0, 0.9, 0.3]},
 		"sightings": [
 			# A green sea turtle swimming: once, on a later run (the third leg on).
-			{"card": "sea_turtle", "legs": "later", "side": 0.0, "near": 9.0, "far": 24.0, "rise": -3.0,
-					"lift": 7.0, "from": 0.1, "to": 0.9, "scale": 1.6},
+			{"card": "sea_turtle", "legs": "later", "side": 0.0, "near": 14.0, "far": 30.0, "rise": -3.0,
+					"lift": 3.5, "from": 0.1, "to": 0.9, "scale": 2.0},
 			# A manta ray gliding over the shelf, once: on the way out.
 			{"card": "manta_ray", "legs": "out", "credits": true, "side": 0.0, "near": 22.0, "far": 70.0, "rise": 0.0,
 					"lift": 7.0, "from": 0.2, "to": 0.85, "scale": 1.0},
@@ -1138,7 +1138,7 @@ const ALL := {
 		"sightings": [
 			# A mechanical owl made of brass with glowing amber eyes: once, on the way back.
 			{"card": "brass_owl", "legs": "back", "side": 0.0, "near": 8.0, "far": 16.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 1.8},
+					"from": 0.1, "to": 0.9, "scale": 2.6},
 			# A mechanical fox made of copper and brass with glowing amber eyes: once, on a later run (the third leg on).
 			{"card": "brass_fox", "legs": "later", "side": 0.0, "near": 8.0, "far": 16.0, "rise": -3.0,
 					"from": 0.1, "to": 0.9, "scale": 2.0},
@@ -1192,8 +1192,8 @@ const ALL := {
 		"cabin_light": {"sun": 0.9, "dark": [1.0, 0.6, 0.36, 0.12], "show": [1.0, 0.62, 0.36, 0.25]},
 		"sightings": [
 			# A desert tortoise on a flat red rock: once, on the way back.
-			{"card": "canyon_tortoise", "legs": "back", "side": 0.0, "near": 6.0, "far": 14.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 1.8},
+			{"card": "canyon_tortoise", "legs": "back", "side": 0.0, "near": 5.0, "far": 9.0, "rise": -3.0,
+					"lift": 1.2, "from": 0.1, "to": 0.9, "scale": 2.6},
 			# A coyote sitting on a red rock: once, on a later run (the third leg on).
 			{"card": "canyon_coyote", "legs": "later", "side": 0.0, "near": 8.0, "far": 18.0, "rise": -3.0,
 					"from": 0.1, "to": 0.9, "scale": 1.7},
@@ -1250,7 +1250,7 @@ const ALL := {
 		"sightings": [
 			# A white mountain hare sitting upright on snow: once, on the way back.
 			{"card": "winter_hare", "legs": "back", "side": 0.0, "near": 6.0, "far": 14.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 1.8},
+					"lift": 0.4, "from": 0.1, "to": 0.9, "scale": 2.6},
 			# A swan carved from clear ice: once, on a later run (the third leg on).
 			{"card": "ice_swan", "legs": "later", "side": 0.0, "near": 8.0, "far": 18.0, "rise": -3.0,
 					"from": 0.1, "to": 0.9, "scale": 1.6},
@@ -1303,7 +1303,7 @@ const ALL := {
 		"sightings": [
 			# A brown hare sitting upright among wildflowers: once, on the way back.
 			{"card": "meadow_hare", "legs": "back", "side": 0.0, "near": 6.0, "far": 14.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 1.8},
+					"lift": 0.5, "from": 0.1, "to": 0.9, "scale": 2.6},
 			# A white and leaf-green hot-air balloon with a wicker basket: once, on a later run (the third leg on).
 			{"card": "white_balloon", "legs": "later", "side": 0.0, "near": 60.0, "far": 180.0, "rise": -3.0,
 					"lift": 30.0, "from": 0.1, "to": 0.9, "scale": 1.0},
@@ -1477,8 +1477,8 @@ const ALL := {
 			{"card": "fire_bird", "legs": "back", "side": 0.0, "near": 8.0, "far": 18.0, "rise": -3.0,
 					"from": 0.1, "to": 0.9, "scale": 1.6},
 			# A black goat with horns that glow like embers: once, on a later run (the third leg on).
-			{"card": "ember_goat", "legs": "later", "side": 0.0, "near": 8.0, "far": 18.0, "rise": -3.0,
-					"from": 0.1, "to": 0.9, "scale": 1.6},
+			{"card": "ember_goat", "legs": "later", "side": 0.0, "near": 6.0, "far": 10.0, "rise": -3.0,
+					"from": 0.1, "to": 0.9, "scale": 2.6},
 			# A great fire salamander on its rock, once: on the way out.
 			{"card": "salamander", "legs": "out", "credits": true, "side": 0.0, "near": 7.0, "far": 16.0, "rise": -2.0,
 					"from": 0.15, "to": 0.85, "scale": 1.6},
@@ -1959,11 +1959,11 @@ const ALL := {
 		"cabin_light": {"sun": 1.0, "dark": [1.0, 0.9, 0.6, 0.1], "show": [1.0, 0.9, 0.56, 0.24]},
 		"sightings": [
 			# A huge bumblebee on a huge pink clover flower: once, on the way back.
-			{"card": "giant_bumblebee", "legs": "back", "side": 0.0, "near": 14.0, "far": 30.0, "rise": -3.0,
-					"lift": 3.0, "from": 0.1, "to": 0.9, "scale": 1.2},
+			{"card": "giant_bumblebee", "legs": "back", "side": 0.0, "near": 6.0, "far": 10.0, "rise": -3.0,
+					"lift": 4.0, "from": 0.1, "to": 0.9, "scale": 1.4},
 			# A huge green grasshopper clinging to a thick grass stem: once, on a later run (the third leg on).
-			{"card": "giant_grasshopper", "legs": "later", "side": 0.0, "near": 12.0, "far": 26.0, "rise": -3.0,
-					"lift": 2.0, "from": 0.1, "to": 0.9, "scale": 1.2},
+			{"card": "giant_grasshopper", "legs": "later", "side": 0.0, "near": 6.0, "far": 10.0, "rise": -3.0,
+					"lift": 3.0, "from": 0.1, "to": 0.9, "scale": 1.4},
 			# A ladybird the size of a car climbs a stalk by the road, once: on the way out.
 			{"card": "giant_ladybird", "legs": "out", "credits": true, "side": 0.0, "near": 9.0, "far": 20.0, "rise": 0.0,
 					"from": 0.15, "to": 0.85, "scale": 1.0},

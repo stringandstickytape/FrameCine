@@ -34,8 +34,8 @@ the meadow and the names are this room's own (the profile `giantmeadow`). The sh
 | When | What |
 |---|---|
 | The way out | a ladybird the size of a car climbs a stalk 9 to 20 m from the road, once |
-| The way back | a huge bumblebee on a huge pink clover flower, 14 to 30 m from the road, once |
-| Later runs (the third leg on) | a huge green grasshopper clinging to a thick grass stem, 12 to 26 m from the road, once |
+| The way back | a huge bumblebee on a huge pink clover flower, 6 to 10 m from the road, once (not made out in the renders) |
+| Later runs (the third leg on) | a huge green grasshopper clinging to a thick grass stem, 6 to 10 m from the road, once (not made out in the renders) |
 | Paused, intermission, credits, ended | a bumblebee passes close, about every 23 s; the cabin's light gold |
 | Credits | the ladybird (if it has not yet shown) |
 
