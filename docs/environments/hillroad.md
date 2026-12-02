@@ -167,6 +167,20 @@ A stretch of 400 m of road is planted when the car comes within 1150 m of its mi
 worker thread, nearest first; the woods, the houses and the far land are one piece of work each for the whole road.
 So a 27 km road costs what a short one does, and the room's counts in the checks are of about 2.5 km of road.
 
+The same worker makes what is far from where the ride begins (since 2026-12-02; a 131 km railway held the main thread
+4.9 s before its first frame, and now 0.25 s on the same desktop):
+
+- the near land's tiles more than 1.2 km from the start, three super-tiles a turn, nearest the car first;
+- the lakes' sheets (their outlines are read at once: plants and sightings ask where the water is);
+- a railway's track, lineside, wires, bridges, tunnels and overbridges more than 700 m from the train, four stretches
+  a turn, nearest the train first. Their meshes are made on the main thread, two a frame. A stretch the train comes
+  within 450 m of before the worker reached it (a jump along the line) is built at once;
+- a railway's stations more than 3.4 km from the train are built on the main thread, one a frame (their name boards are
+  nodes).
+
+`rail().build_all()` builds the whole line now (tests that count what stands along it). The route's file, read and
+unpacked, is kept for the next build of the same route in a run.
+
 A profile's `spacing` keeps low plants apart (none nearer another than that share of the two cards' widths added):
 the garden has it, so its borders are plants side by side and not stacks of the same pixels; without it plants are
 set by chance alone, thick and overlapping, as bracken grows.

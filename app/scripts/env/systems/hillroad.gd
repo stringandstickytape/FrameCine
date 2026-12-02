@@ -519,8 +519,21 @@ const STRIP_DROP := 1500.0
 const HOUSES := -2
 ## And the far land beyond FAR_NOW of the start (the first thing the worker does).
 const FAR := -3
+## A railway's line beyond what build() made (hillroad_rail.gd, "The line built a stretch at a time").
+const RAIL := -4
+## The near land's super-tiles beyond NEAR_NOW of the start (_build_near()), NEAR_BATCH a turn.
+const NEAR := -5
+## The lakes' sheets (_build_lakes()).
+const LAKES := -6
+var _lakes_later := false
+const NEAR_NOW := 1200.0
+const NEAR_BATCH := 3
+var _near_later: Array = []
+var _near_holes := {}
+var _near_grp := 2
 const FAR_NOW := 4500.0
 var _strip_task_id := -1
+var _rail_guard := 0
 var _strip_done: Array = []
 var _strip_mutex := Mutex.new()
 var strips_planted := 0
@@ -892,6 +905,7 @@ func act(action: String, args: Dictionary) -> void:
 			_rail.stand_at(_s, 0.0)
 		_update_car(0.0)
 		_place()
+		_rail_here()
 		# The stretches to plant, nearest the new place first; those left behind let go.
 		_want_strips()
 		_reset_traffic()
@@ -901,19 +915,27 @@ func act(action: String, args: Dictionary) -> void:
 
 # --- The file -----------------------------------------------------------------------------------------------------------
 
+## The route's file as last read: its head and its bytes unpacked (tens of megabytes, and a twentieth of a second
+## or more to unpack for a long line). One is kept: the room chosen again in a run, or built again for a setting.
+static var _file_kept: Array = []
+
+
 func _load(path: String) -> bool:
-	var bytes := FileAccess.get_file_as_bytes(path)
-	if bytes.size() < 16 or bytes.slice(0, 4).get_string_from_ascii() != "HILL":
-		return false
-	var json_len := bytes.decode_u32(8)
-	var head: Variant = JSON.parse_string(bytes.slice(12, 12 + json_len).get_string_from_utf8())
-	if not head is Dictionary:
-		return false
-	_head = head
-	var raw_len := bytes.decode_u32(12 + json_len)
-	var raw := bytes.slice(16 + json_len).decompress(raw_len, FileAccess.COMPRESSION_DEFLATE)
-	if raw.size() != raw_len:
-		return false
+	if _file_kept.is_empty() or str(_file_kept[0]) != path 			or int(_file_kept[1]) != FileAccess.get_modified_time(path):
+		var bytes := FileAccess.get_file_as_bytes(path)
+		if bytes.size() < 16 or bytes.slice(0, 4).get_string_from_ascii() != "HILL":
+			return false
+		var json_len := bytes.decode_u32(8)
+		var parsed: Variant = JSON.parse_string(bytes.slice(12, 12 + json_len).get_string_from_utf8())
+		if not parsed is Dictionary:
+			return false
+		var raw_len := bytes.decode_u32(12 + json_len)
+		var unpacked := bytes.slice(16 + json_len).decompress(raw_len, FileAccess.COMPRESSION_DEFLATE)
+		if unpacked.size() != raw_len:
+			return false
+		_file_kept = [path, FileAccess.get_modified_time(path), parsed, unpacked]
+	_head = (_file_kept[2] as Dictionary).duplicate(true)
+	var raw: PackedByteArray = _file_kept[3]
 	var off: Dictionary = _head["offsets"]
 	_n = int(_head["points"])
 	_step = float(_head["step"])
@@ -972,6 +994,8 @@ func _load(path: String) -> bool:
 	if _rail == null:
 		_build_furniture()
 	_build_plants()
+	if _planter == null:
+		_later_now()
 	return true
 
 
@@ -1230,104 +1254,129 @@ func _build_near(raw: PackedByteArray, off: Dictionary) -> void:
 			if not holes.has(t):
 				holes[t] = {}
 			holes[t][c - t * cells] = true
+	_near_holes = holes
 	# Group adjacent near tiles into super-tiles (2x2 on normal routes, 4x4 on >40 km lines) so long routes stay well
 	# under the headset draw budget while keeping per-tile heights in _near_h unchanged.
 	var grp := 4 if _length > 40000.0 else 2
-	var buckets := {}
-	# The far land leaves out the cells under the near tiles; once a near super-tile is past its reach (vis below), its
-	# fill takes its place: those cells at the far land's coarseness, shown only from the same distance (same box, so
-	# the two change over together). Without it a hole opened in the hillside there.
-	var fills := {}
+	_near_grp = grp
+	# Every tile's heights now (ground() reads them from the first frame); its mesh with its super-tile's.
+	var groups := {}
+	for t in tiles.size():
+		var tc := tiles[t]
+		_near_h[tc] = _heights(raw, int(off["near"]) + t * side * side * 2, side * side)
+		var gk := Vector2i(floori(float(tc.x) / grp), floori(float(tc.y) / grp))
+		if not groups.has(gk):
+			groups[gk] = []
+		(groups[gk] as Array).append(tc)
+	# The super-tiles within NEAR_NOW of where the drive begins are made now; the rest by the worker, nearest the
+	# car first, before anything else it does (_plan_near()). Until one is made its fill is not either, and the far
+	# land has no cells there: a gap in the middle distance, for the worker's first moments at most.
+	var at := clampi(int((_from if str(params.get("direction", "north")) != "south" else _length - END_MARGIN) / _step),
+			0, _n - 1)
+	if _rail != null:
+		var ends: Vector2 = _rail.ends()
+		at = clampi(int((ends.y if str(params.get("direction", "north")) == "south" else ends.x) / _step), 0, _n - 1)
+	var start := Vector2(_px[at], _pz[at])
+	var span := grp * tile
+	for gk: Vector2i in groups:
+		var lo := Vector2(x0 + gk.x * span, z0 + gk.y * span)
+		if _rect_off(start, lo, span) <= NEAR_NOW:
+			_keep_near(_near_group(gk, groups[gk]))
+		else:
+			_near_later.append([gk, groups[gk], lo])
+
+
+## How far a point is from a square (its low corner, its side); 0 inside it.
+static func _rect_off(p: Vector2, lo: Vector2, span: float) -> float:
+	return Vector2(maxf(maxf(lo.x - p.x, p.x - lo.x - span), 0.0), maxf(maxf(lo.y - p.y, p.y - lo.y - span), 0.0)).length()
+
+
+## One super-tile of the near land: [its key, its arrays, its fill's arrays] (the fill: those cells at the far land's
+## coarseness, shown once the super-tile is past its reach; without it a hole opened in the hillside there). Reads
+## only what setup made, so it may run on a worker thread.
+func _near_group(gk: Vector2i, list: Array) -> Array:
+	var cells := int(_head["tile_cells"])
+	var fine := float(_head["fine_cell"])
+	var side := cells + 1
+	var tile := cells * fine
+	var x0 := float(_head["x0"])
+	var z0 := float(_head["z0"])
+	var grp := _near_grp
 	var fw := int(_head["far_w"])
 	var fh := int(_head["far_h"])
 	var far_cell := float(_head["far_cell"])
 	var per_tile := int(roundf(cells * fine / far_cell))
-	for t in tiles.size():
-		var h := _heights(raw, int(off["near"]) + t * side * side * 2, side * side)
-		var tc := tiles[t]
-		_near_h[tc] = h
+	var b := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+	var fill := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+	for tc: Vector2i in list:
 		var ox := x0 + tc.x * tile
 		var oz := z0 + tc.y * tile
-		var arr := _grid_arrays(h, side, side, 0, 0, cells, cells, fine, ox, oz, {}, 0, holes.get(tc, {}))
+		var arr := _grid_arrays(_near_h[tc], side, side, 0, 0, cells, cells, fine, ox, oz, {}, 0, _near_holes.get(tc, {}))
 		if arr.is_empty():
 			continue
-		var gk := Vector2i(floori(float(tc.x) / grp), floori(float(tc.y) / grp))
+		var shift := Vector3((tc.x - gk.x * grp) * tile, 0.0, (tc.y - gk.y * grp) * tile)
 		var fi := tc.x * per_tile
 		var fj := tc.y * per_tile
 		if per_tile > 0 and fi >= 0 and fj >= 0 and fi + per_tile <= fw and fj + per_tile <= fh:
 			var farr := _grid_arrays(_far_h, fw + 1, fh + 1, fi, fj, per_tile, per_tile, far_cell, ox, oz, {}, 0)
 			if not farr.is_empty():
-				if not fills.has(gk):
-					fills[gk] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
-				_append_shifted(fills[gk], farr, Vector3((tc.x - gk.x * grp) * tile, 0.0, (tc.y - gk.y * grp) * tile))
-		if not buckets.has(gk):
-			buckets[gk] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
-		var b: Array = buckets[gk]
-		var bv: PackedVector3Array = b[0]
-		var bn: PackedVector3Array = b[1]
-		var bu: PackedVector2Array = b[2]
-		var bi: PackedInt32Array = b[3]
-		var dx := (tc.x - gk.x * grp) * tile
-		var dz := (tc.y - gk.y * grp) * tile
-		var base := bv.size()
-		var av: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		if dx != 0.0 or dz != 0.0:
-			var shifted := PackedVector3Array()
-			shifted.resize(av.size())
-			var dvec := Vector3(dx, 0.0, dz)
-			for k in av.size():
-				shifted[k] = av[k] + dvec
-			bv.append_array(shifted)
-		else:
-			bv.append_array(av)
-		bn.append_array(arr[Mesh.ARRAY_NORMAL] as PackedVector3Array)
-		bu.append_array(arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
-		var ai: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-		if base > 0:
-			var idx_off := PackedInt32Array()
-			idx_off.resize(ai.size())
-			for k in ai.size():
-				idx_off[k] = ai[k] + base
-			bi.append_array(idx_off)
-		else:
-			bi.append_array(ai)
-		b[0] = bv
-		b[1] = bn
-		b[2] = bu
-		b[3] = bi
+				_append_shifted(fill, farr, shift)
+		_append_shifted(b, arr, shift)
+	return [gk, b, fill]
+
+
+func _keep_near(r: Array) -> void:
+	var gk: Vector2i = r[0]
+	var b: Array = r[1]
+	var bi: PackedInt32Array = b[3]
+	if bi.is_empty():
+		return
+	var grp := _near_grp
+	var tile := int(_head["tile_cells"]) * float(_head["fine_cell"])
+	var x0 := float(_head["x0"])
+	var z0 := float(_head["z0"])
 	var vis := 3600.0 if grp >= 4 else 3200.0
-	for gk: Vector2i in buckets:
-		var b: Array = buckets[gk]
-		var bi: PackedInt32Array = b[3]
-		if bi.is_empty():
-			continue
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = b[0]
-		arrays[Mesh.ARRAY_NORMAL] = b[1]
-		arrays[Mesh.ARRAY_TEX_UV] = b[2]
-		arrays[Mesh.ARRAY_INDEX] = bi
-		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		mesh.surface_set_material(0, _mat_land)
-		triangles += bi.size() / 3
-		_add(mesh, x0 + gk.x * grp * tile, z0 + gk.y * grp * tile, "Near_%d_%d" % [gk.x, gk.y], vis)
-		if fills.has(gk):
-			var f: Array = fills[gk]
-			var farrays := []
-			farrays.resize(Mesh.ARRAY_MAX)
-			farrays[Mesh.ARRAY_VERTEX] = f[0]
-			farrays[Mesh.ARRAY_NORMAL] = f[1]
-			farrays[Mesh.ARRAY_TEX_UV] = f[2]
-			farrays[Mesh.ARRAY_INDEX] = f[3]
-			var fmesh := ArrayMesh.new()
-			fmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, farrays)
-			fmesh.surface_set_material(0, _mat_land)
-			# Not in `triangles`: drawn only where its near super-tile is not.
-			var fmi := _add(fmesh, x0 + gk.x * grp * tile, z0 + gk.y * grp * tile, "NearFill_%d_%d" % [gk.x, gk.y])
-			fmi.custom_aabb = mesh.get_aabb()
-			fmi.visibility_range_begin = vis
-			fmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = b[0]
+	arrays[Mesh.ARRAY_NORMAL] = b[1]
+	arrays[Mesh.ARRAY_TEX_UV] = b[2]
+	arrays[Mesh.ARRAY_INDEX] = bi
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _mat_land)
+	triangles += bi.size() / 3
+	_add(mesh, x0 + gk.x * grp * tile, z0 + gk.y * grp * tile, "Near_%d_%d" % [gk.x, gk.y], vis)
+	var f: Array = r[2]
+	if not (f[3] as PackedInt32Array).is_empty():
+		var farrays := []
+		farrays.resize(Mesh.ARRAY_MAX)
+		farrays[Mesh.ARRAY_VERTEX] = f[0]
+		farrays[Mesh.ARRAY_NORMAL] = f[1]
+		farrays[Mesh.ARRAY_TEX_UV] = f[2]
+		farrays[Mesh.ARRAY_INDEX] = f[3]
+		var fmesh := ArrayMesh.new()
+		fmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, farrays)
+		fmesh.surface_set_material(0, _mat_land)
+		# Not in `triangles`: drawn only where its near super-tile is not.
+		var fmi := _add(fmesh, x0 + gk.x * grp * tile, z0 + gk.y * grp * tile, "NearFill_%d_%d" % [gk.x, gk.y])
+		fmi.custom_aabb = mesh.get_aabb()
+		fmi.visibility_range_begin = vis
+		fmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+
+
+## The worker's turn at the near land: the NEAR_BATCH super-tiles nearest the car. [NEAR, [_near_group()s]].
+func _plan_near() -> Array:
+	var at := clampi(int(_s / _step), 0, _n - 1)
+	var car := Vector2(_px[at], _pz[at])
+	var span := _near_grp * int(_head["tile_cells"]) * float(_head["fine_cell"])
+	_near_later.sort_custom(func(x: Array, y: Array) -> bool:
+		return _rect_off(car, x[2], span) < _rect_off(car, y[2], span))
+	var out: Array = []
+	for k in mini(NEAR_BATCH, _near_later.size()):
+		var e: Array = _near_later.pop_front()
+		out.append(_near_group(e[0], e[1]))
+	return [NEAR, out]
 
 
 ## Appends a grid's arrays to a bucket [vertices, normals, uvs, indices], its vertices moved by `shift`.
@@ -1472,27 +1521,44 @@ func _add_walls(mesh: ArrayMesh, c0: int, c1: int, ox: float, oz: float, edge: P
 
 func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
 	var at := int(off["lakes"])
-	var buckets := {}
 	for l in int(_head["lakes"]):
 		var level := raw.decode_float(at)
 		var count := raw.decode_u32(at + 4)
 		var pts := raw.slice(at + 8, at + 8 + count * 8).to_float32_array()
 		at += 8 + count * 8
-		var ox := float(pts[0])
-		var oz := float(pts[1])
-		var ring := PackedVector2Array()
+		if count < 3:
+			continue
+		# Kept for in_water(): the ring where it lies, its box, its level. (As before, a ring that will not
+		# triangulate is no water; that is found out with the mesh, _plan_lakes(), and such rings are rare.)
+		var whole := PackedVector2Array()
+		var box := Rect2(pts[0], pts[1], 0.0, 0.0)
 		for i in count:
-			ring.append(Vector2(pts[i * 2] - ox, pts[i * 2 + 1] - oz))
+			var q := Vector2(pts[i * 2], pts[i * 2 + 1])
+			whole.append(q)
+			box = box.expand(q)
+		_waters.append([box.grow(WATER_SHORE), whole, level + 0.5])
+	# The sheets themselves (each ring cut into triangles) are the worker's first work.
+	_lakes_later = not _waters.is_empty()
+
+
+## The lakes' sheets, in 4 km squares: [LAKES, [[ox, oz, arrays, name], ...]]. Reads only what setup made, so it may
+## run on a worker thread.
+func _plan_lakes() -> Array:
+	var buckets := {}
+	for w: Array in _waters:
+		var whole: PackedVector2Array = w[1]
+		# (The sea's own entry has no ring: _build_sea().)
+		if whole.size() < 3:
+			continue
+		var level := float(w[2])
+		var ox := whole[0].x
+		var oz := whole[0].y
+		var ring := PackedVector2Array()
+		for q: Vector2 in whole:
+			ring.append(q - Vector2(ox, oz))
 		var tri := Geometry2D.triangulate_polygon(ring)
 		if tri.is_empty():
 			continue
-		# Kept for in_water(): the ring where it lies, its box, its level.
-		var whole := PackedVector2Array()
-		var box := Rect2(ox, oz, 0.0, 0.0)
-		for q: Vector2 in ring:
-			whole.append(q + Vector2(ox, oz))
-			box = box.expand(q + Vector2(ox, oz))
-		_waters.append([box.grow(WATER_SHORE), whole, level + 0.5])
 		var bk := Vector2i(floori(ox / 4000.0), floori(oz / 4000.0))
 		if not buckets.has(bk):
 			buckets[bk] = [ox, oz, PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
@@ -1505,9 +1571,7 @@ func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
 		var idxs: PackedInt32Array = b[5]
 		var base := verts.size()
 		for p: Vector2 in ring:
-			var lx := p.x + ox - box_x
-			var lz := p.y + oz - box_z
-			verts.append(Vector3(lx, level + 0.5, lz))
+			verts.append(Vector3(p.x + ox - box_x, level, p.y + oz - box_z))
 			norms.append(Vector3.UP)
 			uvs.append(Vector2(p.x + ox, p.y + oz))
 		for ti: int in tri:
@@ -1516,22 +1580,40 @@ func _build_lakes(raw: PackedByteArray, off: Dictionary) -> void:
 		b[3] = norms
 		b[4] = uvs
 		b[5] = idxs
+	var out: Array = []
 	for bk: Vector2i in buckets:
 		var b: Array = buckets[bk]
-		var idxs: PackedInt32Array = b[5]
-		if idxs.is_empty():
+		if (b[5] as PackedInt32Array).is_empty():
 			continue
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = b[2]
 		arrays[Mesh.ARRAY_NORMAL] = b[3]
 		arrays[Mesh.ARRAY_TEX_UV] = b[4]
-		arrays[Mesh.ARRAY_INDEX] = idxs
+		arrays[Mesh.ARRAY_INDEX] = b[5]
+		out.append([float(b[0]), float(b[1]), arrays, "Water_%d_%d" % [bk.x, bk.y]])
+	return [LAKES, out]
+
+
+func _keep_lakes(r: Array) -> void:
+	_lakes_later = false
+	for e: Array in r[1]:
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, e[2])
 		mesh.surface_set_material(0, _mat_lake)
-		triangles += idxs.size() / 3
-		_add(mesh, float(b[0]), float(b[1]), "Water_%d_%d" % [bk.x, bk.y])
+		triangles += ((e[2] as Array)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		_add(mesh, float(e[0]), float(e[1]), str(e[3]))
+
+
+## Everything left for the worker made now, on this thread: a route with no planting has no worker (_build_plants()).
+func _later_now() -> void:
+	if _lakes_later:
+		_keep_lakes(_plan_lakes())
+	while not _near_later.is_empty():
+		for e: Array in _plan_near()[1]:
+			_keep_near(e)
+	if _rail != null:
+		_rail.build_near(0.0, INF)
 
 
 ## A coast's sea: one sheet over the whole of the land at the sea's level (the land stands through it).
@@ -1987,9 +2069,23 @@ func _read_houses(raw: PackedByteArray, off: Dictionary) -> void:
 		# By a railway: none on the formation, the platforms or the cutting's sides (a station's own buildings are
 		# the railway's, hillroad_rail.gd).
 		if _rail != null:
-			var near := _near_point(f[at], f[at + 1])
+			# One search for the nearest point and how far it is (as _near_point() and road_distance() give).
+			var cx := floori(f[at] / 50.0)
+			var cz := floori(f[at + 1] / 50.0)
+			var best := 1e18
+			var near := 0
+			for ca in range(cx - 1, cx + 2):
+				for cb in range(cz - 1, cz + 2):
+					var cell: Variant = _road_cells.get(Vector2i(ca, cb))
+					if cell == null:
+						continue
+					for i: int in cell:
+						var d := (_px[i] - f[at]) * (_px[i] - f[at]) + (_pz[i] - f[at + 1]) * (_pz[i] - f[at + 1])
+						if d < best:
+							best = d
+							near = i
 			var wide: float = maxf(_rail.wide(near, -1.0), _rail.wide(near, 1.0))
-			if road_distance(f[at], f[at + 1]) < minf(f[at + 2], f[at + 3]) + 14.0 + wide:
+			if (sqrt(best) if best < 1e17 else 1e9) < minf(f[at + 2], f[at + 3]) + 14.0 + wide:
 				continue
 		var h := [f[at], f[at + 1], f[at + 2], f[at + 3], f[at + 4], f[at + 5]]
 		if per >= 8 and (f[at + 6] > 0.0 or f[at + 7] > 0.0):
@@ -2829,6 +2925,12 @@ func _build_plants() -> void:
 	# viewer waits for that). The woods and the houses are one piece of work each for the whole road.
 	if not _far_later.is_empty():
 		_strip_queue.append(FAR)
+	if _rail != null and _rail.jobs_left():
+		_strip_queue.append(RAIL)
+	if not _near_later.is_empty():
+		_strip_queue.append(NEAR)
+	if _lakes_later:
+		_strip_queue.append(LAKES)
 	_strip_queue.append(WOODS)
 	if not _houses.is_empty():
 		_strip_queue.append(HOUSES)
@@ -3054,6 +3156,20 @@ func _plan_strip(c0: int) -> Array:
 
 func _keep_strip(r: Array) -> void:
 	var c0 := int(r[0])
+	if c0 == LAKES:
+		_keep_lakes(r)
+		return
+	if c0 == NEAR:
+		for e: Array in r[1]:
+			_keep_near(e)
+		if not _near_later.is_empty():
+			_strip_queue.push_front(NEAR)
+		return
+	if c0 == RAIL:
+		# Its meshes are made a few a frame (_plant_more()); the next stretches wait their turn in the queue.
+		if _rail.jobs_left():
+			_strip_queue.insert(mini(1, _strip_queue.size()), RAIL)
+		return
 	if c0 == FAR:
 		for e: Array in r[1]:
 			var mesh := ArrayMesh.new()
@@ -3121,6 +3237,10 @@ func _want_strips() -> void:
 			_drop_strip(c0)
 	# The stretch the car is on first, then the whole road's woods and houses, then the rest by distance.
 	dist[FAR] = -1.0
+	dist[NEAR] = -2.0
+	dist[LAKES] = -3.0
+	# The line's next stretches: after the plants right beside the train, before those further off.
+	dist[RAIL] = 200.0
 	_strip_queue.sort_custom(func(x: int, y: int) -> bool:
 		return float(dist.get(x, 300.0)) < float(dist.get(y, 300.0)))
 
@@ -3152,12 +3272,19 @@ func _plan(c0: int) -> Array:
 		return _plan_houses()
 	if c0 == FAR:
 		return _plan_far()
+	if c0 == RAIL:
+		_rail.build_batch(_s)
+		return [RAIL]
+	if c0 == NEAR:
+		return _plan_near()
+	if c0 == LAKES:
+		return _plan_lakes()
 	return _plan_strip(c0)
 
 
 func _strip_task(c0: int) -> void:
 	# The far land first, with nothing before it; the pictures before the first plants.
-	if c0 != FAR:
+	if c0 > FAR:
 		_load_tree_pictures()
 		_load_card_pictures()
 	var r := _plan(c0)
@@ -3168,6 +3295,12 @@ func _strip_task(c0: int) -> void:
 
 ## One stretch is planned at a time; a finished one is taken in and the next begun.
 func _plant_more() -> void:
+	if _rail != null:
+		_rail.take_pending()
+		_rail_guard += 1
+		if _rail_guard >= 20:
+			_rail_guard = 0
+			_rail_here()
 	if _strip_task_id >= 0:
 		if not WorkerThreadPool.is_task_completed(_strip_task_id):
 			return
@@ -3184,6 +3317,23 @@ func _plant_more() -> void:
 		_strip_task_id = WorkerThreadPool.add_task(_strip_task.bind(c0), false, "hill road plants")
 
 
+## A railway's line under and about the train, if the worker has not reached it (a jump along the line): the
+## worker's turn is waited for and the stretches built at once.
+func _rail_here(all := false) -> void:
+	if _rail == null or not (all or _rail.needs_now(_s)):
+		return
+	if _strip_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(_strip_task_id)
+		_strip_task_id = -1
+		_strip_mutex.lock()
+		var r := _strip_done
+		_strip_done = []
+		_strip_mutex.unlock()
+		if not r.is_empty():
+			_keep_strip(r)
+	_rail.build_near(_s, INF if all else float(_rail.BUILD_NOW))
+
+
 ## The nearest `count` pieces of the queue planted now, on this thread (a picture taken off the headset).
 func plant_near_now(count := 9) -> void:
 	if _strip_task_id >= 0:
@@ -3192,6 +3342,8 @@ func plant_near_now(count := 9) -> void:
 		if not _strip_done.is_empty():
 			_keep_strip(_strip_done)
 			_strip_done = []
+	if _rail != null:
+		_rail.build_near(_s, 3400.0)
 	_want_strips()
 	for k in count:
 		if _strip_queue.is_empty():
@@ -3207,6 +3359,8 @@ func plant_all_now() -> void:
 		if not _strip_done.is_empty():
 			_keep_strip(_strip_done)
 			_strip_done = []
+	if _rail != null:
+		_rail.build_near(_s, INF)
 	_want_strips()
 	while not _strip_queue.is_empty():
 		var c0 := int(_strip_queue.pop_front())

@@ -63,6 +63,8 @@ func run_tests() -> void:
 	check("within the budget with the hill road's allowance %s" % [over], over.is_empty())
 	var fx: RefCounted = hr.fantasy()
 	var rail: RefCounted = hr.rail()
+	if rail != null:
+		rail.build_all()
 	var sky: Node = room.host.system("sky")
 	var spans: Array = rail.get("_tunnel_spans")
 	check("seven tunnels, the last the long one (%d)" % spans.size(), spans.size() == 7

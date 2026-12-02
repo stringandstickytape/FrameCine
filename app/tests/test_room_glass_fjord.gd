@@ -72,6 +72,8 @@ func run_tests() -> void:
 			% [int(stats["draws"]), rest], int(stats["draws"]) <= 3008 and rest.is_empty())
 	var fx: RefCounted = hr.fantasy()
 	var rail: RefCounted = hr.rail()
+	if rail != null:
+		rail.build_all()
 	var sky: Node = room.host.system("sky")
 	var spans: Array = rail.get("_tunnel_spans")
 	check("five tunnels (%d)" % spans.size(), spans.size() == 5)

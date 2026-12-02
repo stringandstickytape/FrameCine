@@ -58,6 +58,8 @@ func run_tests() -> void:
 	check("within the budget with the hill road's allowance %s" % [over], over.is_empty())
 	var fx: RefCounted = hr.fantasy()
 	var rail: RefCounted = hr.rail()
+	if rail != null:
+		rail.build_all()
 	var spans: Array = rail.get("_tunnel_spans")
 	var blea: Array = spans[1]
 	check("Blea Moor tunnel is the line's second, over 2 km (%.0f m)" % (float(blea[1]) - float(blea[0])),

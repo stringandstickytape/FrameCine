@@ -49,6 +49,8 @@ func _film(doc: Dictionary, minutes: float, seek_at: float) -> void:
 	var room := await _room(doc)
 	var hr: Node = room.host.system("motorway")
 	var rail: RefCounted = hr.rail()
+	if rail != null:
+		rail.build_all()
 	var vals: Dictionary = room.host.signals.values
 	var total := minutes * 60.0
 	var t := 1.0

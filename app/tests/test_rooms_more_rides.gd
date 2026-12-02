@@ -46,6 +46,8 @@ func _ride(ride: Array) -> void:
 	if hr == null:
 		return
 	var rail: RefCounted = hr.rail()
+	if rail != null:
+		rail.build_all()
 	check("%s: the route is a railway" % id, rail != null and rail.get_script() == Rail)
 	if rail == null:
 		return

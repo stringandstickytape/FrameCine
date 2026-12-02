@@ -31,6 +31,8 @@ func run_tests() -> void:
 	if hr == null:
 		return
 	var rail: RefCounted = hr.rail()
+	if rail != null:
+		rail.build_all()
 	check("the route is a railway", rail != null and rail.get_script() == Rail)
 	if rail == null:
 		return

@@ -256,7 +256,7 @@ class Surf:
 				quad(o - p - q, o + p - q, o + p + q, o - p + q, Vector2(0, 0), Vector2(p.length() * 2.0, 0),
 						Vector2(p.length() * 2.0, q.length() * 2.0), Vector2(0, q.length() * 2.0), code)
 
-	func commit(mesh: ArrayMesh, mat: Material) -> int:
+	func commit(mesh: Plan, mat: Material) -> int:
 		if idx.is_empty():
 			return 0
 		var arrays := []
@@ -266,9 +266,24 @@ class Surf:
 		arrays[Mesh.ARRAY_TEX_UV] = uv
 		arrays[Mesh.ARRAY_COLOR] = c
 		arrays[Mesh.ARRAY_INDEX] = idx
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+		mesh.surfs.append([arrays, mat])
 		return idx.size() / 3
+
+	## Straight into a mesh (the coaches: made once, on the main thread).
+	func commit_mesh(mesh: ArrayMesh, mat: Material) -> void:
+		var plan := Plan.new()
+		if commit(plan, mat) > 0:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plan.surfs[0][0])
+			mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+
+
+## A mesh to be: its surfaces' arrays and materials. A stretch of the line is worked out on a worker thread
+## (build()); the mesh itself is made from this on the main thread (_realise()).
+class Plan:
+	var surfs: Array = []
+
+	func get_surface_count() -> int:
+		return surfs.size()
 
 
 func setup(p_road: Node) -> void:
@@ -353,13 +368,145 @@ func smooth_day_at(s: float) -> float:
 
 
 ## Registers a rail mesh chunk with optional distance culling (hard cut, no dither fade).
-func _add_mesh(mesh: ArrayMesh, ox: float, oz: float, mesh_name: String, vis_end := 0.0) -> MeshInstance3D:
-	road._add(mesh, ox, oz, mesh_name)
-	var mi := (road._chunks[road._chunks.size() - 1] as Array)[0] as MeshInstance3D
-	if vis_end > 0.0:
-		mi.visibility_range_end = vis_end
+## On the main thread the mesh is made at once; on the worker the plan waits for take_pending().
+func _add_mesh(plan: Plan, ox: float, oz: float, mesh_name: String, vis_end := 0.0) -> void:
+	if plan.surfs.is_empty():
+		return
+	var e := [plan, ox, oz, mesh_name, vis_end]
+	if OS.get_thread_caller_id() == OS.get_main_thread_id():
+		_realise(e)
+		return
+	_pending_mutex.lock()
+	_pending.append(e)
+	_pending_mutex.unlock()
+
+
+func _realise(e: Array) -> void:
+	var plan: Plan = e[0]
+	var mesh := ArrayMesh.new()
+	for sf: Array in plan.surfs:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0])
+		mesh.surface_set_material(mesh.get_surface_count() - 1, sf[1])
+	var mi: MeshInstance3D = road._add(mesh, float(e[1]), float(e[2]), str(e[3]))
+	if float(e[4]) > 0.0:
+		mi.visibility_range_end = float(e[4])
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-	return mi
+
+
+# --- The line built a stretch at a time ---------------------------------------------------------------------------------
+#
+# A long line is some thousands of quads a kilometre, and a hundred kilometres of it held the main thread for seconds
+# before the first frame (4.9 s for Durham to Berwick on the desktop, 2026-12-02; the build budget is about a quarter
+# of a second there). So build() makes only what is within BUILD_NOW of the train; the rest is a list of jobs, done
+# nearest the train first on the road's worker thread (hillroad.gd RAIL), and the meshes made from their plans on
+# the main thread, a few a frame. A job the train comes within BUILD_NEED of before the worker reached it is done at
+# once (a jump along the line; a slow worker): never a gap in the track under the train.
+
+## Metres along the line: what is built before the first frame, and what must be there before the train is.
+const BUILD_NOW := 700.0
+const BUILD_NEED := 450.0
+## The jobs a worker's turn does, and the meshes made a frame.
+const BUILD_BATCH := 4
+const TAKE_A_FRAME := 2
+## A station is built before the first frame within this of the train (it is drawn to VIS_TRACK); the others a frame
+## each after it.
+const STATION_NOW := 3400.0
+var _stations_later: Array[int] = []
+## The stretches still to build: [metres along from, to, the work].
+var _jobs: Array = []
+var _pending: Array = []
+var _pending_mutex := Mutex.new()
+var _jobs_mutex := Mutex.new()
+var _tris_given := 0
+
+
+func _job(from_i: int, to_i: int, work: Callable) -> void:
+	var step: float = road._step
+	_jobs.append([float(from_i) * step, float(to_i) * step, work])
+
+
+static func _job_off(j: Array, s: float) -> float:
+	return 0.0 if (s >= float(j[0]) and s <= float(j[1])) else minf(absf(s - float(j[0])), absf(s - float(j[1])))
+
+
+func jobs_left() -> bool:
+	return not _jobs.is_empty()
+
+
+## The jobs within `within` metres of `s` done now, on this thread (the main thread, the worker idle).
+func build_near(s: float, within := BUILD_NOW) -> void:
+	var rest: Array = []
+	for j: Array in _jobs:
+		if _job_off(j, s) <= within:
+			(j[2] as Callable).call()
+		else:
+			rest.append(j)
+	_jobs = rest
+	# The stations (their boards are nodes: the main thread's work) as far as one can be seen from.
+	var later: Array[int] = []
+	for k in _stations_later:
+		if absf(float(int(stations[k][1])) * float(road._step) - s) <= maxf(within, STATION_NOW):
+			_build_station(k)
+		else:
+			later.append(k)
+	_stations_later = later
+	take_pending(-1)
+
+
+## The whole line built now (tests that count what stands along it; a picture of all of it).
+func build_all() -> void:
+	road._rail_here(true)
+
+
+## The worker's turn: the BUILD_BATCH jobs nearest `s`. Their plans wait in _pending.
+func build_batch(s: float) -> void:
+	_jobs_mutex.lock()
+	_jobs.sort_custom(func(x: Array, y: Array) -> bool: return _job_off(x, s) < _job_off(y, s))
+	var turn: Array = []
+	for k in mini(BUILD_BATCH, _jobs.size()):
+		turn.append(_jobs.pop_front())
+	_jobs_mutex.unlock()
+	for j: Array in turn:
+		(j[2] as Callable).call()
+
+
+## Whether a job lies within BUILD_NEED of `s` (asked a few times a second).
+func needs_now(s: float) -> bool:
+	var need := false
+	_jobs_mutex.lock()
+	for j: Array in _jobs:
+		if _job_off(j, s) <= BUILD_NEED:
+			need = true
+			break
+	_jobs_mutex.unlock()
+	for k in _stations_later:
+		if absf(float(int(stations[k][1])) * float(road._step) - s) <= STATION_NOW:
+			need = true
+	return need
+
+
+## The plans the worker finished made into meshes: `count` of them (-1: all).
+func take_pending(count := TAKE_A_FRAME) -> void:
+	while count != 0:
+		_pending_mutex.lock()
+		var e: Array = _pending.pop_front() if not _pending.is_empty() else []
+		_pending_mutex.unlock()
+		if e.is_empty():
+			break
+		_realise(e)
+		count -= 1
+	# A station a frame, the nearest first, till the line has them all (the first frames, the train standing).
+	if count >= 0 and not _stations_later.is_empty():
+		var s_now := float(road._s)
+		var best := 0
+		for q in _stations_later.size():
+			if absf(float(int(stations[_stations_later[q]][1])) * float(road._step) - s_now) 					< absf(float(int(stations[_stations_later[best]][1])) * float(road._step) - s_now):
+				best = q
+		var k: int = _stations_later[best]
+		_stations_later.remove_at(best)
+		_build_station(k)
+	road.triangles += triangles - _tris_given
+	_tris_given = triangles
 
 
 ## Reads the file's other tracks and its formation's extra width (hillroad.gd _load()): a city's approaches, a
@@ -475,26 +622,30 @@ func build() -> void:
 	for m: ShaderMaterial in [_mat_track, _mat_tunnel, _mat_stone, _mat_brick, _mat_wire, _mat_shadow]:
 		road._light_material(m)
 	var n: int = road._n
+	_jobs.clear()
 	for c0 in range(0, n - 1, CHUNK):
-		_build_track(c0, mini(c0 + CHUNK, n - 1))
+		var c1 := mini(c0 + CHUNK, n - 1)
+		_job(c0, c1, _build_track.bind(c0, c1))
+		_job(c0, c1, _build_lineside.bind(c0, c1))
 	for sp: Array in spans:
 		if int(sp[0]) == 1:
-			_build_tunnel(int(sp[1]), int(sp[2]))
+			_job(int(sp[1]) - MOUTH, int(sp[2]) + MOUTH, _build_tunnel.bind(int(sp[1]), int(sp[2])))
 		else:
-			_build_bridge(int(sp[1]), int(sp[2]))
-	for k in stations.size():
-		_build_station(k)
-	_build_overs()
-	_place_signals()
-	_build_signals_multimesh()
-	for c0 in range(0, n - 1, CHUNK):
-		_build_lineside(c0, mini(c0 + CHUNK, n - 1))
+			_job(int(sp[1]), int(sp[2]), _build_bridge.bind(int(sp[1]), int(sp[2])))
 	for w: Array in road._head["rail"].get("wires", []):
 		for c0 in range(int(w[0]), int(w[1]), WIRE_CHUNK):
 			var c1 := mini(c0 + WIRE_CHUNK, int(w[1]))
-			_build_wires(c0, c1, c1 == int(w[1]))
+			_job(c0, c1, _build_wires.bind(c0, c1, c1 == int(w[1])))
+	_build_overs()
+	_stations_later.clear()
+	for k in stations.size():
+		_stations_later.append(k)
+	_place_signals()
+	_build_signals_multimesh()
 	_build_passer()
-	road.triangles += triangles
+	# Where the train begins (hillroad.gd setup(): the first station, or the last going south).
+	var e := ends()
+	build_near(e.y if str(road.params.get("direction", "north")) == "south" else e.x)
 
 
 func _open(i: int) -> bool:
@@ -621,7 +772,7 @@ func _build_track(c0: int, c1: int) -> void:
 		prev = [row, offs]
 		prev_rails = rails
 		prev_extra = extra
-	var mesh := ArrayMesh.new()
+	var mesh := Plan.new()
 	triangles += s.commit(mesh, _mat_track)
 	triangles += walls.commit(mesh, road._mat_wall)
 	triangles += land.commit(mesh, road._mat_land)
@@ -743,7 +894,7 @@ func _build_tunnel(i0: int, i1: int) -> void:
 		var oz := float(road._pz[c0])
 		var bore := Surf.new()
 		_barrel(bore, float(c0), float(c1), arch, ox, oz, light)
-		var mesh := ArrayMesh.new()
+		var mesh := Plan.new()
 		triangles += bore.commit(mesh, _mat_tunnel)
 		var stone := Surf.new()
 		var earth := Surf.new()
@@ -759,7 +910,7 @@ func _build_tunnel(i0: int, i1: int) -> void:
 					Vector2(14, 40), Vector2(-14, 40), C_EARTH)
 		triangles += stone.commit(mesh, _mat_stone)
 		triangles += earth.commit(mesh, _mat_track)
-		road._add(mesh, ox, oz, "Tunnel_%d" % c0)
+		_add_mesh(mesh, ox, oz, "Tunnel_%d" % c0)
 
 
 ## A rectangular steel beam from `a` to `b` of half-width `half_w`, committed into `s`.
@@ -911,7 +1062,7 @@ func _build_steel_bridge(i0: int, i1: int, high_truss: bool) -> void:
 				_beam(s, _pt(fp, rx, y0, ox, oz), _pt(fp, lx, y1, ox, oz), 0.14, C_METAL)
 				_beam(s, _pt(fp, lx, y0, ox, oz), _pt(fp, rx, y0, ox, oz), 0.16, C_METAL)
 	s.more = 0.0
-	var mesh := ArrayMesh.new()
+	var mesh := Plan.new()
 	triangles += s.commit(mesh, _mat_track)
 	_add_mesh(mesh, ox, oz, "Bridge_%d" % i0)
 
@@ -1033,7 +1184,7 @@ func _build_bridge(i0: int, i1: int) -> void:
 				s.quad(_pt(float(i), x, g0, ox, oz), _pt(float(i + 1), xb, g1, ox, oz), _pt(float(i + 1), xb, -1.7, ox, oz),
 						_pt(float(i), x, -1.7, ox, oz), Vector2(i * step, g0 / STONE), Vector2((i + 1) * step, g1 / STONE),
 						Vector2((i + 1) * step, 0.0), Vector2(i * step, 0.0))
-	var mesh := ArrayMesh.new()
+	var mesh := Plan.new()
 	var mid_p := _pt(float((i0 + i1) / 2), 0.0, 0.0, 0.0, 0.0)
 	triangles += s.commit(mesh, _mat_brick if road.cover_at(mid_p.x, mid_p.z) == road.BUILT else _mat_stone)
 	_add_mesh(mesh, ox, oz, "Bridge_%d" % i0)
@@ -1317,7 +1468,7 @@ func _build_lineside(c0: int, c1: int) -> void:
 			_add_level_crossing(s, ci, ox, oz)
 	if s.idx.is_empty():
 		return
-	var mesh := ArrayMesh.new()
+	var mesh := Plan.new()
 	triangles += s.commit(mesh, _mat_track)
 	_add_mesh(mesh, ox, oz, "Lineside_%d" % c0, VIS_LINESIDE)
 
@@ -1374,7 +1525,7 @@ func _build_wires(c0: int, c1: int, ends_run := false) -> void:
 				var q0 := p0 + Vector3(0.0, sag0, 0.0)
 				var q1 := p1 + Vector3(0.0, sag1, 0.0)
 				w.wire_seg(q0, q1, 0.015, wire_col)
-	var mesh := ArrayMesh.new()
+	var mesh := Plan.new()
 	triangles += s.commit(mesh, _mat_track)
 	triangles += w.commit(mesh, _mat_wire)
 	if mesh.get_surface_count() > 0:
@@ -1659,7 +1810,7 @@ func _build_station(k: int) -> void:
 		var fx: Array[float] = [-other * 4.3, other * (APART + 4.3)]
 		fx.sort()
 		_footbridge(s, float(i0) + 2.6, fx, true, 1.0, ox, oz)
-	var mesh := ArrayMesh.new()
+	var mesh := Plan.new()
 	triangles += s.commit(mesh, _mat_track)
 	_add_mesh(mesh, ox, oz, "Platforms_%d" % k, VIS_TRACK)
 
@@ -1711,45 +1862,49 @@ func _build_overs() -> void:
 		if not groups.has(gk):
 			groups[gk] = []
 		(groups[gk] as Array).append(i)
-	var c := centre()
 	for gk: int in groups:
 		var list: Array = groups[gk]
-		var first := int(list[0])
-		var ox := float(road._px[first])
-		var oz := float(road._pz[first])
-		var stone := Surf.new()
-		var inside := Surf.new()
-		var deckt := Surf.new()
-		for i_v: Variant in list:
-			var i := int(i_v)
-			# Wide enough for every track there.
-			var more := maxf(wide(i, -1.0), wide(i, 1.0))
-			var arch := _arch(5.3 + more, 3.0, 5.6 + minf(more * 0.15, 1.2), -0.7)
-			var half := 15.0 + more
-			var top := 7.7
-			var deck := 6.6
-			var f0 := float(i) - 0.7
-			var f1 := float(i) + 0.7
-			_arch_face(stone, f0, arch, half, top, -1.6, ox, oz)
-			_arch_face(stone, f1, arch, half, top, -1.6, ox, oz)
-			_barrel(inside, f0, f1, arch, ox, oz, func(_f: float) -> float: return 0.55)
-			deckt.quad(_pt(f0, c - half, deck, ox, oz), _pt(f1, c - half, deck, ox, oz), _pt(f1, c + half, deck, ox, oz),
-					_pt(f0, c + half, deck, ox, oz), Vector2(0, 0), Vector2(7, 0), Vector2(7, 30), Vector2(0, 30), C_TARMAC)
-			# The ramps: from the bridge's end down (or up) to the land 45 m out.
-			for sd: float in [-1.0, 1.0]:
-				var x0 := c + sd * half
-				var x1 := c + sd * (half + 45.0)
-				var g := maxf(_ground_rel(float(i), x1), -8.0)
-				for f: float in [f0, f1]:
-					stone.quad(_pt(f, x0, -1.6, ox, oz), _pt(f, x0, top, ox, oz), _pt(f, x1, g + 1.1, ox, oz), _pt(f, x1, minf(g, -1.6) - 1.0, ox, oz),
-							Vector2(0.0, 0.0), Vector2(0.0, (top + 1.6) / STONE), Vector2(45.0, (g + 2.7) / STONE), Vector2(45.0, 0.0))
-				deckt.quad(_pt(f0, x0, deck, ox, oz), _pt(f1, x0, deck, ox, oz), _pt(f1, x1, g + 0.05, ox, oz), _pt(f0, x1, g + 0.05, ox, oz),
-						Vector2(0, 0), Vector2(7, 0), Vector2(7, 45), Vector2(0, 45), C_TARMAC)
-		var mesh := ArrayMesh.new()
-		triangles += stone.commit(mesh, _mat_stone)
-		triangles += inside.commit(mesh, _mat_tunnel)
-		triangles += deckt.commit(mesh, _mat_track)
-		_add_mesh(mesh, ox, oz, "Over_%d" % first, VIS_TRACK)
+		_job(int(list[0]), int(list[list.size() - 1]), _build_over_group.bind(list))
+
+
+func _build_over_group(list: Array) -> void:
+	var c := centre()
+	var first := int(list[0])
+	var ox := float(road._px[first])
+	var oz := float(road._pz[first])
+	var stone := Surf.new()
+	var inside := Surf.new()
+	var deckt := Surf.new()
+	for i_v: Variant in list:
+		var i := int(i_v)
+		# Wide enough for every track there.
+		var more := maxf(wide(i, -1.0), wide(i, 1.0))
+		var arch := _arch(5.3 + more, 3.0, 5.6 + minf(more * 0.15, 1.2), -0.7)
+		var half := 15.0 + more
+		var top := 7.7
+		var deck := 6.6
+		var f0 := float(i) - 0.7
+		var f1 := float(i) + 0.7
+		_arch_face(stone, f0, arch, half, top, -1.6, ox, oz)
+		_arch_face(stone, f1, arch, half, top, -1.6, ox, oz)
+		_barrel(inside, f0, f1, arch, ox, oz, func(_f: float) -> float: return 0.55)
+		deckt.quad(_pt(f0, c - half, deck, ox, oz), _pt(f1, c - half, deck, ox, oz), _pt(f1, c + half, deck, ox, oz),
+				_pt(f0, c + half, deck, ox, oz), Vector2(0, 0), Vector2(7, 0), Vector2(7, 30), Vector2(0, 30), C_TARMAC)
+		# The ramps: from the bridge's end down (or up) to the land 45 m out.
+		for sd: float in [-1.0, 1.0]:
+			var x0 := c + sd * half
+			var x1 := c + sd * (half + 45.0)
+			var g := maxf(_ground_rel(float(i), x1), -8.0)
+			for f: float in [f0, f1]:
+				stone.quad(_pt(f, x0, -1.6, ox, oz), _pt(f, x0, top, ox, oz), _pt(f, x1, g + 1.1, ox, oz), _pt(f, x1, minf(g, -1.6) - 1.0, ox, oz),
+						Vector2(0.0, 0.0), Vector2(0.0, (top + 1.6) / STONE), Vector2(45.0, (g + 2.7) / STONE), Vector2(45.0, 0.0))
+			deckt.quad(_pt(f0, x0, deck, ox, oz), _pt(f1, x0, deck, ox, oz), _pt(f1, x1, g + 0.05, ox, oz), _pt(f0, x1, g + 0.05, ox, oz),
+					Vector2(0, 0), Vector2(7, 0), Vector2(7, 45), Vector2(0, 45), C_TARMAC)
+	var mesh := Plan.new()
+	triangles += stone.commit(mesh, _mat_stone)
+	triangles += inside.commit(mesh, _mat_tunnel)
+	triangles += deckt.commit(mesh, _mat_track)
+	_add_mesh(mesh, ox, oz, "Over_%d" % first, VIS_TRACK)
 
 
 # --- Passing train & visible own-train carriages -----------------------------------------------------------------------
@@ -1941,14 +2096,14 @@ func _make_coach_mesh(cab_front: bool, cab_rear: bool, with_panto: bool, head_fr
 	if with_panto:
 		_add_pantograph(s, -5.2)
 	var mesh := ArrayMesh.new()
-	s.commit(mesh, _mat_track)
+	s.commit_mesh(mesh, _mat_track)
 	# Soft dark ground contact shadow quad underneath the carriage (`_mat_shadow`).
 	var sh := Surf.new()
 	sh.more = 10.0
 	sh.quad(Vector3(-1.75, 0.03, -11.1), Vector3(1.75, 0.03, -11.1),
 			Vector3(1.75, 0.03, 11.1), Vector3(-1.75, 0.03, 11.1),
 			Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0), 10.0, 1.0)
-	sh.commit(mesh, _mat_shadow)
+	sh.commit_mesh(mesh, _mat_shadow)
 	return mesh
 
 

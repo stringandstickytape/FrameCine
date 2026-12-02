@@ -55,8 +55,9 @@ func _check_globals_and_assets() -> void:
 			mtex_count += 1
 		elif f.ends_with(".png"):
 			png_count += 1
-	check("all 111 flora cards packed as .mtex (%d .mtex, %d .png)" % [mtex_count, png_count],
-			mtex_count == 111 and png_count == 0)
+	# (111 when the check was written; the journeys that never were added theirs. None is left as a .png.)
+	check("all the flora cards packed as .mtex (%d .mtex, %d .png)" % [mtex_count, png_count],
+			mtex_count >= 111 and png_count == 0)
 	var card_inc := FileAccess.get_file_as_string("res://shaders/env_hillroad_card.gdshaderinc")
 	check("card shader uses cyclopean hill_viewer_world and flips own (not facing) with early discard",
 			card_inc.contains("hill_viewer_world") and card_inc.contains("dot(own, facing)")
@@ -156,6 +157,8 @@ func _check_coastal_railway_and_map() -> void:
 	await process_frame
 	var hr: Node = room.host.system("motorway")
 	var rail: RefCounted = hr.rail()
+	if rail != null:
+		rail.build_all()
 	# No ghost car cockpit nodes in rail carriages.
 	var ghosts := []
 	for g: String in ["DashScreen", "SpeedoNeedle", "TachoNeedle", "WindscreenGlass", "WiperLeft", "WiperRight"]:
@@ -210,6 +213,8 @@ func _check_coastal_railway_and_map() -> void:
 	root.add_child(hv_room)
 	hv_room.host.auto = false
 	await process_frame
+	# The wires far from the train are the worker's (hillroad_rail.gd, "The line built a stretch at a time").
+	hv_room.host.system("motorway").rail().build_all()
 	var wire_shader_ok := false
 	for mi in hv_room.find_children("Wires_*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D

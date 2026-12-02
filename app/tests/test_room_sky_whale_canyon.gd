@@ -80,6 +80,8 @@ func run_tests() -> void:
 			base_draws], int(stats.get("draws", 0)) <= int(float(base_draws) * 1.1))
 	var fx: RefCounted = hr.fantasy()
 	var rail: RefCounted = hr.rail()
+	if rail != null:
+		rail.build_all()
 	var sky: Node = room.host.system("sky")
 	var spans: Array = rail.get("_tunnel_spans")
 	check("the line has its tunnels, the second long (%d)" % spans.size(), spans.size() >= 2
