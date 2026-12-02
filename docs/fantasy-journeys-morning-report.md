@@ -4,7 +4,7 @@ Written 2026-12-02 at the end of the overnight run. All **24** journeys of [`fan
 
 ## The run
 
-- **Time:** about 5 hours 20 minutes of the 8 hours.
+- **Time:** about 5 hours 15 minutes of the 8 hours.
 - **Image calls:** 228 (the limit was 500).
 - **Commits:** 25, one a journey after the first (which also carries the shared pieces), `eb26fe9` to `e0481ad`.
 - **Worked alone:** no agents.
@@ -60,7 +60,7 @@ Run one at a time after the last commit.
 | `test_room_giants_meadow` | 22 | all passed |
 | `test_environments` | 1091 | 15 FAILED |
 
-Failing checks:
+`test_environments` (every room in the app; 1091 checks) has 15 failing checks, all of one kind: a room's build time against a limit of 4.0. Fourteen are railway rooms; the base railway rooms fail it too (Hope Valley, Durham to Berwick, Settle and Carlisle, Cambrian Coast, Conwy Valley, Dawlish, Night Train to Evermere), so it was failing before this run and the journeys on those lines inherit it. The fifteenth is new and marginal: **Solarpunk Valley Road at 4.2** (the measure is relative to the PC's speed in that run; the Fosse Way's other rooms passed). Not chased. The lines:
 
 - `FAIL: cambrian_coast.env.json: builds in 36.0 (2316 ms here), at most 4.0`
 - `FAIL: clockwork_express.env.json: builds in 33.2 (2131 ms here), at most 4.0`
