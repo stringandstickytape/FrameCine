@@ -1550,7 +1550,7 @@ const ALL := {
 	"archipelago": {
 		"from": 200.0,
 		"road_half": 3.1,
-		"sea": 0.9,
+		"sea": 2.6,
 		"wall_below": -1000.0,
 		"fell_above": 9999.0,
 		"verge": [["star_grass_drift", 0.8], ["sea_thrift_night", 0.2]],
