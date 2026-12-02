@@ -1400,6 +1400,56 @@ const ALL := {
 		"place_names": {"Ambleside": "Cinderfoot", "Troutbeck": "Slagbeck", "Patterdale": "Emberdale",
 				"Glenridding": "Lavaside", "Windermere": "Ashmere", "*": ""},
 	},
+	# The Martian Canyon: the Snake Pass road's line and heights (as "snake"), and on them Mars: rust-red dust,
+	# dark boulders, wind-carved pinnacles (as "trees", solid), no plant outside the greenhouses; weather masts by
+	# the road, habitat modules, greenhouse tunnels; mesas far off. A dust devil. Two tellings: Butterscotch noon
+	# and Blue sunset (on Mars the sky round the setting sun is blue).
+	"mars": {
+		"from": 150.0,
+		"road_half": 3.3,
+		"wall_below": -1000.0,
+		"fell_above": 260.0,
+		"verge": [["mars_rocks_drift", 1.0]],
+		"bank": [["mars_rocks_drift", 0.86], ["mars_boulder", 0.14]],
+		"fell": [["mars_rocks_drift", 0.8], ["mars_boulder", 0.2]],
+		"pasture": [["mars_rocks_drift", 0.92], ["mars_boulder", 0.08]],
+		"wood_floor": [["mars_rocks_drift", 0.7], ["mars_boulder", 0.3]],
+		"field_share": [0.2, 0.2, 0.0],
+		"spacing": 0.5,
+		"trees_low": [["mars_spire", 1.0]],
+		"trees_high": [["mars_spire", 1.0]],
+		"trees_roadside": [["mars_spire", 1.0]],
+		"roadside_trees": 0.012,
+		"specimens": [["mars_mast", 14, 5.0, 7.0], ["mars_habitat", 150, 14.0, 44.0], ["mars_greenhouse", 130, 14.0, 44.0],
+				["mars_mesa", 110, 220.0, 700.0]],
+		# White habitat panels, dusted red.
+		"house_walls": [[0.82, 0.76, 0.72, 0.0], [0.70, 0.62, 0.58, 0.0], [0.86, 0.80, 0.74, 0.0]],
+		"house_roofs": [[0.62, 0.50, 0.44], [0.50, 0.36, 0.30]],
+		"land_mix": [0.56, 0.25, 0.14, 1.0],
+		"water": {"deep": [0.20, 0.09, 0.05], "shallow": [0.40, 0.20, 0.12]},
+		"looks": {
+			# Butterscotch noon: a small pale sun in a tan sky, dust in the air.
+			"afternoon": {"hour": 13.0, "sun_hour": 13.0, "dusk": 0.0, "top": [0.56, 0.44, 0.32], "low": [0.82, 0.64, 0.46],
+					"sun": [1.0, 0.90, 0.78], "sun_power": 1.0, "sun_disc": 0.6, "fog": 0.05, "clouds": 0.0, "mist": 0.0,
+					"fill": [0.09, 0.06, 0.045],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.0}},
+			# Blue sunset: the sky dark tan above, cold blue round the low sun.
+			"dusk": {"hour": 18.6, "sun_hour": 18.3, "dusk": 0.4, "top": [0.16, 0.13, 0.12], "low": [0.34, 0.46, 0.66],
+					"sun": [0.70, 0.82, 1.0], "sun_power": 0.7, "sun_disc": 0.6, "fog": 0.06, "clouds": 0.0, "mist": 0.0,
+					"fill": [0.045, 0.04, 0.045],
+					"sky": {"moon": 0.0, "stars": 0.3, "afterglow": 0.8, "glow": [0.4, 0.6, 1.0]}},
+		},
+		# Fine dust in the air near the road, all the time.
+		"motes": {"count": 70, "colours": [[1.0, 0.76, 0.56, 0.35], [0.95, 0.62, 0.42, 0.3]],
+				"low": 0.3, "high": 6.0, "size": 0.15, "span": 44.0, "rise": 0.1, "when": "always", "level": 0.5},
+		"cabin_light": {"sun": 0.8, "dark": [0.6, 0.72, 1.0, 0.14], "show": [1.0, 0.7, 0.5, 0.25]},
+		"sightings": [
+			# A dust devil walking over the plain, once: on the way out.
+			{"card": "dust_devil", "legs": "out", "credits": true, "side": 0.0, "near": 24.0, "far": 70.0, "rise": -5.0,
+					"from": 0.15, "to": 0.85, "scale": 1.0},
+		],
+		"place_names": {"Glossop": "Rustgate", "Snake Pass": "Dust Devil Pass", "Bamford": "Greenhouse Row", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

@@ -611,6 +611,11 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   each **CC0 1.0** (each page says "Creative Commons 0"): 618013 "Bubbling lava flowing1" by Jim-Bretherick
   (https://freesound.org/people/Jim-Bretherick/sounds/618013/), 459392 "FIRE - 2" by SamuelGremaud
   (https://freesound.org/people/SamuelGremaud/sounds/459392/). Made by `tools/journey_samples/make.py`.
+- **Martian Canyon cards** (`flora/cards/mars_boulder.mtex`, `flora/cards/mars_rocks_drift.mtex`,
+  `flora/cards/mars_mesa.mtex`, `flora/cards/mars_spire.mtex`, `flora/cards/mars_greenhouse.mtex`,
+  `flora/cards/mars_habitat.mtex`, `flora/cards/mars_mast.mtex`, `flora/cards/dust_devil.mtex`): eight pictures made
+  for this app by an image model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked
+  at before it was packed. The owner's, **CC0 1.0**.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 
