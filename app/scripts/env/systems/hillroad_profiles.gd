@@ -966,7 +966,7 @@ const ALL := {
 			# Soft rain: a dark wet night, cloud on the tops.
 			"night": {"hour": 23.2, "sun_hour": 6.0, "dusk": 1.0, "top": [0.012, 0.016, 0.03], "low": [0.05, 0.06, 0.09],
 					"sun": [0.6, 0.68, 0.9], "sun_power": 0.16, "sun_disc": 0.0, "fog": 0.09, "clouds": 0.9, "mist": 0.8,
-					"fill": [0.012, 0.014, 0.02],
+					"fill": [0.012, 0.014, 0.02], "weather": "rain",
 					"sky": {"moon": 0.0, "stars": 0.0, "milky_way": 0.0, "afterglow": 0.0}},
 			# Mountain mist: a dry night, a half moon through thin cloud, mist in the valleys.
 			"dusk": {"hour": 22.4, "sun_hour": 5.6, "dusk": 0.94, "top": [0.02, 0.03, 0.07], "low": [0.10, 0.11, 0.18],

@@ -54,7 +54,7 @@ const START_JUNCTIONS := {
 	"leeds_j47": "47",
 }
 const TIME_MODES: Array[String] = ["morning", "afternoon", "golden", "dusk", "night", "progress"]
-const WEATHER_MODES: Array[String] = ["mixed", "clear", "overcast", "fog", "rain", "storm"]
+const WEATHER_MODES: Array[String] = ["mixed", "clear", "overcast", "fog", "rain", "fog_rain", "storm"]
 ## The car's lane: the second from the central reserve (the middle lane of three, lane 3 of four).
 const CAR_LANE := 1
 ## The room's origin (the viewer's seat floor) over the road under the car.
@@ -816,6 +816,11 @@ func _step_weather(dt: float) -> void:
 			target_wet = 0.92
 			target_fog = 0.19
 			clouds = 0.88
+		"fog_rain":
+			target_rain = 0.72
+			target_wet = 0.95
+			target_fog = 0.42
+			clouds = 0.92
 		"storm":
 			target_rain = 1.0
 			target_wet = 1.0

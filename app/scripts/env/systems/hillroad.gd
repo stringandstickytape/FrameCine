@@ -106,7 +106,7 @@ const FURNITURE_CHUNK := 400
 const FURNITURE_REACH := 1600.0
 const END_MARGIN := 40.0
 const TIME_MODES: Array[String] = ["morning", "afternoon", "golden", "dusk", "night", "progress"]
-const WEATHER_MODES: Array[String] = ["mixed", "clear", "overcast", "fog", "rain", "storm"]
+const WEATHER_MODES: Array[String] = ["mixed", "clear", "overcast", "fog", "rain", "fog_rain", "storm"]
 const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
 const SEASON_PHASE := {"spring": 0.31, "summer": 0.55, "autumn": 0.785, "winter": 0.04}
 ## The ground cover's cast by the season (the cards are summer's pictures).
@@ -3699,6 +3699,13 @@ func _step_weather(dt: float) -> void:
 	var wm := str(params.get("weather_mode", "clear"))
 	if _fx != null and _fx.stage_now().has("weather"):
 		wm = str(_fx.stage_now()["weather"])
+	# A telling that is itself a wet one (the look's "weather": "rain"): the room's weather is on top of it.
+	if str(lk.get("weather", "")) == "rain":
+		if wm == "clear":
+			wm = "rain"
+		elif wm == "fog":
+			wm = "fog_rain"
+	var fair := wm == "clear"
 	var target_rain := 0.0
 	var target_wet := 0.0
 	var target_fog := 0.04
@@ -3722,6 +3729,12 @@ func _step_weather(dt: float) -> void:
 			target_wet = 0.92
 			target_fog = 0.19
 			clouds = 0.88
+		"fog_rain":
+			# Rain in fog: the fog a little thinner than fog alone (the rain washes it), still some 250 m.
+			target_rain = 0.72
+			target_wet = 0.95
+			target_fog = 0.42
+			clouds = 0.92
 		"storm":
 			target_rain = 1.0
 			target_wet = 1.0
@@ -3738,16 +3751,26 @@ func _step_weather(dt: float) -> void:
 			clouds = 0.36 + w_phase * 0.52
 	# The journey's stage may give its own weather (a drizzle under the cloud: "rain", "wet", "fog", "clouds").
 	var stage: Dictionary = _fx.stage_now() if _fx != null else {}
-	target_rain = float(stage.get("rain", target_rain))
-	target_wet = float(stage.get("wet", target_wet))
-	if stage.has("fog"):
-		target_fog = float(stage["fog"])
-	if stage.has("clouds"):
-		clouds = float(stage["clouds"])
-	# The look's own air, in fair weather: how thick, and how much cloud.
-	if wm == "clear" and not stage.has("fog"):
+	# In fair weather they are the stage's own; in the room's weather the stage cannot make it drier or clearer.
+	if fair:
+		target_rain = float(stage.get("rain", target_rain))
+		target_wet = float(stage.get("wet", target_wet))
+		if stage.has("fog"):
+			target_fog = float(stage["fog"])
+		if stage.has("clouds"):
+			clouds = float(stage["clouds"])
+	else:
+		target_rain = maxf(target_rain, float(stage.get("rain", 0.0)))
+		target_wet = maxf(target_wet, float(stage.get("wet", 0.0)))
+		target_fog = maxf(target_fog, float(stage.get("fog", 0.0)))
+		clouds = maxf(clouds, float(stage.get("clouds", 0.0)))
+	# The look's own air, in fair weather: how thick, and how much cloud. In the room's weather: no thinner than it.
+	if fair and not stage.has("fog"):
 		target_fog = float(lk.get("fog", target_fog))
 		clouds = float(lk.get("clouds", clouds))
+	elif not fair:
+		target_fog = maxf(target_fog, float(lk.get("fog", 0.0)))
+		clouds = maxf(clouds, float(lk.get("clouds", 0.0)))
 	if dt > 0.0:
 		_rain_level = move_toward(_rain_level, target_rain, dt * 0.35)
 		_wet_level = move_toward(_wet_level, target_wet, dt * 0.25)
@@ -3781,12 +3804,14 @@ func _step_weather(dt: float) -> void:
 	_day_level = clampf((1.0 - dusk * 0.92) * storm_dim, 0.06, 1.0)
 	_headlight_now = float(params.get("headlights", 1.0)) * clampf(
 			smoothstep(0.55, 0.14, _day_level) + _fog_density * 1.4 + _rain_level * 0.65, 0.0, 1.0)
-	var w_sys: Node = host.system("weather") if host != null else null
-	if w_sys != null and w_sys.has_method("lead"):
-		# The rain is out of doors: lit by the day, and none falls in a railway's tunnel.
-		var sky_now := Vector3(_fill_col.r, _fill_col.g, _fill_col.b) * (0.12 + 0.75 * _day_level)
-		var open_sky: float = 1.0 - _rail.tunnel_level() if _rail != null else 1.0
-		w_sys.call("lead", _rain_level * open_sky, _wet_level, sky_now * open_sky, open_sky)
+	# The room's rain ("weather"), and a drift it may have beside it ("drift": leaves, petals; weather.gd lead()).
+	for w_id: String in ["weather", "drift"]:
+		var w_sys: Node = host.system(w_id) if host != null else null
+		if w_sys != null and w_sys.has_method("lead"):
+			# The rain is out of doors: lit by the day, and none falls in a railway's tunnel.
+			var sky_now := Vector3(_fill_col.r, _fill_col.g, _fill_col.b) * (0.12 + 0.75 * _day_level)
+			var open_sky: float = 1.0 - _rail.tunnel_level() if _rail != null else 1.0
+			w_sys.call("lead", _rain_level * open_sky, _wet_level, sky_now * open_sky, open_sky)
 	_sent["age"] = float(_sent["age"]) + dt
 	if _look_due or absf(_rain_level - float(_sent["rain"])) > 0.004 or absf(_wet_level - float(_sent["wet"])) > 0.004 \
 			or absf(_fog_density - float(_sent["fog"])) > 0.003 or absf(_lightning - float(_sent["lightning"])) > 0.002 \
@@ -3869,6 +3894,12 @@ func _send_look(tm: String, hour: float, dusk: float, clouds: float, storm_dim: 
 		sky_top = sky_top.lerp(Color(float(_twilight[0][0]), float(_twilight[0][1]), float(_twilight[0][2])) * dim, tw)
 		sky_low = sky_low.lerp(Color(float(_twilight[1][0]), float(_twilight[1][1]), float(_twilight[1][2])) * dim, tw)
 	var grey_sky := Color(0.46, 0.50, 0.54).lerp(Color(0.10, 0.11, 0.14), dusk) * storm_dim
+	if lk.has("low"):
+		# A world with its own sky: its cloud and murk keep some of that sky's colour (a rust murk, a violet one).
+		var own := sky_low
+		var lum := maxf(own.get_luminance(), 0.02)
+		var cast := Color(clampf(own.r / lum, 0.55, 1.6), clampf(own.g / lum, 0.55, 1.6), clampf(own.b / lum, 0.55, 1.6))
+		grey_sky = grey_sky.lerp(grey_sky * cast, 0.7)
 	var overcast := clampf(clouds * 0.55 + _fog_density * 0.85 + _rain_level * 0.35, 0.0, 0.85)
 	sky_top = sky_top.lerp(grey_sky * 0.72, overcast)
 	sky_low = sky_low.lerp(grey_sky * 1.05, overcast)

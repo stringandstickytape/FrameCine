@@ -88,7 +88,7 @@ func run_tests() -> void:
 	for i in 8:
 		room.host.step(0.5)
 	# The leaves: a drift, not weather; thin in the film, thick on a pause.
-	var weather: Node = room.host.system("weather")
+	var weather: Node = room.host.system("drift")
 	check("the leaves are a drift: nothing is wet by them", weather.is_drift() and float(weather.wet_amount()) == 0.0
 			and float(weather.rain_amount()) == 0.0)
 	room.host.snapshot_override = {"open": true, "playing": true, "position": 300.0, "duration": 6000.0}

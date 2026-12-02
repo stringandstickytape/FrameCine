@@ -76,7 +76,7 @@ func run_tests() -> void:
 		hr.tick(dt)
 	check("Blossom dusk (%.2f): stage 0, no moon yet" % float(hr.day_level()), int(fx.stage) == 0
 			and float(hr.day_level()) > 0.3 and float(sky.params["moon"]) < 0.1)
-	var weather: Node = room.host.system("weather")
+	var weather: Node = room.host.system("drift")
 	check("petals on the air: a drift, not weather", weather != null and str(weather.params["falls"]) == "petals")
 	# Rafts of lanterns on the water; the crane, once, on the way out; the cabin's light eased.
 	var rafts := 0

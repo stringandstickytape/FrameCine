@@ -30,7 +30,7 @@ described in [`docs/environments/hillroad.md`](../hillroad.md), "Journeys that n
 | Telling | What |
 |---|---|
 | Mountain mist (default) | a dry night, a moon through thin cloud in the south-south-east, stars, mist in the valleys |
-| Soft rain | a dark wet night: the road's weather is rain (the Snake Pass room's rain on the roof, the glass and the road), no moon, no stars |
+| Soft rain | a dark wet night: it rains whatever the Weather setting is (the look's `weather` is `rain`: Clear gives this rain, Fog gives rain in fog, Thunderstorm a storm; the Snake Pass room's rain on the roof, the glass and the road), no moon, no stars |
 
 ## The moments
 

@@ -74,7 +74,8 @@ func run_tests() -> void:
 		hr.tick(dt)
 	check("Mountain mist (%.2f): night, a moon, the road's weather clear (%s)" % [float(hr.day_level()),
 			str(hr.params["weather_mode"])], float(hr.day_level()) < 0.4 and float(sky.params["sun_disc"]) < 0.01
-			and float(sky.params["moon"]) > 0.5 and str(hr.params["weather_mode"]) == "clear")
+			and float(sky.params["moon"]) > 0.5 and str(hr.params["weather_mode"]) == "clear"
+			and float(hr.rain_level()) < 0.01)
 	check("the headlights are on", float(hr.params["headlights"]) > 0.5)
 	# The cabin's light, eased; the fox, once, on the way out.
 	var fastest := 0.0
@@ -114,8 +115,9 @@ func run_tests() -> void:
 	room.host.set_setting("time_of_day", "night")
 	for i in 20:
 		room.host.step(0.5)
-	check("Soft rain: the road's weather is rain (%s), no moon (%.2f)" % [str(hr.params["weather_mode"]),
-			float(sky.params["moon"])], str(hr.params["weather_mode"]) == "rain" and float(sky.params["moon"]) < 0.1)
+	check("Soft rain: the telling is a wet one whatever the weather setting (%s): it rains (%.2f), no moon (%.2f)" % [
+			str(hr.params["weather_mode"]), float(hr.rain_level()), float(sky.params["moon"])],
+			str(hr.params["weather_mode"]) == "clear" and float(hr.rain_level()) > 0.6 and float(sky.params["moon"]) < 0.1)
 	# The places' names.
 	var names: Array[String] = []
 	for p: Array in hr.places():

@@ -513,6 +513,12 @@ func _publish() -> void:
 	if host == null or host.get("signals") == null:
 		return
 	var v: Dictionary = host.signals.values
+	if is_drift():
+		# A drift is not weather: the channels are the rain's where the room has both (never overwritten here).
+		for k: String in CHANNELS:
+			if not v.has(k):
+				v[k] = 0.0
+		return
 	v["weather.rain"] = rain_amount()
 	v["weather.snow"] = snow_amount()
 	v["weather.wet"] = wet_amount()

@@ -159,7 +159,12 @@ glass in a tunnel, other carriages of our own train seen from outside.
   slates drawn in the shader; some windows are lit after dark. A profile's **ruins** are the same boxes without roofs,
   their tops broken and their windows open pointed arches, ivy climbing them.
 - **Light and weather:** time of day, weather and season as the M1 has them, the car's dipped beams, wet tarmac, a
-  storm's sheet lightning (a slow swell, never a flash).
+  storm's sheet lightning (a slow swell, never a flash). `weather_mode`: `clear`, `fog`, `rain`, `fog_rain` (rain in
+  fog: some 250 m to see), `storm`, and on the real roads `overcast` and `mixed`. Each ride has the setting Weather
+  with at least clear, fog, rain, fog and rain, and thunderstorm (the rain beds, the wipers' and the thunder's beds
+  in each room's document); the one room without it is the Coral Highway, which is under the sea. In a world with
+  its own sky (a profile's `looks`) the weather's cloud and murk keep some of that sky's colour, and the weather is
+  never thinner or clearer than the look's own air. A snow room (`falls` `snow`) has the same modes as snow.
 
 ## Streaming
 
@@ -258,13 +263,13 @@ The profile's keys for these rooms:
 
 | Key | What |
 |---|---|
-| `looks` | `{time mode: {...}}`: what a time of day is here (a room's tellings). `hour`, `dusk`, `sun_hour` (where the light comes from: a sun's place or a moon's); `top`, `low`, `sun` (colours: the sky overhead and at the horizon, the light); `sun_power`; `sun_disc` (0: none drawn); `fog`, `clouds`, `mist` (in fair weather); `fill` (added to the land's light); `sky` (the sky system's own parameters) |
+| `looks` | `{time mode: {...}}`: what a time of day is here (a room's tellings). `hour`, `dusk`, `sun_hour` (where the light comes from: a sun's place or a moon's); `top`, `low`, `sun` (colours: the sky overhead and at the horizon, the light); `sun_power`; `sun_disc` (0: none drawn); `fog`, `clouds`, `mist` (in fair weather; in the room's weather they are the least there is); `weather` (`rain`: a telling that is itself a wet one, so Clear gives rain here and Fog gives rain in fog); `fill` (added to the land's light); `sky` (the sky system's own parameters) |
 | `motes` | `{count, colours, low, high, size, span, rise, when (dark, day, always, show), level}`: drifting points of light |
 | `cabin_light` | `{sun: share, always, bridge, tunnel, station, dark, wave, show: [r, g, b, level]}` |
 | `sightings` | `[{card, legs (out, back, later: the third leg on, all), credits, side, near, far, rise, from, to, scale, on (deck, sea), sink}]`: a rare thing by the line, once a leg: placed 900 m ahead on open ground at least `rise` metres above the line, dropped 500 m behind |
 | `wake` | `{base, base_back}`: the cards that glow flare where the car is and fade behind it over some 100 m, their hue drifting to violet; elsewhere they keep `base` of their glow (`base_back` after the first leg) |
 | `wave` | `{speed, least, ahead, back, behind, lights, unlit}`: a front that runs ahead of the journey (for a land that wakes as it comes). `lights: true`: the cards that glow are lit where the front has passed on the way out, where it has not yet left them behind on the way back, and all from the third leg; `unlit` is their glow elsewhere |
-| `stages` | `{curtains: [tunnel numbers], later: "last", later_from, list: [{deck (sea, lid, none), weather, rain, wet, fog, clouds, sea_light, look, looks}]}`: the journey's stages, one more past the middle of each curtain tunnel (by place, so the change is made in the dark, whichever way the train goes). `later: "last"`: from the third leg (or the leg `later_from`) the stage only rises. A stage may set the weather, put its own values over the looks, put a cloud over or under the line and give the sea its own light (0 to 1: lines of cold light on the swell, then the whole sea glowing with small warm lights on it) |
+| `stages` | `{curtains: [tunnel numbers], later: "last", later_from, list: [{deck (sea, lid, none), weather, rain, wet, fog, clouds, sea_light, look, looks}]}`: the journey's stages, one more past the middle of each curtain tunnel (by place, so the change is made in the dark, whichever way the train goes). `later: "last"`: from the third leg (or the leg `later_from`) the stage only rises. A stage may set the weather (in fair weather its `rain`, `wet`, `fog` and `clouds` are the stage's own; in the room's weather they are the least there is), put its own values over the looks, put a cloud over or under the line and give the sea its own light (0 to 1: lines of cold light on the swell, then the whole sea glowing with small warm lights on it) |
 | `cloud_sea` | `{level, margin, lid, spectre, spectre_film}`: the cloud's height (a sea: never less than `margin` under the line; a lid: `lid` over it; `app/shaders/env_hillroad_deck.gdshader`) and the Brocken spectre's strength in the show and its share of that in the film |
 | `specimens` | `[[card, one in so many points, near, far, "sea"]]`: things that stand about; with `"sea"`, only in the sea or at its edge; with `"water"`, afloat on a lake, a river or the sea |
 | `wall_below` | lineside walls only where the line is lower than this |
