@@ -657,6 +657,11 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   **CC0 1.0** (each page says "Creative Commons 0"): 723696 "City Ambience, Night" by HECKFRICKER
   (https://freesound.org/people/HECKFRICKER/sounds/723696/), 453496, a neon sign's buzz, by kyles
   (https://freesound.org/people/kyles/sounds/453496/). Made by `tools/journey_samples/make.py`.
+- **Sky-Whale Canyon cards** (`flora/cards/gorge_whale.mtex`, `flora/cards/cliff_shrine.mtex`,
+  `flora/cards/prayer_flags.mtex`, `flora/cards/tree_mossy_pine.mtex`, `flora/cards/tree_rhododendron.mtex`,
+  `flora/cards/moss_emerald_drift.mtex`, `flora/cards/gentian_drift.mtex`, `flora/cards/mountain_goat.mtex`): eight
+  pictures made for this app by an image model (OpenAI's image API, through `tools/flora`) from written
+  descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

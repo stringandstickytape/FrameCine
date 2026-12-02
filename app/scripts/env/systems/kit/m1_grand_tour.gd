@@ -102,6 +102,7 @@ const TRIMS := {
 	"fern": {"hide": Color(0.1, 0.26, 0.16), "walnut": Color(0.36, 0.24, 0.14)},
 	"pearl": {"hide": Color(0.86, 0.88, 0.9), "walnut": Color(0.08, 0.42, 0.46)},
 	"neon": {"hide": Color(0.07, 0.07, 0.1), "walnut": Color(0.46, 0.06, 0.34)},
+	"gentian": {"hide": Color(0.12, 0.16, 0.42), "walnut": Color(0.5, 0.4, 0.24)},
 	"lagoon":   {"hide": Color(0.10, 0.34, 0.38), "walnut": Color(0.40, 0.34, 0.26)},
 	"glacier":  {"hide": Color(0.60, 0.66, 0.88), "walnut": Color(0.30, 0.26, 0.24)},
 	"blossom":  {"hide": Color(0.80, 0.50, 0.56), "walnut": Color(0.40, 0.24, 0.17)},

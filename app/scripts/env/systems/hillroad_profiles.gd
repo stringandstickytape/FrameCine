@@ -1722,6 +1722,72 @@ const ALL := {
 					"lift": 9.0, "from": 0.05, "to": 0.9, "scale": 1.0},
 		],
 	},
+	# Sky-Whale Canyon: the Settle and Carlisle line and its heights (as "settle"), and on them a high green
+	# gorge country: emerald moss and gentians, mossed pines, rhododendrons in violet flower, small lamp-lit
+	# shrines on the rocks, poles of plain cloth flags by the line. Blea Moor tunnel (the line's second) is a
+	# curtain: beyond it the light has turned to violet-gold twilight, and a great pale whale hangs in the air
+	# over the valley. On the way back a white goat stands by the line. Two tellings: Golden evening and Misty dawn.
+	"skywhale": {
+		"from": 40.0,
+		"wall_below": -1000.0,
+		"fell_above": 320.0,
+		"fell": [["moss_emerald_drift", 0.6], ["gentian_drift", 0.4]],
+		"pasture": [["moss_emerald_drift", 0.56], ["gentian_drift", 0.44]],
+		"bank": [["moss_emerald_drift", 0.6], ["gentian_drift", 0.4]],
+		"wood_floor": [["moss_emerald_drift", 1.0]],
+		"field_share": [0.5, 0.3, 0.2],
+		"spacing": 0.4,
+		"trees_low": [["tree_rhododendron", 0.5], ["tree_mossy_pine", 0.5]],
+		"trees_high": [["tree_mossy_pine", 1.0]],
+		"tree_high_above": 300.0,
+		"trees_roadside": [["tree_rhododendron", 0.6], ["tree_mossy_pine", 0.4]],
+		"roadside_trees": 0.05,
+		"specimens": [["prayer_flags", 60, 7.0, 11.0], ["cliff_shrine", 150, 9.0, 30.0]],
+		# Whitewashed stone under dark shingle.
+		"house_walls": [[0.86, 0.84, 0.78, 1.0], [0.62, 0.58, 0.52, 1.0], [0.80, 0.76, 0.66, 0.0]],
+		"house_roofs": [[0.20, 0.18, 0.20], [0.40, 0.18, 0.14]],
+		"land_mix": [0.12, 0.40, 0.20, 0.6],
+		"water": {"deep": [0.02, 0.18, 0.20], "shallow": [0.20, 0.52, 0.50]},
+		"station_names": {"Settle": "Mossgate", "Horton-in-Ribblesdale": "Flag Bridge", "Ribblehead": "Whale Watch",
+				"Dent": "Cloudrest", "Garsdale": "High Shrine"},
+		"looks": {
+			# Golden evening: a low gold sun, mist in the valleys.
+			"dusk": {"hour": 19.6, "sun_hour": 19.3, "dusk": 0.3, "top": [0.24, 0.36, 0.62], "low": [0.98, 0.78, 0.50],
+					"sun": [1.0, 0.80, 0.52], "sun_power": 0.95, "fog": 0.05, "clouds": 0.25, "mist": 0.7,
+					"fill": [0.08, 0.07, 0.06],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.7, "glow": [1.0, 0.7, 0.36]}},
+			# Misty dawn: grey-green, the sun not yet through.
+			"morning": {"hour": 5.8, "sun_hour": 5.4, "dusk": 0.2, "top": [0.42, 0.50, 0.56], "low": [0.78, 0.82, 0.76],
+					"sun": [0.9, 0.94, 0.86], "sun_power": 0.55, "sun_disc": 0.0, "fog": 0.14, "clouds": 0.6, "mist": 1.0,
+					"fill": [0.07, 0.08, 0.075],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.2, "glow": [0.9, 0.9, 0.7]}},
+		},
+		# Blea Moor tunnel is a curtain. Once changed it stays.
+		"stages": {"curtains": [2], "later": "last", "later_from": 1,
+				"list": [{}, {"looks": {
+					# Violet-gold twilight: the whales' hour.
+					"dusk": {"hour": 20.8, "sun_hour": 20.3, "dusk": 0.6, "top": [0.14, 0.10, 0.36], "low": [0.92, 0.60, 0.50],
+							"sun": [1.0, 0.70, 0.60], "sun_power": 0.6, "sun_disc": 0.0, "fog": 0.05, "clouds": 0.2,
+							"mist": 0.8, "fill": [0.06, 0.05, 0.075],
+							"sky": {"moon": 0.01, "stars": 0.4, "milky_way": 0.2, "afterglow": 1.0, "glow": [1.0, 0.6, 0.5]}},
+					# The mist has burned off: a clear bright morning.
+					"morning": {"hour": 7.6, "sun_hour": 7.6, "dusk": 0.0, "top": [0.18, 0.40, 0.76], "low": [0.80, 0.90, 0.92],
+							"sun": [1.0, 0.95, 0.84], "sun_power": 1.0, "fog": 0.03, "clouds": 0.15, "mist": 0.3,
+							"fill": [0.09, 0.10, 0.10],
+							"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.0}}}}]},
+		# Drifting seeds in the low light, in the show.
+		"motes": {"count": 80, "colours": [[1.0, 0.92, 0.7, 0.7], [0.9, 0.8, 1.0, 0.6]],
+				"low": 0.5, "high": 7.0, "size": 0.12, "span": 44.0, "rise": 0.12, "when": "show", "level": 0.9},
+		"cabin_light": {"sun": 1.0, "dark": [0.8, 0.6, 1.0, 0.14], "show": [1.0, 0.8, 0.6, 0.26]},
+		"sightings": [
+			# A great pale whale in the air over the valley, once: on the way out, beyond the tunnel.
+			{"card": "gorge_whale", "legs": "out", "credits": true, "side": 0.0, "near": 110.0, "far": 260.0, "rise": 0.0,
+					"lift": 8.0, "from": 0.72, "to": 0.97, "scale": 1.0},
+			# A white goat on a rock by the line, once: on the way back.
+			{"card": "mountain_goat", "legs": "back", "side": 0.0, "near": 8.0, "far": 18.0, "rise": -2.0,
+					"from": 0.1, "to": 0.9, "scale": 1.7},
+		],
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,
