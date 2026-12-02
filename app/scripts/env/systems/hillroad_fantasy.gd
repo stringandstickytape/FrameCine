@@ -79,12 +79,21 @@ var glow_base := 0.0
 var sea_light := 0.0
 
 
+## What the global `hill_deck` was last given (the test: a headless run cannot read a global back).
+static var deck_sent := Vector4.ZERO
+
+
 func setup(p_road: Node) -> void:
 	road = p_road
 	prof = road.profile()
 	_first_dir = road._dir
 	_was_dir = road._dir
 	wave_front = road._s
+	# The globals a journey sets only where it has the thing are put back: they outlive the room, and a sea of
+	# cloud left set drowned the land of every ride chosen after the Cloud-Sea (seen on the headset, 2026-12-02).
+	deck_sent = Vector4.ZERO
+	RenderingServer.global_shader_parameter_set("hill_deck", deck_sent)
+	RenderingServer.global_shader_parameter_set("hill_stage", Vector4.ZERO)
 
 
 ## Whether the profile asks for anything of a journey that never was (a real road: no).
@@ -159,8 +168,8 @@ func _step_deck() -> void:
 	# Only where the sun is on the train (its shadow is what the ring is round).
 	spectre = float(cs.get("spectre", 1.0)) * lerpf(float(cs.get("spectre_film", 1.0)), 1.0, show) * sun_reach 			if deck_sea else 0.0
 	var world_y: float = deck.global_position.y if deck.is_inside_tree() else deck_y - line_y
-	RenderingServer.global_shader_parameter_set("hill_deck", Vector4(world_y, 1.0 if deck.visible else 0.0,
-			spectre, 0.0 if deck_sea else 1.0))
+	deck_sent = Vector4(world_y, 1.0 if deck.visible else 0.0, spectre, 0.0 if deck_sea else 1.0)
+	RenderingServer.global_shader_parameter_set("hill_deck", deck_sent)
 
 
 ## The stage eased (shaders: a sea's own light comes up over a few seconds, out of sight or not).

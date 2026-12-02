@@ -10,6 +10,7 @@ extends "res://tests/env_builder_harness.gd"
 
 const HillRoad := preload("res://scripts/env/systems/hillroad.gd")
 const Profiles := preload("res://scripts/env/systems/hillroad_profiles.gd")
+const Fantasy := preload("res://scripts/env/systems/hillroad_fantasy.gd")
 const JOURNEYS: Array[String] = ["amber", "cloudsea", "lanternsea", "lumen", "sakura", "fjord", "hollow", "lanternpass",
 		"coral", "clockwork", "canyon", "winterglass", "solarpunk", "saltflat", "lunar", "caldera", "mars", "archipelago",
 		"aqueduct", "jungle", "rim", "neon", "skywhale", "giantmeadow"]
@@ -48,6 +49,19 @@ func run_tests() -> void:
 			for c: String in by_leg[leg]:
 				all_cards[c] = true
 		check("%s: each moment is its own card" % key, all_cards.size() == (prof.get("sightings", []) as Array).size())
+	# A ride chosen after the Cloud-Sea has none of its sea of cloud: the land's shaders read the sea from a global,
+	# which outlives the room (every ride after it was drowned in cloud on the headset, 2026-12-02).
+	var cloud: Node3D = EnvRoom.new()
+	cloud.doc = EnvDoc.load_file("res://environments/cloud_sea.env.json")["doc"]
+	root.add_child(cloud)
+	await process_frame
+	cloud.host.auto = false
+	cloud.host.snapshot_override = FILM
+	cloud.host.step(0.05)
+	cloud.host.step(0.05)
+	var deck: Variant = Fantasy.deck_sent
+	check("the Cloud-Sea tells the land's shaders of its cloud (%s)" % [deck], deck is Vector4 and (deck as Vector4).y > 0.5)
+	await done(cloud)
 	# One room through three legs.
 	var r := EnvDoc.load_file(DOC)
 	check("the room reads", (r["errors"] as Array).is_empty())
@@ -60,6 +74,8 @@ func run_tests() -> void:
 	var hr: Node = room.host.system("motorway")
 	hr.plant_all_now()
 	room.host.step(0.05)
+	deck = Fantasy.deck_sent
+	check("the next ride has no sea of cloud (%s)" % [deck], deck is Vector4 and (deck as Vector4).y < 0.5)
 	await process_frame
 	var fx: RefCounted = hr.fantasy()
 	var list: Array = (Profiles.ALL["caldera"] as Dictionary)["sightings"]
