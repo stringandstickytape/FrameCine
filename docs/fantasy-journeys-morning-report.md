@@ -4,9 +4,9 @@ Written 2026-12-02 at the end of the overnight run. All **24** journeys of [`fan
 
 ## The run
 
-- **Time:** about 7 hours 40 minutes of the 8 hours.
+- **Time:** about 7 hours 45 minutes of the 8 hours.
 - **Image calls:** 274 (the limit was 500).
-- **Commits:** 34, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `3f8fae1`.
+- **Commits:** 35, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `173b73b`.
 - **Worked alone:** no agents.
 - **Order:** Amber Autumn, Cloud-Sea, Lantern Sea, Bioluminescent, Sakura, then the catalogue, The Giant's Meadow last.
 
@@ -22,10 +22,10 @@ Renders: `build/out/journey-renders/<room>/` (not in git).
 - **Nothing was judged in VR.** The renders are 960 pixels wide from one seat.
 - **Most journeys after the fifth are a base road or line with a new skin:** the same land shape, houses and road, new cards, colours, sky, names and sounds. They are finished by the list, but several are thin against their idea. The thinnest: Rim Road (no ring), Red Canyon and Aqueduct (a Welsh pass's shape), Lunar Mare (a road, not a maglev), Martian Canyon (pinnacle forests).
 - **Sky-Whale Canyon's whale was seen in one render only**, after a late change (a sighting may now ask for the low side of the line). It is small in the window there.
-- **Starlight Archipelago's sea is a thin dark band in the renders:** the lighthouses show; the stacks, islets and boats were not made out. The whale was brought nearer and made larger in the second pass: its tail then showed over a roof, 299 m off.
+- **Starlight Archipelago's sea is a thin dark band in the renders:** the lighthouses show; the stacks, islets and boats were not made out in 21 sea renders, also after they were brought nearer and given a glow; why was not found out. The whale was brought nearer and made larger in the second pass: its tail then showed over a roof, 299 m off.
 - **The Giant's Meadow is cards, not meshes**, against the ideas page's own advice. It looked good in the renders; the headset may show it soft and flat.
 - **Sightings are still cards.** Nothing swims, flies or turns. Close ones are two crossed cards: the white deer and the ice swan read as two animals in the renders.
-- **The return and later-run sightings were added in a second pass** (44 cards, one image call each, all looked at). Each was rendered up to ten times, and re-placed, resized or brightened where it did not show. 43 of the 44 can be made out; one cannot: the grasshopper of The Giant's Meadow (its stem shows, the insect was behind the door pillar). Some small animals are now larger than life. The ember goat's card was made twice (the first, a black goat, never showed against black rock). The list is below.
+- **The return and later-run sightings were added in a second pass** (44 cards, one image call each, all looked at). Each was rendered up to eleven times, and re-placed, resized or brightened where it did not show. All 44 can now be told in a render, some only small, dark or partly hidden (the grasshopper of The Giant's Meadow is half behind the door pillar). Some small animals are now larger than life. The ember goat's card was made twice (the first, a black goat, never showed against black rock). The list is below.
 - **The frame-rate budget** is checked in each room's test against its base room's allowance (draws, triangles, blended layers), not on the headset. **The comfort checks** are the eased cabin light in each room's test and the base rooms' own speed and motion settings, which no journey changes.
 
 ## The second pass: moments made out in the renders
@@ -57,9 +57,9 @@ Renders: `build/out/journey-renders/<room>/back_<card>.png` and `later_<card>.pn
 | Rim Road | white deer: seen (reads as two) | drone: seen, large, over the grass |
 | Neon Rain Express | cat: seen through the rain, 36 m off | drone and lantern: seen |
 | Sky-Whale Canyon | the goat (first pass) | whale calf: seen over the valley, 229 m off, after it was given the low side of the line as the whale has |
-| The Giant's Meadow | bumblebee: seen on its clover, 9 m off (the card had been so tall and near that only its foot was in the window; it is half the size now) | grasshopper: its stem seen 7 m off, the insect behind the door pillar: not made out (the card is 0.42 of its first size now, for the same reason as the bee) |
+| The Giant's Meadow | bumblebee: seen on its clover, 9 m off (the card had been so tall and near that only its foot was in the window; it is half the size now) | grasshopper: seen clinging to its stem, 13 m off, half behind the door pillar in the render (0.7 of its first size) |
 
-Judge the "not made out" ones in the headset first: some are hidden only from the render's seat, some are too small or too dark and need a larger scale or more glow.
+All 44 can now be told in a render; several are small, dark or partly hidden from the render's seat. Judge those in the headset first.
 
 ## Tests at the end
 
