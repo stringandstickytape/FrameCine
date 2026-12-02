@@ -4,9 +4,9 @@ Written 2026-12-02 at the end of the overnight run. All **24** journeys of [`fan
 
 ## The run
 
-- **Time:** about 7 hours 45 minutes of the 8 hours.
+- **Time:** about 8 hours of the 8 hours.
 - **Image calls:** 274 (the limit was 500).
-- **Commits:** 35, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `173b73b`.
+- **Commits:** 36, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `4244186`.
 - **Worked alone:** no agents.
 - **Order:** Amber Autumn, Cloud-Sea, Lantern Sea, Bioluminescent, Sakura, then the catalogue, The Giant's Meadow last.
 
@@ -22,7 +22,7 @@ Renders: `build/out/journey-renders/<room>/` (not in git).
 - **Nothing was judged in VR.** The renders are 960 pixels wide from one seat.
 - **Most journeys after the fifth are a base road or line with a new skin:** the same land shape, houses and road, new cards, colours, sky, names and sounds. They are finished by the list, but several are thin against their idea. The thinnest: Rim Road (no ring), Red Canyon and Aqueduct (a Welsh pass's shape), Lunar Mare (a road, not a maglev), Martian Canyon (pinnacle forests).
 - **Sky-Whale Canyon's whale was seen in one render only**, after a late change (a sighting may now ask for the low side of the line). It is small in the window there.
-- **Starlight Archipelago's sea is a thin dark band in the renders:** the lighthouses show; the stacks, islets and boats were not made out in 21 sea renders, also after they were brought nearer and given a glow; why was not found out. The whale was brought nearer and made larger in the second pass: its tail then showed over a roof, 299 m off.
+- **Starlight Archipelago's sea is a thin dark band in the renders:** the lighthouses show; the stacks, islets and boats were not made out in 21 sea renders, also after they were brought nearer and given a glow; the code places a sea thing only where the land is under the sea, and this road is mostly too far inland (see the page). The whale was brought nearer and made larger in the second pass: its tail then showed over a roof, 299 m off.
 - **The Giant's Meadow is cards, not meshes**, against the ideas page's own advice. It looked good in the renders; the headset may show it soft and flat.
 - **Sightings are still cards.** Nothing swims, flies or turns. Close ones are two crossed cards: the white deer and the ice swan read as two animals in the renders.
 - **The return and later-run sightings were added in a second pass** (44 cards, one image call each, all looked at). Each was rendered up to eleven times, and re-placed, resized or brightened where it did not show. All 44 can now be told in a render, some only small, dark or partly hidden (the grasshopper of The Giant's Meadow is half behind the door pillar). Some small animals are now larger than life. The ember goat's card was made twice (the first, a black goat, never showed against black rock). The list is below.
@@ -560,7 +560,7 @@ Room `starlight_archipelago`; page [`starlight_archipelago.md`](environments/roo
 - In the test renders the sea is a thin dark band beyond the marsh: the lighthouses show well (two seen at once
   at one place), but the stacks, the islets and the boats were not made out. The whale was brought nearer and
   made larger (80 to 300 m, 1.6 times); in the next render its tail showed over a roof, 299 m off. The boats
-  were brought in to 40 to 220 m; seven more sea renders showed the lighthouses again and still no boat. The stacks and islets were then given a faint glow (0.35) and the boats a stronger one (1.6): seven more renders, still none seen. They may stand too far out or not be placed on this coast; that was not found out.
+  were brought in to 40 to 220 m; seven more sea renders showed the lighthouses again and still no boat. The stacks and islets were then given a faint glow (0.35) and the boats a stronger one (1.6): seven more renders, still none seen. The cause, read from the code afterwards: a sea thing is placed only where the ground at its place is at or under the sea (level 0.9 here), and on this road the sea is mostly further off than the 40 to 520 m the things are placed in, so few or none are placed. A fix would be a higher sea level (flooding the marsh) or a road nearer the shore; neither was tried.
 
 **Recordings** (each page's licence line read as Creative Commons 0 when it was fetched)
 
