@@ -1,0 +1,82 @@
+# Starlight Archipelago
+
+Part of the environments engine: [`docs/environments.md`](../../environments.md) has the design and says where each part is.
+
+`app/environments/starlight_archipelago.env.json` (Drives), tested by `app/tests/test_room_starlight_archipelago.gd`.
+The eighteenth of the journeys that never were (`docs/fantasy-journeys-ideas.md`, "The Starlight Archipelago", made
+as a road): a night drive along a chain of low islands. The road, the heights and the buildings' places are the
+North Norfolk coast road's (route `norfolk`); the land, the sea's light and the names are this room's own (the
+profile `archipelago`). The shared pieces are described in [`docs/environments/hillroad.md`](../hillroad.md),
+"Journeys that never were".
+
+## The parts
+
+- **The road** (`hillroad`, id `motorway`): route `norfolk`, `profile` `archipelago`. The cabins, the speed (30 mph
+  by default) and the comfort settings are the Norfolk room's. No traffic, no weather, no walls.
+- **The land:** dark blue-green (the profile's `land_mix`); eight new cards. Silver sea grass with starlight in it
+  (it glows), night thrift, wind-bent pines; white lighthouses with lit lanterns 50 to 200 m off.
+- **The sea** (the profile's `sea` specimens and a stage's `sea_light` 0.7): the sea has a light of its own; in it
+  sea stacks, pine islets and fishing boats each with one lamp.
+- **The lights** (the profile's `motes`, `when: show`): 100 pale points over the grass on a pause.
+- **The cabin:** the trim **Midnight Blue & Dark Walnut** by default; the film-time accent in pale blue.
+- **The map** (`route_map`): skin `chart`, titled "The Starlight Archipelago".
+
+## The tellings
+
+| Telling | What |
+|---|---|
+| Starlight (default) | no moon, the Milky Way, the sea's own light |
+| Lamplighting | the last of a green-gold dusk, the first stars |
+
+## The moments
+
+| When | What |
+|---|---|
+| The way out | a whale's tail, its skin full of stars, rises from the sea 120 to 420 m off, once |
+| The way back | as the way out (no change) |
+| Paused, intermission, credits, ended | water laps close by; a whale sings far off; points of light over the grass |
+| Credits | the whale (if it has not yet shown) |
+
+## The places
+
+First Light (Brancaster), Pinehold (Holkham), Lanternquay (Wells-next-the-Sea), Whale Sound (Blakeney), Star Haven
+(Cley next the Sea). The other names are left out; a name shows only where the route's data has that place.
+
+## Sounds
+
+| Bed | Sound | What |
+|---|---|---|
+| the Norfolk room's engine bed | as that room | the car |
+| `surf` | `buoy_surf` (recording) | all the way, on the sea's side: surf, wind and a bell buoy |
+| `lap` | `harbour_lap` (recording) | in the show only |
+| `whale` | `whale_song` (recording) | in the show only, about every 41 s |
+
+The recordings (`tools/journey_samples/make.py`; each page says Creative Commons 0; chosen by measurement, not by ear):
+
+- `buoy_surf` (new): Freesound 825476 by Filmscore, https://freesound.org/people/Filmscore/sounds/825476/
+- `harbour_lap`: Freesound 838025 by bruno.auzet, https://freesound.org/people/bruno.auzet/sounds/838025/
+- `whale_song`: Freesound 171945 by RebekahDay, https://freesound.org/people/RebekahDay/sounds/171945/
+
+No synth is used.
+
+## Cards
+
+Eight made for this room by an image model from written descriptions (`tools/flora`), each looked at before it was
+packed: `lighthouse_white`, `sea_stack`, `island_pines`, `tree_pine_star`, `star_grass_drift`, `sea_thrift_night`,
+`fishing_boat_lamp`, `star_whale`.
+
+## Not done
+
+- It is a road on one coast, not causeways from island to island: the sea is on one side only.
+- The lighthouses' beams do not turn.
+- The stars are not mirrored in the sea.
+- The test renders did not catch the sea, the boats or the whale: the road is mostly behind the marsh there. Only
+  the land was judged by eye.
+
+## To judge in the headset
+
+- The star grass: bright white against a black land. Too bright round a film? Too even?
+- The sea: how often is it seen, and do the islets, stacks and boats read? (Not seen in the renders.)
+- The whale: is it seen at 120 to 420 m?
+- The bell buoy in the surf loop: does its ring get tiresome under a film?
+- Lamplighting's green-gold sky.

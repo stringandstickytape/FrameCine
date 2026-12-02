@@ -280,6 +280,7 @@ the route map's skins (below; `night`, `frost`, `lumen` and the others) and the 
 | Lunar Mare | `moors` | `lunar` | [`rooms/lunar_mare.md`](rooms/lunar_mare.md) |
 | Obsidian Caldera | `kirkstone` | `caldera` | [`rooms/obsidian_caldera.md`](rooms/obsidian_caldera.md) |
 | Martian Canyon | `snake` | `mars` | [`rooms/martian_canyon.md`](rooms/martian_canyon.md) |
+| Starlight Archipelago | `norfolk` | `archipelago` | [`rooms/starlight_archipelago.md`](rooms/starlight_archipelago.md) |
 
 A look that sets a moon (`sky: {moon, moon_bearing, ...}`) needs the room's sky system to have `moon` over 0 (0.01
 will do): the sky builds its Moon only then. `moon_ringed: 1` makes it a ringed gas giant.

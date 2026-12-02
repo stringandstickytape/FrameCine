@@ -616,6 +616,14 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   `flora/cards/mars_habitat.mtex`, `flora/cards/mars_mast.mtex`, `flora/cards/dust_devil.mtex`): eight pictures made
   for this app by an image model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked
   at before it was packed. The owner's, **CC0 1.0**.
+- **Starlight Archipelago cards** (`flora/cards/lighthouse_white.mtex`, `flora/cards/sea_stack.mtex`,
+  `flora/cards/island_pines.mtex`, `flora/cards/tree_pine_star.mtex`, `flora/cards/star_grass_drift.mtex`,
+  `flora/cards/sea_thrift_night.mtex`, `flora/cards/fishing_boat_lamp.mtex`, `flora/cards/star_whale.mtex`): eight
+  pictures made for this app by an image model (OpenAI's image API, through `tools/flora`) from written
+  descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **Buoy and surf** (`sounds/buoy_surf.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says
+  "Creative Commons 0"): 825476 "Wind with Surf and Bell Buoy" by Filmscore
+  (https://freesound.org/people/Filmscore/sounds/825476/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

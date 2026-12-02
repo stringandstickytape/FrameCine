@@ -1450,6 +1450,64 @@ const ALL := {
 		],
 		"place_names": {"Glossop": "Rustgate", "Snake Pass": "Dust Devil Pass", "Bamford": "Greenhouse Row", "*": ""},
 	},
+	# The Starlight Archipelago: the North Norfolk coast road's line and heights (as "norfolk"), and on them a
+	# chain of low islands under the stars: silver sea grass with starlight in it, thrift, wind-bent pines; white
+	# lighthouses with their lanterns lit; and in the sea, which has a light of its own, sea stacks, pine islets
+	# and fishing boats each with one lamp. A whale whose back is full of stars. Two tellings: Starlight and
+	# Lamplighting.
+	"archipelago": {
+		"from": 200.0,
+		"road_half": 3.1,
+		"sea": 0.9,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"verge": [["star_grass_drift", 0.8], ["sea_thrift_night", 0.2]],
+		"bank": [["star_grass_drift", 0.8], ["sea_thrift_night", 0.2]],
+		"pasture": [["star_grass_drift", 0.86], ["sea_thrift_night", 0.14]],
+		"fell": [["star_grass_drift", 0.86], ["sea_thrift_night", 0.14]],
+		"marsh_below": 3.2,
+		"marsh": [["star_grass_drift", 1.0]],
+		"wood_floor": [["star_grass_drift", 1.0]],
+		"field_share": [0.4, 0.35, 0.1],
+		"spacing": 0.3,
+		"trees_low": [["tree_pine_star", 1.0]],
+		"trees_high": [["tree_pine_star", 1.0]],
+		"tree_high_above": 9999.0,
+		"trees_roadside": [["tree_pine_star", 1.0]],
+		"roadside_trees": 0.03,
+		"specimens": [["lighthouse_white", 320, 50.0, 200.0], ["sea_stack", 26, 120.0, 520.0, "sea"],
+				["island_pines", 22, 100.0, 460.0, "sea"], ["fishing_boat_lamp", 18, 60.0, 300.0, "sea"]],
+		# Whitewashed stone under dark slate.
+		"house_walls": [[0.80, 0.82, 0.86, 0.0], [0.60, 0.64, 0.70, 0.0], [0.72, 0.74, 0.80, 0.0]],
+		"house_roofs": [[0.12, 0.14, 0.20], [0.16, 0.18, 0.24]],
+		"land_mix": [0.10, 0.20, 0.22, 0.7],
+		"water": {"deep": [0.0, 0.03, 0.07], "shallow": [0.02, 0.10, 0.16]},
+		"sea_water": {"deep": [0.0, 0.03, 0.08], "shallow": [0.02, 0.10, 0.18]},
+		"looks": {
+			# Starlight: no moon; the Milky Way; the sea's own light.
+			"night": {"hour": 0.5, "sun_hour": 6.0, "dusk": 1.0, "top": [0.008, 0.014, 0.05], "low": [0.04, 0.07, 0.16],
+					"sun": [0.74, 0.84, 1.0], "sun_power": 0.26, "sun_disc": 0.0, "fog": 0.02, "clouds": 0.0, "mist": 0.2,
+					"fill": [0.016, 0.022, 0.04],
+					"sky": {"moon": 0.0, "stars": 1.0, "milky_way": 1.0, "afterglow": 0.0}},
+			# Lamplighting: the last of a green-gold dusk in the north-west, the first stars.
+			"dusk": {"hour": 21.6, "sun_hour": 20.6, "dusk": 0.6, "top": [0.05, 0.10, 0.26], "low": [0.50, 0.62, 0.50],
+					"sun": [0.9, 0.9, 0.8], "sun_power": 0.5, "sun_disc": 0.0, "fog": 0.04, "clouds": 0.15, "mist": 0.4,
+					"fill": [0.04, 0.05, 0.065],
+					"sky": {"moon": 0.0, "stars": 0.5, "milky_way": 0.2, "afterglow": 0.6, "glow": [0.8, 0.9, 0.5]}},
+		},
+		"stages": {"curtains": [], "list": [{"sea_light": 0.7}]},
+		# Points of light over the grass, in the show.
+		"motes": {"count": 100, "colours": [[0.8, 0.92, 1.0, 0.8], [0.6, 0.8, 1.0, 0.7], [1.0, 1.0, 0.9, 0.7]],
+				"low": 0.3, "high": 6.0, "size": 0.13, "span": 44.0, "rise": 0.15, "when": "show", "level": 1.0},
+		"cabin_light": {"sun": 0.3, "dark": [0.5, 0.7, 1.0, 0.16], "show": [0.6, 0.78, 1.0, 0.28]},
+		"sightings": [
+			# A whale's tail rising from the sea, its skin full of stars, once: on the way out.
+			{"card": "star_whale", "legs": "out", "credits": true, "on": "sea", "side": 0.0, "near": 120.0, "far": 420.0,
+					"sink": 1.5, "from": 0.1, "to": 0.9, "scale": 1.0},
+		],
+		"place_names": {"Brancaster": "First Light", "Holkham": "Pinehold", "Wells-next-the-Sea": "Lanternquay",
+				"Blakeney": "Whale Sound", "Cley next the Sea": "Star Haven", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,
