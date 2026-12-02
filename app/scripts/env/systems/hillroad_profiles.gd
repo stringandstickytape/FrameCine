@@ -1660,6 +1660,68 @@ const ALL := {
 		],
 		"place_names": {"Porlock": "Anchorhead", "Oare": "Greenshelf", "Lynmouth": "Farpoint", "*": ""},
 	},
+	# The Neon Rain Express: the Durham to Berwick line and its heights (as "berwick"), and on them a city that
+	# never ends, at night, in steady rain: towers of lit windows in cyan, magenta and amber; cyan street lamps
+	# beside the line, poles of neon shapes, lantern-lit stalls, small trees strung with lights, wet weeds; the sea
+	# takes the city's light. A great koi of light swims in the air. Two tellings: Midnight rain and Blue hour.
+	"neon": {
+		"from": 40.0,
+		"sea": 0.7,
+		"rail_track": "welded",
+		"wall_below": -1000.0,
+		"fell_above": 2000.0,
+		"fell": [["fern_wet_drift", 1.0]],
+		"pasture": [["fern_wet_drift", 1.0]],
+		"bank": [["fern_wet_drift", 1.0]],
+		"wood_floor": [["fern_wet_drift", 1.0]],
+		"field_share": [0.3, 0.2, 0.1],
+		"spacing": 0.6,
+		"trees_low": [["tree_neon_wire", 1.0]],
+		"trees_high": [["tree_neon_wire", 1.0]],
+		"tree_high_above": 2000.0,
+		"trees_roadside": [["tree_neon_wire", 1.0]],
+		"roadside_trees": 0.05,
+		# Cyan lamps and neon poles beside the line; stalls; the towers further off, many.
+		"specimens": [["street_lamp_cyan", 9, 7.0, 10.0], ["neon_sign_post", 40, 9.0, 18.0], ["umbrella_stall", 110, 10.0, 26.0],
+				["tower_amber", 34, 50.0, 220.0], ["tower_magenta", 40, 60.0, 260.0], ["tower_cyan", 46, 70.0, 320.0]],
+		# Dark concrete and glass.
+		"house_walls": [[0.10, 0.11, 0.14, 0.0], [0.14, 0.12, 0.16, 0.0], [0.08, 0.10, 0.12, 0.0]],
+		"house_roofs": [[0.05, 0.06, 0.08], [0.10, 0.06, 0.10]],
+		"land_mix": [0.03, 0.035, 0.05, 0.92],
+		"water": {"deep": [0.02, 0.01, 0.05], "shallow": [0.30, 0.06, 0.30]},
+		"sea_water": {"deep": [0.01, 0.02, 0.06], "shallow": [0.06, 0.30, 0.36]},
+		"station_names": {"Durham": "Lowtown", "Chester-le-Street": "Canal Street", "Newcastle": "Neon Central",
+				"Manors": "Arcade", "Cramlington": "Sodium Yards", "Morpeth": "Umbrella Market", "Pegswood": "Wire Garden",
+				"Widdrington": "Signal Row", "Acklington": "Rainlight Halt", "Alnmouth": "Harbour Lights",
+				"Chathill": "Last Lamp", "Berwick-upon-Tweed": "Skyline Terminus"},
+		"services": {
+			"stopping": ["Canal Street", "Neon Central", "Sodium Yards", "Umbrella Market", "Harbour Lights"],
+			"fast": ["Neon Central", "Harbour Lights"],
+		},
+		"looks": {
+			# Midnight rain: the cloud lit from below, magenta and violet.
+			"night": {"hour": 0.2, "sun_hour": 6.0, "dusk": 1.0, "top": [0.03, 0.02, 0.07], "low": [0.34, 0.10, 0.30],
+					"sun": [0.8, 0.7, 1.0], "sun_power": 0.28, "sun_disc": 0.0, "fog": 0.08, "clouds": 1.0, "mist": 0.5,
+					"fill": [0.03, 0.02, 0.045],
+					"sky": {"moon": 0.0, "stars": 0.0, "milky_way": 0.0, "afterglow": 0.7, "glow": [1.0, 0.25, 0.8]}},
+			# Blue hour: the last cold light, the signs just lit.
+			"dusk": {"hour": 21.4, "sun_hour": 20.6, "dusk": 0.65, "top": [0.05, 0.08, 0.20], "low": [0.24, 0.30, 0.50],
+					"sun": [0.7, 0.8, 1.0], "sun_power": 0.45, "sun_disc": 0.0, "fog": 0.07, "clouds": 1.0, "mist": 0.5,
+					"fill": [0.04, 0.045, 0.07],
+					"sky": {"moon": 0.0, "stars": 0.0, "milky_way": 0.0, "afterglow": 0.6, "glow": [0.3, 0.7, 1.0]}},
+		},
+		# The land is wet; the sea takes the city's light.
+		"stages": {"curtains": [], "list": [{"sea_light": 0.35, "wet": 1.0}]},
+		# Lit drops and haze in the air, in the show.
+		"motes": {"count": 110, "colours": [[0.3, 1.0, 1.0, 0.8], [1.0, 0.3, 0.9, 0.8], [1.0, 0.7, 0.3, 0.7]],
+				"low": 0.5, "high": 9.0, "size": 0.12, "span": 44.0, "rise": -0.2, "when": "show", "level": 1.0},
+		"cabin_light": {"sun": 0.3, "dark": [0.9, 0.3, 1.0, 0.2], "show": [0.3, 0.95, 1.0, 0.32]},
+		"sightings": [
+			# A great koi of light swims in the air over the city, once: on the way out.
+			{"card": "holo_koi", "legs": "out", "credits": true, "side": 0.0, "near": 20.0, "far": 60.0, "rise": 0.0,
+					"lift": 9.0, "from": 0.05, "to": 0.9, "scale": 1.0},
+		],
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

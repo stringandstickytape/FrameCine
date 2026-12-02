@@ -75,9 +75,13 @@ PAGES = {
     "539790": "https://freesound.org/people/denkmal/sounds/539790/",
     "676675": "https://freesound.org/people/felix.blume/sounds/676675/",
     "829207": "https://freesound.org/people/bruno.auzet/sounds/829207/",
+    "723696": "https://freesound.org/people/HECKFRICKER/sounds/723696/",
+    "453496": "https://freesound.org/people/kyles/sounds/453496/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
+    "neon_buzz": ("453496", 60.0, 28.0, 80.0, 10000.0),
+    "city_night": ("723696", 126.0, 30.0, 40.0, 8000.0),
     "harbour_gulls": ("829207", 45.5, 30.0, 200.0, 9000.0),
     "jungle_morning": ("676675", 99.5, 30.0, 100.0, 10000.0),
     "cicadas": ("539790", 17.0, 28.0, 300.0, 11000.0),

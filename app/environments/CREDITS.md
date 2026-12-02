@@ -648,6 +648,15 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Harbour gulls** (`sounds/harbour_gulls.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says
   "Creative Commons 0"): 829207 "seagulls Le Conquet harbour pier" by bruno.auzet
   (https://freesound.org/people/bruno.auzet/sounds/829207/). Made by `tools/journey_samples/make.py`.
+- **Neon Rain Express cards** (`flora/cards/tower_cyan.mtex`, `flora/cards/tower_magenta.mtex`,
+  `flora/cards/tower_amber.mtex`, `flora/cards/neon_sign_post.mtex`, `flora/cards/street_lamp_cyan.mtex`,
+  `flora/cards/tree_neon_wire.mtex`, `flora/cards/fern_wet_drift.mtex`, `flora/cards/umbrella_stall.mtex`,
+  `flora/cards/holo_koi.mtex`): nine pictures made for this app by an image model (OpenAI's image API, through
+  `tools/flora`) from written descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **City sounds** (`sounds/city_night.wav`, `sounds/neon_buzz.wav`): cut from two recordings on Freesound, each
+  **CC0 1.0** (each page says "Creative Commons 0"): 723696 "City Ambience, Night" by HECKFRICKER
+  (https://freesound.org/people/HECKFRICKER/sounds/723696/), 453496, a neon sign's buzz, by kyles
+  (https://freesound.org/people/kyles/sounds/453496/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 
