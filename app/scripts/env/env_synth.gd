@@ -32,7 +32,7 @@ const NAMES: Array[String] = ["chime", "gong", "rumble", "tick", "noise", "whale
 		"leaves_rustle", "wind_chimes", "leaf_gust", "sea_wall_waves", "harbour_lap", "halt_bell",
 		"night_crickets", "mountain_wind", "valley_brook",
 		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea",
-		"whale_song", "clock_tick", "tower_chime", "desert_wind", "hawk_cry"]
+		"whale_song", "clock_tick", "tower_chime", "desert_wind", "hawk_cry", "sleigh_bells"]
 ## The sounds that are recordings, not synthesised: cut from CC0 field recordings (environments/CREDITS.md;
 ## tools/rain_samples/make.py and tools/train_samples/make.py make them). 16-bit mono PCM, read as they are.
 const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
@@ -65,7 +65,8 @@ const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
 		"clock_tick": "res://environments/sounds/clock_tick.wav",
 		"tower_chime": "res://environments/sounds/tower_chime.wav",
 		"desert_wind": "res://environments/sounds/desert_wind.wav",
-		"hawk_cry": "res://environments/sounds/hawk_cry.wav"}
+		"hawk_cry": "res://environments/sounds/hawk_cry.wav",
+		"sleigh_bells": "res://environments/sounds/sleigh_bells.wav"}
 ## Seconds each lasts (a loop: its loop's length).
 const LENGTHS := {"chime": 2.5, "gong": 4.0, "rumble": 3.0, "tick": 0.08, "noise": 4.0, "whale": 5.0, "creak": 1.2,
 		"projector": 4.0, "wall_rumble": 8.0, "cicadas": 6.0, "moped": 8.0, "train": 40.0, "huskies": 7.0,

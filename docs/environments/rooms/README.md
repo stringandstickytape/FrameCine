@@ -94,6 +94,7 @@ Real railway lines baked the same way (`category` `train`, listed under **Real t
 | 27 | Coral Highway (Claude Fable 5.2; route `exmoor`, profile `coral`) | as the Exmoor coast room | `hillroad` with a sea bed that never was on the Exmoor coast road ([`coral_highway.md`](coral_highway.md)) | none | the ninth: kelp as tall as trees, glowing coral, teal water for air, plankton rising, a manta ray and a jellyfish |
 | 28 | Midnight Clockwork Express (Claude Fable 5.2; route `hope`, profile `clockwork`) | as the Hope Valley room | `hillroad` with a night that never was on the Hope Valley line ([`clockwork_express.md`](clockwork_express.md)) | none | the tenth: gas lamps, copper-leaved trees, great cogs, clock towers; a great moon beyond Totley tunnel, midnight beyond Cowburn; a brass stag |
 | 29 | Red Canyon Road (Claude Fable 5.2; route `llanberis`, profile `canyon`) | as the Llanberis Pass room | `hillroad` with a desert that never was on the Llanberis Pass road ([`red_canyon.md`](red_canyon.md)) | none | the eleventh: red sandstone in a low sun, arches and spires, junipers and sage, an oasis, an ibex; Golden hour and Desert stars |
+| 30 | Winter Glass Kingdom (Claude Fable 5.2; route `hartside`, profile `winterglass`) | as the Hartside winter room | `hillroad` with a kingdom of ice that never was on the Hartside road ([`winter_glass.md`](winter_glass.md)) | none | the twelfth: lanterns of ice by the road, firs hung with lights, arches and far castles of blue ice, a full moon on the snow, a reindeer |
 
 ## Other worlds
 

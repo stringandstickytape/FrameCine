@@ -64,6 +64,7 @@ PAGES = {
     "108249": "https://freesound.org/people/Nick-Nac/sounds/108249/",
     "579250": "https://freesound.org/people/Danjocross/sounds/579250/",
     "770032": "https://freesound.org/people/Vrymaa/sounds/770032/",
+    "484391": "https://freesound.org/people/ktandry/sounds/484391/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
@@ -106,6 +107,7 @@ SHOTS = {
 }
 # A struck thing: no fade in (its first 5 ms only), a long fade out.
 STRIKES = {
+    "sleigh_bells": ("484391", 5.5, 12.0, 300.0, 10000.0),
     "hawk_cry": ("770032", 0.0, 8.0, 400.0, 9000.0),
     # One stroke of a bell at a halt, and its ring.
     "halt_bell": ("390202", 0.0, 9.0, 120.0, 9000.0),

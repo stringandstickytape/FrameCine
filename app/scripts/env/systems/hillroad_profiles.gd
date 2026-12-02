@@ -1148,6 +1148,56 @@ const ALL := {
 		"place_names": {"Capel Curig": "Cottonwood Wells", "Pen-y-Pass": "Echo Summit", "Nant Peris": "Arch Rock",
 				"Llanberis": "Mirror Oasis", "*": ""},
 	},
+	# The Winter Glass Kingdom: the Hartside road's line and heights (as "hartside"), snow lying, and on it a
+	# kingdom of ice: lanterns of ice with a candle in each beside the road, arches of ice, firs hung with lights,
+	# castles of blue ice far off with gold in their windows. A reindeer. Two tellings: Diamond night and Blue hour.
+	"winterglass": {
+		"from": 250.0,
+		"road_half": 3.2,
+		"snow": 1.0,
+		"wall_below": -1000.0,
+		"fell_above": 330.0,
+		"verge": [["snow_tussock", 0.64], ["rushes_snow", 0.32], ["ice_shards", 0.04]],
+		"bank": [["snow_tussock", 0.54], ["rushes_snow", 0.2], ["heather_snow", 0.22], ["ice_shards", 0.04]],
+		"fell": [["snow_tussock", 0.52], ["heather_snow", 0.3], ["rushes_snow", 0.155], ["ice_shards", 0.025]],
+		"pasture": [["snow_tussock", 0.64], ["rushes_snow", 0.32], ["ice_shards", 0.04]],
+		"field_share": [0.16, 0.12, 0.0],
+		"spacing": 0.5,
+		"trees_low": [["tree_fir_lights", 0.4], ["tree_spruce_snow", 0.3], ["tree_birch_snow", 0.3]],
+		"trees_high": [["tree_spruce_snow", 0.5], ["tree_fir_lights", 0.3], ["tree_pine_snow", 0.2]],
+		"tree_high_above": 300.0,
+		"trees_roadside": [["tree_fir_lights", 0.5], ["tree_birch_snow", 0.5]],
+		"roadside_trees": 0.08,
+		"specimens": [["ice_lamp", 5, 4.2, 4.7], ["ice_arch", 150, 9.0, 24.0], ["ice_spire", 110, 16.0, 60.0],
+				["ice_castle", 240, 150.0, 420.0]],
+		# Pale stone and blue ice.
+		"house_walls": [[0.70, 0.78, 0.86, 0.0], [0.56, 0.66, 0.78, 0.0], [0.84, 0.86, 0.90, 0.0]],
+		"house_roofs": [[0.80, 0.84, 0.90], [0.62, 0.70, 0.82]],
+		"looks": {
+			# Diamond night: a high full moon on the snow, the stars thick.
+			"night": {"hour": 23.5, "sun_hour": 12.0, "dusk": 1.0, "top": [0.01, 0.02, 0.07], "low": [0.08, 0.11, 0.22],
+					"sun": [0.78, 0.86, 1.0], "sun_power": 0.5, "sun_disc": 0.0, "fog": 0.02, "clouds": 0.05, "mist": 0.2,
+					"fill": [0.03, 0.04, 0.065],
+					"sky": {"moon": 1.0, "moon_bearing": 150.0, "moon_altitude": 38.0, "moon_size": 3.0, "moon_phase": 1.0,
+							"stars": 1.0, "milky_way": 0.5, "afterglow": 0.0}},
+			# Blue hour: the sun just down, the snow blue, a rose line in the south-west.
+			"dusk": {"hour": 16.6, "sun_hour": 15.8, "dusk": 0.5, "top": [0.10, 0.18, 0.44], "low": [0.92, 0.62, 0.66],
+					"sun": [0.72, 0.80, 1.0], "sun_power": 0.75, "sun_disc": 0.0, "fog": 0.05, "clouds": 0.2, "mist": 0.5,
+					"fill": [0.06, 0.075, 0.12],
+					"sky": {"moon": 0.6, "moon_bearing": 110.0, "moon_altitude": 14.0, "moon_size": 3.0, "moon_phase": 1.0,
+							"stars": 0.3, "afterglow": 0.6, "glow": [1.0, 0.56, 0.6]}},
+		},
+		# Ice dust in the air, glittering, near the road, all the time.
+		"motes": {"count": 110, "colours": [[0.9, 0.96, 1.0, 0.8], [0.7, 0.86, 1.0, 0.7], [1.0, 1.0, 1.0, 0.8]],
+				"low": 0.3, "high": 7.0, "size": 0.12, "span": 44.0, "rise": -0.15, "when": "always", "level": 0.9},
+		"cabin_light": {"sun": 0.4, "dark": [0.6, 0.76, 1.0, 0.2], "show": [1.0, 0.8, 0.56, 0.3]},
+		"sightings": [
+			# A reindeer in the snow, once: on the way out.
+			{"card": "reindeer", "legs": "out", "credits": true, "side": 0.0, "near": 8.0, "far": 18.0, "rise": 0.0,
+					"from": 0.15, "to": 0.85, "scale": 1.5},
+		],
+		"place_names": {"Melmerby": "Frostgate", "Hartside": "Crown Pass", "Alston": "Glasshaven", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

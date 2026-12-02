@@ -574,6 +574,13 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   **CC0 1.0** (each sound's page says "Creative Commons 0"): 579250 "Wind in Cottonwood Trees Utah" by Danjocross
   (https://freesound.org/people/Danjocross/sounds/579250/), 770032 "Bird - Red-shouldered hawk" by Vrymaa
   (https://freesound.org/people/Vrymaa/sounds/770032/). Made by `tools/journey_samples/make.py`.
+- **Winter Glass Kingdom cards** (`flora/cards/ice_castle.mtex`, `flora/cards/ice_arch.mtex`,
+  `flora/cards/tree_fir_lights.mtex`, `flora/cards/ice_lamp.mtex`, `flora/cards/reindeer.mtex`): five pictures made
+  for this app by an image model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked
+  at before it was packed. The owner's, **CC0 1.0**.
+- **Sleigh bells** (`sounds/sleigh_bells.wav`): cut from a recording on Freesound, **CC0 1.0** (the sound's page
+  says "Creative Commons 0"): 484391 "Antique sleigh bells" by ktandry
+  (https://freesound.org/people/ktandry/sounds/484391/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 
