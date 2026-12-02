@@ -74,9 +74,11 @@ PAGES = {
     "825476": "https://freesound.org/people/Filmscore/sounds/825476/",
     "539790": "https://freesound.org/people/denkmal/sounds/539790/",
     "676675": "https://freesound.org/people/felix.blume/sounds/676675/",
+    "829207": "https://freesound.org/people/bruno.auzet/sounds/829207/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
+    "harbour_gulls": ("829207", 45.5, 30.0, 200.0, 9000.0),
     "jungle_morning": ("676675", 99.5, 30.0, 100.0, 10000.0),
     "cicadas": ("539790", 17.0, 28.0, 300.0, 11000.0),
     "buoy_surf": ("825476", 0.5, 30.0, 60.0, 8000.0),

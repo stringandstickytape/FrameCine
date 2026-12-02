@@ -640,6 +640,14 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
 - **Jungle morning** (`sounds/jungle_morning.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says
   "Creative Commons 0"): 676675, a forest atmosphere in the morning recorded in the Amazon, by felix.blume
   (https://freesound.org/people/felix.blume/sounds/676675/). Made by `tools/journey_samples/make.py`.
+- **Rim Road cards** (`flora/cards/relay_pylon.mtex`, `flora/cards/relay_dish.mtex`,
+  `flora/cards/habitat_white.mtex`, `flora/cards/tree_umbrella.mtex`, `flora/cards/tree_blue_palm.mtex`,
+  `flora/cards/grass_emerald_drift.mtex`, `flora/cards/flower_cyan_drift.mtex`, `flora/cards/sea_bird_white.mtex`):
+  eight pictures made for this app by an image model (OpenAI's image API, through `tools/flora`) from written
+  descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **Harbour gulls** (`sounds/harbour_gulls.wav`): cut from a recording on Freesound, **CC0 1.0** (its page says
+  "Creative Commons 0"): 829207 "seagulls Le Conquet harbour pier" by bruno.auzet
+  (https://freesound.org/people/bruno.auzet/sounds/829207/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

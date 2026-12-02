@@ -1609,6 +1609,57 @@ const ALL := {
 				"Llandogo": "Orchid Falls", "Whitebrook": "Lianabrook", "Redbrook": "Amberford", "Monmouth": "The Old Stones",
 				"*": ""},
 	},
+	# The Rim Road: the Exmoor coast road's line and heights (as "exmoor"), and on them the rim of a made world:
+	# emerald clifftop turf with white and cyan flowers, umbrella trees and blue palms, above a turquoise ocean;
+	# white relay pylons by the road, dishes and low white habitats. A white sea bird on a rock. Two tellings:
+	# Bright noon and Long evening.
+	"rim": {
+		"from": 3300.0,
+		"road_half": 3.1,
+		"sea": 0.6,
+		"wall_below": -1000.0,
+		"fell_above": 250.0,
+		"verge": [["grass_emerald_drift", 0.7], ["flower_cyan_drift", 0.3]],
+		"bank": [["grass_emerald_drift", 0.66], ["flower_cyan_drift", 0.34]],
+		"fell": [["grass_emerald_drift", 0.8], ["flower_cyan_drift", 0.2]],
+		"pasture": [["grass_emerald_drift", 0.76], ["flower_cyan_drift", 0.24]],
+		"wood_floor": [["grass_emerald_drift", 0.7], ["flower_cyan_drift", 0.3]],
+		"field_share": [0.3, 0.25, 0.0],
+		"spacing": 0.4,
+		"trees_low": [["tree_umbrella", 0.6], ["tree_blue_palm", 0.4]],
+		"trees_high": [["tree_umbrella", 1.0]],
+		"trees_roadside": [["tree_blue_palm", 0.7], ["tree_umbrella", 0.3]],
+		"roadside_trees": 0.06,
+		"specimens": [["relay_pylon", 30, 6.0, 9.0], ["relay_dish", 160, 14.0, 44.0], ["habitat_white", 150, 16.0, 50.0]],
+		# White shell panels.
+		"house_walls": [[0.92, 0.94, 0.95, 0.0], [0.84, 0.88, 0.90, 0.0], [0.96, 0.96, 0.94, 0.0]],
+		"house_roofs": [[0.80, 0.84, 0.86], [0.10, 0.46, 0.50]],
+		"land_mix": [0.12, 0.52, 0.26, 0.7],
+		"water": {"deep": [0.0, 0.30, 0.40], "shallow": [0.16, 0.72, 0.70]},
+		"sea_water": {"deep": [0.0, 0.32, 0.46], "shallow": [0.14, 0.74, 0.74]},
+		"looks": {
+			# Bright noon: a clean deep sky, a white sun.
+			"afternoon": {"hour": 12.5, "sun_hour": 12.5, "dusk": 0.0, "top": [0.10, 0.34, 0.80], "low": [0.70, 0.88, 0.94],
+					"sun": [1.0, 0.98, 0.94], "sun_power": 1.15, "fog": 0.02, "clouds": 0.12, "mist": 0.0,
+					"fill": [0.08, 0.10, 0.11],
+					"sky": {"moon": 0.0, "stars": 0.0, "afterglow": 0.0}},
+			# Long evening: violet above, a cyan-gold band at the sea's edge, the first stars, the pylons' rings lit.
+			"dusk": {"hour": 20.4, "sun_hour": 20.0, "dusk": 0.55, "top": [0.10, 0.10, 0.36], "low": [0.50, 0.80, 0.80],
+					"sun": [0.9, 0.86, 0.8], "sun_power": 0.6, "fog": 0.03, "clouds": 0.15, "mist": 0.1,
+					"fill": [0.05, 0.06, 0.09],
+					"sky": {"moon": 0.01, "stars": 0.5, "milky_way": 0.4, "afterglow": 0.8, "glow": [0.5, 0.9, 0.8]}},
+		},
+		# Bright points drifting in from the sea, in the show.
+		"motes": {"count": 70, "colours": [[0.7, 1.0, 1.0, 0.7], [1.0, 1.0, 1.0, 0.6]],
+				"low": 0.3, "high": 6.0, "size": 0.12, "span": 42.0, "rise": 0.12, "when": "show", "level": 0.8},
+		"cabin_light": {"sun": 1.0, "dark": [0.6, 0.9, 1.0, 0.12], "show": [0.6, 0.94, 1.0, 0.26]},
+		"sightings": [
+			# A great white sea bird on a rock by the road, once: on the way out.
+			{"card": "sea_bird_white", "legs": "out", "credits": true, "side": 0.0, "near": 7.0, "far": 16.0, "rise": -2.0,
+					"from": 0.15, "to": 0.85, "scale": 1.6},
+		],
+		"place_names": {"Porlock": "Anchorhead", "Oare": "Greenshelf", "Lynmouth": "Farpoint", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

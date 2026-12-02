@@ -32,7 +32,7 @@ const NAMES: Array[String] = ["chime", "gong", "rumble", "tick", "noise", "whale
 		"leaves_rustle", "wind_chimes", "leaf_gust", "sea_wall_waves", "harbour_lap", "halt_bell",
 		"night_crickets", "mountain_wind", "valley_brook",
 		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea",
-		"whale_song", "clock_tick", "tower_chime", "desert_wind", "hawk_cry", "sleigh_bells", "lavender_bees", "turbine_hum", "habitat_air", "lava_bubble", "fire_crackle", "buoy_surf", "cicadas", "jungle_morning"]
+		"whale_song", "clock_tick", "tower_chime", "desert_wind", "hawk_cry", "sleigh_bells", "lavender_bees", "turbine_hum", "habitat_air", "lava_bubble", "fire_crackle", "buoy_surf", "cicadas", "jungle_morning", "harbour_gulls"]
 ## The sounds that are recordings, not synthesised: cut from CC0 field recordings (environments/CREDITS.md;
 ## tools/rain_samples/make.py and tools/train_samples/make.py make them). 16-bit mono PCM, read as they are.
 const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
@@ -74,7 +74,8 @@ const RECORDED := {"rain_panel": "res://environments/sounds/rain_panel.wav",
 		"fire_crackle": "res://environments/sounds/fire_crackle.wav",
 		"buoy_surf": "res://environments/sounds/buoy_surf.wav",
 		"cicadas": "res://environments/sounds/cicadas.wav",
-		"jungle_morning": "res://environments/sounds/jungle_morning.wav"}
+		"jungle_morning": "res://environments/sounds/jungle_morning.wav",
+		"harbour_gulls": "res://environments/sounds/harbour_gulls.wav"}
 ## Seconds each lasts (a loop: its loop's length).
 const LENGTHS := {"chime": 2.5, "gong": 4.0, "rumble": 3.0, "tick": 0.08, "noise": 4.0, "whale": 5.0, "creak": 1.2,
 		"projector": 4.0, "wall_rumble": 8.0, "cicadas": 6.0, "moped": 8.0, "train": 40.0, "huskies": 7.0,
@@ -105,7 +106,7 @@ const LOOPS: Array[String] = ["noise", "projector", "wall_rumble", "cicadas", "r
 		"gt_w12", "rain_roof", "rain_windscreen", "wiper_swish", "rain_panel", "rain_hard", "rain_soft",
 		"train_running", "train_wheels", "train_tunnel", "train_idle", "rail_bridge",
 		"leaves_rustle", "wind_chimes", "sea_wall_waves", "harbour_lap", "night_crickets", "mountain_wind", "valley_brook",
-		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea", "clock_tick", "desert_wind", "lavender_bees", "turbine_hum", "habitat_air", "lava_bubble", "fire_crackle", "buoy_surf", "cicadas", "jungle_morning"]
+		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea", "clock_tick", "desert_wind", "lavender_bees", "turbine_hum", "habitat_air", "lava_bubble", "fire_crackle", "buoy_surf", "cicadas", "jungle_morning", "harbour_gulls"]
 ## Sample rates below RATE for the far and low sounds (less to make, nothing lost above their band).
 const RATES := {"wall_rumble": 22050, "train": 22050, "huskies": 22050, "radiator": 22050, "moped": 32000,
 		"hull_creak": 32000, "purr": 22050, "crickets": 32000, "fire": 32000, "drips": 32000, "wind": 22050,
