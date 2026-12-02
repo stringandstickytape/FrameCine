@@ -1006,6 +1006,97 @@ const ALL := {
 		],
 		"place_names": {"Porlock": "Pearl Gate", "Oare": "Kelpstead", "Lynmouth": "Coralmouth", "*": ""},
 	},
+	# The Midnight Clockwork Express: the Hope Valley line's track and heights (as "hope"), and on them a night
+	# train through a valley of brass and gaslight: gas lamps by the line, copper-leaved trees, firs with sparks in
+	# them, great cogs half sunk in the moss, astrolabes, clock towers with lit faces. Two tunnels are curtains:
+	# beyond the first long one a great moon has risen; beyond the second it is midnight, the stars thick. Two
+	# tellings: Gaslight evening and The small hours.
+	"clockwork": {
+		"from": 40.0,
+		"rail_track": "jointed",
+		"wall_below": -1000.0,
+		"fell_above": 330.0,
+		"fell": [["grass_bronze_drift", 0.62], ["thistle_brass", 0.2], ["moss_rock", 0.18]],
+		"pasture": [["grass_bronze_drift", 0.72], ["thistle_brass", 0.2], ["moss_rock", 0.08]],
+		"bank": [["grass_bronze_drift", 0.6], ["thistle_brass", 0.26], ["moss_rock", 0.14]],
+		"wood_floor": [["grass_bronze_drift", 0.7], ["moss_rock", 0.3]],
+		"field_share": [0.5, 0.32, 0.18],
+		"trees_low": [["tree_copperleaf", 0.5], ["tree_fir_night", 0.5]],
+		"trees_high": [["tree_fir_night", 0.8], ["tree_copperleaf", 0.2]],
+		"tree_high_above": 280.0,
+		"trees_roadside": [["tree_copperleaf", 0.55], ["tree_fir_night", 0.45]],
+		"roadside_trees": 0.07,
+		# Gas lamps beside the line; cogs, astrolabes and clock towers further off.
+		"specimens": [["lamp_gas", 8, 7.0, 10.0], ["gear_half", 150, 14.0, 40.0], ["astrolabe", 420, 18.0, 50.0],
+				["clock_tower", 520, 40.0, 140.0]],
+		# Soot-dark brick and warm stone under slate.
+		"house_walls": [[0.30, 0.20, 0.15, 1.0], [0.40, 0.33, 0.24, 1.0], [0.22, 0.18, 0.16, 1.0]],
+		"house_roofs": [[0.14, 0.15, 0.18], [0.20, 0.14, 0.10]],
+		"land_mix": [0.20, 0.17, 0.10, 0.6],
+		"water": {"deep": [0.01, 0.02, 0.05], "shallow": [0.06, 0.07, 0.12]},
+		"station_names": {"Sheffield": "Brasswick", "Dore and Totley": "Cogsworth Road", "Grindleford": "Pendulum Halt",
+				"Hathersage": "Lamplighters", "Bamford": "Mainspring", "Hope": "Escapement", "Edale": "Orrery Vale",
+				"Chinley": "Chimeley", "Hazel Grove": "Copper Grove", "Woodsmoor": "Flywheel Moor",
+				"Davenport": "Ratchet Lane", "Stockport": "Great Viaduct", "Heaton Chapel": "Bell Chapel",
+				"Levenshulme": "Tinkers Halt", "Ardwick": "Foundry Sidings", "Manchester Piccadilly": "Meridian Central",
+				"Manchester Oxford Road": "Midnight Terminus"},
+		"services": {
+			"stopping": ["Cogsworth Road", "Pendulum Halt", "Lamplighters", "Mainspring", "Escapement", "Orrery Vale",
+					"Chimeley", "Great Viaduct", "Meridian Central"],
+			"fast": ["Great Viaduct", "Meridian Central"],
+		},
+		"looks": {
+			# Gaslight evening: the last of a brass-coloured dusk in the north-west.
+			"dusk": {"hour": 21.2, "sun_hour": 20.2, "dusk": 0.6, "top": [0.07, 0.09, 0.22], "low": [0.72, 0.44, 0.22],
+					"sun": [1.0, 0.66, 0.36], "sun_power": 0.5, "sun_disc": 0.0, "fog": 0.06, "clouds": 0.25, "mist": 0.6,
+					"fill": [0.045, 0.035, 0.03],
+					"sky": {"moon": 0.0, "stars": 0.25, "afterglow": 0.6, "glow": [1.0, 0.6, 0.25]}},
+			# The small hours: night from the first.
+			"night": {"hour": 1.5, "sun_hour": 6.0, "dusk": 1.0, "top": [0.012, 0.016, 0.05], "low": [0.07, 0.07, 0.14],
+					"sun": [0.82, 0.86, 1.0], "sun_power": 0.26, "sun_disc": 0.0, "fog": 0.04, "clouds": 0.1, "mist": 0.5,
+					"fill": [0.016, 0.016, 0.026],
+					"sky": {"moon": 1.0, "moon_bearing": 250.0, "moon_altitude": 24.0, "moon_size": 4.0, "moon_phase": 0.8,
+							"stars": 0.8, "milky_way": 0.3, "afterglow": 0.0}},
+		},
+		# Totley tunnel (the fourth) and Cowburn tunnel (the fifth) are curtains. Once changed it stays.
+		"stages": {"curtains": [4, 5], "later": "last", "later_from": 1,
+				"list": [{}, {"looks": {
+					# Moonrise: a great amber moon low over the valley.
+					"dusk": {"hour": 22.6, "sun_hour": 5.6, "dusk": 0.95, "top": [0.02, 0.03, 0.09], "low": [0.16, 0.11, 0.12],
+							"sun": [1.0, 0.82, 0.6], "sun_power": 0.34, "sun_disc": 0.0, "fog": 0.05, "clouds": 0.15,
+							"mist": 0.6, "fill": [0.024, 0.02, 0.022],
+							"sky": {"moon": 1.0, "moon_bearing": 255.0, "moon_altitude": 9.0, "moon_size": 9.0,
+									"moon_phase": 1.0, "stars": 0.6, "milky_way": 0.15, "afterglow": 0.0}},
+					"night": {"hour": 2.5, "sun_hour": 6.0, "dusk": 1.0, "top": [0.01, 0.014, 0.05], "low": [0.06, 0.07, 0.15],
+							"sun": [0.82, 0.86, 1.0], "sun_power": 0.3, "sun_disc": 0.0, "fog": 0.04, "clouds": 0.05,
+							"mist": 0.6, "fill": [0.016, 0.018, 0.03],
+							"sky": {"moon": 1.0, "moon_bearing": 262.0, "moon_altitude": 14.0, "moon_size": 6.0,
+									"moon_phase": 0.8, "stars": 1.0, "milky_way": 0.6, "afterglow": 0.0}}}},
+				{"looks": {
+					# Midnight: the moon high and silver, the stars thick.
+					"dusk": {"hour": 0.0, "sun_hour": 6.0, "dusk": 1.0, "top": [0.008, 0.012, 0.045], "low": [0.06, 0.07, 0.15],
+							"sun": [0.84, 0.88, 1.0], "sun_power": 0.36, "sun_disc": 0.0, "fog": 0.03, "clouds": 0.05,
+							"mist": 0.4, "fill": [0.018, 0.02, 0.032],
+							"sky": {"moon": 1.0, "moon_bearing": 285.0, "moon_altitude": 26.0, "moon_size": 6.0,
+									"moon_phase": 1.0, "stars": 1.0, "milky_way": 0.7, "afterglow": 0.0}},
+					# First light: a thin brass line in the north-east, the moon going down.
+					"night": {"hour": 4.4, "sun_hour": 5.2, "dusk": 0.8, "top": [0.03, 0.05, 0.14], "low": [0.50, 0.34, 0.22],
+							"sun": [1.0, 0.76, 0.52], "sun_power": 0.4, "sun_disc": 0.0, "fog": 0.06, "clouds": 0.15,
+							"mist": 0.9, "fill": [0.03, 0.028, 0.03],
+							"sky": {"moon": 0.6, "moon_bearing": 290.0, "moon_altitude": 6.0, "moon_size": 6.0,
+									"moon_phase": 0.8, "stars": 0.35, "milky_way": 0.1, "afterglow": 0.5,
+									"glow": [1.0, 0.62, 0.3]}}}}]},
+		"cabin_light": {"sun": 0.3, "dark": [1.0, 0.72, 0.4, 0.2], "station": [1.0, 0.76, 0.44, 0.3],
+				"show": [1.0, 0.7, 0.36, 0.3]},
+		# Sparks from the gaslights and the works, in the show.
+		"motes": {"count": 90, "colours": [[1.0, 0.72, 0.3, 0.8], [1.0, 0.85, 0.5, 0.7], [1.0, 0.56, 0.2, 0.7]],
+				"low": 0.5, "high": 9.0, "size": 0.2, "span": 50.0, "rise": 0.5, "when": "show", "level": 1.0},
+		"sightings": [
+			# A great stag of brass clockwork (twice a stag's size, lit from within) by the line, once: on the way out.
+			{"card": "brass_stag", "legs": "out", "credits": true, "side": 0.0, "near": 9.0, "far": 18.0, "rise": 0.0,
+					"from": 0.25, "to": 0.85, "scale": 2.4},
+		],
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,

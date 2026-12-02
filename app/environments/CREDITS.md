@@ -555,6 +555,15 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   Ambience" by Fission9 (https://freesound.org/people/Fission9/sounds/504641/), 193822 "Deep Sea Ambience" by
   jhumbucker (https://freesound.org/people/jhumbucker/sounds/193822/), 171945 "LowWhalesong" by RebekahDay
   (https://freesound.org/people/RebekahDay/sounds/171945/). Made by `tools/journey_samples/make.py`.
+- **Midnight Clockwork Express cards** (`flora/cards/tree_fir_night.mtex`, `flora/cards/tree_copperleaf.mtex`,
+  `flora/cards/lamp_gas.mtex`, `flora/cards/astrolabe.mtex`, `flora/cards/clock_tower.mtex`,
+  `flora/cards/gear_half.mtex`, `flora/cards/grass_bronze_drift.mtex`, `flora/cards/thistle_brass.mtex`,
+  `flora/cards/brass_stag.mtex`): nine pictures made for this app by an image model (OpenAI's image API, through
+  `tools/flora`) from written descriptions, each looked at before it was packed. The owner's, **CC0 1.0**.
+- **Clock sounds** (`sounds/clock_tick.wav`, `sounds/tower_chime.wav`): cut from two recordings on Freesound, each
+  **CC0 1.0** (each sound's page says "Creative Commons 0"): 797574 "Tick-Tock - Pendulum Family Clock" by Vrymaa
+  (https://freesound.org/people/Vrymaa/sounds/797574/), 108249 "Clock Bell Chimes" by Nick-Nac
+  (https://freesound.org/people/Nick-Nac/sounds/108249/). Made by `tools/journey_samples/make.py`.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

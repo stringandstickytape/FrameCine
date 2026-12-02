@@ -60,6 +60,8 @@ PAGES = {
     "504641": "https://freesound.org/people/Fission9/sounds/504641/",
     "193822": "https://freesound.org/people/jhumbucker/sounds/193822/",
     "171945": "https://freesound.org/people/RebekahDay/sounds/171945/",
+    "797574": "https://freesound.org/people/Vrymaa/sounds/797574/",
+    "108249": "https://freesound.org/people/Nick-Nac/sounds/108249/",
 }
 # name: (recording, from s, seconds, high-pass Hz, low-pass Hz)
 LOOPS = {
@@ -90,6 +92,8 @@ LOOPS = {
     # Under water: a soft close ambience, and the deep sea's.
     "undersea": ("504641", 12.0, 30.0, 40.0, 5000.0),
     "deep_sea": ("193822", 48.0, 30.0, 30.0, 4000.0),
+    # A pendulum clock's tick.
+    "clock_tick": ("797574", 0.0, 30.0, 120.0, 9000.0),
 }
 SHOTS = {
     # A gust through a tree: the leaves all at once, then quiet.
@@ -101,6 +105,8 @@ SHOTS = {
 STRIKES = {
     # One stroke of a bell at a halt, and its ring.
     "halt_bell": ("390202", 0.0, 9.0, 120.0, 9000.0),
+    # A clock's bell chiming the hour.
+    "tower_chime": ("108249", 0.5, 16.0, 100.0, 9000.0),
 }
 FADE = 1.5
 
