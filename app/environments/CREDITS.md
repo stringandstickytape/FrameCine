@@ -589,6 +589,11 @@ CC0 library materials (`app/materials/CREDITS.md`). The pre-baked real M1 corrid
   each **CC0 1.0** (each sound's page says "Creative Commons 0"): 315966 "Bees in lavender" by MarekWojtaszek
   (https://freesound.org/people/MarekWojtaszek/sounds/315966/), 827927 "EoliennesVitteaux2" by nicotep
   (https://freesound.org/people/nicotep/sounds/827927/). Made by `tools/journey_samples/make.py`.
+- **Salt Flats of a Dying Star cards** (`flora/cards/salt_spire.mtex`, `flora/cards/salt_ridge_drift.mtex`,
+  `flora/cards/salt_crystals.mtex`, `flora/cards/brass_dish.mtex`, `flora/cards/tree_dead_white.mtex`,
+  `flora/cards/shrub_red_salt.mtex`, `flora/cards/flamingo.mtex`): seven pictures made for this app by an image
+  model (OpenAI's image API, through `tools/flora`) from written descriptions, each looked at before it was packed.
+  The owner's, **CC0 1.0**.
 - **River and canal crossings** (`routes/m1_sign_plan.json`, "rivers"): names and places from OpenStreetMap,
   (c) OpenStreetMap contributors, **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 

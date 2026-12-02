@@ -1246,6 +1246,64 @@ const ALL := {
 		"place_names": {"Stow-on-the-Wold": "Sunmarket", "Bourton-on-the-Water": "Watermeadows",
 				"Northleach": "Orchard Cross", "Fossebridge": "Greenbridge", "Fosse Cross": "Windrow", "*": ""},
 	},
+	# The Salt Flats of a Dying Star: the North Norfolk coast road's line and heights (as "norfolk": flat), and on
+	# them a white salt flat under a crimson sun: salt ridges and crystals, red salt shrubs, bleached dead trees,
+	# spires of pink salt and ruined brass dishes far off; the sea is a still dark mirror. The road is mirror-wet.
+	# A flamingo. Two tellings: Blood sun and Mirror of stars.
+	"saltflat": {
+		"from": 200.0,
+		"road_half": 3.1,
+		"sea": 0.9,
+		"wall_below": -1000.0,
+		"fell_above": 9999.0,
+		"verge": [["salt_ridge_drift", 0.74], ["salt_crystals", 0.16], ["shrub_red_salt", 0.1]],
+		"bank": [["salt_ridge_drift", 0.7], ["salt_crystals", 0.18], ["shrub_red_salt", 0.12]],
+		"pasture": [["salt_ridge_drift", 0.8], ["salt_crystals", 0.12], ["shrub_red_salt", 0.08]],
+		"fell": [["salt_ridge_drift", 0.7], ["salt_crystals", 0.2], ["shrub_red_salt", 0.1]],
+		"marsh_below": 3.2,
+		"marsh": [["salt_ridge_drift", 0.6], ["shrub_red_salt", 0.3], ["salt_crystals", 0.1]],
+		"wood_floor": [["salt_ridge_drift", 0.8], ["salt_crystals", 0.2]],
+		"field_share": [0.3, 0.3, 0.1],
+		"spacing": 0.4,
+		"trees_low": [["tree_dead_white", 1.0]],
+		"trees_high": [["tree_dead_white", 1.0]],
+		"tree_high_above": 9999.0,
+		"trees_roadside": [["tree_dead_white", 1.0]],
+		"roadside_trees": 0.012,
+		"specimens": [["salt_spire", 60, 30.0, 160.0], ["brass_dish", 260, 60.0, 220.0]],
+		# Salt-white ruins.
+		"house_walls": [[0.86, 0.80, 0.78, 0.0], [0.74, 0.66, 0.64, 0.0], [0.90, 0.86, 0.84, 0.0]],
+		"house_roofs": [[0.50, 0.36, 0.34], [0.42, 0.30, 0.30]],
+		"land_mix": [0.90, 0.86, 0.86, 0.94],
+		"water": {"deep": [0.03, 0.01, 0.02], "shallow": [0.16, 0.06, 0.07]},
+		"sea_water": {"deep": [0.03, 0.01, 0.02], "shallow": [0.18, 0.06, 0.07]},
+		"looks": {
+			# Blood sun: a crimson sun on the western horizon, the salt rose-red.
+			"dusk": {"hour": 20.9, "sun_hour": 20.2, "dusk": 0.4, "top": [0.16, 0.05, 0.14], "low": [0.98, 0.26, 0.14],
+					"sun": [1.0, 0.30, 0.20], "sun_power": 1.0, "sun_disc": 1.0, "fog": 0.03, "clouds": 0.1, "mist": 0.0,
+					"fill": [0.09, 0.04, 0.05],
+					"sky": {"moon": 0.0, "stars": 0.2, "milky_way": 0.1, "afterglow": 1.0, "glow": [1.0, 0.22, 0.12]}},
+			# Mirror of stars: the star gone; the Milky Way; a pale companion moon six times the Moon's size.
+			"night": {"hour": 0.5, "sun_hour": 6.0, "dusk": 1.0, "top": [0.01, 0.012, 0.04], "low": [0.12, 0.04, 0.06],
+					"sun": [1.0, 0.7, 0.66], "sun_power": 0.3, "sun_disc": 0.0, "fog": 0.015, "clouds": 0.0, "mist": 0.0,
+					"fill": [0.03, 0.022, 0.028],
+					"sky": {"moon": 0.5, "moon_bearing": 285.0, "moon_altitude": 7.0, "moon_size": 6.0, "moon_phase": 1.0,
+							"stars": 1.0, "milky_way": 1.0, "afterglow": 0.3, "glow": [0.9, 0.2, 0.14]}},
+		},
+		# The road is mirror-wet all the way; the still sea has a faint light of its own.
+		"stages": {"curtains": [], "list": [{"wet": 0.9, "sea_light": 0.15}]},
+		"cabin_light": {"sun": 0.6, "dark": [1.0, 0.36, 0.3, 0.14], "show": [1.0, 0.4, 0.3, 0.25]},
+		# Salt dust lifting, in the show.
+		"motes": {"count": 90, "colours": [[1.0, 0.86, 0.84, 0.6], [1.0, 0.7, 0.66, 0.5]],
+				"low": 0.3, "high": 8.0, "size": 0.14, "span": 50.0, "rise": 0.3, "when": "show", "level": 0.9},
+		"sightings": [
+			# A flamingo standing on one leg in the brine, once: on the way out.
+			{"card": "flamingo", "legs": "out", "credits": true, "side": 0.0, "near": 8.0, "far": 18.0, "rise": -2.0,
+					"from": 0.15, "to": 0.85, "scale": 1.5},
+		],
+		"place_names": {"Brancaster": "Brinegate", "Burnham Market": "Old Dish", "Wells-next-the-Sea": "Mirror Wells",
+				"Blakeney": "Garnet Spit", "Cley next the Sea": "Last Light", "*": ""},
+	},
 	"amber": {
 		"from": 150.0,
 		"road_half": 2.9,
