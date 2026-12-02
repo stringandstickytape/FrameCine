@@ -6,7 +6,7 @@ Written 2026-12-02 at the end of the overnight run. All **24** journeys of [`fan
 
 - **Time:** about 7 hours of the 8 hours.
 - **Image calls:** 272 (the limit was 500).
-- **Commits:** 29, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `2727808`.
+- **Commits:** 30, one a journey after the first (which also carries the shared pieces), then the whale fix, the reports and the second pass, `eb26fe9` to `12f017c`.
 - **Worked alone:** no agents.
 - **Order:** Amber Autumn, Cloud-Sea, Lantern Sea, Bioluminescent, Sakura, then the catalogue, The Giant's Meadow last.
 
