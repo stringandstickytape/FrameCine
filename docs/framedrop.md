@@ -222,8 +222,7 @@ Client, the files are executable).
 
 ## Our own updates
 
-Built 2026-11-08 (`app/scripts/update/`, `tools/player-run.sh`). Tested in WSL only; see "Not yet tested on the
-device" below.
+Built 2026-11-08 (`app/scripts/update/`, `tools/player-run.sh`). Run on the headset: see "On the device" below.
 
 The player updates itself from GitHub Releases, wherever it is installed. FrameDrop has no update method, so this
 is the only way that users get new versions without the install link again. It also replaces the update path for
@@ -332,8 +331,8 @@ The player is often used with no network or a bad one. The updater must not dela
 - **The speech model too.** With no network, voice says that it needs a one-time download of 264 MB and the
   network, and the rest of the player works as usual. The same timeouts and continuation apply (not built yet).
 
-Later, if the downloads are too large: publish the package in parts (engine, app, whisper), each with its hash, and
-download only the parts that changed.
+Done 2026-12-03 for the large folders: the journeys' scenery is in asset packs, downloaded only when they change
+(docs/packaging.md, "Asset packs"). The engine, the app and whisper are still one package.
 
 ### Tests
 
@@ -355,15 +354,22 @@ download only the parts that changed.
   engine's own HTTPClient and the system's CA certificates (our repository has no release yet, so `latest.json` is a
   404, which is a quiet failure).
 
-### Not yet tested on the device
+### On the device
 
-- The whole path on the headset: the check over the headset's network, the CA certificates there, and the download
-  speed.
-- The restart through Steam: whether `steam steam://rungameid/$SteamGameId` from a `systemd-run --user` unit starts a
-  Devkit Game again, whether `SteamGameId` holds the id that `rungameid` wants for a Devkit title, and the wait that
-  Steam needs after the title ends (3 s now).
-- The swap in `~/devkit-game/<id>/` while Steam knows the title: that the entry still starts the new folder.
-- That the next start reopens the film where it was, in the headset.
+Run on the headset on 2026-12-03, from a 0.1.10 install to 0.2.0: the check over the headset's network, the
+download of the 154 MB package from GitHub (about a minute), the stage, the yes, the restart through Steam
+(`steam steam://rungameid/$SteamGameId` from a `systemd-run --user` unit started the Devkit title again), the swap in
+`run.sh`, the started marker, and the paused film opened again at its place. The yes was given through the dev link
+(`restart_now()`), not by the button in the menu.
+
+A staged version that never gets its yes stops the checks: the headset had 0.1.11 staged from November and so
+never looked for 0.2.0. It was cleared by hand. A user in that state gets the newer version only after saying yes
+to the older one.
+
+Not yet tested on the device:
+- The yes by the button in the menu's footer.
+- A rollback: a new version that shows no frame.
+- An update from 0.2.0 on, where the asset packs are linked across from the running install.
 
 ## The speech model
 

@@ -42,8 +42,11 @@ The install:
      Do not unzip it first.
 6. On the headset, open the Steam library. **FrameCine** is under **Non-Steam** (Steam shows Devkit titles by their id). Start it.
 
-The PC program copies the player to the headset (about 100 MB) and adds it to the library. You do not need to restart
+The PC program copies the player to the headset (about 155 MB) and adds it to the library. You do not need to restart
 Steam. The player runs from the folder the program made for it (Frame Control: `~/devkit-game/FrameCine/`).
+
+At its first start the player downloads the journeys' scenery (about 330 MB, once) in the background. Until that is
+done the journeys do not open; every other room and every film works. System, Updates shows the progress.
 
 If the install link does nothing, the PC program is not installed or has not been started once. Start it, then
 click the link again. If the player is not in the library, check that Steam was open on the headset during the
@@ -84,6 +87,7 @@ The player updates itself from the releases page. You do not need the PC program
 - If the new version does not start, the player goes back to the previous version by itself.
 - To turn the check off: Menu > System, the update setting. Only your IP address goes to GitHub with each check.
 - Your settings, bookmarks and logs are kept through updates.
+- The journeys' scenery is kept through updates too. An update downloads it again only when it has changed.
 
 To update by hand instead, install the new release the same way as the first time.
 

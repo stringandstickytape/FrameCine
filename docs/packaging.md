@@ -134,8 +134,8 @@ every update was a 465 MB download, also for a one-line fix. So they are not in 
 
 | Pack | Folders | Download | Unpacked |
 |---|---|---|---|
-| `flora` | `app/environments/flora` | about 290 MB | 624 MB |
-| `routes` | `app/environments/routes` | about 17 MB | 26 MB |
+| `flora` | `app/environments/flora` | 302 MB | 624 MB |
+| `routes` | `app/environments/routes` | 26 MB | 26 MB |
 
 - **The id.** A pack's id is the first 16 hex digits of the SHA-256 of `git ls-tree -r HEAD -- <folders>`: the
   committed paths and blob ids. The same files give the same id on any PC; one changed file gives a new id.
@@ -158,7 +158,7 @@ What the player does (`app/scripts/update/assets.gd`):
   linked across with `cp -al` (no bytes copied; a plain copy where hard links cannot be made). Another is
   downloaded to `<staging>/assets-<name>.part` (continued after a break), checked against its size and SHA-256, and
   unpacked. A pack that does not come fails the stage; the package's `.part` and the pack's `.part` stay, and the
-  next check continues. So an update that changes no pack downloads the package only, about 165 MB.
+  next check continues. So an update that changes no pack downloads the package only, 154 MB at version 0.2.0.
 - **A start with a pack missing.** This is a first install (Frame Control, FrameDrop, `install-on-frame.sh`), or the
   first start after an update made by a version before 0.2.0, whose updater did not know of packs. Four seconds
   after the start the packs are downloaded into the install folder, on a thread, with a notice at the start and at
@@ -172,6 +172,10 @@ What the player does (`app/scripts/update/assets.gd`):
 `tools/package.sh --with-assets` keeps the folders in the package and writes the markers, for an install with no
 network. Rollback: `update/old` holds the install before the swap with its own packs (the same files, hard-linked),
 so the older version finds what it had.
+
+On the headset, 2026-12-03 (0.1.10 with the 0.1.11 updater's code to 0.2.0): the older updater staged and swapped
+the 0.2.0 package, and 0.2.0 then downloaded both packs at its first start, unpacked them and opened a journey. Not
+yet run on the headset: an update from 0.2.0 on, where the packs are linked across.
 
 Tests: `app/tests/test_update_net.gd` (a pack downloaded into the staged version, kept from the install with no
 request, a wrong hash, cut at half and continued, and the start with a pack missing).
