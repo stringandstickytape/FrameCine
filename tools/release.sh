@@ -121,7 +121,7 @@ fi
 DIST="$REPO/build/dist"
 ACACHE="$DIST/assets"
 mkdir -p "$ACACHE"
-PACKS=$("$PY" tools/asset_packs.py ids | tr -d '')
+PACKS=$("$PY" tools/asset_packs.py ids | tr -d '\r')
 NEW_PACKS=()
 HAVE_GH=0
 if command -v gh > /dev/null && gh auth status > /dev/null 2>&1; then HAVE_GH=1; fi
