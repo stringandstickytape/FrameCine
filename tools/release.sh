@@ -28,6 +28,11 @@
 #   latest.json, latest.json.sig            the update file and its RSA-3072 PKCS#1 v1.5 SHA-256 signature
 #   install-manifest.json                   framedrop.install/v1 (FrameDrop and Frame Control): the zip
 #   SHA256SUMS                              every asset above (sha256sum -c SHA256SUMS)
+#
+# The asset packs (tools/asset_packs.py; docs/packaging.md, "Asset packs") are not in the package. Each is an archive
+# in build/dist/assets/, named by its id, and a pre-release of its own on GitHub (tag assets-<name>-<id>), which never
+# changes. A pack that is on GitHub already is used as it is (and fetched into build/dist/assets/ when it is not
+# there); --publish uploads the others before the release itself, so no player is sent to a pack that is not there.
 #   release-notes.md                        the release's text
 set -euo pipefail
 
@@ -52,7 +57,7 @@ while [ $# -gt 0 ]; do
     --whisper-model) WHISPER_MODEL=$2; shift ;;
     --pc-zip) PC_ZIP=$2; shift ;;
     --no-pc) PC=0 ;;
-    -h|--help) sed -n '2,31p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
     -*) echo "unknown argument: $1" >&2; exit 2 ;;
     *) [ -z "$VERSION" ] || { echo "one VERSION only" >&2; exit 2; }; VERSION=$1 ;;
   esac
@@ -110,8 +115,34 @@ if [ "$PUBLISH" = 1 ]; then
   ! gh release view "$TAG" --repo "$GH_REPO" > /dev/null 2>&1 || { echo "release $TAG already exists" >&2; exit 1; }
 fi
 
-# --- The packages ------------------------------------------------------------------------------------------------
+# --- The asset packs that are published already -----------------------------------------------------------------
+# One line for each pack: name id tag file. A pack's release never changes, so the published archive is the one the
+# package must name: it is fetched when this PC does not have it.
 DIST="$REPO/build/dist"
+ACACHE="$DIST/assets"
+mkdir -p "$ACACHE"
+PACKS=$("$PY" tools/asset_packs.py ids | tr -d '')
+NEW_PACKS=()
+HAVE_GH=0
+if command -v gh > /dev/null && gh auth status > /dev/null 2>&1; then HAVE_GH=1; fi
+while read -r pname pid ptag pfile; do
+  [ -n "$pname" ] || continue
+  if [ "$HAVE_GH" = 1 ] && gh release view "$ptag" --repo "$GH_REPO" > /dev/null 2>&1; then
+    RSIZE=$(gh release view "$ptag" --repo "$GH_REPO" --json assets --jq ".assets[] | select(.name == \"$pfile\") | .size")
+    [ -n "$RSIZE" ] || { echo "release $ptag is on GitHub without $pfile: remove that release, then run this again" >&2; exit 1; }
+    if [ ! -f "$ACACHE/$pfile" ] || [ "$(stat -c %s "$ACACHE/$pfile")" != "$RSIZE" ]; then
+      echo "asset pack $pname ($pid): fetching the published archive"
+      rm -f "$ACACHE/$pfile"
+      gh release download "$ptag" --repo "$GH_REPO" --pattern "$pfile" --dir "$ACACHE"
+    fi
+    echo "asset pack $pname ($pid): published already"
+  else
+    NEW_PACKS+=("$ptag $pfile $pname")
+    echo "asset pack $pname ($pid): not on GitHub yet"
+  fi
+done <<< "$PACKS"
+
+# --- The packages ------------------------------------------------------------------------------------------------
 REL="$DIST/release-$VERSION"
 PKG="framecine-$VERSION-arm64"
 PCNAME="framecine-pc-$VERSION-windows-x64"
@@ -121,7 +152,7 @@ mkdir -p "$REL"
 step "the headset package"
 WM=()
 [ -z "$WHISPER_MODEL" ] || WM=(--whisper-model "$WHISPER_MODEL")
-bash tools/package.sh --version "$VERSION" --zip --engine "$ENGINE" --out "$DIST" "${WM[@]}"
+bash tools/package.sh --version "$VERSION" --zip --engine "$ENGINE" --out "$DIST" --assets-cache "$ACACHE" "${WM[@]}"
 mv -f "$DIST/$PKG.tar.gz" "$DIST/$PKG.zip" "$REL/"
 
 if [ "$PC" = 1 ]; then
@@ -188,9 +219,15 @@ ASSETS=("$PKG.tar.gz" "$PKG.zip")
 (cd "$REL" && bash "$REPO/tools/privacy-check.sh" --archive "${ASSETS[@]}") ||
   { echo "the packages hold personal data (above): nothing published" >&2; exit 1; }
 echo "privacy check of the packages: clean"
-"$PY" - "$REL" "$PKG" "$VERSION" "$PC" "$PCNAME" <<'PYEOF'
-import os, sys, tarfile, zipfile
-rel, pkg, version, pc, pcname = sys.argv[1:6]
+for np in "${NEW_PACKS[@]}"; do
+  set -- $np
+  (cd "$ACACHE" && bash "$REPO/tools/privacy-check.sh" --archive "$2") ||
+    { echo "asset pack $3 holds personal data (above): nothing published" >&2; exit 1; }
+  echo "privacy check of asset pack $3: clean"
+done
+"$PY" - "$REL" "$PKG" "$VERSION" "$PC" "$PCNAME" "$ACACHE" <<'PYEOF'
+import hashlib, json, os, sys, tarfile, zipfile
+rel, pkg, version, pc, pcname, acache = sys.argv[1:7]
 tar = tarfile.open(os.path.join(rel, pkg + ".tar.gz"))
 zf = zipfile.ZipFile(os.path.join(rel, pkg + ".zip"))
 t = {m.name.rstrip("/"): (m.mode, m.size, m.isdir()) for m in tar.getmembers()}
@@ -214,6 +251,30 @@ if engine[:4] != b"\x7fELF" or int.from_bytes(engine[18:20], "little") != 183:  
 first = tar.extractfile(pkg + "/VERSION").read().decode().splitlines()[0]
 if first != "version " + version:
     problems.append("VERSION says %r" % first)
+# The asset packs: the package names each, holds none of their files, and each archive holds its folders only.
+if pkg + "/ASSETS.json" not in t:
+    problems.append("no ASSETS.json in the package")
+else:
+    for a in json.load(tar.extractfile(pkg + "/ASSETS.json"))["packs"]:
+        path = os.path.join(acache, a["url"].rsplit("/", 1)[-1])
+        inside = [n for n in t if any(n == pkg + "/" + p or n.startswith(pkg + "/" + p + "/") for p in a["paths"])]
+        if inside:
+            problems.append("asset pack %s: its files are in the package too (%s)" % (a["name"], inside[0]))
+        if not os.path.isfile(path) or os.path.getsize(path) != a["size"]:
+            problems.append("asset pack %s: %s is not the archive ASSETS.json names" % (a["name"], path))
+            continue
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        if h.hexdigest() != a["sha256"]:
+            problems.append("asset pack %s: the archive's SHA-256 is not the one in ASSETS.json" % a["name"])
+        names = [m.name for m in tarfile.open(path).getmembers()]
+        stray = [n for n in names if not any(n == p or n.startswith(p + "/") for p in a["paths"])]
+        if stray or not names:
+            problems.append("asset pack %s: entries outside its folders (%s)" % (a["name"], stray[:3]))
+        print("asset pack %s: id %s, %d files, %.0f MB to download, %.0f MB unpacked" % (
+            a["name"], a["id"], a["files"], a["size"] / 1048576, a["bytes"] / 1048576))
 if pc == "1":
     p = zipfile.ZipFile(os.path.join(rel, pcname + ".zip"))
     names = set(p.namelist())
@@ -284,6 +345,9 @@ FPR=$(openssl pkey -pubin -in "$PUB" -outform DER 2> /dev/null | sha256sum | cut
   echo "| \`latest.json\`, \`latest.json.sig\` | The update check's file and its signature |"
   echo "| \`SHA256SUMS\` | Checksums of every file: \`sha256sum -c SHA256SUMS\` |"
   echo
+  echo "The journeys' scenery is not in the package: the player downloads it once, from the \`assets-...\` releases"
+  echo "this package names in \`ASSETS.json\`, and keeps it across updates."
+  echo
   echo "Built from $COMMIT. Update signing key: RSA-3072, SHA-256 of the public key (DER) \`$FPR\`"
   echo "(\`app/update/release-key.pub.pem\`)."
 } > "$REL/release-notes.md"
@@ -311,6 +375,11 @@ if [ "$PUBLISH" = 0 ]; then
   echo "which, after the checks and the build above, runs in the repository:"
   show git tag -a "$TAG" -m "FrameCine $VERSION" "$COMMIT"
   show git push origin "refs/tags/$TAG"
+  for np in "${NEW_PACKS[@]}"; do
+    set -- $np
+    echo "  and for asset pack $3, in ${ACACHE#"$REPO/"}/:"
+    show gh release create "$1" --repo "$GH_REPO" --target "$COMMIT" --prerelease --latest=false --title "Asset pack $3" --notes "..." "$2"
+  done
   echo "  and in ${REL#"$REPO/"}/:"
   show gh "${GH_ARGS[@]}"
   show gh release edit "$TAG" --repo "$GH_REPO" --draft=false --latest
@@ -321,6 +390,17 @@ fi
 step "publish $TAG"
 git rev-parse -q --verify "refs/tags/$TAG" > /dev/null || git tag -a "$TAG" -m "FrameCine $VERSION" "$COMMIT"
 git push origin "refs/tags/$TAG"
+# The asset packs first: pre-releases, never the latest (the updater reads releases/latest), and never changed after.
+for np in "${NEW_PACKS[@]}"; do
+  set -- $np
+  (cd "$ACACHE" && gh release create "$1" --repo "$GH_REPO" --target "$COMMIT" --prerelease --latest=false \
+      --title "Asset pack $3" \
+      --notes "An asset pack of FrameCine (the journeys' scenery). The player downloads it itself; there is nothing to install by hand. It is not a version of the player: see the latest release for that." \
+      "$2")
+  UP=$(gh release view "$1" --repo "$GH_REPO" --json assets --jq ".assets[] | select(.name == \"$2\") | .size")
+  [ "$UP" = "$(stat -c %s "$ACACHE/$2")" ] || { echo "asset pack $3: the upload is $UP bytes, not the archive's size" >&2; exit 1; }
+  echo "asset pack $3: published as $1"
+done
 (cd "$REL" && gh "${GH_ARGS[@]}")
 # Published only once every asset is up, so no player sees a latest.json without its package.
 gh release edit "$TAG" --repo "$GH_REPO" --draft=false --latest

@@ -933,6 +933,15 @@ func set_environment(id: String) -> void:
 	for e: Array in all_environments():
 		if e[0] == id:
 			entry = e
+	# A journey whose asset packs are still on their way (scripts/update/assets.gd) does not open: the room stays,
+	# or at a start the first room shows.
+	if features != null and features.assets != null and features.assets.blocks(entry):
+		print("Room %s waits for its asset packs" % entry[0])
+		if ui != null and ui.has_method("notify"):
+			ui.notify(features.assets.blocked_text())
+		if env != null:
+			return
+		entry = ENVIRONMENTS[0]
 	use_environment(EnvLibrary.instantiate(entry) as VREnvironment, entry[0])
 
 

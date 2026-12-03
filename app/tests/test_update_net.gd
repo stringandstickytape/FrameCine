@@ -7,10 +7,14 @@ extends SceneTree
 ##   and sends nothing (the 10 s limit), a wrong signature, a changed latest.json, a wrong hash, a bad version, no
 ##   newer version, a download cut at half then continued with a Range request, a download that stalls, a .part of
 ##   another version, a redirect, a package without a top folder, an engine that does not start, a new/ left half way.
+## The asset packs (scripts/update/assets.gd): a pack downloaded into the staged version, a pack kept from the install
+## with no download, a pack with a wrong hash, a pack cut at half then continued, and a start with a pack missing
+## (the journeys wait, the pack comes, they open).
 ## Needs python3, openssl and tar (WSL or Linux). Takes about half a minute.
 ## godot --headless --xr-mode off --path app --script res://tests/test_update_net.gd
 
 const Core := preload("res://scripts/update/update_core.gd")
+const Assets := preload("res://scripts/update/assets.gd")
 
 var main: Node3D
 var up: Node
@@ -65,13 +69,15 @@ func _write(path: String, data: PackedByteArray) -> void:
 
 
 ## A package as tools/package.sh makes it (one top folder), or flat. engine_ok: --version prints and exits 0.
-func _package(name: String, version: String, engine_ok: bool, top := true) -> String:
+func _package(name: String, version: String, engine_ok: bool, top := true, assets := "") -> String:
 	var src := _tmp.path_join("src-" + name)
 	var dir := src.path_join("framecine-%s-x86_64" % version) if top else src
 	DirAccess.make_dir_recursive_absolute(dir.path_join("bin"))
 	DirAccess.make_dir_recursive_absolute(dir.path_join("app"))
 	_write(dir.path_join("run.sh"), "#!/bin/bash\necho run\n".to_utf8_buffer())
 	_write(dir.path_join("VERSION"), ("version %s\narch x86_64\n" % version).to_utf8_buffer())
+	if assets != "":
+		_write(dir.path_join("ASSETS.json"), assets.to_utf8_buffer())
 	var engine := "#!/bin/bash\necho 4.7.2.fake\nexit 0\n" if engine_ok else "#!/bin/bash\nexit 1\n"
 	_write(dir.path_join("bin/framecine-engine"), engine.to_utf8_buffer())
 	_sh("chmod 755 '%s/run.sh' '%s/bin/framecine-engine' && head -c 1500000 /dev/urandom > '%s/app/blob.bin'"
@@ -210,12 +216,151 @@ func _run() -> void:
 	await _trust_cases()
 	await _download_cases()
 	await _stage_cases()
+	await _asset_cases()
 
 	main.close_media()
 	OS.kill(_server_pid)
 	OS.execute("rm", ["-rf", _tmp])
 	print("update net: %d/%d checks passed" % [_checks - _failures, _checks])
 	quit(_failures)
+
+
+## An asset pack's archive in www/ (one folder, one file with `text`), and its row for ASSETS.json.
+func _pack(file: String, id: String, text: String, mode := "ok", fields := {}) -> Dictionary:
+	var src := _tmp.path_join("packsrc-" + file)
+	_write(src.path_join("app/environments/flora/cards/leaf.mtex"), text.to_utf8_buffer())
+	_sh("head -c 600000 /dev/urandom > '%s/app/environments/flora/cards/big.bin'" % src)
+	var out := _root.path_join(file)
+	_sh("tar -czf '%s' -C '%s' app" % [out, src])
+	var d := {"name": "flora", "id": id, "url": "http://127.0.0.1:%d/%s/%s" % [_port, mode, file],
+			"size": int(FileAccess.open(out, FileAccess.READ).get_length()), "sha256": FileAccess.get_sha256(out),
+			"paths": ["app/environments/flora"], "files": 2, "bytes": 600000}
+	for k: String in fields:
+		d[k] = fields[k]
+	return d
+
+
+func _pack_requests() -> PackedStringArray:
+	var out := PackedStringArray()
+	for line in _requests():
+		if "pack-" in line:
+			out.append(line)
+	return out
+
+
+func _asset_cases() -> void:
+	var good := _pack("pack-good.tar.gz", "aaaa000011112222", "from the network")
+	var badhash := _pack("pack-badhash.tar.gz", "bbbb000011112222", "x", "ok", {"sha256": "0".repeat(64)})
+	var half := _pack("pack-half.tar.gz", "cccc000011112222", "after a break", "half")
+	_publish("packs", _package("packs", "1.1.0", true, true, JSON.stringify({"packs": [good]})))
+	_publish("packsbad", _package("packsbad", "1.1.0", true, true, JSON.stringify({"packs": [badhash]})))
+	_publish("packshalf", _package("packshalf", "1.1.0", true, true, JSON.stringify({"packs": [half]})))
+	var new_dir: String = up.staging_dir.path_join("new")
+	var leaf := "app/environments/flora/cards/leaf.mtex"
+
+	# The list's checks.
+	var probe := _tmp.path_join("probe")
+	_write(probe.path_join("ASSETS.json"), JSON.stringify({"packs": [good]}).to_utf8_buffer())
+	_check("ASSETS.json: one pack read, not in place", Assets.read_list(probe).size() == 1
+			and Assets.missing_packs(probe).size() == 1)
+	for bad: Dictionary in [{"paths": ["../outside"]}, {"paths": ["app/../../x"]}, {"paths": ["etc"]}, {"paths": []},
+			{"url": "ftp://x/y"}, {"sha256": "abc"}, {"name": "a b"}, {"size": 0}]:
+		var row := good.duplicate(true)
+		for k: String in bad:
+			row[k] = bad[k]
+		_write(probe.path_join("ASSETS.json"), JSON.stringify({"packs": [row]}).to_utf8_buffer())
+		_check("ASSETS.json: %s is refused" % str(bad), Assets.read_list(probe).is_empty())
+	_write(probe.path_join("ASSETS.json"), "not json".to_utf8_buffer())
+	_check("ASSETS.json: junk is no list", Assets.read_list(probe).is_empty())
+
+	# An install without the pack: the stage step downloads it into new/.
+	_reset()
+	await _check_with("http://127.0.0.1:%d/ok/packs/" % _port)
+	_staged_ok("pack from the network")
+	_smooth("pack from the network")
+	_check("pack from the network: its file and its marker are in new/",
+			Core.read_text(new_dir.path_join(leaf)) == "from the network"
+			and Core.read_text(new_dir.path_join("assets-flora.id")).strip_edges() == "aaaa000011112222"
+			and Assets.missing_packs(new_dir).is_empty())
+	_check("pack from the network: one request, the .part gone (%s)" % str(_pack_requests()),
+			_pack_requests().size() == 1 and not FileAccess.file_exists(up.staging_dir.path_join("assets-flora.part")))
+
+	# An install that has the pack: linked across, nothing downloaded.
+	_reset()
+	_write(str(up.install_dir).path_join(leaf), "from the install".to_utf8_buffer())
+	_write(str(up.install_dir).path_join("assets-flora.id"), "aaaa000011112222\n".to_utf8_buffer())
+	await _check_with("http://127.0.0.1:%d/ok/packs/" % _port)
+	_staged_ok("pack kept from the install")
+	_check("pack kept from the install: the install's file is in new/, with the marker",
+			Core.read_text(new_dir.path_join(leaf)) == "from the install"
+			and Assets.missing_packs(new_dir).is_empty())
+	_check("pack kept from the install: no request for it (%s)" % str(_pack_requests()), _pack_requests().is_empty())
+	_check("pack kept from the install: the install still has its own",
+			Core.read_text(str(up.install_dir).path_join(leaf)) == "from the install")
+
+	# The install has another pack id: downloaded.
+	_reset()
+	_write(str(up.install_dir).path_join("assets-flora.id"), "ffff000011112222\n".to_utf8_buffer())
+	await _check_with("http://127.0.0.1:%d/ok/packs/" % _port)
+	_staged_ok("another pack in the install")
+	_check("another pack in the install: the new one came from the network",
+			Core.read_text(new_dir.path_join(leaf)) == "from the network" and _pack_requests().size() == 1)
+
+	# A pack with a wrong hash: nothing is staged, and the package is kept for the next check.
+	_reset()
+	Core.remove_tree(str(up.install_dir).path_join("app"))
+	DirAccess.remove_absolute(str(up.install_dir).path_join("assets-flora.id"))
+	await _check_with("http://127.0.0.1:%d/ok/packsbad/" % _port)
+	_check("pack with a wrong hash: nothing staged (%s)" % up.last_result, up.state == "idle"
+			and up.last_result.contains("asset pack") and not DirAccess.dir_exists_absolute(new_dir)
+			and not FileAccess.file_exists(up.staging_dir.path_join("new.complete")))
+	_check("pack with a wrong hash: the package's .part is kept",
+			FileAccess.file_exists(up.staging_dir.path_join("package.part")))
+
+	# A pack cut at half: the check fails, the next one continues with a Range request and stages.
+	_reset()
+	await _check_with("http://127.0.0.1:%d/ok/packshalf/" % _port)
+	_check("pack cut at half: not staged, its .part kept (%s)" % up.last_result, up.state == "idle"
+			and FileAccess.file_exists(up.staging_dir.path_join("assets-flora.part")))
+	await _check_with("http://127.0.0.1:%d/ok/packshalf/" % _port)
+	_staged_ok("pack continued")
+	var ranged := false
+	for line in _pack_requests():
+		ranged = ranged or line.contains("range=bytes=")
+	_check("pack continued: a Range request, and the file is whole (%s)" % str(_pack_requests()), ranged
+			and Core.read_text(new_dir.path_join(leaf)) == "after a break")
+	var came := 0
+	for line in _requests():
+		came += 1 if line.contains("/packshalf.tar.gz") else 0
+	_check("pack continued: the package came once (%s)" % str(_requests()), came == 1)
+
+	# A start with a pack missing: the journeys wait, the pack comes into the install, they open.
+	var assets: Node = main.features.assets
+	var live := _tmp.path_join("live")
+	_write(live.path_join("ASSETS.json"), JSON.stringify({"packs": [good]}).to_utf8_buffer())
+	assets.install_dir = live
+	assets.staging_dir = up.staging_dir
+	assets.refresh()
+	var ride := ["snake_pass", "Snake Pass", "res://environments/snake_pass.env.json", []]
+	var room := ["narrowboat", "Narrowboat", "res://environments/narrowboat.env.json", []]
+	_check("pack missing: waiting, a journey does not open, another room does", assets.state == "waiting"
+			and not assets.in_place() and assets.blocks(ride) and not assets.blocks(room)
+			and not assets.blocks(["cinema", "Cinema", "res://environments/cinema.tscn", []]))
+	var was: String = main.env_id
+	main.set_environment("snake_pass")
+	_check("pack missing: the room stays (%s)" % main.env_id, main.env_id == was)
+	_write(_log, PackedByteArray())
+	_check("pack missing: the download starts", assets.fetch_now() and assets.state == "downloading")
+	var t0 := Time.get_ticks_msec()
+	while assets.busy() and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+	await _frames(2)
+	_check("pack missing: it came (%s)" % assets.last_result, assets.in_place() and assets.state == "ready"
+			and Core.read_text(live.path_join(leaf)) == "from the network" and not assets.blocks(ride))
+	_check("pack missing: nothing more to fetch", not assets.fetch_now())
+	assets.install_dir = ""
+	assets.refresh()
+	_check("no list: nothing waits", assets.state == "none" and assets.in_place() and not assets.blocks(ride))
 
 
 func _offline_cases() -> void:

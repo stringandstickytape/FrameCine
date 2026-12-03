@@ -5,6 +5,7 @@
 #
 #   tools/package.sh [--engine NAME] [--engine-src DIR] [--arch arm64|x86_64] [--out DIR] [--version V] [--zip]
 #                    [--no-whisper] [--whisper-model STEM] [--whisper-vulkan] [--whisper-bench]
+#                    [--with-assets] [--assets-cache DIR]
 #
 #   --engine NAME          an engine binary in build/out (default: the newest godot.linuxbsd.*.arm64*); for x86_64,
 #                          a build in the WSL tree's bin/ (default godot.linuxbsd.template_debug.x86_64)
@@ -19,6 +20,8 @@
 #   --whisper-vulkan       also the Vulkan build of the server, in whisper/vulkan/ (50 MB)
 #   --whisper-bench        the benchmark kit: whisper-cli and whisper-bench (both builds), every model in
 #                          build/out/whisper-models, the speech samples, tools/whisper-bench.sh
+#   --with-assets          keep the asset packs' folders in the package (below), for an install with no network
+#   --assets-cache DIR     where the asset packs' archives are made and kept (default build/dist/assets)
 #   --no-kernel-modules    accepted and ignored, for old command lines: there is no decoder module (docs/decisions.md D21)
 #
 # Build paths: the builder's user name in /home/<name>/ (from __FILE__ in FFmpeg's and ggml's asserts) is replaced in
@@ -28,7 +31,11 @@
 # Output: build/dist/framecine-<version>-<arch>.tar.gz (and .zip with --zip), one top folder
 # framecine-<version>-<arch>/ holding
 #   bin/framecine-engine   the engine fork (template build with path overrides: it runs the app folder as is)
-#   app/                         the project, as committed (no tests, docs or editor tools)
+#   app/                         the project, as committed (no tests, docs or editor tools), without the asset packs'
+#                                folders
+#   ASSETS.json                  the asset packs (tools/asset_packs.py; docs/packaging.md, "Asset packs"): the large
+#                                folders that change seldom are archives of their own, in --assets-cache, and the
+#                                player fetches each when its id is not the one it has. tools/release.sh publishes them.
 #   run.sh                       the launcher (the known-good recipe: x11 display driver, XR on, DISPLAY / runtime dir)
 #   framecine.desktop.in   the desktop entry; install-on-frame.sh fills in the folder
 #   tools/steam_shortcuts.py     the library shortcut helper (install-on-frame.sh --steam)
@@ -50,6 +57,8 @@ WHISPER=1
 WHISPER_MODEL=""
 WHISPER_VULKAN=0
 WHISPER_BENCH=0
+WITH_ASSETS=0
+ASSETS_CACHE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --engine) ENGINE=$2; shift ;;
@@ -58,13 +67,15 @@ while [ $# -gt 0 ]; do
     --out) OUT=$2; shift ;;
     --version) VERSION=$2; shift ;;
     --zip) ZIP=1 ;;
+    --with-assets) WITH_ASSETS=1 ;;
+    --assets-cache) ASSETS_CACHE=$2; shift ;;
     --with-kernel-module) echo "--with-kernel-module: the decoder module was removed (docs/decisions.md D21)" >&2; exit 2 ;;
     --no-kernel-modules) ;;  # accepted for old command lines: there is no module bundle any more
     --no-whisper) WHISPER=0 ;;
     --whisper-model) WHISPER_MODEL=$2; shift ;;
     --whisper-vulkan) WHISPER_VULKAN=1 ;;
     --whisper-bench) WHISPER_BENCH=1; WHISPER_VULKAN=1 ;;
-    -h|--help) sed -n '2,39p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,46p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -137,6 +148,13 @@ mkdir -p "$STAGE/keep-tools"
 for f in "${KEEP_TOOLS[@]}"; do cp "$STAGE/app/tools/$f" "$STAGE/keep-tools/"; done
 rm -rf "$STAGE/app/tests" "$STAGE/app/docs" "$STAGE/app/tools"
 mv "$STAGE/keep-tools" "$STAGE/app/tools"
+
+# --- The asset packs (tools/asset_packs.py) ---------------------------------------------------------------------------
+# Each pack's archive is made once for its id and kept in the cache; its folders leave the package.
+[ -n "$ASSETS_CACHE" ] || ASSETS_CACHE="$REPO/build/dist/assets"
+KEEP=()
+[ "$WITH_ASSETS" = 0 ] || KEEP=(--keep)
+"$PY" "$REPO/tools/asset_packs.py" pack "$STAGE" --cache "$ASSETS_CACHE" "${KEEP[@]}"
 
 # The shortcut helper for install-on-frame.sh --steam (runs on the headset).
 mkdir -p "$STAGE/tools"
@@ -275,6 +293,8 @@ Install over ssh: tools/install-on-frame.sh <the .tar.gz> (from the repository, 
   ~/framecine and adds "FrameCine" to the desktop session's menu.
 By hand, on the headset: unpack anywhere, then run ./run.sh (arguments for the app after it; see USAGE.md).
 Updates: the player checks the project's GitHub releases and updates itself (System has a setting to stop this).
+Journeys: their scenery is not in this package (ASSETS.json lists it). The player downloads it once, at its first
+  start, and keeps it across updates; until then the journeys do not open, and everything else works.
 Uninstall: remove the title in the PC tool (or delete its folder); for the ssh install, delete ~/framecine
   and ~/.local/share/applications/framecine.desktop.
 Log: ~/.local/state/framecine/last.log. Settings: ~/.local/share/godot/app_userdata/FrameCine/.

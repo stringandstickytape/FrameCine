@@ -39,7 +39,7 @@ msgstr ""
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1538
+#: scripts/main.gd:1547
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -1168,72 +1168,98 @@ msgstr ""
 msgid "CIPIC subject 003"
 msgstr ""
 
-#: scripts/update/updater.gd:132 scripts/update/updater.gd:197 scripts/update/updater.gd:386
+#: scripts/update/assets.gd:106
+#, c-format
+msgid "Downloading the journeys' scenery: %d %%"
+msgstr ""
+
+#: scripts/update/assets.gd:108
+msgid "The journeys' scenery is not downloaded yet."
+msgstr ""
+
+#: scripts/update/assets.gd:115
+#, c-format
+msgid "This journey's scenery is downloading (%d %%). It opens when that is done."
+msgstr ""
+
+#: scripts/update/assets.gd:116
+msgid "This journey's scenery is not downloaded yet. It needs the internet."
+msgstr ""
+
+#: scripts/update/assets.gd:129
+msgid "Downloading the journeys' scenery. The journeys open when it is done."
+msgstr ""
+
+#: scripts/update/assets.gd:168
+msgid "The journeys' scenery is downloaded. Every journey is ready."
+msgstr ""
+
+#: scripts/update/updater.gd:137 scripts/update/updater.gd:205 scripts/update/updater.gd:405
 #, c-format
 msgid "Version %s is downloaded. It installs when you say yes in the menu."
 msgstr ""
 
-#: scripts/update/updater.gd:187
+#: scripts/update/updater.gd:192
 msgid "This copy does not run from an install: no updates."
-msgstr ""
-
-#: scripts/update/updater.gd:188
-#, c-format
-msgid "Version %s"
-msgstr ""
-
-#: scripts/update/updater.gd:191
-msgid "Looking for a new version..."
 msgstr ""
 
 #: scripts/update/updater.gd:193
 #, c-format
+msgid "Version %s"
+msgstr ""
+
+#: scripts/update/updater.gd:199
+msgid "Looking for a new version..."
+msgstr ""
+
+#: scripts/update/updater.gd:201
+#, c-format
 msgid "Downloading version %s: %d %%"
 msgstr ""
 
-#: scripts/update/updater.gd:195
+#: scripts/update/updater.gd:203
 #, c-format
 msgid "Preparing version %s..."
 msgstr ""
 
-#: scripts/update/updater.gd:248
+#: scripts/update/updater.gd:256
 msgid "Could not check for updates. Try again later."
 msgstr ""
 
-#: scripts/update/updater.gd:265
+#: scripts/update/updater.gd:273
 #, c-format
 msgid "Version %s is the newest."
 msgstr ""
 
-#: scripts/update/updater.gd:278
+#: scripts/update/updater.gd:286
 #, c-format
 msgid "Downloading version %s"
 msgstr ""
 
-#: scripts/update/updater.gd:446
+#: scripts/update/updater.gd:465
 #, c-format
 msgid "Updated to version %s"
 msgstr ""
 
-#: scripts/update/updater.gd:483
+#: scripts/update/updater.gd:502
 #, c-format
 msgid "Restart now to update to %s?"
 msgstr ""
 
-#: scripts/update/updater.gd:484
+#: scripts/update/updater.gd:503
 #, c-format
 msgid "Quit now to update to %s? Then start the player again."
 msgstr ""
 
-#: scripts/update/updater.gd:487
+#: scripts/update/updater.gd:506
 msgid "Restart"
 msgstr ""
 
-#: scripts/update/updater.gd:487
+#: scripts/update/updater.gd:506
 msgid "Quit"
 msgstr ""
 
-#: scripts/update/updater.gd:487
+#: scripts/update/updater.gd:506
 msgid "Later"
 msgstr ""
 

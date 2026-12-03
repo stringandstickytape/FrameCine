@@ -94,6 +94,9 @@ Versions are `MAJOR.MINOR.PATCH`; the tag is `v<version>`. A `-suffix` is accept
 key's public half. With `--publish` also: `gh` not logged in, `HEAD` not on `origin/main` (push main first), or the
 tag or the release already on GitHub.
 
+**Before the package,** it lists the asset packs (section "Asset packs") and fetches the archive of each one that
+is published already and not on this PC.
+
 **It builds** `tools/package.sh --version V --zip` with the PC-windows engine
 (`godot.linuxbsd.template_debug.arm64.PLAYER_PCWIN` in `build/out`; `--engine` for another) and no speech model
 (`--whisper-model STEM` to put one in), and the PC windows app with `pc\build.cmd clean` (a Release build with its
@@ -116,11 +119,65 @@ to match (a name in the engine's credits) goes in `~/.config/vrvp/private-allow`
 | `SHA256SUMS` | Every file above, `sha256sum` format. |
 | `release-notes.md` | The release's text: the notes line, the files, the commit, the key's fingerprint. |
 
-**With `--publish`** it tags `HEAD` (`git tag -a v<V>`), pushes the tag, creates the release as a draft with every
+**With `--publish`** it tags `HEAD` (`git tag -a v<V>`), pushes the tag, publishes each asset pack that is not on
+GitHub yet (a pre-release, never the latest), creates the release as a draft with every
 file, then publishes it as the latest release (so no player sees a `latest.json` before its package is there), and
 checks that `releases/latest/download/latest.json` is the new file byte for byte. Without `--publish` it prints those
 exact commands. The release is a normal release, not a pre-release: GitHub's `releases/latest` skips drafts and
 pre-releases, and the updater reads `releases/latest/download/latest.json`.
+
+### Asset packs
+
+The journeys' plants are 620 MB and their roads and lines 26 MB, and they change seldom. With them in the package,
+every update was a 465 MB download, also for a one-line fix. So they are not in the package. Each is a **pack**
+(`tools/asset_packs.py`, the `PACKS` list):
+
+| Pack | Folders | Download | Unpacked |
+|---|---|---|---|
+| `flora` | `app/environments/flora` | about 290 MB | 624 MB |
+| `routes` | `app/environments/routes` | about 17 MB | 26 MB |
+
+- **The id.** A pack's id is the first 16 hex digits of the SHA-256 of `git ls-tree -r HEAD -- <folders>`: the
+  committed paths and blob ids. The same files give the same id on any PC; one changed file gives a new id.
+- **The archive.** `framecine-assets-<name>-<id>.tar.gz`, made once by `tools/package.sh` in `build/dist/assets/`:
+  the folders as the package would hold them (entries from the install folder, `app/environments/flora/...`), sorted,
+  no owner, no times.
+- **The release.** `tools/release.sh --publish` uploads each new archive as a GitHub release of its own, tag
+  `assets-<name>-<id>`, a pre-release and `--latest=false` (the updater reads `releases/latest`, which must stay the
+  player). It never changes after. A pack that is published already is used as it is; when this PC does not have
+  its archive, `release.sh` fetches it, so the package always names the published bytes.
+- **The list.** The package holds `ASSETS.json` beside `VERSION`:
+  `{"packs": [{"name", "id", "url", "size", "sha256", "paths", "files", "bytes"}]}`. It is inside the package, and the
+  package's SHA-256 is in the signed `latest.json`, so an update's packs are covered by the signature.
+- **In place.** A pack that is unpacked in an install has its id in `<install>/assets-<name>.id`.
+
+What the player does (`app/scripts/update/assets.gd`):
+
+- **An update.** After the new package is unpacked into `<staging>/new` and its engine has started, each pack of its
+  `ASSETS.json` is put in place there before `new.complete` is written. A pack whose id the running install has is
+  linked across with `cp -al` (no bytes copied; a plain copy where hard links cannot be made). Another is
+  downloaded to `<staging>/assets-<name>.part` (continued after a break), checked against its size and SHA-256, and
+  unpacked. A pack that does not come fails the stage; the package's `.part` and the pack's `.part` stay, and the
+  next check continues. So an update that changes no pack downloads the package only, about 165 MB.
+- **A start with a pack missing.** This is a first install (Frame Control, FrameDrop, `install-on-frame.sh`), or the
+  first start after an update made by a version before 0.2.0, whose updater did not know of packs. Four seconds
+  after the start the packs are downloaded into the install folder, on a thread, with a notice at the start and at
+  the end, and the System tab's Updates row shows the percentage. Until they are in place a room with the
+  `motorway` system (the hill roads, the motorway and the railways) does not open: the room stays and a notice says
+  why. Every other room and every film works. A failed download is tried again every ten minutes and at the next
+  start.
+- **A run from the repository,** or a folder pushed with `tools/push-app.sh`, has the files in `app/` and no
+  `ASSETS.json` that names a missing pack: nothing is downloaded.
+
+`tools/package.sh --with-assets` keeps the folders in the package and writes the markers, for an install with no
+network. Rollback: `update/old` holds the install before the swap with its own packs (the same files, hard-linked),
+so the older version finds what it had.
+
+Tests: `app/tests/test_update_net.gd` (a pack downloaded into the staged version, kept from the install with no
+request, a wrong hash, cut at half and continued, and the start with a pack missing).
+
+A new pack is a row in `PACKS`. Keep a pack to folders that only the journeys read: a room outside them has no
+"wait" state.
 
 ### The update file: `latest.json` and its signature
 

@@ -10,8 +10,9 @@ extends Node
 ## 2. Download: the package to <staging>/package.part, continued with a Range request after a break; it stops after
 ##    STALL_TIMEOUT seconds with no bytes and continues at the next check. Then the size and the SHA-256. A notice
 ##    ("Downloading version X") says it starts, and another when the version is ready; none while a film plays.
-## 3. Stage: tar unpacks it into <staging>/new, the new engine must start with --version, and new.complete is
-##    written last. Nothing is installed yet: run.sh swaps it in at a start only after the user's yes (step 4,
+## 3. Stage: tar unpacks it into <staging>/new, the new engine must start with --version, the asset packs it names
+##    are put in place (assets.gd: linked from this install where it has the same pack, else downloaded), and
+##    new.complete is written last. Nothing is installed yet: run.sh swaps it in at a start only after the user's yes (step 4,
 ##    APPROVED), never while the engine runs, and rolls back if the new version shows no frame.
 ## 4. Ask: "Restart now to update?" in the menu's footer, only with nothing in progress (Core.may_prompt()). Later
 ##    keeps the download and asks again at the next start. Yes writes APPROVED, saves
@@ -24,6 +25,7 @@ extends Node
 
 const Core := preload("res://scripts/update/update_core.gd")
 const Fetch := preload("res://scripts/update/update_fetch.gd")
+const Assets := preload("res://scripts/update/assets.gd")
 
 ## State or progress changed (the System tab's Updates row).
 signal changed
@@ -104,6 +106,9 @@ func _ready() -> void:
 			just_updated = v
 			print("Updates: this is the first start of %s" % v)
 	_find_staged()
+	var packs: Node = main.features.get("assets") if main.get("features") != null else null
+	if packs != null:
+		packs.changed.connect(func() -> void: changed.emit())
 	if not main.settings.read_only:
 		_load_restore.call_deferred()
 
@@ -140,7 +145,7 @@ func check_by_hand() -> bool:
 func set_enabled(on: bool) -> void:
 	enabled = on
 	main.settings.set_value("update", "check", on)
-	if not on and _job in ["check", "download"] and _progress != null:
+	if not on and _job in ["check", "download", "stage"] and _progress != null:
 		_progress.cancel()
 	changed.emit()
 
@@ -186,6 +191,9 @@ func status_text() -> String:
 	if install_dir == "":
 		return tr("This copy does not run from an install: no updates.")
 	var v := tr("Version %s") % (installed if installed != "" else "?")
+	var packs: Node = main.features.get("assets") if main != null and main.get("features") != null else null
+	if packs != null and packs.status_text() != "" and state == "idle":
+		return v + "  ·  " + packs.status_text()
 	match state:
 		"checking":
 			return v + "  ·  " + tr("Looking for a new version...")
@@ -322,10 +330,13 @@ func _on_downloaded(r: Dictionary) -> void:
 	if int(r.get("resumed", 0)) > 0:
 		print("Updates: the download continued from %d bytes" % int(r["resumed"]))
 	state = "staging"
-	_start("stage", _stage_job.bind(str(latest["version"]), staging_dir, str(r["part"])))
+	_progress = Fetch.Progress.new()
+	_start("stage", _stage_job.bind(str(latest["version"]), staging_dir, str(r["part"]), install_dir, stall_timeout,
+			_progress))
 
 
-static func _stage_job(version: String, staging: String, part: String) -> Dictionary:
+static func _stage_job(version: String, staging: String, part: String, install := "", stall := STALL_TIMEOUT,
+		progress: Fetch.Progress = null) -> Dictionary:
 	var new_dir := staging.path_join("new")
 	var unpack := staging.path_join("unpack")
 	var marker := staging.path_join("new.complete")
@@ -366,6 +377,14 @@ static func _stage_job(version: String, staging: String, part: String) -> Dictio
 	if code != 0 or said == "":
 		Core.remove_tree(new_dir)
 		return {"error": "the new engine does not start here (%d)" % code}
+	# The asset packs the new version names. A pack that did not come is an error here: the package's .part stays,
+	# and so does what came of the pack, so the next check continues from there.
+	var packs := Assets.stage_packs(new_dir, install, staging, stall, progress)
+	if packs.has("error"):
+		Core.remove_tree(new_dir)
+		return {"error": "asset pack " + str(packs["error"])}
+	if int(packs.get("linked", 0)) + int(packs.get("fetched", 0)) > 0:
+		print("Updates: asset packs: %d kept from this install, %d downloaded" % [packs["linked"], packs["fetched"]])
 	if not Core.write_text(marker, version + "\n"):
 		Core.remove_tree(new_dir)
 		return {"error": "can't write %s" % marker}

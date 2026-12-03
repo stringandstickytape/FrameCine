@@ -229,6 +229,9 @@ The player updates itself from GitHub Releases, wherever it is installed. FrameD
 is the only way that users get new versions without the install link again. It also replaces the update path for
 installs made with `tools/install-on-frame.sh`.
 
+The journeys' scenery is not in the package: it comes as asset packs, kept across updates
+(docs/packaging.md, "Asset packs").
+
 ### Folders
 
 - **The install folder** is the folder that holds `run.sh`, wherever the PC tool put it: usually

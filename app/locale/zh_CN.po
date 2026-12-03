@@ -888,6 +888,24 @@ msgstr "ARI 听者 NH2"
 msgid "CIPIC subject 003"
 msgstr "CIPIC 受试者 003"
 
+msgid "Downloading the journeys' scenery: %d %%"
+msgstr "正在下载旅程的风景：%d %%"
+
+msgid "The journeys' scenery is not downloaded yet."
+msgstr "旅程的风景还没有下载。"
+
+msgid "This journey's scenery is downloading (%d %%). It opens when that is done."
+msgstr "这段旅程的风景正在下载（%d %%）。下载完成后即可打开。"
+
+msgid "This journey's scenery is not downloaded yet. It needs the internet."
+msgstr "这段旅程的风景还没有下载，需要连接互联网。"
+
+msgid "Downloading the journeys' scenery. The journeys open when it is done."
+msgstr "正在下载旅程的风景。下载完成后旅程即可打开。"
+
+msgid "The journeys' scenery is downloaded. Every journey is ready."
+msgstr "旅程的风景已下载完成，所有旅程都可以打开了。"
+
 msgid "Version %s is downloaded. It installs when you say yes in the menu."
 msgstr "版本 %s 已下载。在菜单中确认后才会安装。"
 
