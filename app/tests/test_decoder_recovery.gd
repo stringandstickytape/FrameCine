@@ -51,6 +51,7 @@ func _run() -> void:
 		main.player.source.test_fault = true
 		await create_timer(1.5).timeout
 	_check("no more than MAX_TRIES for one file (%d)" % rec.recoveries, rec.recoveries == rec.MAX_TRIES)
+	_check("and the viewer was told once that it gave up (%s)" % rec.gave_up, rec.gave_up == "stub://flat_mono")
 	print("test_decoder_recovery: %d checks, %s" % [_checks, "all passed" if _failures == 0 else "%d FAILED" % _failures])
 	quit(_failures)
 

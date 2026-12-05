@@ -2199,11 +2199,24 @@ is set up and nothing asks for a password: the patched driver and its one-time s
 - **What the user sees:** the System tab's Hardware video row: "Hardware 10-bit video: on (P010 from the system's
   video driver)", "on (Q10C through the GPU, stock driver)" or "off: 10-bit plays in software", with Details (P010
   offered, Q10C read, why Q10C turned off in this run, the decoder's formats, hardware VP9). The overlay says
-  `hardware (10-bit)` while a 10-bit file plays in hardware. There is no card and no toast.
+  `hardware (10-bit)` while a 10-bit file plays in hardware. There is no card, and no notice while the decoder is
+  well.
+- **A decoder fault on VP9:** the headset's decoder firmware can fail on a VP9 video (docs/decisions.md D13;
+  `spikes/06-decoder-0511/RESULTS.md`). The engine then decodes VP9 in software until the player restarts, which
+  stops at 1920x1088. `hw_video.gd` asks the engine once a second (`V4L2Decoder.get_vp9_disabled_reason()`) and tells
+  the viewer once, 2.5 s after the fault, for 15 s (`UILayer.notify(text, seconds)`): "A headset firmware bug made
+  the decoder fail on this VP9 video. / It now plays in software. / VP9 videos above 1080p will not play until you
+  restart FrameCine." when the film went on, else "A headset firmware bug made the decoder fail on a VP9 video. /
+  Restart FrameCine to play VP9 videos above 1080p. / If other videos stop too, restart the headset." The row's
+  Details then say "VP9 in hardware: off until FrameCine restarts (the decoder failed on a VP9 video)" and
+  `status()["vp9_off_reason"]` has the engine's reason. A notice of several lines shows whole in the world; the
+  panel's footer, which cuts a long line, shows the lines one after another. The decoder recovery
+  (`scripts/play/decoder_recovery.gd`) also says so once when it gives up on a file: "The video decoder keeps
+  stopping on this video. / This can be a headset firmware bug. / If other videos stop too, restart the headset."
 - **API:** `main.features.hwvideo`: `status()` (`{path, text, p010, q10c, q10c_off_reason, decoder_formats,
-  hw_vp9}`; `path` is `p010`, `q10c`, `software`, or `unknown` before the look at start), `path()`, `summary()`,
-  `p010_available()`, `q10c_available()` (static), `decode_text(kind, info, stats)` (static), `probed`, signal
-  `changed`. Dev link and assistant: `hwvideo_status` (read, no parameters).
+  hw_vp9, vp9_off_reason}`; `path` is `p010`, `q10c`, `software`, or `unknown` before the look at start), `path()`, `summary()`,
+  `p010_available()`, `q10c_available()` (static), `decode_text(kind, info, stats)` (static), `vp9_off_reason()`,
+  `vp9_fault_text(in_software)` (static), `vp9_fault_told`, `vp9_fault_notice`, `probed`, signal `changed`. Dev link and assistant: `hwvideo_status` (read, no parameters).
 - **Settings:** `[hwvideo] hw_vp9` (true). The setup's `[hwvideo] iris_bundle` and `iris_setup_prompt` are ignored
   when an old settings file still has them.
 - **Tested:** in WSL with the fork's x86_64 build (no decoder there, so the path is `software`).
@@ -2212,6 +2225,10 @@ is set up and nothing asks for a password: the patched driver and its one-time s
     rule for a masked field.
   - `tests/test_assistant_coverage_system.gd`: `hwvideo_status` answers with the path, an assistant reads it, and
     `hwsetup_status` is gone.
+  - `tests/test_hw_video_fault.gd` (31 checks): nothing is said while the engine reports no fault; a reported fault
+    is told once, after the wait; the status and the row keep it; every line fits the footer in English and Chinese;
+    the footer shows the lines in turn and does not write over a newer notice. The fault itself is a test value
+    (`test_vp9_off_reason`): there is no decoder in WSL.
 - **Untested:** the headset: the row and the log line on the stock driver (expect "on (Q10C ...)"), and on a kernel
   that offers P010.
 

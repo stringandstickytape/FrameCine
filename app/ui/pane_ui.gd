@@ -679,6 +679,11 @@ func show_toast(text: String, action_text := "", action := Callable(), seconds :
 	_footer_text.visible = false
 
 
+## The line the footer shows now ("" when none): show_toast()'s text.
+func toast_text() -> String:
+	return _toast_label.text if _toast.visible else ""
+
+
 ## A line in the footer with two buttons (Keep / Undo), until one is pressed or `seconds` pass. Translated by the
 ## caller, as show_toast().
 func show_choice(text: String, first_text: String, first: Callable, second_text: String, second: Callable,

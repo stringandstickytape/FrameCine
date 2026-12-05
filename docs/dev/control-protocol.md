@@ -168,7 +168,7 @@ names. This table lists the built-in commands; `describe` is always the full and
 | `discover_hosts` | `seconds` = 3 | read | file servers on the LAN by NetBIOS and mDNS (`../host-discovery.md`) |
 | `open_url` | `url` | control | opens a web page on the screen through the Browser source |
 | `android_status`, `android_start`, `android_stop`, `android_back` | `name` (its folder in `~/Android`) | read / control | Android apps (`../features.md`): the state and step; start one, which returns at once and goes on in the background; stop one or cancel a start; what B does, returning `{way: back, launcher or none, before, after}` |
-| `hwvideo_status` | | read | which way 10-bit video plays now (`main.features.hwvideo.status()`): `path` (`p010`, `q10c`, `software`, or `unknown` before the look at start), `text`, `p010`, `q10c`, `q10c_off_reason`, `decoder_formats`, `hw_vp9`. Read-only: nothing is installed (`../features.md`, "Hardware 10-bit video") |
+| `hwvideo_status` | | read | which way 10-bit video plays now (`main.features.hwvideo.status()`): `path` (`p010`, `q10c`, `software`, or `unknown` before the look at start), `text`, `p010`, `q10c`, `q10c_off_reason`, `decoder_formats`, `hw_vp9`, `vp9_off_reason` (not empty after a decoder fault on VP9: VP9 is in software, up to 1080p, until the player restarts). Read-only: nothing is installed (`../features.md`, "Hardware 10-bit video") |
 
 Built-in settings for `get` and `set`: `volume`, `av_offset`, `overlay`, `environment`, `room_light`, `screen_width`,
 `screen_distance`, `screen_height` and `mode`. `mode` takes a mode id such as `flat_sbs_half`, a `--mode=` form such

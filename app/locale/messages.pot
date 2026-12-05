@@ -874,7 +874,19 @@ msgstr ""
 msgid "right eye first"
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:78
+#: scripts/play/decoder_recovery.gd:83
+msgid "The video decoder keeps stopping on this video."
+msgstr ""
+
+#: scripts/play/decoder_recovery.gd:84
+msgid "This can be a headset firmware bug."
+msgstr ""
+
+#: scripts/play/decoder_recovery.gd:85 scripts/play/hw_video.gd:65
+msgid "If other videos stop too, restart the headset."
+msgstr ""
+
+#: scripts/play/decoder_recovery.gd:93
 msgid "The video decoder stopped. Picking up where it was."
 msgstr ""
 
@@ -1043,20 +1055,40 @@ msgstr ""
 msgid "DV profile 5 (IPT, as PQ)"
 msgstr ""
 
-#: scripts/play/hw_video.gd:32
+#: scripts/play/hw_video.gd:45
 msgid "on (P010 from the system's video driver)"
 msgstr ""
 
-#: scripts/play/hw_video.gd:33
+#: scripts/play/hw_video.gd:46
 msgid "on (Q10C through the GPU, stock driver)"
 msgstr ""
 
-#: scripts/play/hw_video.gd:34
+#: scripts/play/hw_video.gd:47
 msgid "off: 10-bit plays in software"
 msgstr ""
 
-#: scripts/play/hw_video.gd:35
+#: scripts/play/hw_video.gd:48
 msgid "checking ..."
+msgstr ""
+
+#: scripts/play/hw_video.gd:58
+msgid "A headset firmware bug made the decoder fail on this VP9 video."
+msgstr ""
+
+#: scripts/play/hw_video.gd:59
+msgid "It now plays in software."
+msgstr ""
+
+#: scripts/play/hw_video.gd:60
+msgid "VP9 videos above 1080p will not play until you restart FrameCine."
+msgstr ""
+
+#: scripts/play/hw_video.gd:63
+msgid "A headset firmware bug made the decoder fail on a VP9 video."
+msgstr ""
+
+#: scripts/play/hw_video.gd:64
+msgid "Restart FrameCine to play VP9 videos above 1080p."
 msgstr ""
 
 #: scripts/play/real_windows.gd:210
@@ -1506,7 +1538,7 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:549
+#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:572
 msgid "Assistant"
 msgstr ""
 
@@ -2651,6 +2683,10 @@ msgstr ""
 msgid "Hardware 10-bit video: %s"
 msgstr ""
 
+#: ui/hw_video_row.gd:66
+msgid "VP9 in hardware: off until FrameCine restarts (the decoder failed on a VP9 video)"
+msgstr ""
+
 #: ui/intro.gd:356
 #, c-format
 msgid "Step %d of %d"
@@ -2828,7 +2864,7 @@ msgstr ""
 msgid "Specials"
 msgstr ""
 
-#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:55 ui/pane_ui.gd:731
+#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:55 ui/pane_ui.gd:736
 msgid "Play"
 msgstr ""
 
@@ -2922,11 +2958,11 @@ msgid "%s deleted"
 msgstr ""
 
 #: ui/mixed_reality_tab.gd:119 ui/object_section.gd:757 ui/system_tab.gd:695 ui/ui_layer.gd:267
-#: ui/ui_layer.gd:519 ui/ui_layer.gd:1279 ui/ui_layer.gd:1283 ui/ui_layer.gd:1317
+#: ui/ui_layer.gd:542 ui/ui_layer.gd:1302 ui/ui_layer.gd:1306 ui/ui_layer.gd:1340
 msgid "Undo"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1247
+#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1270
 msgid "The headset's cameras can't show here."
 msgstr ""
 
@@ -3221,11 +3257,11 @@ msgstr ""
 msgid "battery %d %%"
 msgstr ""
 
-#: ui/pane_ui.gd:657 ui/pane_ui.gd:696 ui/ui_layer.gd:588
+#: ui/pane_ui.gd:657 ui/pane_ui.gd:701 ui/ui_layer.gd:611
 msgid "Listening"
 msgstr ""
 
-#: ui/pane_ui.gd:773
+#: ui/pane_ui.gd:778
 #, c-format
 msgid "Chapter %s"
 msgstr ""
@@ -3282,7 +3318,7 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
-#: ui/pane_ui.gd:731
+#: ui/pane_ui.gd:736
 msgid "Pause"
 msgstr ""
 
@@ -4840,7 +4876,7 @@ msgstr ""
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:390 ui/ui_layer.gd:1077
+#: ui/system_tab.gd:390 ui/ui_layer.gd:1100
 msgid "Revoke"
 msgstr ""
 
@@ -4931,7 +4967,7 @@ msgstr ""
 msgid "LIVE"
 msgstr ""
 
-#: ui/ui_layer.gd:190 ui/ui_layer.gd:557
+#: ui/ui_layer.gd:190 ui/ui_layer.gd:580
 msgid "Menu"
 msgstr ""
 
@@ -4949,116 +4985,116 @@ msgstr ""
 msgid "Remote: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:519 ui/ui_layer.gd:524
+#: ui/ui_layer.gd:542 ui/ui_layer.gd:547
 #, c-format
 msgid "Assistant: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:564
+#: ui/ui_layer.gd:587
 #, c-format
 msgid "Left controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:566
+#: ui/ui_layer.gd:589
 #, c-format
 msgid "Right controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:567
+#: ui/ui_layer.gd:590
 #, c-format
 msgid "Controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:574
+#: ui/ui_layer.gd:597
 #, c-format
 msgid "Left controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:576
+#: ui/ui_layer.gd:599
 #, c-format
 msgid "Right controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:577
+#: ui/ui_layer.gd:600
 #, c-format
 msgid "Controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:1077
+#: ui/ui_layer.gd:1100
 msgid "Remote changes allowed for an hour"
 msgstr ""
 
-#: ui/ui_layer.gd:1090
+#: ui/ui_layer.gd:1113
 msgid "Connecting..."
 msgstr ""
 
-#: ui/ui_layer.gd:1100
+#: ui/ui_layer.gd:1123
 msgid "Starting the browser..."
 msgstr ""
 
-#: ui/ui_layer.gd:1114
+#: ui/ui_layer.gd:1137
 msgid "Point at a seat and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1124
+#: ui/ui_layer.gd:1147
 msgid "Seat unchanged"
 msgstr ""
 
-#: ui/ui_layer.gd:1193
+#: ui/ui_layer.gd:1216
 msgid "That can't be applied here"
 msgstr ""
 
-#: ui/ui_layer.gd:1197
+#: ui/ui_layer.gd:1220
 msgid "Point at a part and pull the trigger. Stick: size and turn the pattern. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1198
+#: ui/ui_layer.gd:1221
 msgid "Point at a part and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1210
+#: ui/ui_layer.gd:1233
 msgid "That object can't be placed here"
 msgstr ""
 
-#: ui/ui_layer.gd:1214
+#: ui/ui_layer.gd:1237
 msgid "Point at a wall or the floor and pull the trigger. Stick: turn and size. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1248
+#: ui/ui_layer.gd:1271
 msgid "That's as many areas as there can be: delete one first."
 msgstr ""
 
-#: ui/ui_layer.gd:1265 ui/ui_layer.gd:1276
+#: ui/ui_layer.gd:1288 ui/ui_layer.gd:1299
 msgid "Nothing marked"
 msgstr ""
 
-#: ui/ui_layer.gd:1279
+#: ui/ui_layer.gd:1302
 #, c-format
 msgid "%s added: the cameras show there"
 msgstr ""
 
-#: ui/ui_layer.gd:1283
+#: ui/ui_layer.gd:1306
 #, c-format
 msgid "%s changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1301
+#: ui/ui_layer.gd:1324
 msgid "Nothing changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1301
+#: ui/ui_layer.gd:1324
 msgid "Nothing placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1320
+#: ui/ui_layer.gd:1343
 msgid "Not placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1334
+#: ui/ui_layer.gd:1357
 msgid "No seat there"
 msgstr ""
 
-#: ui/ui_layer.gd:1336
+#: ui/ui_layer.gd:1359
 msgid "Seat"
 msgstr ""
 

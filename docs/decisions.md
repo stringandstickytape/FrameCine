@@ -144,7 +144,8 @@ and needed a reboot (SteamOS #2865). The engine therefore decodes VP9 in hardwar
 process: a second VP9 video (gapless next item, picture in picture, thumbnails, crossfade) decodes in software up to
 about 1080p, or fails with the reason, and never opens a second session. A VP9 session that shows decoder faults
 (DQBUF failures, a run of error buffers, no picture for its input, a hang) closes the device itself and the player goes
-on in software from the same position; hardware VP9 then stays off until the player restarts. A setting
+on in software from the same position; hardware VP9 then stays off until the player restarts, and the viewer is told
+once what happened and what to do (2026-12-05; docs/features.md, "Hardware 10-bit video"). A setting
 (`[hwvideo] hw_vp9`, `HWVIDEO_HW_VP9=0/1`) turns hardware VP9 off. Rejected: refusing VP9 in hardware altogether (the
 earlier policy; it wastes the CPU on the most common web format, and 2160p VP9 can't decode in software at all);
 serialising sessions across processes with a lock file (other programs that decode VP9 wouldn't take it). Would change

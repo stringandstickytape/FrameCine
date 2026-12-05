@@ -341,12 +341,35 @@ func reset_layout() -> void:
 
 
 ## A short notice: in the panel's footer when it is open, else a quiet line in the world where the head looks.
-## (The caller translates `text`, tr(); it shows as given, docs/i18n.md.)
-func notify(text: String) -> void:
-	if _open:
+## (The caller translates `text`, tr(); it shows as given, docs/i18n.md.) `seconds` > 0 keeps it that long, for a
+## notice with an instruction in it. A notice of several lines (each short enough for the footer, which cuts a long
+## line) shows whole in the world; the footer shows its lines one after another, each for its share of the time.
+func notify(text: String, seconds := 0.0) -> void:
+	var lines := text.split("\n", false)
+	if _open and lines.size() > 1:
+		_notify_lines(lines, (seconds if seconds > 0.0 else 5.0 * lines.size()) / lines.size())
+	elif _open and seconds > 0.0:
+		ui.show_toast(text, "", Callable(), seconds)
+	elif _open:
 		ui.show_toast(text)
+	elif seconds > 0.0:
+		world_toast.show_text(text, seconds)
 	else:
 		world_toast.show_text(text)
+
+
+## The footer's part of notify(): one line at a time. It stops when another notice has taken the footer, and goes on
+## in the world when the panel closes before the last line.
+func _notify_lines(lines: PackedStringArray, each: float) -> void:
+	for i in lines.size():
+		if i > 0 and not _open:
+			world_toast.show_text("\n".join(lines.slice(i)), each * (lines.size() - i))
+			return
+		if i > 0 and ui.toast_text() != lines[i - 1]:
+			return
+		ui.show_toast(lines[i], "", Callable(), each + 0.2)
+		if i + 1 < lines.size():
+			await get_tree().create_timer(each).timeout
 
 
 ## The hand whose bumper is push-to-talk (the pointer hand while the dev link or an assistant is connected, or while

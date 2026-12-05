@@ -4,7 +4,13 @@ extends Node
 ## no progress for 5.0 s" a moment after a pause and play; the decoder's session closes and the film sat paused,
 ## and would not play until the file was opened again). When the source's state is the decoder's error state, the
 ## same file is opened again at the last position the film was known to be at, playing or paused as it was, with a
-## short note. At most MAX_TRIES times in WINDOW_SECONDS for one file: a file the decoder cannot play is left alone.
+## short note. At most MAX_TRIES times in WINDOW_SECONDS for one file: a file the decoder cannot play is left alone,
+## and the viewer is told once what to do (gave_up: restart the headset if other videos stop too; the decoder's
+## firmware can fail in a way that only a restart clears).
+##
+## A decoder fault on VP9 turns hardware VP9 off for the run (scripts/play/hw_video.gd, which tells the viewer). A
+## VP9 film up to 1080p goes on in software inside the engine and never gets here. A larger one does: it is opened
+## again as any other, which ends in the stand-in with the reason, but without the "picking up" note, as it cannot.
 ##
 ##   recoveries        how many times it has reopened a file this run
 ##   signal recovered(path, position)
@@ -18,6 +24,8 @@ const WINDOW_SECONDS := 120.0
 
 var main: Node3D
 var recoveries := 0
+## The file the recovery last gave up on ("" when none): the notice for it has been shown.
+var gave_up := ""
 var _timer := 0.0
 var _path := ""
 var _good_pos := 0.0
@@ -68,15 +76,32 @@ func _recover(path: String) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	_tries = _tries.filter(func(t: float) -> bool: return now - t < WINDOW_SECONDS)
 	if path == "" or _tries.size() >= MAX_TRIES:
+		if path != "" and gave_up != path:
+			gave_up = path
+			print("Decoder recovery: %s keeps stopping the decoder; left alone" % path.get_file())
+			if main.get("ui") != null and main.ui.has_method("notify"):
+				main.ui.notify(tr("The video decoder keeps stopping on this video.") + "\n"
+						+ tr("This can be a headset firmware bug.") + "\n"
+						+ tr("If other videos stop too, restart the headset."), 15.0)
 		return
 	_tries.append(now)
 	recoveries += 1
 	_pending = {"path": path, "position": _good_pos, "playing": _wanted_playing}
 	print("Decoder recovery: the decoder stopped at %.1f s; opening %s again (%d)" % [_good_pos, path.get_file(),
 			_tries.size()])
-	if main.get("ui") != null and main.ui.has_method("notify"):
+	if main.get("ui") != null and main.ui.has_method("notify") and not _vp9_is_off(main.player.source):
 		main.ui.notify(tr("The video decoder stopped. Picking up where it was."))
 	main.open_path(path, false)
+
+
+## True for a VP9 film after a decoder fault on VP9 in this run: hardware VP9 is off, so it cannot be picked up.
+func _vp9_is_off(source: Object) -> bool:
+	var hw: Variant = main.features.get("hwvideo") if main.get("features") != null else null
+	if hw == null or not hw.has_method("vp9_off_reason") or str(hw.vp9_off_reason()) == "":
+		return false
+	if source == null or not source.has_method("get_video_info"):
+		return false
+	return str(source.get_video_info().get("codec", "")) == "vp9"
 
 
 func _on_file_opened(path: String) -> void:

@@ -62,5 +62,8 @@ static func details_text(s: Dictionary) -> String:
 		lines.append(t.call("Q10C is off until the player restarts: %s") % s["q10c_off_reason"])
 	if str(s.get("decoder_formats", "")) != "":
 		lines.append(t.call("Decoder formats: %s") % s["decoder_formats"])
-	lines.append(t.call("VP9 in hardware: %s") % yes_no.call(s.get("hw_vp9")))
+	if str(s.get("vp9_off_reason", "")) != "":
+		lines.append(t.call("VP9 in hardware: off until FrameCine restarts (the decoder failed on a VP9 video)"))  # i18n
+	else:
+		lines.append(t.call("VP9 in hardware: %s") % yes_no.call(s.get("hw_vp9")))
 	return "\n".join(lines)
