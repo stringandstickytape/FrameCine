@@ -509,6 +509,11 @@ static func _register_picture(host: Node) -> void:
 			+ "the file is interlaced)", func(m: Node) -> String: return str(m.features.deinterlace.mode),
 			func(m: Node, v: String) -> void: m.features.deinterlace.set_mode(v),
 			{"enum": preload("res://scripts/play/deinterlace.gd").MODES}))
+	picture_fields.append(_field("refresh_rate", "string", "the headset's refresh rate: match (120 Hz for 30 and 60 fps "
+			+ "video, 72 Hz for the rest; the default), 72 or 120. The picture is black for a moment at a change. "
+			+ "Only on the headset.", func(m: Node) -> String: return str(m.features.display_rate.mode),
+			func(m: Node, v: String) -> void: m.features.display_rate.set_mode(v),
+			{"enum": preload("res://scripts/play/display_rate.gd").MODES}))
 	picture_fields.append(_field("film_grain", "float", "a projector's film grain, 0 to 1",
 			func(m: Node) -> float: return float(m.features.projector.grain),
 			func(m: Node, v: float) -> void: m.features.projector.set_grain(v), {"min": 0.0, "max": 1.0}))
@@ -516,7 +521,7 @@ static func _register_picture(host: Node) -> void:
 			func(m: Node) -> float: return float(m.features.projector.weave),
 			func(m: Node, v: float) -> void: m.features.projector.set_weave(v), {"min": 0.0, "max": 1.0}))
 	_register_setter(host, "set_picture", "The Picture tab's Picture section: brightness, contrast, saturation, "
-			+ "gamma, dark-scene lift and sharpen (kept per room), deinterlace, film grain and gate weave. "
+			+ "gamma, dark-scene lift and sharpen (kept per room), deinterlace, refresh rate, film grain and gate weave. "
 			+ "picture_reset picture puts them back.", picture_fields, "picture", "picture", read)
 
 	var hdr_ranges: Dictionary = preload("res://scripts/play/hdr_tone_map.gd").RANGES
@@ -659,6 +664,7 @@ static func _picture_state(m: Node) -> Dictionary:
 	for key: String in f.picture.RANGES:
 		pc[key] = _r(float(f.picture.values.get(key, f.picture.RANGES[key][2])))
 	pc["deinterlace"] = str(f.deinterlace.mode)
+	pc["refresh_rate"] = str(f.display_rate.mode)
 	pc["film_grain"] = _r(float(f.projector.grain))
 	pc["gate_weave"] = _r(float(f.projector.weave))
 	var hdr: Node = f.hdr

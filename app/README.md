@@ -196,7 +196,8 @@ bar, transport, tabs, footer) and one script per tab.
   - **Picture:** mode diagrams, Auto and its reason, half, swap, a folder rule (use, clear), the fisheye lens; 2D from
     3D, depth, soft edges; size, distance, height, size in degrees and its presets, curvature (0 to 100 %), zoom,
     auto crop of bars (its state in the footer), Follow my head, Lying down; horizon (180 / 360); picture controls
-    with sharpen, deinterlace, film grain and gate weave; HDR (only for HDR files); slideshow; frame step, the A-B
+    with sharpen, deinterlace, the headset's refresh rate (Match the video, 72 Hz, 120 Hz; only in the headset), film
+    grain and gate weave; HDR (only for HDR files); slideshow; frame step, the A-B
     loop and Screenshot; the Corner film group while one plays. A help line in plain words under each control whose
     name does not say what it does (`ui/help_texts.gd`; the Sound tab has them too).
   - **Sound:** tracks with their flags, volume, A/V offset with Calibrate, Live delay, speed, night mode (on engines

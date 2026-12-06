@@ -71,6 +71,7 @@ sections of `user://settings.cfg`; `<environment id>` and `<id>` sections hold o
 | [Time of day for the outdoor rooms](#84-time-of-day-for-the-outdoor-rooms) | #84 | `[time_of_day]` | on, "night" by default (the room as designed) |
 | [Zoom lens for 180 and 360 pictures](#38-zoom-lens-for-180-and-360-pictures) | #38 | `[zoom_lens]` | on (grip + trigger) |
 | [A/V latency test card, and the offset per refresh rate](#24-av-latency-test-card-and-the-offset-per-refresh-rate) | #24 | `[audio]` | on (the card is opened by hand) |
+| [Refresh rate that fits the video](#refresh-rate-that-fits-the-video) | #97 | `[picture] refresh_rate` | on by default ("match") |
 | [Music files](#64-music-files) | #64 | `[music] visualiser` | on |
 | [Auto letterbox crop](#42-auto-letterbox-crop) | #42 | `[picture] auto_crop`, `auto_crop_grow` | off by default |
 | [Trick play at 4x and 8x](#46-trick-play-at-4x-and-8x) | #46 | `[trick_play] enabled` | on (hold the stick right) |
@@ -2180,6 +2181,53 @@ themselves (#22, `[images] crossfade`).
 - **Untested:** the headset: two hardware sessions during a video fade, how the fade looks in the cinema room, and the
   pane's controls (app-shell's).
 
+
+## Refresh rate that fits the video
+
+The Frame runs a program at 72 Hz unless the program asks for more. 24 fps film is even at 72 Hz: each picture stays
+for three refreshes. 30 fps video is not (2.4 refreshes, so pictures stay for two or three in turn) and 60 fps is not
+(1.2). The player now asks SteamVR for 120 Hz when a 30 or 60 fps video opens, and goes back to 72 Hz when that
+video closes or another kind of video opens (`docs/decisions.md` D35).
+
+- **How:** `scripts/play/display_rate.gd` (`main.features.display_rate`). When a video opens it reads the frame rate
+  from the video info and finds the rate (`rate_for(fps)`): 72 Hz where a picture takes a whole number of refreshes
+  there (24, 23.976, 12, 36 fps), else 120 Hz where it does at 60 or 120 Hz (30, 29.97, 60, 59.94, 120, 20, 15,
+  10 fps), else 72 Hz (25, 50, 48 fps: no rate of the headset fits them). If the display is not at that rate, it
+  runs SteamVR's tool: `vrcmd --set-settings-float steam.app.<SteamAppId>.preferredRefreshRate <rate>`. SteamVR
+  changes the rate while the player runs: the picture is black for a moment, and SteamVR shows the new rate.
+- **When:** as a video opens, and as the setting changes. With no video playing the rate is 72 Hz, which uses less
+  power: the rate goes back 2 s after the video is stopped or closed, or ends with nothing after it (the wait is
+  for a video that opens at once after another), and when music, a picture, a window or the stand-in pattern opens
+  in its place. A pause changes nothing. A video that ended and is played again gets its rate back. The player
+  also goes to 72 Hz at its start, if SteamVR starts it at the rate of the last run.
+- **What the user sees:** the Picture tab's **Refresh rate**: Match the video (the default), 72 Hz, 120 Hz. The row
+  shows only where the rate can be changed: in the headset, started from Steam, with `vrcmd` there.
+- **Why not 90 Hz for 30 fps:** in the room this was measured in, the player drew every second frame at 90 and at
+  120 Hz, and SteamVR filled in the rest. That is 45 or 60 pictures a second. 30 and 60 fps fit 60 as well as 120;
+  30 fps does not fit 45.
+- **Settings:** `[picture] refresh_rate` ("match", "72", "120").
+- **API:** `mode`, `set_mode(m)`, `wanted()`, `available()`, `asked`, the static `rate_for(fps)` and `fits(rate,
+  fps)`, signal `changed(mode)`. The `set_picture` command has `refresh_rate`, and the picture read shows it.
+- **Measured on the headset** (SteamOS 0.5.11, SteamVR 2.19.5, 2026-12-06), `vrcmd` run by hand while the player
+  showed a paused video, 8 s at each rate from SteamVR's own counters (`vrcmd --stats`):
+
+  | Asked for | Presents a second | Reprojected, of the presents |
+  |---|---|---|
+  | (as found) | 72.1 | 0 of about 580 |
+  | 90 | 89.8 | 364 of about 730 |
+  | 120 | 120.0 | 485 of about 970 |
+  | 72 | 72.0 | 0 of about 580 |
+
+  The viewer saw a short black picture and SteamVR's notice at each change, and no other difference.
+- **Tested:** `tests/test_display_rate.gd` (46 checks, `vrcmd` replaced): the rate for each frame rate, the modes,
+  the judder cards at 24, 30 and 60 fps opened in turn, nothing asked twice, a pause, a stop, an end, and a close
+  with another video opened at once. In the headset: a 30 fps episode went to 120 Hz and a 25 fps one to 72 Hz, and
+  the Picture tab's row changed the rate at each press.
+- **Untested:** why the player drew every
+  second frame (a room too heavy for 8.3 ms, or SteamVR holding it at half rate); whether a 30 or 60 fps video
+  looks more even at 120 Hz than at 72 Hz (`lab://judder_30`, `lab://judder_60`; the viewer saw no difference
+  between the rates with a 30 fps episode); the power cost of 120 Hz; the A/V offset at 120 Hz (#24 keeps one per
+  rate).
 
 ## Hardware 10-bit video
 

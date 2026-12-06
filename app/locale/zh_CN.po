@@ -1859,6 +1859,9 @@ msgstr "隐藏暗部渐变中的色阶。过多会让细微的细节变柔和。
 msgid "Removes comb lines from old TV or DVD video. Auto: when needed."
 msgstr "去掉老电视或 DVD 视频中的梳状线。自动：需要时启用。"
 
+msgid "Match: 120 Hz for 30 and 60 fps video, else 72 Hz. A change blinks black."
+msgstr "匹配：30 和 60 fps 的视频用 120 Hz，其余用 72 Hz。切换时画面会黑一下。"
+
 msgid "Adds the fine noise of projected film."
 msgstr "加入胶片放映的细微颗粒。"
 
@@ -2629,6 +2632,9 @@ msgstr "水平"
 msgid "Deinterlace"
 msgstr "去隔行"
 
+msgid "Refresh rate"
+msgstr "刷新率"
+
 msgid "Film grain"
 msgstr "胶片颗粒"
 
@@ -2784,6 +2790,15 @@ msgstr "Bob"
 
 msgid "Edge"
 msgstr "边缘"
+
+msgid "Match the video"
+msgstr "匹配视频"
+
+msgid "72 Hz"
+msgstr "72 Hz"
+
+msgid "120 Hz"
+msgstr "120 Hz"
 
 msgid "%s (your choice)"
 msgstr "%s（你的选择）"

@@ -50,6 +50,7 @@ const PICTURE := {
 	"Sharpen": "Crisper edges. Too much makes a halo around them.",
 	"Smooth banding": "Hides the steps in dark gradients. Too much softens faint detail.",
 	"Deinterlace": "Removes comb lines from old TV or DVD video. Auto: when needed.",
+	"Refresh rate": "Match: 120 Hz for 30 and 60 fps video, else 72 Hz. A change blinks black.",
 	"Film grain": "Adds the fine noise of projected film.",
 	"Gate weave": "Adds the small sideways wobble of film in an old projector.",
 	"Reset picture": "Brightness, contrast and the rest back to normal.",

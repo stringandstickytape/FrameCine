@@ -8,7 +8,8 @@ Moved here from the README for the 0.1.0 release (2026-11-10); the README is for
 - **Engine:** our Godot fork, patched directly (no GDExtension indirection). Mobile renderer (Vulkan).
 - **XR:** OpenXR only. SteamVR on the Frame (2.19.0) exposes only projection and quad layers, no equirect/cylinder.
   So: 180/360/fisheye/EAC are meshes drawn in the projection layer; flat video and UI go in quad layers.
-  Refresh rate is not switchable at runtime; it is set per package in `vrpreferences.json` (`preferMinRefreshRate`).
+  The refresh rate is 72 Hz unless the player asks SteamVR for 120 Hz, which it does for 30 and 60 fps video
+  (`vrcmd`, `docs/decisions.md` D35).
 - **Decode:** hardware only for anything above 1080p. Our own V4L2 stateful M2M client against `/dev/video-dec0`
   (Valve's fork of Qualcomm's `iris` driver). FFmpeg demuxes and decodes audio, never video. Turnip has no Vulkan Video; FFmpeg `v4l2m2m`
   can't export dmabufs; GStreamer `v4l2videodec` crashes on the fork's SOURCE_CHANGE quirk. See `docs/research-device.md`.

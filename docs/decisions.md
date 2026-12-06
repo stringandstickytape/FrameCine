@@ -16,7 +16,7 @@ a multi-planar `VkImage` appeared upstream.
 SteamVR on the Frame exposes projection and quad composition layers only (no equirect, cylinder or cube). So 180/360/fisheye
 /EAC are meshes drawn in the projection layer, flat video and UI can go in quad layers (sharper, composited by the runtime).
 OpenXR 1.1 instance creation fails on this runtime; Godot falls back to 1.0, which is fine. Refresh rate is fixed per package
-via `vrpreferences.json`, not switchable at runtime. Launching from ssh inside the gamescope session works with
+via `vrpreferences.json`, not switchable at runtime (it is, through SteamVR's `vrcmd`: D35). Launching from ssh inside the gamescope session works with
 `DISPLAY=:0 --display-driver x11`.
 
 ## D3. Decode: our own V4L2 stateful M2M client, hardware only above 1080p (2026-10-30)
@@ -710,6 +710,31 @@ frozen picture at the start of a film); a longer wait before the first keyframe 
 
 Would change if: the fault shows in the engine in a form that feeding again does not cure, or a later firmware
 loses the fault (then the list of kept units can go).
+
+## D35. The refresh rate follows the video: 120 Hz for 30 and 60 fps, 72 Hz for the rest (2026-12-06)
+
+SteamVR on the Frame changes the refresh rate of a running program when the program's own setting is written with
+`vrcmd --set-settings-float steam.app.<SteamAppId>.preferredRefreshRate <rate>` (measured: 72, 90 and 120 Hz, each
+reached in a few seconds, with a short black picture and SteamVR's notice). So D2's "fixed per package" no longer
+holds, and the player sets the rate itself when a video opens (`scripts/play/display_rate.gd`, `docs/features.md`
+"Refresh rate that fits the video"): 120 Hz where the frame rate fits 60 or 120 Hz and not 72 Hz, else 72 Hz. The
+Picture tab's Refresh rate has Match the video (the default), 72 Hz and 120 Hz.
+
+Why 120 Hz and never 90 Hz: at 90 and at 120 Hz the player drew every second frame in the room it was measured in,
+and SteamVR reprojected the rest. A video at 30 or 60 fps is even at 60 pictures a second as well as at 120; at 45
+it is not. 24 fps film stays at 72 Hz, where it was even already and where the rooms hold the full rate.
+
+Why only as a video opens or closes: each change costs the black picture. With no video playing the rate goes back to
+72 Hz, because 120 Hz costs power and the rooms do not hold it. A pause is not a close: the rate stays.
+
+Not known: the power cost of 120 Hz (the Open list), and whether the half rate comes from the rooms' cost or from
+SteamVR's own policy.
+
+Rejected: `vrpreferences.json` (one rate for the whole program: 120 Hz would make 24 fps film uneven at the half
+rate, and costs power for nothing); `XR_FB_display_refresh_rate` (SteamVR only reports the rate through it).
+
+Would change if: the rooms hold 90 Hz (then 90 Hz for 30 fps is cheaper than 120), SteamVR adds 75 or 100 Hz (25
+and 50 fps, which fit nothing now), or the black picture at a change proves worse than the judder it removes.
 
 ## Open
 

@@ -64,6 +64,7 @@ const StillVideo := preload("res://scripts/video/hw_video_source.gd")
 ##   gaze       scripts/xr/eye_gaze.gd: where the viewer looks (calibrated), the look-and-pull calibration, the pip
 ##   zoom_lens  scripts/play/zoom_lens.gd: grip + trigger magnifies the aimed part of a 180 / 360 picture (#38)
 ##   latency    scripts/play/av_latency.gd: the A/V offset per display refresh rate (#24; lab://av_sync)
+##   display_rate scripts/play/display_rate.gd: the headset's refresh rate fits the video (120 Hz for 30 and 60 fps)
 ##   auto_crop  scripts/play/auto_crop.gd: crop letterbox / pillarbox bars, the screen grows to keep its height (#42)
 ##   trick      scripts/play/trick_play.gd: hold the stick right to scan at 4x, then 8x, pictures shown (#46)
 ##   live       scripts/play/live_stream.gd: udp:// and length-less HTTP streams, no seeking, latency setting
@@ -143,6 +144,7 @@ const TimeOfDay := preload("res://scripts/env/time_of_day.gd")
 const ZoomLens := preload("res://scripts/play/zoom_lens.gd")
 const EyeGaze := preload("res://scripts/xr/eye_gaze.gd")
 const AvLatency := preload("res://scripts/play/av_latency.gd")
+const DisplayRate := preload("res://scripts/play/display_rate.gd")
 const AutoCrop := preload("res://scripts/play/auto_crop.gd")
 const TrickPlay := preload("res://scripts/play/trick_play.gd")
 const LiveStream := preload("res://scripts/play/live_stream.gd")
@@ -227,6 +229,7 @@ var screen_vis: ScreenVisualiser
 var window_audio: WindowAudio
 var gaze: EyeGaze
 var latency: AvLatency
+var display_rate: DisplayRate
 var auto_crop: AutoCrop
 var trick: TrickPlay
 var live: LiveStream
@@ -318,6 +321,7 @@ func _ready() -> void:
 	zoom_lens = _add(ZoomLens.new(), "ZoomLens")
 	gaze = _add(EyeGaze.new(), "EyeGaze")
 	latency = _add(AvLatency.new(), "AvLatency")
+	display_rate = _add(DisplayRate.new(), "DisplayRate")
 	auto_crop = _add(AutoCrop.new(), "AutoCrop")
 	trick = _add(TrickPlay.new(), "TrickPlay")
 	live = _add(LiveStream.new(), "LiveStream")

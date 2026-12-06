@@ -147,7 +147,7 @@ as `get SECTION/KEY` and changes it with `set` (`docs/dev/control-protocol.md`);
 | `[zoom_lens]` | `enabled` (true), `magnification` (1.5 to 8, 3.0) | Zoom lens (#38) |
 | `[seats]` | `<env>` (the seat number) | `docs/features.md` |
 | `[picture_<env>]` | `brightness` (0), `contrast` (1), `saturation` (1), `gamma` (1), `lift` (0), `sharpen` (0), `deband` (0.5: Smooth banding, 8-bit video only); only values off their default are stored. `[picture] steady_detail` (true: the footprint filter) | Picture controls (#27, #90) |
-| `[picture]` | `deinterlace` ("off"), `auto_crop` (false), `auto_crop_grow` (true) | Deinterlace (#95); auto letterbox crop (#42) |
+| `[picture]` | `deinterlace` ("off"), `auto_crop` (false), `auto_crop_grow` (true), `refresh_rate` ("match", "72" or "120") | Deinterlace (#95); auto letterbox crop (#42); the headset's refresh rate (`docs/features.md`, "Refresh rate that fits the video") |
 | `[trick_play]` | `enabled` (true) | Hold the stick right to scan at 4x, then 8x (#46) |
 | `[hdr]` | `tone_map` (true) | |
 | `[tonemap_<env>]` | `exposure` (-2 to 2 stops, 0), `knee` (0.5 to 0.95, 0.75), `target_nits` (100 to 400, 203) | HDR tone mapping (#85) |

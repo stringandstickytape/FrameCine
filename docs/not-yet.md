@@ -27,7 +27,6 @@ yet are in [ideas.md](ideas.md). An entry leaves this list when it is built and 
 ## Longer term
 
 - An installer for Desktop mode (a `.desktop` entry without Steam).
-- 120 Hz.
 - A version resource in the PC app's exe.
 - Builds whose paths do not name the build machine (`-ffile-prefix-map`).
 - The Codex install path, tried on the headset.
