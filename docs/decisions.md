@@ -284,7 +284,7 @@ decodes them with room to spare.
   what is referenced). dav1d's library is 1.3 MB. Still no shared libraries.
 
 Would change if: the device run shows a codec too slow at its limit (lower that codec's limit), or Valve's iris
-firmware exposes more codecs (MPEG-2, VC-1, AV1) to V4L2. Rejected: a GPL build (would make the engine GPL, and
+firmware exposes more codecs (MPEG-2, VC-1, AV1) to V4L2 (AV1 came with SteamOS 0.5.10: D34). Rejected: a GPL build (would make the engine GPL, and
 gives the decoders nothing); shared FFmpeg libraries (see D9); transcoding on the PC (not standalone).
 
 ## D19. A local Library, inside Files (2026-11-01)
@@ -685,6 +685,31 @@ layer or cylinder layers off), while the headset-drawn cylinder layer, which is 
 Still free: a room without seats (the Void, the Bathysphere, the Nave), the passthrough room, and while lying down
 (the pose places the screen; nothing is kept from it in a room with seats). Not decided: head follow in a room with
 seats, which still moves the screen.
+
+## D34. AV1 in hardware where the decoder lists it, with the units fed again after a failed picture (2026-12-06)
+
+The decoder driver of SteamOS 0.5.10 and later lists AV1 (`AV01`). The engine reads the list
+(`V4L2Decoder.is_av1_available()`), and where AV1 is on it, AV1 in the Main profile, 4:2:0, 8-bit or 10-bit, goes to
+the hardware like HEVC: measured to 7680x3840 at 60 fps, 10-bit through P010. Without it (an older SteamOS, the PC
+build) and for the other profiles, AV1 stays in software with D18's limits. `HWVIDEO_HW_AV1=0` sends AV1 to software.
+Engine branch `frame/av1`; `spikes/07-av1/RESULTS.md` has the measurements.
+
+The firmware has a fault of its own with AV1: in the decode-only client, 2 to 13 % of sessions failed on their first
+keyframe, and every picture after it failed until the next keyframe (HEVC: 0 of 120). Feeding the units again from
+the keyframe cured every one (260 starts, 14 faults, no picture lost). So the engine keeps the units since the latest
+keyframe (up to 64 units or 64 MB), feeds them again when a picture fails (at most 3 times for one keyframe), and
+drops the pictures that come out a second time. 8 failed pictures in a row that this did not cure are a decoder
+fault: the app's decoder recovery opens the film again at its position.
+
+Not done: the one-session rule of VP9 (D13). Two AV1 sessions at once are not tested yet; if the firmware crashes
+that way, AV1 gets the same rule.
+
+Rejected: leaving AV1 in software (4K at 60 fps and everything above 4K are refused there, and the CPU runs hot for
+what the hardware decodes at more than 200 fps); waiting for the next keyframe after a failed picture (seconds of a
+frozen picture at the start of a film); a longer wait before the first keyframe (measured: it changes nothing).
+
+Would change if: the fault shows in the engine in a form that feeding again does not cure, or a later firmware
+loses the fault (then the list of kept units can go).
 
 ## Open
 

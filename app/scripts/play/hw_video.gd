@@ -245,6 +245,8 @@ static func decode_text(kind: String, info: Dictionary, stats: Dictionary) -> St
 		return "software (10-bit)" if ten else "software"
 	if str(info.get("codec", "")) == "vp9":
 		return "hardware (VP9, 10-bit)" if ten else "hardware (VP9)"
+	if str(info.get("codec", "")) == "av1":
+		return "hardware (AV1, 10-bit)" if ten else "hardware (AV1)"
 	return "hardware (10-bit)" if ten else "hardware"
 
 

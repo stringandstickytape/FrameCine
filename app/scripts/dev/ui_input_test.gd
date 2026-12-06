@@ -1633,6 +1633,9 @@ func _hwvideo_checks(ui: PaneUI) -> void:
 			HwVideo.decode_text("hw", {"bit_depth": 8, "codec": "vp9"}, {"decode_path": "hardware"}) == "hardware (VP9)"
 			and HwVideo.decode_text("hw", {"bit_depth": 10, "codec": "vp9"}, {"decode_path": "hardware"}) == "hardware (VP9, 10-bit)"
 			and HwVideo.decode_text("hw", {"bit_depth": 8, "codec": "vp9"}, {"decode_path": "software"}) == "software")
+	_check("hwvideo: the overlay says hardware (AV1) for an AV1 hardware session",
+			HwVideo.decode_text("hw", {"bit_depth": 8, "codec": "av1"}, {"decode_path": "hardware"}) == "hardware (AV1)"
+			and HwVideo.decode_text("hw", {"bit_depth": 10, "codec": "av1"}, {"decode_path": "hardware"}) == "hardware (AV1, 10-bit)")
 	_check("hwvideo: the overlay names the codec that only software decodes",
 			HwVideo.decode_text("hw", {"bit_depth": 8, "codec": "msmpeg4v3"}, {"decode_path": "software"}) == "software (DivX 3)"
 			and HwVideo.decode_text("hw", {"bit_depth": 8, "codec": "mpeg4"}, {"decode_path": "software"}) == "software (MPEG-4)"

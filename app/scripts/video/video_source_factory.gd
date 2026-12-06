@@ -16,8 +16,9 @@ const MusicSource := preload("res://scripts/play/music_source.gd")
 const PcWindowSource := preload("res://scripts/pc/pc_window_source.gd")
 
 ## Files the player lists and plays in a folder. The engine's FFmpeg reads every one of these containers; H.264, HEVC
-## and VP9 decode in hardware, everything else (DivX/Xvid, MPEG-1/2, WMV/VC-1, RealVideo, FLV, Theora, VP8, AV1, ...)
-## in software (docs/decisions.md D18). The engine's MediaLanguages.is_video_extension() has the same list.
+## and VP9 decode in hardware, and AV1 where the headset's decoder lists it (D34); everything else (DivX/Xvid,
+## MPEG-1/2, WMV/VC-1, RealVideo, FLV, Theora, VP8, ...) in software (docs/decisions.md D18). The engine's
+## MediaLanguages.is_video_extension() has the same list.
 const VIDEO_EXTENSIONS: Array[String] = ["mkv", "mk3d", "mp4", "m4v", "mov", "qt", "avi", "divx", "xvid", "ts", "m2ts",
 		"mts", "m2t", "tp", "trp", "webm", "wmv", "asf", "mpg", "mpeg", "mpe", "m1v", "m2v", "mpv", "vob", "evo", "vro",
 		"rm", "rmvb", "rv", "flv", "f4v", "ogv", "ogm", "3gp", "3g2", "mxf", "nut", "dv", "dif", "wtv", "dvr-ms", "nsv",

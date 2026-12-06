@@ -7,6 +7,10 @@
 //   ./budget --file clip.hevc --size 7680x3840 --capture P010 [--declare 4096x2320] [--initial N] [--add N]
 //            [--add-early] [--hold N] [--loops N] [--device /dev/video-dec0]
 // One "RESULT" line at the end. Exit 0 when every picture came out.
+//
+// Spike 07 (AV1) added: --av1 (the file is IVF, a temporal unit per buffer), --strip-td, --seq-first, --wait-change,
+// --settle-ms N, --pace FPS, --refeed (after a picture the decoder failed on, the units go in again from the keyframe),
+// --trace N (the first N CAPTURE buffers as they come out), and a "FAILED" line after "RESULT".
 
 #define _GNU_SOURCE
 #include <errno.h>
@@ -45,6 +49,11 @@ static uint8_t *data;
 static size_t data_size;
 static struct au *aus;
 static size_t n_aus, max_au;
+static bool wait_change; // --wait-change: one unit goes in; the next ones after CAPTURE is set up.
+static bool seq_first; // --seq-first (AV1): the sequence header alone goes in first; the units after CAPTURE is set up.
+static struct au seq_header;
+static bool refeed; // --refeed: a failed picture (ERROR with a frame type) sends the feeding back to the pass's keyframe.
+static int settle_ms; // --settle-ms N: a wait after CAPTURE is set up, before more goes in.
 
 static double now_s(void) {
 	struct timespec t;
@@ -76,6 +85,14 @@ static int xioctl(int fd, unsigned long req, void *arg, const char *name) {
 // Access units of an Annex-B HEVC stream: one starts at the first slice segment of a picture, with the parameter sets
 // and prefix SEI in front of it.
 static bool h264; // --h264: the stream is Annex-B H.264, not HEVC.
+static int trace; // --trace N
+static double pace; // --pace FPS
+static bool strip_td; // --strip-td
+static bool av1; // --av1: the file is IVF with AV1 in it; one IVF frame (a temporal unit) is one access unit.
+
+#ifndef V4L2_PIX_FMT_AV1
+#define V4L2_PIX_FMT_AV1 v4l2_fourcc('A', 'V', '0', '1')
+#endif
 
 static int load(const char *path) {
 	const int fd = open(path, O_RDONLY);
@@ -89,6 +106,52 @@ static int load(const char *path) {
 	close(fd);
 	if (data == MAP_FAILED) {
 		return -1;
+	}
+	if (av1) {
+		// IVF: a 32-byte header ("DKIF", its length at byte 6), then per frame a size (4 bytes), a time (8) and the data.
+		if (data_size < 32 || memcmp(data, "DKIF", 4) != 0) {
+			printf("ERROR: %s is not an IVF file\n", path);
+			return -1;
+		}
+		size_t ivf_cap = 0;
+		size_t at = data[6] | (data[7] << 8);
+		while (at + 12 <= data_size) {
+			const size_t size = data[at] | (data[at + 1] << 8) | (data[at + 2] << 16) | ((size_t)data[at + 3] << 24);
+			if (at + 12 + size > data_size) {
+				break;
+			}
+			if (n_aus == ivf_cap) {
+				ivf_cap = ivf_cap ? ivf_cap * 2 : 256;
+				aus = realloc(aus, ivf_cap * sizeof(*aus));
+			}
+			// --strip-td: without the temporal delimiter in front (0x12 0x00), as a Matroska or MP4 packet has it.
+			const size_t skip = strip_td && size > 2 && data[at + 12] == 0x12 && data[at + 13] == 0x00 ? 2 : 0;
+			aus[n_aus++] = (struct au){ at + 12 + skip, size - skip };
+			max_au = size > max_au ? size : max_au;
+			at += 12 + size;
+		}
+		// The sequence header OBU (type 1) of the first unit.
+		for (size_t o = n_aus ? aus[0].off : 0, end = n_aus ? aus[0].off + aus[0].len : 0; o + 2 <= end;) {
+			const uint8_t head = data[o];
+			size_t at_size = o + 1 + ((head >> 2) & 1), size = 0;
+			if (!(head & 2)) {
+				break;
+			}
+			for (int shift = 0; at_size < end; shift += 7) {
+				const uint8_t b = data[at_size++];
+				size |= (size_t)(b & 0x7f) << shift;
+				if (!(b & 0x80)) {
+					break;
+				}
+			}
+			if (((head >> 3) & 15) == 1) {
+				seq_header = (struct au){ o, at_size + size - o };
+				break;
+			}
+			o = at_size + size;
+		}
+		printf("stream %s: %zu temporal units, largest %zu bytes, sequence header %zu bytes\n", path, n_aus, max_au, seq_header.len);
+		return n_aus ? 0 : -1;
 	}
 	size_t cap = 0, start = SIZE_MAX;
 	bool have_vcl = false;
@@ -252,6 +315,22 @@ int main(int argc, char **argv) {
 			o.file = v, i++;
 		} else if (!strcmp(a, "--h264")) {
 			h264 = true;
+		} else if (!strcmp(a, "--av1")) {
+			av1 = true;
+		} else if (!strcmp(a, "--pace") && v) {
+			pace = atof(v), i++;
+		} else if (!strcmp(a, "--wait-change")) {
+			wait_change = true;
+		} else if (!strcmp(a, "--seq-first")) {
+			seq_first = true;
+		} else if (!strcmp(a, "--refeed")) {
+			refeed = true;
+		} else if (!strcmp(a, "--settle-ms") && v) {
+			settle_ms = atoi(v), i++;
+		} else if (!strcmp(a, "--strip-td")) {
+			strip_td = true;
+		} else if (!strcmp(a, "--trace") && v) {
+			trace = atoi(v), i++;
 		} else if (!strcmp(a, "--device") && v) {
 			o.device = v, i++;
 		} else if (!strcmp(a, "--size") && v && parse_size(v, &o.width, &o.height)) {
@@ -276,7 +355,8 @@ int main(int argc, char **argv) {
 		}
 	}
 	if (!o.file || !o.width || !o.capture) {
-		printf("usage: budget --file clip.hevc --size WxH --capture FOURCC [--declare WxH] [--initial N|min] [--add N] [--add-early] [--hold N] [--loops N]\n");
+		printf("usage: budget --file clip.hevc --size WxH --capture FOURCC [--declare WxH] [--initial N|min] [--add N] [--add-early] [--hold N] [--loops N]\n"
+				"       [--h264] [--av1 (an IVF file) [--strip-td] [--seq-first] [--refeed]] [--wait-change] [--settle-ms N] [--pace FPS] [--trace N]\n");
 		return 2;
 	}
 	if (!o.declare_w) {
@@ -292,13 +372,15 @@ int main(int argc, char **argv) {
 	}
 
 	const uint64_t total = (uint64_t)n_aus * (uint64_t)o.loops;
-	uint64_t fed = 0, frames = 0, errors = 0;
+	uint64_t fed = 0, frames = 0, errors = 0, sent = 0, failures = 0;
+	int refeeds = 0;
+	bool awaiting_key = false;
 	double t_first = 0, t_last = 0, t_start = now_s();
 	bool capture_ready = false, streaming = false, stop_sent = false, last = false;
 	int rc = 1;
 
 	struct v4l2_format f = { .type = OUT_TYPE };
-	f.fmt.pix_mp.pixelformat = h264 ? V4L2_PIX_FMT_H264 : V4L2_PIX_FMT_HEVC;
+	f.fmt.pix_mp.pixelformat = av1 ? V4L2_PIX_FMT_AV1 : (h264 ? V4L2_PIX_FMT_H264 : V4L2_PIX_FMT_HEVC);
 	f.fmt.pix_mp.width = o.declare_w;
 	f.fmt.pix_mp.height = o.declare_h;
 	f.fmt.pix_mp.num_planes = 1;
@@ -353,11 +435,17 @@ int main(int argc, char **argv) {
 			fail = "over 120 s";
 			break;
 		}
-		for (uint32_t i = 0; i < n_out && fed < total; i++) {
+		// --pace FPS: no more than that many units a second go in, as when a film plays.
+		for (uint32_t i = 0; i < n_out && fed < total && (pace <= 0.0 || (double)fed < (now - t_start) * pace + 1.0); i++) {
 			if (queued[i]) {
 				continue;
 			}
-			const struct au *a = &aus[fed % n_aus];
+			if ((wait_change || seq_first) && !capture_ready && sent > 0) {
+				break;
+			}
+			const bool header_only = seq_first && sent == 0 && seq_header.len > 0;
+			const struct au *a = header_only ? &seq_header : &aus[fed % n_aus];
+			sent++;
 			if (a->len > lens[i]) {
 				fail = "an access unit larger than the OUTPUT buffer";
 				goto done;
@@ -372,7 +460,7 @@ int main(int argc, char **argv) {
 				goto done;
 			}
 			queued[i] = true;
-			fed++;
+			fed += header_only ? 0 : 1;
 		}
 		if (!streaming) {
 			int type = OUT_TYPE;
@@ -406,6 +494,7 @@ int main(int argc, char **argv) {
 					goto done;
 				} else {
 					capture_ready = true;
+					usleep((useconds_t)settle_ms * 1000);
 					t_progress = now_s();
 				}
 			}
@@ -425,6 +514,21 @@ int main(int argc, char **argv) {
 			if (b.flags & V4L2_BUF_FLAG_LAST) {
 				last = true;
 			}
+			if (trace > 0) {
+				// --trace N: the first N CAPTURE buffers as they come out (the time is the number of the unit fed).
+				trace--;
+				printf("  capture: unit %ld, bytesused %u, flags 0x%x%s%s%s\n", (long)(b.timestamp.tv_sec * 1000 + b.timestamp.tv_usec / 1000), planes[0].bytesused, b.flags,
+						b.flags & V4L2_BUF_FLAG_ERROR ? " ERROR" : "", b.flags & V4L2_BUF_FLAG_LAST ? " LAST" : "", b.flags & V4L2_BUF_FLAG_KEYFRAME ? " KEY" : "");
+			}
+			const bool failed = (b.flags & V4L2_BUF_FLAG_ERROR) && (b.flags & (V4L2_BUF_FLAG_KEYFRAME | V4L2_BUF_FLAG_PFRAME | V4L2_BUF_FLAG_BFRAME));
+			if (refeed && failed && ((b.flags & V4L2_BUF_FLAG_KEYFRAME) || !awaiting_key) && refeeds < 8 && !stop_sent) {
+				fed = (fed ? (fed - 1) / n_aus : 0) * n_aus;
+				awaiting_key = true;
+				refeeds++;
+			} else if (!(b.flags & V4L2_BUF_FLAG_ERROR) && (b.flags & V4L2_BUF_FLAG_KEYFRAME)) {
+				awaiting_key = false;
+			}
+			failures += failed ? 1 : 0;
 			if (b.flags & V4L2_BUF_FLAG_ERROR) {
 				errors++;
 			} else if (planes[0].bytesused > 0) {
@@ -458,6 +562,7 @@ done:;
 	printf("RESULT %s %ux%u declared %ux%u %s: min %u, buffers %u (added %u %s), hold %d: %" PRIu64 " of %" PRIu64 " pictures, %" PRIu64 " errors, %.1f fps, sizeimage %u%s%s\n",
 			rc == 0 ? "OK  " : "FAIL", o.width, o.height, o.declare_w, o.declare_h, fourcc_str(o.capture), capture_min, n_capture, added, o.add_early ? "early" : "late", o.hold, frames, total, errors, fps,
 			sizeimage, *fail ? " -- " : "", fail);
+	printf("FAILED %" PRIu64 " pictures came back as failed (ERROR with a frame type); fed again from the keyframe %d times\n", failures, refeeds);
 	if (vfd >= 0) {
 		int type = CAP_TYPE;
 		ioctl(vfd, VIDIOC_STREAMOFF, &type);

@@ -2232,6 +2232,31 @@ is set up and nothing asks for a password: the patched driver and its one-time s
 - **Untested:** the headset: the row and the log line on the stock driver (expect "on (Q10C ...)"), and on a kernel
   that offers P010.
 
+## Hardware AV1
+
+On SteamOS 0.5.10 and later the headset's decoder takes AV1, and the player sends AV1 to it: the Main profile,
+4:2:0, 8-bit and 10-bit, at any size the decoder takes (`docs/decisions.md` D34). On an older SteamOS, and for the
+other AV1 profiles, AV1 plays in software as before (the next section), with its size limit.
+
+- **How:** the engine reads the decoder's list of coded formats in the look at the idle device it already takes at
+  the start (`V4L2Decoder.is_av1_available()`), and each session reads it again. A container packet goes in as it
+  is; 10-bit comes out as P010. There is no setting; `HWVIDEO_HW_AV1=0` in the environment sends AV1 to software.
+- **The firmware's fault:** some sessions fail on a picture, most often the first keyframe, and then on every
+  picture up to the next keyframe. The engine feeds the units since the keyframe again and drops the pictures it
+  gave out before, so the viewer sees nothing of it. If that does not cure it, the session stops as a decoder fault
+  and the film opens again at its position (`scripts/play/decoder_recovery.gd`).
+- **Overlay:** the decode path reads `hardware (AV1)` or `hardware (AV1, 10-bit)`.
+- **API:** `V4L2Decoder.is_av1()`, `is_av1_available()`; `get_stats()` adds `av1_hidden_frames`, `av1_failed`,
+  `av1_replays`, `av1_repeats_dropped` and `av1_pictures_out`. `MediaSource.get_video_info()` gives the reason in
+  `hw_unsupported_reason` when an AV1 film stays in software.
+- **Tested** on the headset (SteamOS 0.5.11) with the engine in a flat window (`spikes/07-av1/RESULTS.md`): nine
+  clips from 1920x1080 to 7680x3840, 8-bit and 10-bit, with film grain and from two encoders, every picture given
+  out and the picture right; seeks in 4K clips (the first picture 22 to 122 ms after the seek); a failed picture
+  forced at five places (`HWVIDEO_AV1_FAIL_AT`), cured four times with no picture lost and ended as a decoder fault
+  once, as meant. In VR: a 960x720 episode from the Library plays in hardware.
+- **Untested:** two AV1 films at once; a film above 960x720 in VR; a long film's audio in step; whether the
+  hardware draws film grain; the firmware's fault itself in the engine (30 starts, none failed).
+
 ## Every format: old and other codecs in software
 
 A 2000s DivX AVI used to show the test pattern with "MPEG4 video can't be decoded in hardware ... can't be decoded in
@@ -2240,7 +2265,7 @@ plays, with no licence fees paid (`docs/decisions.md` D18, which also has the li
 
 - **How:** the engine's FFmpeg has every decoder, demuxer, parser and bitstream filter, swscale, and dav1d for AV1
   (`build/ffmpeg-build.sh`, `build/dav1d-build.sh`; engine branch `frame/codecs`). H.264, HEVC and VP9 still decode
-  in hardware. Everything else decodes on the CPU (`SoftwareVideoDecoder`, frame threads), up to 1920 x 1088 (AV1:
+  in hardware, and AV1 where the decoder takes it ("Hardware AV1" above). Everything else decodes on the CPU (`SoftwareVideoDecoder`, frame threads), up to 1920 x 1088 (AV1:
   4K at 30 fps), and shows through the same shader. Pictures that are not 8-bit 4:2:0 (palette, RGB, gray, 4:2:2,
   4:4:4, 10-bit 4:2:2) are converted by swscale to the matrix and range the shader uses.
 - **Formats.** Video: MPEG-4 part 2 (DivX 4/5, Xvid, MP4V), DivX 3 (MS-MPEG4 v1-v3), MPEG-1, MPEG-2 (DVD, SVCD, TV),
