@@ -9,8 +9,9 @@ extends SceneTree
 ##    superframes counted, and split into their frames by V4L2Decoder.split_vp9_packet() (FFmpeg's vp9_superframe_split,
 ##    as the decoder feeds them: one frame per OUTPUT buffer, the hidden ones marked).
 ## 3. HWVideoTexture's VP9 rules with a stand-in decoder device (/dev/null, so the device check passes and the open
-##    fails at VIDIOC_QUERYCAP): HWVIDEO_HW_VP9=0 and hw_vp9 = false go to software with their reason; on goes to the
-##    hardware path, whose failure leaves no VP9 session held; too big for software with VP9 off fails with both reasons.
+##    fails at VIDIOC_QUERYCAP, in the decoder's worker): HWVIDEO_HW_VP9=0 and hw_vp9 = false go to software with their
+##    reason; on goes to the hardware path, whose failure sends the texture to software and leaves no VP9 session held;
+##    too big for software with VP9 off fails with both reasons.
 ## 4. --play: plays, calls switch_to_software() at 3 s, and checks that playback goes on from there with the next item
 ##    kept, then seeks.
 ## Prints PASS/FAIL lines and RESULT; exits 0 when all pass.
@@ -157,11 +158,21 @@ func _check_rules(path: String, big_path: String) -> void:
 	for env in ["", "1"]:
 		OS.set_environment("HWVIDEO_HW_VP9", env)
 		r = _texture(path, env == "")
-		var stats: Dictionary = r[0].get_stats()
-		print("  HWVIDEO_HW_VP9=\"%s\", hw_vp9 = %s: %s, \"%s\", state %s" % [env, env == "", error_string(r[2]), r[0].get_last_error(), stats.get("state_name")])
-		_check(r[2] != OK and r[0].get_last_error().contains("QUERYCAP"), "VP9 on (HWVIDEO_HW_VP9=\"%s\") goes to the hardware path (which fails here at QUERYCAP)" % env)
-		_check(not V4L2Decoder.is_vp9_session_live(), "the failed open holds no VP9 session")
-		_check(stats.get("state_name") == "error", "the texture reports state error after the failed open")
+		# The decoder's worker opens the device (a second after the last close at the earliest), so the open succeeds and
+		# the failure comes a moment later; the texture then goes on in software, as after any failed VP9 session.
+		var decoder: V4L2Decoder = r[0].get_decoder()
+		_check(r[2] == OK and r[0].get_decode_path() == "hardware", "VP9 on (HWVIDEO_HW_VP9=\"%s\") goes to the hardware path" % env)
+		var t0 := Time.get_ticks_msec()
+		while decoder.get_state() != V4L2Decoder.STATE_ERROR and Time.get_ticks_msec() - t0 < 3000:
+			OS.delay_msec(20)
+		print("  HWVIDEO_HW_VP9=\"%s\", hw_vp9 = %s: %s, then \"%s\"" % [env, env == "", error_string(r[2]), decoder.get_last_error()])
+		_check(decoder.get_state() == V4L2Decoder.STATE_ERROR and decoder.get_last_error().contains("QUERYCAP") and not decoder.is_decoder_fault(),
+				"which fails here at QUERYCAP, not as a decoder fault")
+		t0 = Time.get_ticks_msec()
+		while r[0].get_decode_path() != "software" and Time.get_ticks_msec() - t0 < 3000:
+			r[0].update(0.02)
+			OS.delay_msec(20)
+		_check(r[0].get_decode_path() == "software" and not V4L2Decoder.is_vp9_session_live(), "the texture goes on in software, and the failed session holds no VP9 session")
 		_close(r)
 	_check(V4L2Decoder.get_vp9_disabled_reason() == "", "an open failure doesn't turn hardware VP9 off")
 
@@ -169,8 +180,12 @@ func _check_rules(path: String, big_path: String) -> void:
 		OS.set_environment("HWVIDEO_HW_VP9", "0")
 		r = _texture(big_path, true)
 		print("  2160p with HWVIDEO_HW_VP9=0: %s, \"%s\"" % [error_string(r[2]), r[0].get_last_error()])
-		_check(r[2] != OK and r[0].get_last_error().contains("HWVIDEO_HW_VP9=0") and r[0].get_last_error().contains("too large"),
-				"too big for software with VP9 off: fails with both reasons, never the hardware")
+		# (Too big: above 4K at 30 fps or 2560x1440 at 60. A 2160p clip at 30 fps goes to software now.)
+		if r[2] == OK:
+			_check(r[0].get_decode_path() == "software", "2160p within the software limit with VP9 off: software, never the hardware")
+		else:
+			_check(r[0].get_last_error().contains("HWVIDEO_HW_VP9=0") and r[0].get_last_error().contains("too much to decode in software"),
+					"too big for software with VP9 off: fails with both reasons, never the hardware")
 		_close(r)
 	OS.set_environment("HWVIDEO_HW_VP9", "")
 

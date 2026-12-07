@@ -15,7 +15,7 @@ patterns, so every projection mode, binding and pane control can be tried.
 | Engine | Plays | Command, from the repository root |
 |---|---|---|
 | Stock 4.7.2 on Windows | test patterns | `godot --xr-mode off --path app` |
-| The fork, x86_64, in WSL | test patterns, and in software (1080p and below) the files the hardware path can't show: VP9, 10-bit, 4:2:2, High 10. 8-bit H.264 and HEVC get the test pattern, as there is no hardware decoder (`app/tests/pcm10_h264_avi.py` makes High 10 test clips) | `~/src/godot-player/bin/godot.linuxbsd.template_debug.x86_64 --path app --xr-mode off` |
+| The fork, x86_64, in WSL | test patterns, and in software (up to 4K at 30 fps) the files the hardware path can't show: VP9, 10-bit, 4:2:2, High 10. 8-bit H.264 and HEVC get the test pattern, as there is no hardware decoder (`app/tests/pcm10_h264_avi.py` makes High 10 test clips) | `~/src/godot-player/bin/godot.linuxbsd.template_debug.x86_64 --path app --xr-mode off` |
 | The fork in WSL, no display | the same, for tests | add `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a` in front (`docs/BUILD.md`) |
 
 On a desktop the view is a flat camera: drag to look, and use the keys in "Controls" below. App flags go after `--`:
@@ -113,7 +113,7 @@ Environment variables for the engine's video decoding (for tests and A/B runs; s
 | Variable | Effect |
 |---|---|
 | `HWVIDEO_HW_VP9=0` or `1` | VP9 in software only, or in hardware even when `[hwvideo] hw_vp9` is false. Hardware VP9 is still one video at a time. |
-| `HWVIDEO_FORCE_SW=1` | Decode in software every video that software can take (up to about 1080p). |
+| `HWVIDEO_FORCE_SW=1` | Decode in software every video that software can take (up to 4K at 30 fps, 2560x1440 at 60). |
 | `HWVIDEO_P010=1` or `0` | Say that the decoder offers P010 (10-bit in hardware), or that it does not, without asking it. With `0` the decoder also ignores a P010 that it offers, so 10-bit goes to Q10C (below) on a kernel that offers P010 too. |
 | `HWVIDEO_Q10C=0` | No Q10C through the YCbCr sampler: without P010, 10-bit decodes in software. |
 | `HWVIDEO_Q10C_FORMAT=N`, `G12` or `G16` | The VkFormat to import Q10C as: a number, or the 2-plane 4:2:0 12-bit or 16-bit format (default: the 10-bit one, 1000156027). |

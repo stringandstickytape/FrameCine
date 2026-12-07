@@ -3,7 +3,7 @@ extends SceneTree
 ## Playback features on real files through MediaSource (engine fork with modules/hwvideo). Uses test media made in
 ## WSL (the engine-demux agent's features/ set and tests/make-feature-media.sh), not in the repository:
 ##   $MEDIA_TESTS (default ~/media-tests): features/meta_*.{mkv,mp4}, app-features/vp9_sbs_chapters_subs.mkv
-## Off the headset there is no V4L2 decoder, so only VP9 (the engine's software path, up to 1080p) opens through the
+## Off the headset there is no V4L2 decoder, so only VP9 (the engine's software path, up to 4K at 30 fps) opens through the
 ## app; the H.264 files are checked at the MediaSource level.
 ## Skips (exit 0) when the engine has no MediaSource or the files are missing.
 ## Run: godot --headless --xr-mode off --path app --script res://tests/test_media_features.gd

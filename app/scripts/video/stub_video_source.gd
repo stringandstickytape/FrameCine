@@ -290,11 +290,13 @@ func get_video_info() -> Dictionary:
 
 ## Tests: the decoder has stopped (scripts/play/decoder_recovery.gd).
 var test_fault := false
+## Tests: the software decoder's view of the fields (scripts/play/deinterlace.gd).
+var test_field_order := ""
 
 
 func get_stats() -> Dictionary:
 	return {"state_name": "stub", "frames_shown": _redraws, "frames_dropped": 0, "position": _position,
-			"frame_time": _position, "decoder_fault": test_fault}
+			"frame_time": _position, "decoder_fault": test_fault, "software_field_order": test_field_order}
 
 
 ## Moves on the redraw's frame and on the next (the planes are encoded on both).

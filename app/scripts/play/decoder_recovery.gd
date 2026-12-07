@@ -8,9 +8,11 @@ extends Node
 ## and the viewer is told once what to do (gave_up: restart the headset if other videos stop too; the decoder's
 ## firmware can fail in a way that only a restart clears).
 ##
-## A decoder fault on VP9 turns hardware VP9 off for the run (scripts/play/hw_video.gd, which tells the viewer). A
-## VP9 film up to 1080p goes on in software inside the engine and never gets here. A larger one does: it is opened
-## again as any other, which ends in the stand-in with the reason, but without the "picking up" note, as it cannot.
+## A decoder fault on VP9: a film that software can take (up to 4K at 30 fps, 2560x1440 at 60) goes on in software
+## inside the engine and never gets here. A larger one does, and is opened again as any other: the engine tries the
+## hardware again. After the decoder stopped answering on VP9 twice in a run, hardware VP9 is off for the run
+## (scripts/play/hw_video.gd, which tells the viewer): the larger film is still opened again, which ends in the
+## stand-in with the reason, but without the "picking up" note, as it cannot.
 ##
 ##   recoveries        how many times it has reopened a file this run
 ##   signal recovered(path, position)

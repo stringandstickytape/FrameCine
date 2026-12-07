@@ -5,7 +5,8 @@ extends Node
 ## 10-bit HEVC, HDR10 included, plays in hardware with Valve's stock driver: the engine reads the decoder's compressed
 ## 10-bit output (Q10C) through the GPU's YCbCr sampler (docs/decisions.md D14). When the system's decoder driver
 ## offers linear P010 (mainline Linux 7.2 does), the engine takes P010 first (HWVideoTexture, V4L2Decoder). Without
-## either, 10-bit up to 1080p plays in software. Nothing here installs anything or asks for a password: this node only
+## either, 10-bit plays in software (up to 4K at 30 fps, 2560x1440 at 60). Nothing here installs anything or asks for
+## a password: this node only
 ## reads what the engine found, for the System tab's row (ui/hw_video_row.gd) and the read command `hwvideo_status`.
 ##
 ## Settings: [hwvideo] hw_vp9 (true): VP9 in hardware, one session at a time (HWVideoSource.hw_vp9 ->
@@ -15,10 +16,12 @@ extends Node
 ##
 ## A decoder fault on VP9: the headset's decoder firmware can fail on a VP9 video (Valve's SteamOS issue 2865; seen
 ## with this player on SteamOS 0.5.11, 2026-12-05: one session in about 25 returned nothing but errors). The engine
-## then closes the session and decodes VP9 in software until the player restarts, which stops at 1920x1088. The
-## viewer is told once, with what to do (vp9_fault_text()): the film goes on in software, or it has no picture and
-## FrameCine must be restarted; and to restart the headset if other videos stop too. status()["vp9_off_reason"] and
-## the System row's Details keep it for the rest of the run.
+## then closes that session; the film goes on in software when software can take it (else decoder_recovery.gd opens
+## it again), and the next VP9 video tries the hardware again. Only after the decoder stopped answering on VP9 twice
+## in a run does the engine decode VP9 in software until the player restarts, which stops at 4K at 30 fps. The
+## viewer is then told once, with what to do (vp9_fault_text()): the film goes on in software, or it has no picture
+## and FrameCine must be restarted; and to restart the headset if other videos stop too. status()["vp9_off_reason"]
+## and the System row's Details keep it for the rest of the run.
 
 const WorkerTask := preload("res://scripts/dev/worker_task.gd")
 const HWVideoSource := preload("res://scripts/video/hw_video_source.gd")
@@ -57,11 +60,11 @@ const VP9_FAULT_TEXTS := {
 	"software": [
 		"A headset firmware bug made the decoder fail on this VP9 video.",
 		"It now plays in software.",
-		"VP9 videos above 1080p will not play until you restart FrameCine.",
+		"VP9 videos above 4K at 30 fps will not play until you restart FrameCine.",
 	],
 	"stopped": [
 		"A headset firmware bug made the decoder fail on a VP9 video.",
-		"Restart FrameCine to play VP9 videos above 1080p.",
+		"Restart FrameCine to play VP9 videos above 4K at 30 fps.",
 		"If other videos stop too, restart the headset.",
 	],
 }
@@ -258,8 +261,8 @@ func register_commands() -> void:
 		return status(), {
 		"description": "Hardware video: which way 10-bit video plays now (P010 from the system's driver, Q10C "
 				+ "through the GPU with the stock driver, or software), and whether VP9 plays in hardware "
-					+ "(vp9_off_reason: the decoder failed on a VP9 video, so VP9 is in software, up to 1080p, until the "
-					+ "player restarts). Read-only.",
+					+ "(vp9_off_reason: the decoder stopped on VP9 twice, so VP9 is in software, up to 4K at 30 fps, until "
+					+ "the player restarts). Read-only.",
 		"params": [],
 		"returns": "{path: p010|q10c|software|unknown, text, p010, q10c, q10c_off_reason, decoder_formats, hw_vp9, "
 					+ "vp9_off_reason}",

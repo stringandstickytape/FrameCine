@@ -253,8 +253,8 @@ It is hidden while the pane is open, because it draws on top of everything and w
 
 10-bit HEVC (HDR10 included) plays in hardware with Valve's stock driver: the engine reads the decoder's compressed
 10-bit output (Q10C) through the GPU's YCbCr sampler (`docs/decisions.md` D14). When the system's decoder driver offers
-linear P010 (mainline Linux 7.2 does), the engine takes P010 first. Without either, 10-bit up to 1080p plays in
-software and larger files are refused with a reason. There is nothing to set up: the patched driver and its one-time
+linear P010 (mainline Linux 7.2 does), the engine takes P010 first. Without either, 10-bit plays in software (up to
+4K at 30 fps or 2560x1440 at 60) and larger files are refused with a reason. There is nothing to set up: the patched driver and its one-time
 setup were removed (`docs/decisions.md` D21).
 
 `scripts/play/hw_video.gd` (`main.features.hwvideo`) only reads what the engine found. At start, once the pane is up,
@@ -270,8 +270,8 @@ and hardware VP9. `main.features.hwvideo.status()` and the read command `hwvideo
 it at start) goes to `HWVideoSource.hw_vp9`, which `HWVideoSource.apply_hw_vp9()` sets on every `HWVideoTexture` the
 app makes (playback, seek thumbnails, the benchmark). The engine keeps one hardware VP9 session at a time, because two
 crash the headset's decoder firmware: a second VP9 video (picture in picture, the gapless next item, thumbnails, a
-crossfade) plays in software, up to about 1080p, and its overlay says `software`. If a VP9 hardware session fails, the
-engine goes on in software by itself from the same position. `HWVIDEO_HW_VP9=0` or `1` in the environment overrides
+crossfade) plays in software, up to 4K at 30 fps, and its overlay says `software`. If a VP9 hardware session fails, the
+engine goes on in software by itself from the same position, and the next VP9 video tries the hardware again. `HWVIDEO_HW_VP9=0` or `1` in the environment overrides
 the setting. Older engines ignore it.
 
 ### Controller labels

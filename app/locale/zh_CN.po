@@ -787,14 +787,14 @@ msgstr "头显固件的错误导致解码器在这个 VP9 视频上出错。"
 msgid "It now plays in software."
 msgstr "现在用软件播放。"
 
-msgid "VP9 videos above 1080p will not play until you restart FrameCine."
-msgstr "在重新启动 FrameCine 之前，高于 1080p 的 VP9 视频无法播放。"
+msgid "VP9 videos above 4K at 30 fps will not play until you restart FrameCine."
+msgstr "在重新启动 FrameCine 之前，超过 4K 30 fps 的 VP9 视频无法播放。"
 
 msgid "A headset firmware bug made the decoder fail on a VP9 video."
 msgstr "头显固件的错误导致解码器在一个 VP9 视频上出错。"
 
-msgid "Restart FrameCine to play VP9 videos above 1080p."
-msgstr "重新启动 FrameCine 才能播放高于 1080p 的 VP9 视频。"
+msgid "Restart FrameCine to play VP9 videos above 4K at 30 fps."
+msgstr "重新启动 FrameCine 才能播放超过 4K 30 fps 的 VP9 视频。"
 
 msgid ""
 "Turn\n"
@@ -6279,6 +6279,12 @@ msgstr "雪白与浅色原木"
 
 msgid "Diamond night"
 msgstr "钻石之夜"
+
+#~ msgid "VP9 videos above 1080p will not play until you restart FrameCine."
+#~ msgstr "在重新启动 FrameCine 之前，高于 1080p 的 VP9 视频无法播放。"
+
+#~ msgid "Restart FrameCine to play VP9 videos above 1080p."
+#~ msgstr "重新启动 FrameCine 才能播放高于 1080p 的 VP9 视频。"
 
 #~ msgid "Steady motorway rain streaking sideways across the car glass, light drizzle, passing showers, or a dry night."
 #~ msgstr "高速雨夜里横向划过车窗的细雨、小雨、阵雨，或干燥晴夜。"

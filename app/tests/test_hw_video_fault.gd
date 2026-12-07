@@ -42,7 +42,7 @@ func _run() -> void:
 			hw.vp9_fault_notice == hw.vp9_fault_text(false) and hw.vp9_fault_notice.contains("FrameCine")
 			and hw.vp9_fault_notice.contains("firmware bug") and hw.vp9_fault_notice.count("\n") == 2)
 	_check("the other text says the film goes on in software", hw.vp9_fault_text(true).contains("software")
-			and hw.vp9_fault_text(true).contains("1080p") and hw.vp9_fault_text(true) != hw.vp9_fault_text(false))
+			and hw.vp9_fault_text(true).contains("4K at 30 fps") and hw.vp9_fault_text(true) != hw.vp9_fault_text(false))
 	_check("the status keeps the reason", str(hw.status()["vp9_off_reason"]) != "")
 	_check("and so do the row's Details", HwVideoRow.details_text(hw.status()).contains("failed"))
 	var told: String = hw.vp9_fault_notice

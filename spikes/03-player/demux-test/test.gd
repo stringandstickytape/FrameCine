@@ -401,15 +401,15 @@ func _run(file_path: String, raw_path: String, au_count: int, audio_seconds: flo
 		# Let the AudioServer drop the stopped playback (it holds the source).
 		await get_tree().create_timer(0.2).timeout
 
-	# 7. Without a decoder device (a desktop), what the software decoder can take (any codec FFmpeg decodes, up to about
-	# 1080p; AV1 further) opens on the software path, as does what the hardware can't show (10-bit, VP9, every other
+	# 7. Without a decoder device (a desktop), what the software decoder can take (any codec FFmpeg decodes, up to the
+	# stream's software_max_pixels: 4K at 30 fps, 2560x1440 at 60) opens on the software path, as does what the hardware can't show (10-bit, VP9, every other
 	# codec). The rest (too large) fails cleanly and leaves the source usable.
 	var texture := HWVideoTexture.new()
 	err = texture.open_source(source)
 	print("HWVideoTexture.open_source without a decoder: %s: %s (path \"%s\")" % [error_string(err), texture.get_last_error(), texture.get_decode_path()])
 	var v: Dictionary = info["video"]
 	var no_device := not FileAccess.file_exists(texture.get_decoder().device_path)
-	var software_fits: bool = str(v.get("codec", "")) in ["h264", "hevc", "vp9"] and int(v.get("width", 0)) * int(v.get("height", 0)) <= texture.software_max_pixels \
+	var software_fits: bool = str(v.get("codec", "")) in ["h264", "hevc", "vp9"] and int(v.get("width", 0)) * int(v.get("height", 0)) <= int(v.get("software_max_pixels", texture.software_max_pixels)) \
 			and int(v.get("bit_depth", 8)) <= 10
 	if bool(v.get("software_decodable", false)) or (no_device and software_fits):
 		_check(err == OK and texture.get_decode_path() == "software", "open_source() takes the software path for what the hardware can't show or decode here")

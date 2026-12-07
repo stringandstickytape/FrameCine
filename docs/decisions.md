@@ -142,10 +142,11 @@ On the device, sequential VP9 sessions decode cleanly (8-bit and 10-bit, about 1
 turn), but two VP9 sessions at once crashed the decoder firmware, and killing the process afterwards oopsed the kernel
 and needed a reboot (SteamOS #2865). The engine therefore decodes VP9 in hardware with at most one VP9 session per
 process: a second VP9 video (gapless next item, picture in picture, thumbnails, crossfade) decodes in software up to
-about 1080p, or fails with the reason, and never opens a second session. A VP9 session that shows decoder faults
+D36's limits, or fails with the reason, and never opens a second session. A VP9 session that shows decoder faults
 (DQBUF failures, a run of error buffers, no picture for its input, a hang) closes the device itself and the player goes
-on in software from the same position; hardware VP9 then stays off until the player restarts, and the viewer is told
-once what happened and what to do (2026-12-05; docs/features.md, "Hardware 10-bit video"). A setting
+on in software from the same position. The next VP9 video tries the hardware again; after the decoder stopped
+answering in two sessions hardware VP9 stays off until the player restarts, and the viewer is told once what happened
+and what to do (2026-12-05, changed by D36 on 2026-12-07; docs/features.md, "Hardware 10-bit video"). A setting
 (`[hwvideo] hw_vp9`, `HWVIDEO_HW_VP9=0/1`) turns hardware VP9 off. Rejected: refusing VP9 in hardware altogether (the
 earlier policy; it wastes the CPU on the most common web format, and 2160p VP9 can't decode in software at all);
 serialising sessions across processes with a lock file (other programs that decode VP9 wouldn't take it). Would change
@@ -245,7 +246,7 @@ decodes them with room to spare.
 | Goes to | Formats |
 |---|---|
 | Hardware (iris, V4L2) | H.264, HEVC, VP9 (8-bit; 10-bit as in D14), as before |
-| Software, up to 1920 x 1088 (`software_max_pixels`) | MPEG-4 part 2 (DivX 4/5, Xvid, MP4V, 3ivx), MS-MPEG4 v1/v2/v3 (DivX 3), MPEG-1, MPEG-2 (DVD, SVCD, 1080i TV), H.263 / H.263+, H.261, Flash H.263 (FLV1), VP6, WMV 7/8/9, VC-1, RealVideo 1-4, Theora, VP3, VP8, MJPEG, DV, ProRes, DNxHD, Cinepak, Indeo, Sorenson, HuffYUV, FFV1, ... (every FFmpeg video decoder); and H.264/HEVC/VP9 the hardware path can't show (as before) |
+| Software, up to 1920 x 1088 (`software_max_pixels`; since D36 up to 4K at 30 fps, by the frame rate) | MPEG-4 part 2 (DivX 4/5, Xvid, MP4V, 3ivx), MS-MPEG4 v1/v2/v3 (DivX 3), MPEG-1, MPEG-2 (DVD, SVCD, 1080i TV), H.263 / H.263+, H.261, Flash H.263 (FLV1), VP6, WMV 7/8/9, VC-1, RealVideo 1-4, Theora, VP3, VP8, MJPEG, DV, ProRes, DNxHD, Cinepak, Indeo, Sorenson, HuffYUV, FFV1, ... (every FFmpeg video decoder); and H.264/HEVC/VP9 the hardware path can't show (as before) |
 | Software, more pixels | AV1 (dav1d): up to 3840 x 2160 at 30 fps, 2560 x 1440 at 60 (a pixel rate of 4K30) |
 | Audio (always software) | every FFmpeg audio decoder: MP3, MP2, AAC, AC-3, E-AC-3, DTS, TrueHD, Vorbis, Opus, FLAC, WMA 1/2/Pro/Lossless/Voice, Cook (RealAudio), ATRAC, AMR-NB/WB, ADPCM variants, Nellymoser, PCM of every kind, ... |
 
@@ -265,7 +266,8 @@ decodes them with room to spare.
   increasingly uses, and the hardware can't take it: up to a pixel rate of 3840 x 2160 at 30 fps (2560 x 1440 at 60).
   4K60 AV1 is refused with the reason. That limit is an estimate from x86 speeds and published ARM figures, to
   check on the headset (the overlay shows dropped frames). What is beyond a limit shows the stand-in with the reason
-  ("1920x1080 AV1 at 120 fps is too much to decode in software on the Frame (...)").
+  ("1920x1080 AV1 at 120 fps is too much to decode in software on the Frame (...)"). Measured on the headset on
+  2026-12-07, and one limit for every codec since: D36.
 - **Old-container timing.** AVI gives video no PTS (a frame counter as DTS), and MPEG-PS gives one on some frames
   only. `MediaSource` now says which timestamps the container gave (`VideoPacket.pts_valid`, `dts_valid`), and the
   software decoder passes only those, so FFmpeg's `best_effort_timestamp` reorders B-frames from the DTS. DivX 5's
@@ -735,6 +737,39 @@ rate, and costs power for nothing); `XR_FB_display_refresh_rate` (SteamVR only r
 
 Would change if: the rooms hold 90 Hz (then 90 Hz for 30 fps is cheaper than 120), SteamVR adds 75 or 100 Hz (25
 and 50 fps, which fit nothing now), or the black picture at a change proves worse than the judder it removes.
+
+## D36. What the decoder refuses goes to software, by measured limits; faults are told from damage (2026-12-07)
+
+Seven follow-ups of the decoder work, measured on the headset (SteamOS 0.5.11; `spikes/08-decoder-followups/
+RESULTS.md`; engine branch `frame/decoder-followups`).
+
+- **Interlaced and 10-bit H.264 go to software.** The hardware decoder refuses every H.264 stream that allows field
+  pictures ("unsupported content", also when its pictures are whole frames) and every H.264 stream above 8 bits
+  ("unsupported stream"). The first showed nothing; the second ended in the hang check after 5 s, three times over.
+- **One software limit for every codec, by the frame rate.** A frame up to 3840 x 2176 at a pixel rate up to
+  3840 x 2160 at 30 fps (2560 x 1440 at 60). Pictures that swscale converts (not 4:2:0 at 8 or 10 bits): up to
+  2560 x 1440 at a pixel rate up to 1920 x 1088 at 60. Before: 1920 x 1088 for all but AV1, an estimate. H.264 (8 and
+  10-bit) and VP9 kept up at these sizes with three busy loops beside the player; HEVC at 4K60 did not, and 4:2:2
+  at 4K did not start.
+- **A run of error buffers is not a fault on H.264 and HEVC.** Damaged streams gave 70 to 190 error buffers in a
+  row and played on from the next clean keyframe, where there was one. A rule that ends the session would stop
+  films that play through today, and neither codec has shown a session fault. The run is noted in the log only.
+- **Hardware VP9 is tried again.** A run of errors ends that session (D13's rule); the next VP9 video goes to the
+  hardware. Only a decoder that stopped answering is counted, and two such sessions turn hardware VP9 off for the
+  run. Before, one fault of either kind did, so one bad start in 25 cost every later 4K VP9 video until a restart.
+- **The device opens on the decoder's worker.** The second the decoder needs between a close and an open was spent
+  on the main thread, which stopped the picture in the headset. The film starts as late as before.
+- **The deinterlacer goes by the decoder's pictures** before the container's field order, which writers fill in
+  two ways (`tb` from FFmpeg's tools means top field first).
+
+Not judged in VR: 4K in software with a room drawn, and real files at higher bit rates. Not tested: H.264 with
+separate field pictures (PAFF; the same flag, so the same way).
+
+Rejected: a count of error buffers that ends an H.264 or HEVC session; clamping the buffer count in the stream
+header (it would break a stream that uses what it declares); keeping hardware VP9 off after any fault.
+
+Would change if: 4K in software drops frames in VR (then the limit comes down to what holds), or a session fault
+shows on H.264 or HEVC that damage does not explain.
 
 ## Open
 

@@ -28,7 +28,7 @@ func _run() -> void:
 	_lens_maths()
 	await _lens_mesh()
 	await _folder_rules()
-	_deinterlace_script()
+	await _deinterlace_script()
 	if DisplayServer.get_name() == "headless":
 		print("SKIP shader checks (headless)")
 	else:
@@ -164,8 +164,17 @@ func _deinterlace_script() -> void:
 			and not Deinterlace.is_interlaced(""))
 	d.set_mode("bob")
 	_check("bob sets the shader", d.active() == 1 and main.screen.material.get_shader_parameter("deinterlace") == 1)
+	_check("field order: the decoder's before the container's", Deinterlace.order_to_use("tb", "tt") == "tt"
+			and Deinterlace.order_to_use("tb", "") == "tb" and Deinterlace.order_to_use("bb", "progressive") == "bb"
+			and Deinterlace.order_to_use("", "BB") == "bb")
 	d.set_mode("auto")
 	_check("auto on a progressive pattern: off", d.active() == 0)
+	main.player.source.test_field_order = "bb"
+	await _until(func() -> bool: return d.active() == 2, 3.0)
+	_check("auto when the decoder flags interlaced pictures, bottom field first: on, in that order", d.active() == 2 and not d.top_first)
+	main.player.source.test_field_order = ""
+	await _until(func() -> bool: return d.active() == 0, 3.0)
+	_check("and off again without it", d.active() == 0 and d.top_first)
 	d.set_mode("edge")
 	_check("edge", d.active() == 2)
 	d.set_mode("off")

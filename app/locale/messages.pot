@@ -874,19 +874,19 @@ msgstr ""
 msgid "right eye first"
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:83
+#: scripts/play/decoder_recovery.gd:85
 msgid "The video decoder keeps stopping on this video."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:84
+#: scripts/play/decoder_recovery.gd:86
 msgid "This can be a headset firmware bug."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:85 scripts/play/hw_video.gd:65
+#: scripts/play/decoder_recovery.gd:87 scripts/play/hw_video.gd:68
 msgid "If other videos stop too, restart the headset."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:93
+#: scripts/play/decoder_recovery.gd:95
 msgid "The video decoder stopped. Picking up where it was."
 msgstr ""
 
@@ -1055,40 +1055,40 @@ msgstr ""
 msgid "DV profile 5 (IPT, as PQ)"
 msgstr ""
 
-#: scripts/play/hw_video.gd:45
+#: scripts/play/hw_video.gd:48
 msgid "on (P010 from the system's video driver)"
 msgstr ""
 
-#: scripts/play/hw_video.gd:46
+#: scripts/play/hw_video.gd:49
 msgid "on (Q10C through the GPU, stock driver)"
 msgstr ""
 
-#: scripts/play/hw_video.gd:47
+#: scripts/play/hw_video.gd:50
 msgid "off: 10-bit plays in software"
 msgstr ""
 
-#: scripts/play/hw_video.gd:48
+#: scripts/play/hw_video.gd:51
 msgid "checking ..."
 msgstr ""
 
-#: scripts/play/hw_video.gd:58
+#: scripts/play/hw_video.gd:61
 msgid "A headset firmware bug made the decoder fail on this VP9 video."
 msgstr ""
 
-#: scripts/play/hw_video.gd:59
+#: scripts/play/hw_video.gd:62
 msgid "It now plays in software."
 msgstr ""
 
-#: scripts/play/hw_video.gd:60
-msgid "VP9 videos above 1080p will not play until you restart FrameCine."
+#: scripts/play/hw_video.gd:63
+msgid "VP9 videos above 4K at 30 fps will not play until you restart FrameCine."
 msgstr ""
 
-#: scripts/play/hw_video.gd:63
+#: scripts/play/hw_video.gd:66
 msgid "A headset firmware bug made the decoder fail on a VP9 video."
 msgstr ""
 
-#: scripts/play/hw_video.gd:64
-msgid "Restart FrameCine to play VP9 videos above 1080p."
+#: scripts/play/hw_video.gd:67
+msgid "Restart FrameCine to play VP9 videos above 4K at 30 fps."
 msgstr ""
 
 #: scripts/play/real_windows.gd:210

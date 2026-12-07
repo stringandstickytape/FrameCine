@@ -1187,6 +1187,10 @@ right half, or in front of its centre (1.8 times larger), and low ahead in 180 a
     engine since PLAYER_REQUESTS), and off otherwise. The field order also sets which field comes first, in FFmpeg's
     names: tt and bt show the top field first, bb and tb the bottom one. The first letter is the field coded first,
     the second the one shown first. Before, tb and bt were the wrong way round.
+  - The decoder's own pictures come before the container (2026-12-07): when the software decoder flags its pictures
+    as interlaced (`software_field_order` "tt" or "bb" in the stats, read twice a second while a mode is on), that
+    order is used and "auto" turns on. Writers do not agree on tb and bt: FFmpeg's own tools write tb for top field
+    first (`spikes/08-decoder-followups/RESULTS.md`).
 - **API:**
   - `main.features.lens`: `profile`, `default_profile`, `PROFILES`, `set_profile(id, for_file := true)`,
     `coefficients`, `set_coefficients(k)`, static `mapping(id, fov, k)`, signal `changed`.
@@ -1212,8 +1216,9 @@ right half, or in front of its centre (1.8 times larger), and low ahead in 180 a
     `test_pane` and `test_video_mode` still pass.
 - **Untested:**
   - A real 190 to 220 degree fisheye file under each profile.
-  - Real interlaced files (the engine sends `field_order` now; no interlaced test clip yet), and the cost of edge on
-    the headset.
+  - Real interlaced files, and the cost of edge on the headset. Interlaced H.264 plays now (in software; the
+    hardware refuses it), and `spikes/08-decoder-followups/make-clips.sh` makes interlaced clips with real motion,
+    but nobody has looked at them deinterlaced in the headset.
   - Sharpen's look on a real film in the headset.
 
 ## Filtering by footprint (a picture shrunk on the display)
@@ -2235,7 +2240,7 @@ video closes or another kind of video opens (`docs/decisions.md` D35).
 10-bit output (Q10C) through the GPU's YCbCr sampler (docs/decisions.md D14). On 2026-10-31 this played 720p, 1080p,
 2160p SDR and 2160p HDR10 10-bit files in hardware on the device, bit-exact against FFmpeg, with no setup. When the
 system's decoder driver offers linear P010 (mainline Linux 7.2 does, so a later SteamOS kernel will), the engine takes
-P010 first. Without either, 10-bit up to 1080p plays in software and larger files are refused with a reason. Nothing
+P010 first. Without either, 10-bit plays in software (up to 4K at 30 fps or 2560x1440 at 60) and larger files are refused with a reason. Nothing
 is set up and nothing asks for a password: the patched driver and its one-time setup were removed on 2026-11-02
 (docs/decisions.md D21).
 
@@ -2250,12 +2255,16 @@ is set up and nothing asks for a password: the patched driver and its one-time s
   `hardware (10-bit)` while a 10-bit file plays in hardware. There is no card, and no notice while the decoder is
   well.
 - **A decoder fault on VP9:** the headset's decoder firmware can fail on a VP9 video (docs/decisions.md D13;
-  `spikes/06-decoder-0511/RESULTS.md`). The engine then decodes VP9 in software until the player restarts, which
-  stops at 1920x1088. `hw_video.gd` asks the engine once a second (`V4L2Decoder.get_vp9_disabled_reason()`) and tells
+  `spikes/06-decoder-0511/RESULTS.md`). The engine closes that session. The film goes on in software when software
+  can take it (up to 4K at 30 fps or 2560x1440 at 60); a larger one is opened again by the decoder recovery. The next VP9
+  video goes to the hardware again (2026-12-07, D36; before, the first fault turned hardware VP9 off for the run).
+  Only when the decoder stopped answering in two VP9 sessions of a run (not a run of errors, which a damaged file
+  gives too) does the engine decode VP9 in software until the player restarts.
+  `hw_video.gd` asks the engine once a second (`V4L2Decoder.get_vp9_disabled_reason()`) and then tells
   the viewer once, 2.5 s after the fault, for 15 s (`UILayer.notify(text, seconds)`): "A headset firmware bug made
-  the decoder fail on this VP9 video. / It now plays in software. / VP9 videos above 1080p will not play until you
-  restart FrameCine." when the film went on, else "A headset firmware bug made the decoder fail on a VP9 video. /
-  Restart FrameCine to play VP9 videos above 1080p. / If other videos stop too, restart the headset." The row's
+  the decoder fail on this VP9 video. / It now plays in software. / VP9 videos above 4K at 30 fps will not play until
+  you restart FrameCine." when the film went on, else "A headset firmware bug made the decoder fail on a VP9 video. /
+  Restart FrameCine to play VP9 videos above 4K at 30 fps. / If other videos stop too, restart the headset." The row's
   Details then say "VP9 in hardware: off until FrameCine restarts (the decoder failed on a VP9 video)" and
   `status()["vp9_off_reason"]` has the engine's reason. A notice of several lines shows whole in the world; the
   panel's footer, which cuts a long line, shows the lines one after another. The decoder recovery
@@ -2313,8 +2322,12 @@ plays, with no licence fees paid (`docs/decisions.md` D18, which also has the li
 
 - **How:** the engine's FFmpeg has every decoder, demuxer, parser and bitstream filter, swscale, and dav1d for AV1
   (`build/ffmpeg-build.sh`, `build/dav1d-build.sh`; engine branch `frame/codecs`). H.264, HEVC and VP9 still decode
-  in hardware, and AV1 where the decoder takes it ("Hardware AV1" above). Everything else decodes on the CPU (`SoftwareVideoDecoder`, frame threads), up to 1920 x 1088 (AV1:
-  4K at 30 fps), and shows through the same shader. Pictures that are not 8-bit 4:2:0 (palette, RGB, gray, 4:2:2,
+  in hardware, and AV1 where the decoder takes it ("Hardware AV1" above). Everything else decodes on the CPU
+  (`SoftwareVideoDecoder`, frame threads), and shows through the same shader. That includes what the hardware
+  refuses of its own codecs: interlaced H.264 (any H.264 stream that allows field pictures), 10-bit H.264 (High 10),
+  4:2:2 and 4:4:4. The size limit goes by the frame rate, as measured on the headset on 2026-12-07
+  (`spikes/08-decoder-followups/RESULTS.md`): 3840 x 2176 at up to 30 fps and 2560 x 1440 at up to 60; for pictures
+  that swscale converts, 2560 x 1440 at up to 30 fps and 1920 x 1080 at up to 60. Pictures that are not 8-bit 4:2:0 (palette, RGB, gray, 4:2:2,
   4:4:4, 10-bit 4:2:2) are converted by swscale to the matrix and range the shader uses.
 - **Formats.** Video: MPEG-4 part 2 (DivX 4/5, Xvid, MP4V), DivX 3 (MS-MPEG4 v1-v3), MPEG-1, MPEG-2 (DVD, SVCD, TV),
   H.263, Flash H.263, VP6, WMV 7/8/9, VC-1, RealVideo 1-4, Theora, VP8, AV1, MJPEG, DV, ProRes, Cinepak, Indeo and
@@ -2335,14 +2348,16 @@ plays, with no licence fees paid (`docs/decisions.md` D18, which also has the li
 - **Overlay:** the decode path names the codec when only software decodes it: `software (DivX 3)`, `software
   (MPEG-2)`, `software (AV1, 10-bit)`.
 - **What is refused,** with the reason on the stand-in: a video beyond the size limit ("1920x1080 AV1 at 120 fps is
-  too much to decode in software on the Frame (up to 3840x2176 at 30 fps, 2560x1440 at 60)."; "3840x2160 MPEG-2 video
-  is too large to decode in software on the Frame (up to 1920x1088).") or a codec FFmpeg doesn't know.
+  too much to decode in software on the Frame (up to 3840x2176 at 30 fps, 2560x1440 at 60)."; "3840x2160 H.265 / HEVC
+  (yuv422p10le) at 30 fps is too much to decode in software on the Frame (up to 2560x1440 at 30 fps, 1920x1080 at 60,
+  for video that isn't 4:2:0 at 8 or 10 bits).") or a codec FFmpeg doesn't know.
 - **API:** `MediaSource.get_video_info()` adds `codec_long_name`, `codec_tag` (the FourCC), `codec_display_name`,
   `software_unsupported_reason`, `software_max_pixels` and `video_filter`; `get_stats()` adds `keyframes_guessed`.
   `HWVideoTexture.get_stats()` on the software path adds `software_pixel_format`, `software_conversion`,
   `software_frames_converted`, `software_field_order` (the decoder's view), `software_frames_interlaced`,
   `software_frames_hidden` and `software_frames_guessed_time`.
-- **Settings:** none. `HWVideoTexture.software_max_pixels` (1920 x 1088) still sets the limit for every codec but AV1.
+- **Settings:** none. `HWVideoTexture.software_max_pixels` (1920 x 1088) is the size taken at any frame rate; a
+  larger value lifts the limit.
 - **Tested:** in WSL with the `frame/codecs` x86_64 build, xvfb and lavapipe (`spikes/03-player/demux-test/
   codecs-tests.sh`; clips from `make-codec-files.sh`). For each file: the codec, size, pixel aspect and field order
   from `get_video_info()`, the audio track decoding to sound, playback on the software path at the decoded size with
@@ -2370,8 +2385,10 @@ plays, with no licence fees paid (`docs/decisions.md` D18, which also has the li
   MPEG-2 with mostly progressive pictures in an interlaced stream (film in a 1080i broadcast) can report a field
   order, so "auto" deinterlaces pictures that are progressive (softer, not broken).
   No WMV 9 (WMV3) file was at hand (FFmpeg decodes it with the VC-1 decoder, tested).
-- **Untested:** the headset: decode speed and power on its CPU (DivX at SD should be a few percent of one core; VC-1
-  and MPEG-2 at 1080 and AV1 at 4K are the ones to watch), and audio sync of these files over a whole film.
+- **Untested:** the headset: power, the old codecs' speed (DivX at SD should be a few percent of one core; VC-1 and
+  MPEG-2 at 1080 are the ones to watch), and audio sync of these files over a whole film. The speeds of H.264, HEVC
+  and VP9 in software are measured in a flat window (spike 08), not in VR with a room drawn, and on synthetic clips
+  of 8 to 54 Mb/s, not on real files.
 
 ## Agents on the headset
 
