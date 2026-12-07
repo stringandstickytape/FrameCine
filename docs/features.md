@@ -2234,6 +2234,62 @@ video closes or another kind of video opens (`docs/decisions.md` D35).
   between the rates with a 30 fps episode); the power cost of 120 Hz; the A/V offset at 120 Hz (#24 keeps one per
   rate).
 
+## Sharper VR video
+
+SteamVR recommends an eye image of 1728 x 1728 on the Frame (`vrcmd --info`, 2026-12-07; the player's log says the
+same at its start: "Eye image: (1728, 1728) for each eye"). With the view's width that is about 10 pixels a degree
+at the centre, less than the panels show. In a room that is right: the film is on a layer of its own and is not
+drawn into the eye image, and the room's cost goes up with the size. A 180 or 360 degree video is drawn into the
+eye image, and nothing else is, because the room is hidden.
+
+- **How:** `scripts/play/eye_size.gd` (features.eye_size) sets the engine's
+  `OpenXRInterface.render_target_size_multiplier` while a 180 or 360 video shows, and back to 1 for a flat screen.
+  The engine makes its eye images again when the size changes.
+- **What the user sees:** the Picture tab's **VR video sharpness**: Standard (the default: no change), Sharper
+  (1.5 times each way, 2592 x 2592), Sharpest (2 times, 3456 x 3456). The row shows only in the headset.
+- **Settings:** `[picture] vr_sharpness` ("standard", "sharper", "sharpest").
+- **API:** `mode`, `set_mode(m)`, `wanted()`, `available()`, `applied`, the static `scale_for(mode, spherical)`,
+  signal `changed(mode)`. The `set_picture` command has `vr_sharpness`, and the picture read shows it.
+- **Tested:** `tests/test_headset_manners.gd`, with a stand-in for the interface.
+- **Untested:** all of it in the headset: whether the picture is sharper, what it costs, whether the change shows
+  (a blink), and whether the film still holds its rate at 120 Hz. Standard stays the default until that is seen.
+
+## Steam's dashboard at the start
+
+The player is started from Steam's dashboard. If the dashboard stays open over the player, the session is visible
+but not focused: the controllers are the dashboard's, and a film stays paused.
+
+- **How:** `scripts/play/steam_dashboard.gd` (features.steam_dashboard). When the session is visible and has not
+  become focused 1.5 s later, it runs `vrcmd --hidedashboard`, once in a run and only in the first 90 s after the
+  start. Where the session becomes focused by itself, nothing is done. The log has one line either way ("Steam
+  dashboard: ...").
+- **Not done:** showing the dashboard as the player ends. The player has no Quit of its own; it is ended from the
+  dashboard, which is open then.
+- **Tested:** `tests/test_headset_manners.gd`. On the headset, `vrcmd --hidedashboard` and `--showdashboard` both
+  answer (2026-12-07, not worn).
+- **Untested:** whether the dashboard does stay open at a start, so whether this ever acts.
+
+## Cards and USB drives
+
+SteamOS mounts a card it formatted itself. A card or a USB drive from a PC or a camera (exFAT, NTFS, FAT32) stays
+unmounted, so it never showed under Source. The headset's kernel reads all three, and udisks mounts a drive for the
+person at the headset with no password.
+
+- **How:** `scripts/play/drives.gd` (features.drives), in the headset only. Every 3 s it looks whether the list of
+  block devices changed (`/proc/partitions`); when it did, `lsblk` lists them, and each filesystem on a removable
+  disk that is not mounted after two looks is mounted: `udisksctl mount -b <device> --no-user-interaction -o ro`.
+  The drive is then under `/run/media/<user>/<label>`, where the file browser already looks, and its places are
+  listed again.
+- **Read-only:** the player only reads from such a drive, and a card pulled out while mounted read-only is not
+  damaged.
+- **Never the headset's own disk:** only a disk that lsblk calls removable or hot-plugged (or a card slot,
+  `mmcblk`), and that holds none of the system's mounts.
+- **What the user sees:** "The drive NAME is ready under Source." or "The drive NAME could not be opened." (asked
+  once; again when the drive is put in again).
+- **Tested:** `tests/test_headset_manners.gd`: which devices are chosen, from lists like the headset's own, and the
+  order of the looks, with stand-ins for `lsblk` and `udisksctl`.
+- **Untested:** a real card or drive in the headset. None was at hand: no mount has been made by the player yet.
+
 ## Hardware 10-bit video
 
 10-bit HEVC, HDR10 included, plays in hardware with the stock driver: the engine reads the decoder's compressed

@@ -38,6 +38,7 @@ const VIS_COLOURS := ["#ffffff", "#ff5a1f", "#ffbf66", "#ffe14d", "#7dff6a", "#2
 		"#3366ff", "#6a5cff", "#c04dff", "#ff4da6"]
 const DEINTERLACE_WORDS := ["Off", "Bob", "Edge", "Auto"] # i18n
 const REFRESH_WORDS := ["Match the video", "72 Hz", "120 Hz"] # i18n
+const VR_SHARPNESS_WORDS := ["Standard", "Sharper", "Sharpest"] # i18n
 ## The footer's mode line by how the mode was chosen (main.gd mode_source): one phrase each, the mode as %s.
 # i18n: begin
 const HOW_CHOSEN := {"user": "%s (your choice)", "arg": "%s (from the command line)", "pattern": "%s (test pattern)",
@@ -87,6 +88,8 @@ var _lying: Button
 var _deinterlace: HFlowContainer
 var _refresh: HFlowContainer
 var _refresh_row: Control
+var _vr_sharpness: HFlowContainer
+var _vr_sharpness_row: Control
 var _hdr_box: VBoxContainer
 var _hdr_label: Label
 var _tone_map: Button
@@ -134,6 +137,7 @@ func bind(p_app: Node) -> void:
 	f.pose.changed.connect(_sync_screen)
 	f.deinterlace.changed.connect(func(_m: String) -> void: _sync_picture())
 	f.display_rate.changed.connect(func(_m: String) -> void: _sync_picture())
+	f.eye_size.changed.connect(func(_m: String) -> void: _sync_picture())
 	f.hdr.changed.connect(func(_v: Dictionary) -> void: _sync_hdr())
 	f.auto_crop.changed.connect(_sync_crop)
 	f.projector.changed.connect(_sync_picture)
@@ -496,6 +500,11 @@ func _build() -> void:
 	_refresh = W.choices(REFRESH_WORDS, func(i: int) -> void: display_rate.set_mode(display_rate.MODES[i]))
 	_refresh_row = W.hbox([W.label("Refresh rate"), _refresh])
 	box.add_child(_refresh_row)
+	# A larger eye image for 180 and 360 video (scripts/play/eye_size.gd); the row shows only in the headset.
+	var eye_size: Node = app.features.eye_size
+	_vr_sharpness = W.choices(VR_SHARPNESS_WORDS, func(i: int) -> void: eye_size.set_mode(eye_size.MODES[i]))
+	_vr_sharpness_row = W.hbox([W.label("VR video sharpness"), _vr_sharpness])
+	box.add_child(_vr_sharpness_row)
 	# The projector's film look (#92); the beam itself is in the Room tab.
 	var projector: Node = app.features.projector
 	_rows["grain"] = W.slider_row("Film grain", 0.0, 1.0, 0.05, func(v: float) -> String: return "%d %%" % roundi(v * 100.0),
@@ -749,5 +758,7 @@ func _sync_picture() -> void:
 	W.set_choice(_deinterlace, (app.features.deinterlace.MODES as Array).find(str(app.features.deinterlace.mode)))
 	W.set_choice(_refresh, (app.features.display_rate.MODES as Array).find(str(app.features.display_rate.mode)))
 	_refresh_row.visible = app.features.display_rate.available()
+	W.set_choice(_vr_sharpness, (app.features.eye_size.MODES as Array).find(str(app.features.eye_size.mode)))
+	_vr_sharpness_row.visible = app.features.eye_size.available()
 	W.set_slider(_rows["grain"], float(app.features.projector.grain))
 	W.set_slider(_rows["weave"], float(app.features.projector.weave))

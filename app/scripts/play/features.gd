@@ -65,6 +65,9 @@ const StillVideo := preload("res://scripts/video/hw_video_source.gd")
 ##   zoom_lens  scripts/play/zoom_lens.gd: grip + trigger magnifies the aimed part of a 180 / 360 picture (#38)
 ##   latency    scripts/play/av_latency.gd: the A/V offset per display refresh rate (#24; lab://av_sync)
 ##   display_rate scripts/play/display_rate.gd: the headset's refresh rate fits the video (120 Hz for 30 and 60 fps)
+##   eye_size   scripts/play/eye_size.gd: a larger eye image for 180 and 360 video (a setting, off by default)
+##   steam_dashboard scripts/play/steam_dashboard.gd: closes Steam's dashboard when it stays open at the start
+##   drives     scripts/play/drives.gd: mounts exFAT, NTFS and FAT cards and USB drives, read-only, with no password
 ##   auto_crop  scripts/play/auto_crop.gd: crop letterbox / pillarbox bars, the screen grows to keep its height (#42)
 ##   trick      scripts/play/trick_play.gd: hold the stick right to scan at 4x, then 8x, pictures shown (#46)
 ##   live       scripts/play/live_stream.gd: udp:// and length-less HTTP streams, no seeking, latency setting
@@ -145,6 +148,9 @@ const ZoomLens := preload("res://scripts/play/zoom_lens.gd")
 const EyeGaze := preload("res://scripts/xr/eye_gaze.gd")
 const AvLatency := preload("res://scripts/play/av_latency.gd")
 const DisplayRate := preload("res://scripts/play/display_rate.gd")
+const EyeSize := preload("res://scripts/play/eye_size.gd")
+const SteamDashboard := preload("res://scripts/play/steam_dashboard.gd")
+const Drives := preload("res://scripts/play/drives.gd")
 const AutoCrop := preload("res://scripts/play/auto_crop.gd")
 const TrickPlay := preload("res://scripts/play/trick_play.gd")
 const LiveStream := preload("res://scripts/play/live_stream.gd")
@@ -230,6 +236,9 @@ var window_audio: WindowAudio
 var gaze: EyeGaze
 var latency: AvLatency
 var display_rate: DisplayRate
+var eye_size: EyeSize
+var steam_dashboard: SteamDashboard
+var drives: Drives
 var auto_crop: AutoCrop
 var trick: TrickPlay
 var live: LiveStream
@@ -322,6 +331,9 @@ func _ready() -> void:
 	gaze = _add(EyeGaze.new(), "EyeGaze")
 	latency = _add(AvLatency.new(), "AvLatency")
 	display_rate = _add(DisplayRate.new(), "DisplayRate")
+	eye_size = _add(EyeSize.new(), "EyeSize")
+	steam_dashboard = _add(SteamDashboard.new(), "SteamDashboard")
+	drives = _add(Drives.new(), "Drives")
 	auto_crop = _add(AutoCrop.new(), "AutoCrop")
 	trick = _add(TrickPlay.new(), "TrickPlay")
 	live = _add(LiveStream.new(), "LiveStream")

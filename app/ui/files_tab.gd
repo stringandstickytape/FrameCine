@@ -255,6 +255,9 @@ func _ready() -> void:
 		_library().favourites_changed.connect(refresh_if.bind(FAVOURITES_FOLDER))
 	if _android() != null:
 		_android().changed.connect(refresh_if.bind(ANDROID_FOLDER))
+	# A card or a USB drive was mounted (scripts/play/drives.gd): it is a place now.
+	if app != null and app.get("features") != null and app.features.get("drives") != null:
+		app.features.drives.changed.connect(_build_places)
 
 
 func _build_places() -> void:

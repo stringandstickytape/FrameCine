@@ -655,6 +655,12 @@ msgstr "如果其他视频也停止，请重新启动头显。"
 msgid "The video decoder stopped. Picking up where it was."
 msgstr "视频解码器停止了。正在从原来的位置继续。"
 
+msgid "The drive %s is ready under Source."
+msgstr "驱动器 %s 已可在“片源”中打开。"
+
+msgid "The drive %s could not be opened."
+msgstr "无法打开驱动器 %s。"
+
 msgid "360 camera video"
 msgstr "360 相机视频"
 
@@ -1859,8 +1865,11 @@ msgstr "隐藏暗部渐变中的色阶。过多会让细微的细节变柔和。
 msgid "Removes comb lines from old TV or DVD video. Auto: when needed."
 msgstr "去掉老电视或 DVD 视频中的梳状线。自动：需要时启用。"
 
-msgid "Match: 120 Hz for 30 and 60 fps video, else 72 Hz. A change blinks black."
+msgid "Match: 120 Hz at 30 and 60 fps, else 72 Hz. A change blinks."
 msgstr "匹配：30 和 60 fps 的视频用 120 Hz，其余用 72 Hz。切换时画面会黑一下。"
+
+msgid "A finer picture for 180 and 360 video. Costs more power."
+msgstr "让 180 和 360 视频的画面更细腻。更耗电。"
 
 msgid "Adds the fine noise of projected film."
 msgstr "加入胶片放映的细微颗粒。"
@@ -2635,6 +2644,9 @@ msgstr "去隔行"
 msgid "Refresh rate"
 msgstr "刷新率"
 
+msgid "VR video sharpness"
+msgstr "VR 视频清晰度"
+
 msgid "Film grain"
 msgstr "胶片颗粒"
 
@@ -2799,6 +2811,15 @@ msgstr "72 Hz"
 
 msgid "120 Hz"
 msgstr "120 Hz"
+
+msgid "Standard"
+msgstr "标准"
+
+msgid "Sharper"
+msgstr "更清晰"
+
+msgid "Sharpest"
+msgstr "最清晰"
 
 msgid "%s (your choice)"
 msgstr "%s（你的选择）"

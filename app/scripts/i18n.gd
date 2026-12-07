@@ -2,8 +2,10 @@ extends RefCounted
 
 ## The menus' languages (docs/i18n.md). Godot's TranslationServer does the work: one gettext file per language in
 ## res://locale (zh_CN.po), keyed by the English text. setup() loads them, adds the Simplified Chinese font behind the
-## menu's fonts, and applies [language] ui from the settings (default English; the OS locale is not used: the headset
-## starts the app with LC_ALL=C). set_language() switches at once: every control that shows a fixed English text
+## menu's fonts, and applies [language] ui from the settings. With no choice saved, the language is Steam's own
+## where the menus have it (steam_language(): the "language" of Steam's registry.vdf, "schinese" for Simplified
+## Chinese), else English; the OS locale is not used: the headset starts the app with LC_ALL=C.
+## set_language() switches at once: every control that shows a fixed English text
 ## translates it itself (Godot's auto-translate), and changed() tells the code that builds texts to build them again.
 ##
 ## The rules for menu code, in short (docs/i18n.md has the rest):
@@ -23,9 +25,13 @@ const PSEUDO := "pseudo"
 ## [code, the name in its own language]. A language is a .po file in LOCALE_DIR and a line here.
 const LANGUAGES := [["en", "English"], ["zh_CN", "简体中文"]]
 const PSEUDO_NAME := "[Ƥšéûðö] (dev)"
-## Settings: [language] ui, null for English.
+## Settings: [language] ui. No value: Steam's language, else English (default_language()).
 const SECTION := "language"
 const KEY := "ui"
+## Steam keeps its language here (seen on the headset, 2026-12-05: "language" "english" under "Steam").
+const STEAM_REGISTRY := ".steam/registry.vdf"
+## Steam's names for the languages the menus have.
+const STEAM_LANGUAGES := {"english": "en", "schinese": "zh_CN"}
 
 ## The Simplified Chinese font (SIL OFL 1.1, ui/fonts/LICENSE.NotoSansSC.txt; tools/i18n.py font makes it), behind
 ## the menu's own fonts: Fira has no CJK glyphs. The FontFiles of ui/fonts that get it as their fallback.
@@ -44,6 +50,8 @@ static var _menu_fonts: Array[FontFile] = []
 static var _holder: Holder
 ## --pseudo-locale on the command line, or dev mode: the System tab offers PSEUDO.
 static var pseudo_allowed := false
+## Tests: read in place of ~/.steam/registry.vdf when not "".
+static var steam_registry_path := ""
 
 
 class Holder:
@@ -63,8 +71,38 @@ static func setup(settings: RefCounted, pseudo := false) -> void:
 	load_translations()
 	add_font_fallbacks()
 	pseudo_allowed = pseudo_allowed or pseudo
-	var code := str(settings.get_value(SECTION, KEY, "en")) if settings != null else "en"
+	var saved: Variant = settings.get_value(SECTION, KEY, "") if settings != null and settings.has_value(SECTION, KEY) else null
+	var code := str(saved) if saved != null else default_language()
+	if saved == null and code != "en":
+		print("i18n: Steam's language is %s; the menus follow it" % steam_language())
 	set_language(PSEUDO if pseudo else code)
+
+
+## Steam's language by Steam's own name ("english", "schinese", "german", ...), or "" when it cannot be read.
+static func steam_language() -> String:
+	var path := steam_registry_path
+	if path == "":
+		var home := OS.get_environment("HOME")
+		if home == "":
+			return ""
+		path = home.path_join(STEAM_REGISTRY)
+	if not FileAccess.file_exists(path):
+		return ""
+	var text := FileAccess.get_file_as_string(path)
+	# The client's own block first ("Steam" { ... "language" "x" ... }), then any.
+	var re := RegEx.new()
+	for pattern: String in ["\"Steam\"\\s*\\{[^{}]*?\"language\"\\s+\"([A-Za-z_]+)\"", "\"language\"\\s+\"([A-Za-z_]+)\""]:
+		re.compile(pattern)
+		var m := re.search(text)
+		if m != null:
+			return m.get_string(1).to_lower()
+	return ""
+
+
+## The language with no choice saved: Steam's, where the menus have it; else English.
+static func default_language() -> String:
+	var code := str(STEAM_LANGUAGES.get(steam_language(), "en"))
+	return code if code == "en" or _translations.has(code) else "en"
 
 
 ## The .po files of LOCALE_DIR, once. Fuzzy entries are skipped by Godot's loader.
@@ -123,7 +161,8 @@ static func set_language(code: String) -> void:
 ## Saves the choice ([language] ui; PSEUDO is never saved) and switches.
 static func choose(settings: RefCounted, code: String) -> void:
 	if code != PSEUDO and settings != null:
-		settings.set_value(SECTION, KEY, code if code != "en" else null)
+		# English is saved too, where Steam's language would otherwise be taken.
+		settings.set_value(SECTION, KEY, code if code != "en" or default_language() != "en" else null)
 	set_language(code)
 
 

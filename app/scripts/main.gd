@@ -1188,7 +1188,7 @@ func set_menu_shown(shown: bool) -> void:
 ## [controllers] look and look_options (the System tab's Controllers section, the controller_look command). A look or
 ## options that no longer check out (a preset since renamed, a bound since narrowed) read as the default.
 func load_controller_look() -> void:
-	var initial: bool = settings.get_value("controllers", "look", null) == null
+	var initial: bool = not settings.has_value("controllers", "look")
 	var id := str(settings.get_value("controllers", "look", ControllerLook.INITIAL))
 	var options: Variant = settings.get_value("controllers", "look_options",
 			ControllerLook.INITIAL_OPTIONS if initial else {})
