@@ -19,6 +19,9 @@ using OsmSharp.Streams;
 //   great-britain-260322.osm.pbf        OpenStreetMap, Great Britain extract (ODbL 1.0)
 //   eng-wal-30m-geo.tif                 30 m bare-earth elevation, geographic (GEDTM30, CC-BY 4.0)
 //   eng-wal-30m-geo.surroundcolour      land-cover colour on the same grid (ESA WorldCover 2021, CC-BY 4.0)
+// A route outside England and Wales names its own files (mapFile, dataSet below): the heights and the colour of a
+// box, made by tools/hill_data/fetch.py (<name>-30m-geo.tif, <name>-30m-geo.surroundcolour), and the map as one or
+// more regional extracts (download.geofabrik.de; a line over a border needs both countries') or the fetch's <name>.osm.
 //
 // The file (little endian): "HILL", version 1, the length of a JSON header, the header, the raw payload's size,
 // the payload packed with zlib (Godot's COMPRESSION_DEFLATE). The header names each section's offset in the payload.
@@ -43,6 +46,16 @@ string snapRef = "";
 int roundWater = 0;
 // A railway: the line is the map's rails, with its tunnels, bridges and stations (the header's "rail").
 bool rail = false;
+// The map's kind of railway that the line is ("rail"; "narrow_gauge" for a metre-gauge mountain line).
+string railKind = "rail";
+// The map (.osm.pbf files, or .osm for XML; more than one with ";" between, read in turn, a thing in two of them
+// taken once) and the name of the heights and the colour (<dataSet>.tif, .surroundcolour).
+string mapFile = "great-britain-260322.osm.pbf", dataSet = "eng-wal-30m-geo";
+// A terminus's station is kept when its place on the map is at least this far from the buffers, metres.
+double terminusKeep = 45.0;
+// A railway by way of places may begin and end on any track within this of its first and last place, metres (0: on
+// the track nearest each). A terminus's yard: the nearest track may be a siding with no way out but by backing.
+double endReach = 0.0;
 // A railway's stations the map has near the line that are not the line's own (a narrow-gauge railway's, a metro's),
 // and the names to write for the map's (a name in two languages).
 string[] skipStations = [];
@@ -161,6 +174,22 @@ switch (routeName)
         rail = true;
         (MinLat, MaxLat, MinLon, MaxLon) = (51.93, 52.31, -3.92, -3.26);
         break;
+    case "bernina":
+        // The Bernina line, St. Moritz to Tirano: Pontresina, the Morteratsch glacier's valley, the lakes of the pass
+        // and Ospizio Bernina (2253 m), Alp Gruem, the loops down to Poschiavo, its lake, the spiral viaduct at
+        // Brusio, the border, Tirano (429 m). Metre gauge. By Ospizio Bernina and Poschiavo (points of the line itself), so
+        // the search is the one that does not double back over the points of a station's yard.
+        via = [(46.4983, 9.8463), (46.40878, 10.01970), (46.32408, 10.05440), (46.2160, 10.1665)];
+        rail = true;
+        railKind = "narrow_gauge";
+        terminusKeep = 0.0;
+        endReach = 80.0;
+        stationNames["Tirano RhB"] = "Tirano";
+        skipStations = ["Tirano RFI"];
+        mapFile = "switzerland-latest.osm.pbf;italy-nord-ovest-latest.osm.pbf";
+        dataSet = "bernina-30m-geo";
+        (MinLat, MaxLat, MinLon, MaxLon) = (46.14, 46.58, 9.74, 10.28);
+        break;
     case "vyrnwy":
         // Round Lake Vyrnwy by its shore road (B4393): the dam, the north shore, the head of the lake, the south
         // shore, the dam again.
@@ -207,15 +236,19 @@ var platformWays = new List<long>();
 var bridgeRoads = new List<long>();
 var crossingNodes = new List<(double Lat, double Lon)>();
 Console.WriteLine("reading the map...");
-using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pbf")))
+var seenRelations = new HashSet<long>();
+foreach (string oneMap in mapFile.Split(';'))
+using (var fs = File.OpenRead(Path.Combine(dataDir, oneMap)))
 {
-    foreach (var e in new PBFOsmStreamSource(fs))
+    IEnumerable<OsmGeo> map = oneMap.EndsWith(".pbf") ? new PBFOsmStreamSource(fs) : new XmlOsmStreamSource(fs);
+    foreach (var e in map)
     {
         if (e.Type == OsmGeoType.Node)
         {
             var nd = (Node)e;
             if (nd.Latitude is double la && nd.Longitude is double lo && la >= MinLat && la <= MaxLat && lo >= MinLon && lo <= MaxLon)
             {
+                if (nodes.ContainsKey(nd.Id!.Value)) continue;
                 nodes[nd.Id!.Value] = (la, lo);
                 if (rail && nd.Tags is not null && nd.Tags.TryGetValue("railway", out string? rk))
                 {
@@ -237,6 +270,7 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
         else if (e.Type == OsmGeoType.Way)
         {
             var w = (Way)e;
+            if (w.Id is long wayId && wayNodes.ContainsKey(wayId)) continue;
             if (w.Nodes is null || w.Nodes.Length < 2 || !w.Nodes.All(nodes.ContainsKey)) continue;
             wayNodes[w.Id!.Value] = w.Nodes;
             string? hw = null, nat = null, name = null, rf = null;
@@ -257,7 +291,7 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
                     w.Tags.TryGetValue("bridge", out br);
                     w.Tags.TryGetValue("service", out svc);
                 }
-                if (rw == "rail")
+                if (rw == railKind)
                 {
                     roads.Add((w.Id.Value, (name ?? "").Trim()));
                     roadKind.Add((byte)(tun is not null && tun != "no" ? 1 : br is not null && br != "no" ? 2 : 0));
@@ -301,6 +335,7 @@ using (var fs = File.OpenRead(Path.Combine(dataDir, "great-britain-260322.osm.pb
         else if (e.Type == OsmGeoType.Relation)
         {
             var r = (Relation)e;
+            if (r.Id is long relId && !seenRelations.Add(relId)) continue;
             if (r.Tags is null || r.Members is null) continue;
             r.Tags.TryGetValue("natural", out string? nat);
             byte cover = Cover.Of(r.Tags);
@@ -406,10 +441,25 @@ if (through)
     var prev = new Dictionary<(long, int), (long Node, int Layer, int Road)>();
     var pq = new PriorityQueue<(long, int), double>();
     pq.Enqueue((from, 0), 0.0);
+    var ends = new HashSet<long> { to };
+    if (endReach > 0.0)
+    {
+        foreach (long id in adj.Keys.Where(id => Geo.Metres(nodes[id], via[0]) < endReach))
+        {
+            dist[(id, 0)] = 0.0;
+            pq.Enqueue((id, 0), 0.0);
+        }
+        ends = adj.Keys.Where(id => Geo.Metres(nodes[id], via[^1]) < endReach).ToHashSet();
+        ends.Add(to);
+    }
     while (pq.TryDequeue(out var st, out double du))
     {
         var (u, layer) = st;
-        if (u == to && layer == last) break;
+        if (ends.Contains(u) && layer == last)
+        {
+            to = u;
+            break;
+        }
         if (du > dist[st]) continue;
         bool came = prev.TryGetValue(st, out var pu);
         foreach (var (v, m, road) in adj[u])
@@ -441,12 +491,14 @@ if (through)
         return 3;
     }
     var partNames = new List<string>();
-    for (var at = (to, last); at != (from, 0); at = (prev[at].Node, prev[at].Layer))
+    var walk = (to, last);
+    for (; prev.ContainsKey(walk); walk = (prev[walk].Node, prev[walk].Layer))
     {
-        path.Add(at.Item1);
-        partNames.Add(roads[prev[at].Road].Name);
-        pathKind.Add(roadKind[prev[at].Road]);
+        path.Add(walk.Item1);
+        partNames.Add(roads[prev[walk].Road].Name);
+        pathKind.Add(roadKind[prev[walk].Road]);
     }
+    from = walk.Item1;
     path.Add(from);
     pathKind.Add(0);
     path.Reverse();
@@ -582,7 +634,7 @@ for (int i = 0; i + 1 < raw.Count; i++)
     carry = t - len;
 }
 line = Smooth.Points(line, rail ? 3.0 : 1.6);
-using var dem = new Dem(Path.Combine(dataDir, "eng-wal-30m-geo.tif"));
+using var dem = new Dem(Path.Combine(dataDir, dataSet + ".tif"));
 double Land(double x, double z)
 {
     var w = World(x, z);
@@ -705,6 +757,7 @@ Console.WriteLine("road: " + (n * Step / 1000.0).ToString("F2") + " km, " + leve
         double r = dh < 1e-6 ? 1e9 : 2.0 * Step / dh;
         if (i * Step > 150.0 && (n - i) * Step > 150.0) tight = Math.Min(tight, r);
         if (r < 60.0) under60++;
+        if (r < 30.0 && Environment.GetEnvironmentVariable("HILL_DEBUG") is not null) Console.WriteLine($"  DEBUG kink {i * Step / 1000.0:0.000} km r {r:0}");
     }
     Console.WriteLine("bends: tightest " + tight.ToString("F0") + " m (ends aside), " + (under60 * Step).ToString("F0") + " m tighter than 60 m");
 }
@@ -771,7 +824,7 @@ if (rail)
         // Within 80 m of the line, or 170 m (a city station's place on the map is its concourse's, far from its
         // outer platforms); not on the 500 m the line runs on past its ends (a terminus, where the line cannot run
         // on: not within 45 m of the buffers).
-        double keepStart = runOnStart > 250.0 ? 300.0 : 45.0, keepEnd = runOnEnd > 250.0 ? 300.0 : 45.0;
+        double keepStart = runOnStart > 250.0 ? 300.0 : terminusKeep, keepEnd = runOnEnd > 250.0 ? 300.0 : terminusKeep;
         if (d > 170.0 || stations.Any(o => (string)o[0] == st.Name) || i * Step < keepStart || (n - 1 - i) * Step < keepEnd) continue;
         // The platform: the mapped one nearest the line within 250 m of the station along it; its side and its
         // extent along the line. Else 120 m on the left.
@@ -1147,7 +1200,7 @@ if (rail)
 // Colour.
 int colW = (int)(farW * Far / ColourCell), colH = (int)(farH * Far / ColourCell);
 var colour = new byte[colW * colH * 3];
-using (var col = new SurroundColour(Path.Combine(dataDir, "eng-wal-30m-geo.surroundcolour")))
+using (var col = new SurroundColour(Path.Combine(dataDir, dataSet + ".surroundcolour")))
     for (int j = 0; j < colH; j++)
         for (int i = 0; i < colW; i++)
         {

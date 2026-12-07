@@ -6,6 +6,8 @@ render_mode unshaded, shadows_disabled, specular_disabled, fog_disabled;
 uniform sampler2D land_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 flat_colour = vec3(0.2, 0.3, 0.4);
 uniform float flat_mix = 0.0;
+// Snow lies the year round above this height, metres (a high mountain line; far above any land: none).
+uniform float snow_above = 100000.0;
 #include "res://shaders/env_hillroad_light.gdshaderinc"
 
 varying vec3 n_land;
@@ -44,7 +46,10 @@ void fragment() {
 	base *= mix(1.0, 0.72 + 0.56 * g, (1.0 - flat_mix) * (1.0 - smoothstep(60.0, 250.0, dist)));
 	// Snow lies on all but the steepest ground, a little of the land showing through in patches near the car;
 	// it is blue in its own shade.
-	float lying = snow * (1.0 - flat_mix) * smoothstep(0.62, 0.82, n.y + 0.08 * (g - 0.5));
+	// The year's snow line wanders 250 m with the ground's lie (lower in a hollow's shade than on a sunny spur).
+	float line_at = snow_above + 250.0 * (grain(UV * 40.0) - 0.5) - 180.0 * (n.z - n.x) * 0.7;
+	float high = smoothstep(line_at - 90.0, line_at + 160.0, local_y);
+	float lying = max(snow, high) * (1.0 - flat_mix) * smoothstep(0.62, 0.82, n.y + 0.08 * (g - 0.5));
 	lying *= mix(1.0, smoothstep(0.08, 0.3, g), 0.35 * (1.0 - smoothstep(20.0, 120.0, dist)));
 	base = mix(base, SNOW_WHITE * (0.94 + 0.06 * grain(near_xz / 0.25)), lying);
 	// Wet ground is darker.

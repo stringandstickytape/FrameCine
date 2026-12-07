@@ -27,11 +27,17 @@ extends RefCounted
 ##   house_walls       [[r, g, b, how much coursed stone shows], ...]; house_roofs [[r, g, b], ...]
 ##   land_mix          [r, g, b, amount]: the land's colour drawn towards this
 ##   snow              0..1: snow lying on the land, the walls' caps, the roofs and the road's edges
+##   snow_above        snow lies the year round on the land above this height, metres (a high mountain line)
 ##   marsh_below, marsh   ground lower than this (metres) is marsh and grows this table (a salt-marsh coast)
 ##   fill              [r, g, b]: light the land has at any hour (an enchanted forest is never black)
 ##   twilight          [[r, g, b] overhead, [r, g, b] at the horizon]: the sky's own colours at dusk and night
 ##   services          a railway's: {"stopping": [station, ...], "fast": [...]}, the calling points between its ends
 ##   station_names     a railway's: {the map's name: the name written}, for a line that never was
+##   rail_single       a railway of one track (true): no second track or train on it, a bore for one track
+##   rail_gauge        a railway's gauge, metres (default 1.435; a metre-gauge mountain line: 1.0)
+##   rail_walls        false: no wall beside a railway (default: a dry-stone wall each side, brick in a town)
+##   rail_masonry      [dark r, g, b, light r, g, b]: a railway built of one stone: its viaducts (in a town too), its
+##                     tunnels' linings and its platforms' faces in blocks of it, not brick
 ##   rail_track        a railway's track: "welded" (fast main line: regular joint beat fades out 35-55 mph),
 ##                     "mixed" (default: fades 50-75 mph), or "jointed" (branch line: keeps beat up to 65-85 mph)
 ##
@@ -168,6 +174,43 @@ const ALL := {
 		"roadside_trees": 0.02,
 		"house_walls": [[0.50, 0.49, 0.46, 1.0], [0.42, 0.42, 0.40, 1.0], [0.80, 0.79, 0.74, 0.0]],
 		"house_roofs": [[0.30, 0.30, 0.31], [0.26, 0.27, 0.29]],
+	},
+	# The Bernina line (a railway, one metre-gauge track), St. Moritz to Tirano: larch, spruce and Swiss stone pine
+	# in the Engadin, alpenrose, gentians and boulders on the pass, hay meadows and chestnuts down the Val Poschiavo;
+	# granite viaducts and tunnels, no lineside walls, white houses under stone roofs, snow the year round above 2800 m.
+	"bernina": {
+		"from": 40.0,
+		"rail_single": true,
+		"rail_gauge": 1.0,
+		"rail_track": "jointed",
+		"rail_walls": false,
+		"rail_masonry": [0.30, 0.29, 0.27, 0.56, 0.54, 0.50],
+		"snow_above": 2800.0,
+		"wall_below": -1000.0,
+		"fell_above": 2050.0,
+		"fell": [["grass_drift", 0.46], ["alpenrose", 0.09], ["gentian_drift", 0.03], ["cotton_grass", 0.1], ["bilberry", 0.1],
+				["boulder", 0.08], ["boulder_b", 0.07], ["mountain_pine", 0.05], ["edelweiss_drift", 0.02]],
+		"pasture": [["grass_drift", 0.5], ["alpine_meadow_drift", 0.24], ["buttercup_drift", 0.1], ["daisy_drift", 0.08],
+				["campion", 0.08]],
+		"bank": [["grass_drift", 0.44], ["alpine_meadow_drift", 0.18], ["alpenrose", 0.06], ["bilberry", 0.1], ["fern_wood", 0.08],
+				["boulder", 0.07], ["mountain_pine", 0.05], ["gentian_drift", 0.02]],
+		"wood_floor": [["bilberry", 0.4], ["fern_wood", 0.24], ["alpenrose", 0.16], ["boulder", 0.12], ["boulder_b", 0.08]],
+		"field_share": [0.6, 0.3, 0.1],
+		# Below 1150 m (the lower Val Poschiavo, the Valtellina): chestnut and broadleaves among the spruce.
+		"trees_low": [["tree_chestnut", 0.3], ["tree_norway_spruce", 0.2], ["tree_birch", 0.15], ["tree_ash", 0.15],
+				["tree_sycamore", 0.1], ["tree_larch", 0.1]],
+		"trees_high": [["tree_larch", 0.4], ["tree_norway_spruce", 0.26], ["tree_arolla", 0.26], ["tree_pine", 0.08]],
+		"tree_high_above": 1150.0,
+		"trees_roadside": [["tree_larch", 0.5], ["tree_arolla", 0.2], ["tree_birch", 0.3]],
+		"roadside_trees": 0.015,
+		# White and cream render, grey stone; stone slabs and weathered tiles.
+		"house_walls": [[0.88, 0.86, 0.80, 0.0], [0.82, 0.76, 0.66, 0.0], [0.55, 0.52, 0.48, 1.0]],
+		"house_roofs": [[0.36, 0.35, 0.34], [0.30, 0.29, 0.28], [0.42, 0.31, 0.25]],
+		"services": {
+			"stopping": ["Pontresina", "Morteratsch", "Bernina Diavolezza", "Ospizio Bernina", "Alp Grüm", "Cavaglia",
+					"Poschiavo", "Le Prese", "Miralago", "Brusio", "Campocologno"],
+			"fast": ["Pontresina", "Ospizio Bernina", "Alp Grüm", "Poschiavo"],
+		},
 	},
 	# The sea wall (a railway), Exeter to Newton Abbot: the Exe's marshes and reeds, red sandstone cliffs and walls,
 	# thrift and sea lavender by the shore, Devon's red earth and white render.

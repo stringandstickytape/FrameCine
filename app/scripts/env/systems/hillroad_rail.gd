@@ -22,15 +22,15 @@ const WALL_SHADER := preload("res://shaders/env_hillroad_wall.gdshader")
 const WIRE_SHADER := preload("res://shaders/env_hillroad_wire.gdshader")
 const SHADOW_SHADER := preload("res://shaders/env_hillroad_shadow.gdshader")
 
-const GAUGE := 1.435
+var GAUGE := 1.435
 ## The second track's middle from ours.
-const APART := 3.4
+var APART := 3.4
 ## Half the ballast's top, from a track's middle.
-const BALLAST := 2.3
+var BALLAST := 2.3
 ## A double-track bore: half its width, its springing and its crown over the rail.
-const BORE := 4.9
-const SPRING := 3.2
-const CROWN := 6.6
+var BORE := 4.9
+var SPRING := 3.2
+var CROWN := 6.6
 const ARCH_STEPS := 10
 ## A tunnel's bore and mouth begin this many points before the map's tunnel does.
 const MOUTH := 3
@@ -94,6 +94,11 @@ const OWN_SLOTS: Array[int] = [-2, -1, 1, 2]
 ## Spatial ramp across each tunnel portal for distance-locked tunnel darkness (metres).
 const TUNNEL_PORTAL_RAMP := 25.0
 
+## A single line (the profile's "rail_single"): no second track, no train on it, a platform on our side only, a
+## bore for one track. The figures above are then one narrow track's (setup()).
+var single := false
+## Whether a wall stands each side of the line (the profile's "rail_walls": false for a line with none).
+var lineside_walls := true
 var road: Node
 var other := -1.0
 var kind := PackedByteArray()
@@ -296,6 +301,15 @@ func setup(p_road: Node) -> void:
 	var renamed: Dictionary = prof.get("station_names", {})
 	for st: Array in stations:
 		st[0] = renamed.get(str(st[0]), st[0])
+	single = bool(prof.get("rail_single", false))
+	lineside_walls = bool(prof.get("rail_walls", true))
+	if single:
+		APART = 0.0
+		BALLAST = 1.7
+		BORE = 2.6
+		SPRING = 2.9
+		CROWN = 5.7
+	GAUGE = float(prof.get("rail_gauge", GAUGE))
 	var track_kind := str(prof.get("rail_track", "mixed"))
 	var fade_mph: Vector2 = JOINT_FADE_MPH.get(track_kind, JOINT_FADE_MPH["mixed"])
 	_fade_lo = fade_mph.x * 0.44704
@@ -602,6 +616,8 @@ func build() -> void:
 	_mat_track = ShaderMaterial.new()
 	_mat_track.shader = TRACK_SHADER
 	_mat_track.set_shader_parameter("other_at", other * APART)
+	_mat_track.set_shader_parameter("cess_grass", 1.0 if single else 0.0)
+	_mat_track.set_shader_parameter("sleeper_half", 1.25 * GAUGE / 1.435 + (0.12 if GAUGE < 1.4 else 0.0))
 	_mat_tunnel = ShaderMaterial.new()
 	_mat_tunnel.shader = TUNNEL_SHADER
 	_mat_stone = ShaderMaterial.new()
@@ -619,6 +635,19 @@ func build() -> void:
 	_mat_wire.shader = WIRE_SHADER
 	_mat_shadow = ShaderMaterial.new()
 	_mat_shadow.shader = SHADOW_SHADER
+	# A line built of one stone throughout (the profile's "rail_masonry": [dark r, g, b, light r, g, b]): its
+	# viaducts in a town too, its tunnels' linings, its platforms' faces.
+	var masonry: Array = road.profile().get("rail_masonry", [])
+	if masonry.size() == 6:
+		var m_dark := Vector3(float(masonry[0]), float(masonry[1]), float(masonry[2]))
+		var m_light := Vector3(float(masonry[3]), float(masonry[4]), float(masonry[5]))
+		for m: ShaderMaterial in [_mat_stone, _mat_brick]:
+			m.set_shader_parameter("stone_dark", m_dark)
+			m.set_shader_parameter("stone_light", m_light)
+		for m: ShaderMaterial in [_mat_tunnel, _mat_track]:
+			m.set_shader_parameter("brick_dark", m_dark)
+			m.set_shader_parameter("brick_light", m_light)
+			m.set_shader_parameter("brick_size", Vector2(0.52, 0.26))
 	for m: ShaderMaterial in [_mat_track, _mat_tunnel, _mat_stone, _mat_brick, _mat_wire, _mat_shadow]:
 		road._light_material(m)
 	var n: int = road._n
@@ -715,7 +744,7 @@ func _build_track(c0: int, c1: int) -> void:
 					_land_quad(land, a[k], b[k], b[k + 1], a[k + 1], ox, oz)
 		prev_side = side
 		var rails: Array = []
-		for tc: float in [0.0, other * APART]:
+		for tc: float in own_tracks():
 			for sd: float in [-1.0, 1.0]:
 				var x := tc + sd * GAUGE * 0.5
 				rails.append([_pt(float(i), x - 0.05, -0.17, ox, oz), _pt(float(i), x - 0.035, 0.0, ox, oz),
@@ -747,7 +776,7 @@ func _build_track(c0: int, c1: int) -> void:
 					s.quad(a[f], b[f], b[f + 1], a[f + 1], Vector2(0, v0), Vector2(0, v1), Vector2(1, v1), Vector2(1, v0),
 							C_RAIL if f == 1 else C_RAIL_SIDE, lit)
 			# A dry-stone wall each side, at the formation's edge.
-			if _walled(i) and _walled(i - 1):
+			if lineside_walls and _walled(i) and _walled(i - 1):
 				for sd: float in [-1.0, 1.0]:
 					# No wall between the line and the sea beside it.
 					if float(road._sea) > -500.0:
@@ -1504,7 +1533,9 @@ func _build_wires(c0: int, c1: int, ends_run := false) -> void:
 	var wire_col := Color(0.14, 0.15, 0.17, 1.0)
 	for i in range(c0, c1):
 		# Each track from this point to the next: [metres right here, there].
-		var runs: Array = [[0.0, 0.0], [other * APART, other * APART]]
+		var runs: Array = []
+		for tc: float in own_tracks():
+			runs.append([tc, tc])
 		var next := tracks_at(i + 1)
 		for off: float in tracks_at(i):
 			for o2: float in next:
@@ -1534,9 +1565,14 @@ func _build_wires(c0: int, c1: int, ends_run := false) -> void:
 
 ## Every track at a point, metres right of ours: ours, the second, the others.
 func all_tracks(i: int) -> PackedFloat32Array:
-	var out := PackedFloat32Array([0.0, other * APART])
+	var out := own_tracks()
 	out.append_array(tracks_at(i))
 	return out
+
+
+## Our track and the second (a single line: ours alone), metres right of ours.
+func own_tracks() -> PackedFloat32Array:
+	return PackedFloat32Array([0.0]) if single else PackedFloat32Array([0.0, other * APART])
 
 
 ## A large station's platforms from the file's own list: each a slab in the gap between the tracks either side of
@@ -1741,6 +1777,8 @@ func _build_station(k: int) -> void:
 	var large := st.size() > 5 and (st[5] as Array).size() >= 3
 	if large:
 		plats = [] if _build_more_platforms(k, s, group, ox, oz) else [plats[0]]
+	elif single:
+		plats = [plats[0]]
 	for pl: Array in plats:
 		var edge: float = pl[0]
 		var back: float = pl[1]
@@ -2203,7 +2241,7 @@ func _update_own_train(s: float, dir: float) -> void:
 func step_passer(dt: float, s: float, dir: float, moving: bool) -> void:
 	_last_s = s
 	_last_dir = dir
-	if _pass_cars.is_empty():
+	if _pass_cars.is_empty() or single:
 		return
 	var step: float = road._step
 	if not _pass_on:

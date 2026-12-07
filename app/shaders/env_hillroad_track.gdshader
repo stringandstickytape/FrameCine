@@ -17,6 +17,14 @@ render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_di
 
 // The second track's middle, metres across from ours.
 uniform float other_at = -3.4;
+// Half a sleeper's length (a narrow gauge's are shorter).
+uniform float sleeper_half = 1.25;
+// How far grass has taken the cess (0: ash and grit with thin grass; 1: a mountain branch line's turf).
+uniform float cess_grass = 0.0;
+// Brick (a platform's face, a town's wall), or a line's own stone: the darkest, the lightest, a block's size.
+uniform vec3 brick_dark = vec3(0.30, 0.17, 0.13);
+uniform vec3 brick_light = vec3(0.40, 0.24, 0.18);
+uniform vec2 brick_size = vec2(0.225, 0.075);
 // Per-carriage daylight multiplier (1.0 in open air, smoothly dimming to 0.0 inside tunnels) & rail elevation for mist.
 instance uniform float car_daylight = 1.0;
 instance uniform float car_elev = 0.0;
@@ -69,7 +77,7 @@ void fragment() {
 		float fw_x = max(fwidth(UV.x), 0.002);
 		float fw_y = max(fwidth(UV.y), 0.002);
 		float sy = mod(UV.y, 0.65);
-		float sleeper_x = 1.0 - smoothstep(1.25 - fw_x, 1.25 + fw_x, from_track);
+		float sleeper_x = 1.0 - smoothstep(sleeper_half - fw_x, sleeper_half + fw_x, from_track);
 		float sleeper_y = smoothstep(0.0, fw_y, sy) * (1.0 - smoothstep(0.247 - fw_y, 0.247 + fw_y, sy));
 		float sleeper = sleeper_x * sleeper_y;
 		// From far off the sleepers are one tone with the stones between them (no shimmer).
@@ -82,7 +90,8 @@ void fragment() {
 	} else if (what == 3) {
 		// The cess: ash and grit, thin grass in patches.
 		float g = grain(near_xz / 0.7) * 0.6 + grain(near_xz / 4.0) * 0.4;
-		base = mix(vec3(0.27, 0.25, 0.22), vec3(0.24, 0.30, 0.16), smoothstep(0.45, 0.7, g)) * (0.85 + 0.3 * g);
+		base = mix(vec3(0.27, 0.25, 0.22), mix(vec3(0.24, 0.30, 0.16), vec3(0.20, 0.23, 0.12), cess_grass),
+				smoothstep(0.45 - 0.3 * cess_grass, 0.7 - 0.3 * cess_grass, g)) * (0.85 + 0.3 * g);
 	} else if (what == 4) {
 		// A platform: paving slabs 0.6 m square, a white line at the edge and a yellow one 0.9 m back.
 		vec2 slab = UV / 0.6;
@@ -99,11 +108,11 @@ void fragment() {
 		base = mix(base, vec3(0.82, 0.66, 0.12), yellow_line);
 	} else if (what == 5) {
 		// Brick in courses, with base AO at the bottom 0.35 m so platform walls & towers sit grounded.
-		float row = floor(UV.y / 0.075);
-		vec2 f = vec2(fract(UV.x / 0.225 + 0.5 * mod(row, 2.0)), fract(UV.y / 0.075));
-		float bw = max(0.12, fwidth(UV.y / 0.075));
+		float row = floor(UV.y / brick_size.y);
+		vec2 f = vec2(fract(UV.x / brick_size.x + 0.5 * mod(row, 2.0)), fract(UV.y / brick_size.y));
+		float bw = max(0.12, fwidth(UV.y / brick_size.y));
 		float joint = (1.0 - smoothstep(0.0, bw, min(min(f.x, 1.0 - f.x) * 3.0, min(f.y, 1.0 - f.y)))) * (0.12 / bw);
-		base = mix(vec3(0.30, 0.17, 0.13), vec3(0.40, 0.24, 0.18), hash(vec2(floor(UV.x / 0.225 + 0.5 * mod(row, 2.0)), row)));
+		base = mix(brick_dark, brick_light, hash(vec2(floor(UV.x / brick_size.x + 0.5 * mod(row, 2.0)), row)));
 		base *= 1.0 - 0.45 * joint * near;
 		float vert = 1.0 - smoothstep(0.45, 0.65, abs(n.y));
 		base *= mix(1.0, mix(0.62, 1.0, smoothstep(0.0, 0.35, UV.y)), vert);

@@ -30,7 +30,7 @@ const DRIVES := [
 ]
 const TRAINS := [
 	"settle_carlisle", "hope_valley", "dawlish_sea_wall", "cambrian_coast",
-	"conwy_valley", "durham_berwick", "night_train_evermere",
+	"conwy_valley", "durham_berwick", "night_train_evermere", "bernina_line",
 ]
 
 

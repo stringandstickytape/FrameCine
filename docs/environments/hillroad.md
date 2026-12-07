@@ -50,7 +50,8 @@ drops snow for rain), `marsh_below` with `marsh` (low ground by the sea grows it
 A card named in `GLOW` (`hillroad.gd`) shines with its own light after dark: the bright parts of its picture are
 added to what the sun and sky give it, not by day. A tree's glow rides with it in the tree array.
 
-`settle` is a railway, not a road (room Settle and Carlisle Line): see "Railways" below.
+`settle` is a railway, not a road (room Settle and Carlisle Line): see "Railways" below. `bernina` is the first
+route outside Britain (room Bernina Line), a single metre-gauge mountain railway.
 
 ## Railways
 
@@ -105,6 +106,21 @@ Ribblehead, Dent Head and Arten Gill viaducts, 26 roads over the line.
   end); the tool's `skipStations` leaves out another railway's stations beside the line, `stationNames` writes a
   shorter name. A profile's `station_names` writes invented names on the stations (the Night Train to Evermere,
   a line that never was, on the Heart of Wales line with the enchanted forest's plants and twilight).
+- **A line outside Britain** (the route `bernina`, room Bernina Line, since 2026-12-03): St. Moritz to Tirano over
+  the Bernina Pass, 60.7 km, 433 m to 2243 m, 21 stations, 13 tunnels, the spiral viaduct at Brusio (the line
+  crosses over itself), gradients to 1 in 14 and curves down to 42 m, under the wires. The bake reads the route's
+  own data set (below, "Baking a route") and the map's `railway=narrow_gauge`. The profile makes it a mountain
+  line: `rail_single` (one track: no second track, no train passing on it, one platform at a small station, a
+  bore 5.2 m across, turf on the cess), `rail_gauge` 1.0 (the rails and shorter sleepers), `rail_walls` false (no
+  lineside wall), `rail_masonry` (viaducts, tunnel linings and platform faces in blocks of one grey stone, not
+  brick, in a town too) and `snow_above` 2800 (the land's shader lays snow the year round above a line that
+  wanders 250 m with the ground and its lie, on all but steep ground, as the `snow` look does everywhere). Its
+  plants: larch, Norway spruce and Swiss stone pine above 1150 m, chestnut and broadleaves below; alpenrose,
+  gentians, cotton grass, dwarf mountain pine and boulders above 2050 m, hay meadow flowers below (five cards
+  made for it: `tree_arolla`, `tree_norway_spruce`, `alpenrose`, `alpine_meadow_drift`, `mountain_pine`). The
+  room's speed is 15 to 50 mph (35), its bends taken at 1.4 m/s2 across at most. `tests/test_room_bernina_line.gd`.
+  Not done for it: the avalanche galleries, snow fences, station buildings of the country's own kind, a
+  narrow-gauge train's own body (the carriage and the train outside are the British rooms'), a winter look.
 - **Signals and mileposts** (`_place_signals()`, `_build_lineside()`): colour-light signals for a train each
   way along our track, 250 m before each station, at each platform's far end, 80 m before each tunnel and
   about every mile between; all green but the last before the end of the line (yellow). A yellow milepost
@@ -325,6 +341,28 @@ elevation model. A railway (`rail = true` in the switch) is given its two ends o
 to the other track); `dry` prints its tunnels and bridges, its stations, the roads over it, its steepest 100 m and its
 deepest cutting and highest bank. `RAIL_EVEN` (points, default 140) is how far the level is evened out.
 
+**A route outside England and Wales** names its own data in the switch: `dataSet` (the heights and the colour,
+`<dataSet>.tif` and `<dataSet>.surroundcolour`) and `mapFile` (one map file or several with `;` between, each an
+`.osm.pbf` or an `.osm`; a thing in two of them is taken once: a line over a border needs both countries').
+
+```
+python tools/hill_data/fetch.py bernina 46.12 9.70 46.60 10.30 --out <data folder> --only heights,colour
+```
+
+fetches the heights (GEDTM30 v1.2) and the land's colour (the Sentinel-2 composite of ESA WorldCover 2021) for a
+box (south west north east) by byte-range requests, only the tiles the box touches: 47 MB for this box, written
+as a 6.6 MB GeoTIFF and a 0.2 MB colour file in the forms the bake reads. Needs Python 3.9 and numpy; no GDAL.
+The map for the Bernina line is two regional extracts from download.geofabrik.de (Switzerland 553 MB, Italy
+north-west 597 MB). The tool can also ask the Overpass API for a box's map (`--only map`, written as
+`<name>.osm`), but on 2026-12-03 no public server answered for a box of this size, so that way and the bake's
+reading of `.osm` are untried. Three more route options: `railKind` (`narrow_gauge` for a metre-gauge line),
+`terminusKeep` (a terminus's station is kept when the map puts it this near the buffers; 45 m by default, 0 here)
+and `endReach` (a line by way of places may begin and end on any track within this of its first and last place:
+a terminus's yard, where the nearest track may be a siding with no way out but by backing). A line with sharp
+points in its yards is given places on the line itself between its ends, so the search is the one that turns no
+more than 50 degrees; the Bernina line's first bake from its two ends alone doubled back in both yards (curves
+of 3 m). `HILL_DEBUG=1` prints each point tighter than 30 m.
+
 ## Files
 
 | File | What it is |
@@ -337,6 +375,7 @@ deepest cutting and highest bank. `RAIL_EVEN` (points, default 140) is how far t
 | `app/environments/routes/*.hill` | the baked routes (0.5 to 1.1 MB each) |
 | `app/environments/flora/cards/*.png` | the cards' pictures |
 | `tools/hill_route/` | the bake |
+| `tools/hill_data/fetch.py` | the heights and the land's colour for a box anywhere (a route outside England and Wales) |
 | `tools/flora/generate_card.py`, `finish_card.py` | a card's picture from an image model, cropped and cleaned |
 | `app/tests/test_room_<room>.gd`, `test_route_map.gd` | the tests |
 

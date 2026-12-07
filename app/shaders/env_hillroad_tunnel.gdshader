@@ -6,6 +6,10 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, specular_disabled, fog_disabled;
 
 // The carriage's windows: their pitch along it (m), their foot and head over its floor, how bright their light is.
+// The lining's bricks (or a line's own stone: larger blocks): the darkest, the lightest, a block's length and height.
+uniform vec3 brick_dark = vec3(0.20, 0.13, 0.10);
+uniform vec3 brick_light = vec3(0.30, 0.20, 0.15);
+uniform vec2 brick_size = vec2(0.225, 0.075);
 uniform float bay_pitch = 2.1;
 // A window's middle, metres behind the seat (negative: ahead).
 uniform float bay_at = -0.71;
@@ -34,13 +38,13 @@ void vertex() {
 
 void fragment() {
 	// Brick in courses 75 mm high, each its own red-brown under the soot; derivative-filtered mortar joints.
-	float row = floor(UV.x / 0.075);
-	float along = UV.y / 0.225 + 0.5 * mod(row, 2.0);
-	vec2 f = vec2(fract(along), fract(UV.x / 0.075));
+	float row = floor(UV.x / brick_size.y);
+	float along = UV.y / brick_size.x + 0.5 * mod(row, 2.0);
+	vec2 f = vec2(fract(along), fract(UV.x / brick_size.y));
 	float near = 1.0 - smoothstep(8.0, 40.0, dist);
-	float bw = max(0.12, length(fwidth(vec2(UV.y / 0.225, UV.x / 0.075))));
+	float bw = max(0.12, length(fwidth(vec2(UV.y / brick_size.x, UV.x / brick_size.y))));
 	float joint = (1.0 - smoothstep(0.0, bw, min(min(f.x, 1.0 - f.x) * 3.0, min(f.y, 1.0 - f.y)))) * (0.12 / bw);
-	vec3 base = mix(vec3(0.20, 0.13, 0.10), vec3(0.30, 0.20, 0.15), hash(vec2(floor(along), row)));
+	vec3 base = mix(brick_dark, brick_light, hash(vec2(floor(along), row)));
 	base *= 1.0 - 0.5 * joint * near;
 	float damp = smoothstep(0.55, 0.9, hash(vec2(floor(UV.y / 1.7), 3.0))) * (0.5 + 0.5 * sin(UV.x * 0.9));
 	base *= mix(0.55, 1.0, 1.0 - 0.6 * damp);

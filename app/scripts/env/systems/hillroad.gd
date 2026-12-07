@@ -70,7 +70,7 @@ const HILL_GLOBALS := {
 
 const ROUTE_DIR := "res://environments/routes/"
 const ROUTES: Array[String] = ["kirkstone", "snake", "fosse", "exmoor", "moors", "llanberis", "newforest", "hartside",
-		"norfolk", "wye", "settle", "hope", "dawlish", "cambrian", "conwy", "berwick", "heartwales"]
+		"norfolk", "wye", "settle", "hope", "dawlish", "cambrian", "conwy", "berwick", "heartwales", "bernina"]
 ## What differs by route (anything not given is Kirkstone's, the constants below): the height dry-stone walls stop
 ## at, and what grows. Snake Pass is peat moor: heather and moor grass, little bracken, conifer plantations in the
 ## valleys either side.
@@ -147,6 +147,8 @@ const CARDS := {"bracken": [1.5, 1.5], "bracken_b": [1.0, 1.0], "bracken_c": [1.
 		"bluebell_drift": [3.0, 0.5], "fern_wood": [1.2, 1.2], "rhododendron": [4.2, 3.0], "holly": [3.0, 3.0],
 		"thrift_drift": [3.0, 0.4], "campion": [0.8, 0.8], "heather_bloom": [3.0, 0.6], "cotton_grass": [3.0, 0.6],
 		"bilberry": [1.5, 0.6],
+		# The Alps (the Bernina line).
+		"alpenrose": [1.3, 0.9], "alpine_meadow_drift": [1.7, 0.8], "mountain_pine": [3.2, 2.6],
 		# Things that stand about.
 		"boulder": [2.6, 1.7], "boulder_b": [2.1, 1.1], "urn": [1.7, 1.7], "sundial": [1.2, 1.2],
 		"column": [3.6, 3.6],
@@ -320,6 +322,7 @@ const TREE_CARDS := {"tree_sitka": 23.0, "tree_larch": 19.0, "tree_pine": 17.0, 
 		"tree_douglas": 35.0, "tree_holly": 8.5, "tree_apple": 5.5, "tree_lime": 23.0, "tree_chestnut": 19.0,
 		"tree_spruce_snow": 22.0, "tree_pine_snow": 16.0, "tree_bare_snow": 16.0, "tree_birch_snow": 12.0,
 		"tree_hawthorn_snow": 5.5, "tree_larch_snow": 18.0,
+		"tree_arolla": 15.0, "tree_norway_spruce": 28.0,
 		"tree_corsican_pine": 22.0, "tree_poplar": 22.0, "windmill": 18.0,
 		"tree_ancient": 30.0, "tree_silver": 18.0, "tree_mushroom": 10.0, "tree_willow_glow": 14.0,
 		"tree_blossom_glow": 8.0, "tree_dark_fir": 26.0,
@@ -1075,6 +1078,7 @@ func _make_materials(raw: PackedByteArray, off: Dictionary) -> void:
 		_mat_wall.set_shader_parameter("stone_dark", Vector3(float(ws[0]), float(ws[1]), float(ws[2])))
 		_mat_wall.set_shader_parameter("stone_light", Vector3(float(ws[3]), float(ws[4]), float(ws[5])))
 	_mat_wall.set_shader_parameter("ivy", float(prof.get("wall_ivy", 0.0)))
+	_mat_land.set_shader_parameter("snow_above", float(prof.get("snow_above", 100000.0)))
 	for m: ShaderMaterial in [_mat_land, _mat_road, _mat_lake, _mat_sea, _mat_wall, _mat_house, _mat_ruin]:
 		_light_material(m)
 

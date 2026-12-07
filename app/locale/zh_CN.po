@@ -3805,6 +3805,9 @@ msgstr "后座 2004"
 msgid "Bathysphere"
 msgstr "深海球舱"
 
+msgid "Bernina Line"
+msgstr "伯尔尼纳铁路"
+
 msgid "Bookshop loft"
 msgstr "书店阁楼"
 
@@ -4108,6 +4111,9 @@ msgstr "夜间高速路上的 2004 年家用车后座：车顶翻盖小屏、微
 
 msgid "A glass dome on the sea floor: kelp and coral in the floodlights, schools of fish, glowing creatures drawn to the screen, a manta overhead, and in a quiet scene now and then a whale."
 msgstr "海底的玻璃圆顶：探照灯下的海带和珊瑚、成群的鱼、被屏幕吸引的发光生物、头顶游过的魔鬼鱼，安静的片段里偶尔还有鲸鱼。"
+
+msgid "The Bernina line: a window seat from St. Moritz past the Morteratsch glacier, over the pass and its lakes at 2253 m, down the loops to Poschiavo and the spiral viaduct at Brusio, to Tirano."
+msgstr "伯尔尼纳铁路：靠窗座位，从圣莫里茨经莫尔特拉奇冰川，越过海拔 2253 米的山口与湖泊，沿盘山展线下到波斯基亚沃和布鲁西奥螺旋高架桥，抵达蒂拉诺。"
 
 msgid "Warm timber mezzanine overlooking a two-storey antique bookshop on a rainy night: Chesterfield armchairs, glowing banker's lamps, rolling brass ladders, dormers, and a tall oak clock."
 msgstr "雨夜俯望两层古旧书店的温暖木质阁楼：真皮扶手椅、台灯微光、滑轨黄铜书梯、阁楼天窗与高大橡木落地钟。"
@@ -4437,6 +4443,18 @@ msgstr "放映时的外部灯光"
 msgid "Whale"
 msgstr "鲸鱼"
 
+msgid "Journey"
+msgstr "行程"
+
+msgid "Carriage"
+msgstr "车厢"
+
+msgid "Carriage trim"
+msgstr "车厢内饰"
+
+msgid "Season"
+msgstr "季节"
+
 msgid "Reading lamps"
 msgstr "阅读台灯"
 
@@ -4449,18 +4467,6 @@ msgstr "落地摆钟"
 
 msgid "Service"
 msgstr "班次"
-
-msgid "Journey"
-msgstr "行程"
-
-msgid "Carriage"
-msgstr "车厢"
-
-msgid "Carriage trim"
-msgstr "车厢内饰"
-
-msgid "Season"
-msgstr "季节"
 
 msgid "Sky and shaft"
 msgstr "天窗光柱"
@@ -4768,20 +4774,8 @@ msgstr "影片开始后，照向海底的探照灯保持的亮度。影片开始
 msgid "How often a whale swims past behind the screen in a quiet scene."
 msgstr "安静的场景中，鲸鱼从屏幕后方游过的频率。"
 
-msgid "The banker's table lamps and pediment cornice wash: warm amber, emerald banker's glass, or dim."
-msgstr "阅读台灯与拱顶书架顶部的柔和灯光：暖琥珀、复古绿玻璃，或微暗模式。"
-
-msgid "Night rain falling outside the attic roof dormers and streaking down the leaded panes."
-msgstr "落在阁楼斜顶天窗外并沿玻璃流下的夜雨。"
-
-msgid "The slow pendulum tick of the carved oak grandfather clock against the aft mezzanine wall."
-msgstr "后墙雕花橡木落地钟缓慢沉稳的钟摆滴答声。"
-
 msgid "Which way the train goes first; at the end of the line it comes back."
 msgstr "列车先往哪个方向开；到达线路终点后原路返回。"
-
-msgid "Stopping: the larger stations, Aberdyfi to Penychain. Fast: Tywyn, Barmouth, Harlech, Porthmadog and Criccieth. Every station: the request halts too."
-msgstr "慢车：停靠从阿伯多维到佩尼海恩的较大车站。快车：停靠泰温、巴茅斯、哈莱克、波斯马多格和克里基厄斯。站站停：招呼站也停。"
 
 msgid "The line speed between stations."
 msgstr "站与站之间的行驶速度。"
@@ -4803,6 +4797,21 @@ msgstr "一年中的时节：树上的叶子、路边的花、田里的庄稼。
 
 msgid "Fixed lighting from morning to late night, or smooth progression across the journey."
 msgstr "从早晨到深夜的固定光照，或随旅程平滑变化。"
+
+msgid "Changing mountain weather along the line, or hold clear skies, valley fog, rain, rain in fog or a rolling storm."
+msgstr "沿线自然变化的山地天气，或保持晴空、河谷雾、雨、雾中有雨或滚滚雷雨。"
+
+msgid "The banker's table lamps and pediment cornice wash: warm amber, emerald banker's glass, or dim."
+msgstr "阅读台灯与拱顶书架顶部的柔和灯光：暖琥珀、复古绿玻璃，或微暗模式。"
+
+msgid "Night rain falling outside the attic roof dormers and streaking down the leaded panes."
+msgstr "落在阁楼斜顶天窗外并沿玻璃流下的夜雨。"
+
+msgid "The slow pendulum tick of the carved oak grandfather clock against the aft mezzanine wall."
+msgstr "后墙雕花橡木落地钟缓慢沉稳的钟摆滴答声。"
+
+msgid "Stopping: the larger stations, Aberdyfi to Penychain. Fast: Tywyn, Barmouth, Harlech, Porthmadog and Criccieth. Every station: the request halts too."
+msgstr "慢车：停靠从阿伯多维到佩尼海恩的较大车站。快车：停靠泰温、巴茅斯、哈莱克、波斯马多格和克里基厄斯。站站停：招呼站也停。"
 
 msgid "Organic British weather along the miles, or hold clear skies, valley fog, rain, rain in fog or a rolling storm."
 msgstr "一路上自然变化的英伦天气，或保持晴空、河谷雾、雨、雾中有雨或滚滚雷雨。"
@@ -5379,35 +5388,11 @@ msgstr "很少"
 msgid "Sometimes"
 msgstr "有时"
 
-msgid "Warm amber"
-msgstr "暖琥珀"
+msgid "South (to Tirano)"
+msgstr "向南（往蒂拉诺）"
 
-msgid "Emerald banker"
-msgstr "复古翠绿灯罩"
-
-msgid "Light drizzle"
-msgstr "夜间小雨"
-
-msgid "Clear night"
-msgstr "晴朗夜晚"
-
-msgid "Soft tick"
-msgstr "轻柔滴答"
-
-msgid "North (to Pwllheli)"
-msgstr "向北（往普尔赫利）"
-
-msgid "South (to Machynlleth)"
-msgstr "向南（往马汉莱斯）"
-
-msgid "Stopping"
-msgstr "慢车"
-
-msgid "Fast"
-msgstr "快车"
-
-msgid "Every station"
-msgstr "每站都停"
+msgid "North (to St. Moritz)"
+msgstr "向北（往圣莫里茨）"
 
 msgid "Line speed"
 msgstr "线路速度"
@@ -5442,8 +5427,8 @@ msgstr "午后"
 msgid "Progress with journey"
 msgstr "随旅程推进"
 
-msgid "Mixed (British drive)"
-msgstr "多变（英伦行程）"
+msgid "Mixed (mountain weather)"
+msgstr "多变（山地天气）"
 
 msgid "Overcast"
 msgstr "阴天"
@@ -5453,6 +5438,39 @@ msgstr "河谷薄雾与浓雾"
 
 msgid "Fog & steady rain"
 msgstr "雾和持续的雨"
+
+msgid "Warm amber"
+msgstr "暖琥珀"
+
+msgid "Emerald banker"
+msgstr "复古翠绿灯罩"
+
+msgid "Light drizzle"
+msgstr "夜间小雨"
+
+msgid "Clear night"
+msgstr "晴朗夜晚"
+
+msgid "Soft tick"
+msgstr "轻柔滴答"
+
+msgid "North (to Pwllheli)"
+msgstr "向北（往普尔赫利）"
+
+msgid "South (to Machynlleth)"
+msgstr "向南（往马汉莱斯）"
+
+msgid "Stopping"
+msgstr "慢车"
+
+msgid "Fast"
+msgstr "快车"
+
+msgid "Every station"
+msgstr "每站都停"
+
+msgid "Mixed (British drive)"
+msgstr "多变（英伦行程）"
 
 msgid "Moonlight shaft"
 msgstr "月光光柱"
