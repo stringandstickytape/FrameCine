@@ -63,13 +63,20 @@ static func ellipsis(l: Label) -> Label:
 	return l
 
 
+static func _change(control: Control, action: Callable) -> void:
+	if control.has_meta("edit"):
+		control.get_meta("edit").call(action)
+	else:
+		action.call()
+
+
 static func button(text: String, on_pressed: Callable, variation := &"") -> Button:
 	var b := Button.new()
 	b.text = text
 	b.theme_type_variation = variation
 	b.custom_minimum_size = Vector2(0, PaneStyle.constant(&"button_height"))
 	if on_pressed.is_valid():
-		b.pressed.connect(on_pressed)
+		b.pressed.connect(func() -> void: _change(b, on_pressed))
 	return b
 
 
@@ -80,7 +87,7 @@ static func toggle(text: String, on_toggled: Callable) -> Button:
 	b.toggle_mode = true
 	b.toggled.connect(func(on: bool) -> void:
 		if not b.has_meta("quiet"):
-			on_toggled.call(on))
+			_change(b, on_toggled.bind(on)))
 	return b
 
 
@@ -101,7 +108,7 @@ static func choices(names: Array, on_chosen: Callable) -> HFlowContainer:
 		b.toggle_mode = true
 		b.button_group = group
 		var index := i
-		b.pressed.connect(func() -> void: on_chosen.call(index))
+		b.pressed.connect(func() -> void: _change(row, on_chosen.bind(index)))
 		row.add_child(b)
 	return row
 
@@ -143,7 +150,7 @@ static func slider_row(text: String, min_v: float, max_v: float, step: float, fm
 	s.value_changed.connect(func(v: float) -> void:
 		value_label.text = fmt.call(v)
 		if not s.has_meta("quiet"):
-			on_change.call(v))
+			_change(row, on_change.bind(v)))
 	row.set_meta("slider", s)
 	row.set_meta("setting", text)
 	row.set_meta("value_label", value_label)

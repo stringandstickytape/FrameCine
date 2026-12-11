@@ -45,6 +45,19 @@ The card uses the same player and room controls as those tabs. When the media ch
 closes so a track number from one film cannot select a track in the next. The rail positions Quick
 second while preserving the numeric IDs that existing commands use.
 
+### Undo everyday changes
+
+Choose **Undo** in the footer after an edit, or open **Quick** to see which change you can undo
+next. Each press goes back one step. A slider drag counts once, even in Pinned settings. Dragging
+back to the starting value leaves history alone. The tablet keeps up to 24 changes in memory.
+
+You can undo screen placement and size presets, curvature, zoom and horizon adjustments, picture
+and HDR sliders and resets, volume, audio timing, speed, night mode, room effects, lighting, seat
+nudges and room choices. Undoing a room choice returns to the previous room with its saved settings.
+The history covers these tablet controls. Opening a file or switching rooms from outside the tablet
+clears it. If another input changed a setting since your edit, Undo skips that edit. Remote and
+assistant prompts keep their own actions in the footer.
+
 ### Find settings
 
 Choose **Find settings** in the tablet footer. Enter a name with the keyboard and press Search, or hold

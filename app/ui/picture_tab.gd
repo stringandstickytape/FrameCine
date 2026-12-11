@@ -463,7 +463,18 @@ func _build() -> void:
 	box.add_child(W.hbox([_follow, _lying]))
 	_flat_box.add_child(_rows["curve"])
 	_flat_box.add_child(_rows["zoom"])
-	_flat_box.add_child(W.flow([W.button("Reset zoom", func() -> void: zoom.reset())]))
+	var reset_zoom := W.button("Reset zoom", zoom.reset)
+	_flat_box.add_child(W.flow([reset_zoom]))
+	var edits = app.ui.ui.edits
+	for key in ["width", "distance", "height", "angle"]:
+		edits.watch_screen(_rows[key])
+	edits.watch_screen(_presets, "Screen")
+	edits.watch_screen(_lying)
+	edits.watch_field(_rows["curve"], curve, "amount", curve.set_amount)
+	for control: Control in [_rows["zoom"], reset_zoom]:
+		edits.watch(control, func(): return [zoom.zoom, zoom.pan], func(state: Array) -> void:
+			zoom.set_zoom(state[0])
+			zoom.set_pan(state[1]), "Zoom")
 	# Letterbox bars (#42): turning it on reopens the file at its place; the footer says what it found.
 	var auto_crop: Node = app.features.auto_crop
 	_auto_crop = W.toggle("Auto crop bars", func(on: bool) -> void: auto_crop.set_enabled(on))
@@ -482,7 +493,11 @@ func _build() -> void:
 	_rows["roll"] = W.slider_row("Roll", -horizon.MAX, horizon.MAX, 0.5, degrees, set_trim)
 	_horizon_box.add_child(_rows["pitch"])
 	_horizon_box.add_child(_rows["roll"])
-	_horizon_box.add_child(W.flow([W.button("Level", func() -> void: horizon.reset())]))
+	var level := W.button("Level", horizon.reset)
+	_horizon_box.add_child(W.flow([level]))
+	for control: Control in [_rows["pitch"], _rows["roll"], level]:
+		edits.watch(control, func(): return [horizon.pitch, horizon.roll],
+				func(state: Array) -> void: horizon.set_trim(state[0], state[1]), "Horizon")
 
 	box.add_child(W.section("Picture"))
 	var picture: Node = app.features.picture
@@ -492,6 +507,8 @@ func _build() -> void:
 		_rows["pc_" + key] = W.slider_row(PICTURE_NAMES.get(key, key.capitalize()), r[0], r[1], r[3],
 				func(v: float) -> String: return "%.2f" % v, func(v: float) -> void: picture.set_value(k, v))
 		box.add_child(_rows["pc_" + key])
+		edits.watch(_rows["pc_" + key], func(): return picture.values[k],
+				func(v: float) -> void: picture.set_value(k, v))
 	var deinterlace: Node = app.features.deinterlace
 	_deinterlace = W.choices(DEINTERLACE_WORDS, func(i: int) -> void: deinterlace.set_mode(deinterlace.MODES[i]))
 	box.add_child(W.hbox([W.label("Deinterlace"), _deinterlace]))
@@ -513,7 +530,11 @@ func _build() -> void:
 			func(v: float) -> void: projector.set_weave(v))
 	box.add_child(_rows["grain"])
 	box.add_child(_rows["weave"])
-	box.add_child(W.flow([W.button("Reset picture", func() -> void: picture.reset())]))
+	edits.watch_field(_rows["grain"], projector, "grain", projector.set_grain)
+	edits.watch_field(_rows["weave"], projector, "weave", projector.set_weave)
+	var reset_picture := W.button("Reset picture", picture.reset)
+	box.add_child(W.flow([reset_picture]))
+	edits.watch_reset(reset_picture, picture)
 
 	# HDR (#85): only for HDR files. Tone map off clips the highlights instead, for comparison.
 	_hdr_box = W.vbox()
@@ -525,7 +546,10 @@ func _build() -> void:
 	_hdr_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hdr_box.add_child(_hdr_label)
 	_tone_map = W.toggle("Tone map", func(on: bool) -> void: hdr.set_enabled(on))
-	_hdr_box.add_child(W.hbox([_tone_map, W.button("Reset HDR", func() -> void: hdr.reset())]))
+	var reset_hdr := W.button("Reset HDR", hdr.reset)
+	_hdr_box.add_child(W.hbox([_tone_map, reset_hdr]))
+	edits.watch_reset(reset_hdr, hdr)
+	edits.watch_field(_tone_map, hdr, "enabled", hdr.set_enabled)
 	var r: Dictionary = hdr.RANGES
 	_rows["hdr_exposure"] = W.slider_row("Exposure", r["exposure"][0], r["exposure"][1], r["exposure"][3],
 			func(v: float) -> String: return tr("%+.1f stops") % v, func(v: float) -> void: hdr.set_value("exposure", v))
@@ -537,6 +561,10 @@ func _build() -> void:
 	_hdr_box.add_child(_rows["hdr_exposure"])
 	_hdr_box.add_child(_rows["hdr_target"])
 	_hdr_box.add_child(_rows["hdr_knee"])
+	for key: String in hdr.RANGES:
+		var k := key
+		edits.watch(_rows["hdr_" + key.trim_suffix("_nits")], func(): return hdr.values[k],
+				func(v: float) -> void: hdr.set_value(k, v))
 
 	# Pictures (#22): with the slideshow on, each picture shows this long and then the next in the folder opens.
 	box.add_child(W.section("Slideshow"))

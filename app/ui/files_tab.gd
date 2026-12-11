@@ -1162,7 +1162,7 @@ func _on_row_pressed(index: int) -> void:
 			if row.get("resume", false) and app.current_path == row["path"]:
 				app.features.resume.accept_current_opening()
 		"room":
-			app.set_environment(row["path"])
+			app.ui.ui.edits.choose_room(row["path"])
 		"dir", "up", "browse":
 			open_folder(row["path"])
 		"host":

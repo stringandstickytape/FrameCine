@@ -71,6 +71,7 @@ const Icons := preload("res://ui/icons.gd")
 const I18n := preload("res://scripts/i18n.gd")
 
 var app: Node
+var edits := preload("res://ui/edit_history.gd").new()
 var files: FilesTab
 var picture: PictureTab
 var sound: SoundTab
@@ -321,6 +322,10 @@ func bind(p_app: Node) -> void:
 	mixed_reality = MixedRealityTab.new()
 	system = SystemTab.new()
 	quick = QuickTab.new()
+	edits.bind(self)
+	edits.watch_field(_steady_toggle, app.features.picture, "steady", app.features.picture.set_steady)
+	edits.watch(_banding_toggle, func(): return app.features.picture.values.deband,
+			func(v: float) -> void: app.features.picture.set_value("deband", v))
 	tabs = [files, picture, sound, subtitles, room, objects, mixed_reality, system, quick]
 	for t in tabs:
 		t.visible = false
@@ -793,6 +798,7 @@ func set_playback(_position_s: float, _duration: float, playing: bool, can_seek:
 func _on_language_changed(_code: String) -> void:
 	if app == null:
 		return
+	edits.refresh_caption()
 	for t in tabs:
 		if t.has_method("sync"):
 			t.sync()

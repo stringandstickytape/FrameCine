@@ -168,6 +168,18 @@ func bind(p_app: Node) -> void:
 		_hrtf_offer = ""
 		_sync_speakers())
 	# "Play on a PC" (#9) is not in the menu (2026-11-09): a dev tool, started with --pc-audio=HOST instead.
+	var edits = app.ui.ui.edits
+	edits.watch_field(_volume, app, "volume", app.set_volume)
+	edits.watch_field(_env_sound, env_audio, "environment_db", env_audio.set_environment_db)
+	edits.watch_field(_env_dip, env_audio, "dip", env_audio.set_dip)
+	edits.watch_field(_offset, app.player, "av_offset", app.set_av_offset)
+	edits.watch_field(_speed, speed, "speed", speed.set_speed, "Speed")
+	edits.watch_field(_night, night, "night", night.set_night)
+	edits.watch_field(_night_strength, night, "strength", night.set_strength)
+	edits.watch_field(_boost, night, "boost_db", night.set_dialogue_boost)
+	edits.watch_field(_lfe, speakers, "lfe", speakers.set_lfe)
+	edits.watch_field(_reverb, speakers, "reverb", speakers.set_reverb)
+	edits.watch_field(_output, speakers, "output", speakers.set_output, "Sound plays on")
 	app.audio_settings_changed.connect(sync)
 	app.file_opened.connect(func(_p: String) -> void:
 		sync_tracks()

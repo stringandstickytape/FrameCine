@@ -92,6 +92,9 @@ func _run() -> void:
 	await _drag(start, start + Vector2(120, 0))
 	_check("dragging the size slider widens the screen (%.2f -> %.2f m)" % [before, main.screen_width],
 			main.screen_width > before + 0.5)
+	_check("one slider drag has one undo step", ui.edits._stack.size() == 1)
+	ui.quick.undo.pressed.emit()
+	_check("one undo restores the exact screen width", is_equal_approx(main.screen_width, before))
 	await _rail(ui, PaneUI.Tab.ROOM)
 	# The room groups start closed: open Cinemas first.
 	await _click(ui.room._groups["Cinemas"]["head"])

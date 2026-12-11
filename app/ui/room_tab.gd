@@ -197,9 +197,15 @@ func bind(p_app: Node) -> void:
 	_this_room_box.add_child(_author)
 	_this_room = W.vbox()
 	_this_room_box.add_child(_this_room)
-	_this_room_box.add_child(W.flow([W.button("Back to defaults", func() -> void:
+	var defaults := W.button("Back to defaults", func() -> void:
 		app.features.room_settings.reset()
-		_sync_this_room())]))
+		_sync_this_room())
+	_this_room_box.add_child(W.flow([defaults]))
+	var edits = app.ui.ui.edits
+	var rs: Node = app.features.room_settings
+	edits.watch(defaults, rs.values, func(values: Dictionary) -> void:
+		for key in values:
+			rs.set_value(key, values[key]), "Back to defaults")
 	app.features.room_settings.changed.connect(_sync_this_room)
 
 	# Seats (#19), under Current: the room's plan from above (ui/seat_plan.gd), pointing at a seat sits there.
@@ -232,10 +238,13 @@ func bind(p_app: Node) -> void:
 		_nudge_axis = (_nudge_axis + 1) % 3
 		_sync_room_parts())
 	W.content(_nudge_axis_button)
-	box.add_child(W.flow([_nudge_axis_button,
+	var nudges := [
 			W.button("Less", func() -> void: seat.nudge_by(_nudge_axis, -_nudge_sign() * float(seat.NUDGE_STEP))),
 			W.button("More", func() -> void: seat.nudge_by(_nudge_axis, _nudge_sign() * float(seat.NUDGE_STEP))),
-			W.button("Zero", func() -> void: seat.set_nudge(Vector3.ZERO))]))
+			W.button("Zero", func() -> void: seat.set_nudge(Vector3.ZERO))]
+	for button in nudges:
+		edits.watch_field(button, seat, "nudge", seat.set_nudge, "Fine-tune position")
+	box.add_child(W.flow([_nudge_axis_button] + nudges))
 	box.add_child(W.help("Moves you in the room 2 cm a press: forward and back, left and right, up and down. Kept per room."))
 	seat.changed.connect(func(_s: int) -> void: _sync_room_parts())
 
@@ -243,6 +252,7 @@ func bind(p_app: Node) -> void:
 	# gaze in the same frame, before the recentre had moved the camera: the screen swung away from the room, into a
 	# wall (headset, 2026-10-31).
 	_reset_screen = W.button("Reset screen", func() -> void: app.reset_screen())
+	edits.watch_screen(_reset_screen, "Reset screen")
 	box.add_child(W.flow([W.button("Reset room", func() -> void: app.reset_room()), _reset_screen]))
 	box.add_child(W.help("Reset room: back to the room's own seat, facing the screen, view recentred."))
 
@@ -306,6 +316,18 @@ func bind(p_app: Node) -> void:
 	_play_level = W.slider_row("Dimmed to", 0.0, 1.0, 0.05, func(v: float) -> String: return "%d %%" % roundi(v * 100.0),
 			func(v: float) -> void: follow.set_play_level(v))
 	box.add_child(_play_level)
+	edits.watch_field(_light, app, "room_light", app.set_room_light)
+	edits.watch_field(_follow, follow, "enabled", follow.set_enabled)
+	edits.watch_field(_play_level, follow, "play_level", follow.set_play_level)
+	edits.watch_field(_reflection, reflection, "enabled", reflection.set_enabled)
+	edits.watch_field(_reflection_strength, reflection, "strength", reflection.set_strength)
+	edits.watch_field(_bias, bias, "enabled", bias.set_enabled)
+	edits.watch_field(_bias_strength, bias, "strength", bias.set_strength)
+	edits.watch_field(_react, react, "enabled", react.set_enabled)
+	edits.watch_field(_react_strength, react, "strength", react.set_strength)
+	edits.watch_field(_beam, projector, "beam", projector.set_beam)
+	edits.watch_field(_time_mode, time_of_day, "mode", time_of_day.set_mode, "Time of day")
+	edits.watch_field(_latitude, time_of_day, "latitude", time_of_day.set_latitude)
 
 	box.add_child(W.section("The showing"))
 	var preshow: Node = app.features.preshow
@@ -450,7 +472,7 @@ func _sync_envs() -> void:
 		var group := ButtonGroup.new()
 		for e: Array in list:
 			var id := str(e[0])
-			var b := W.button(str(e[1]), func() -> void: app.set_environment(id))
+			var b := W.button(str(e[1]), func() -> void: app.ui.ui.edits.choose_room(id))
 			b.toggle_mode = true
 			b.button_group = group
 			# A room that ships translates its name (a key); the viewer's own is content, a photo room's word aside.
@@ -593,6 +615,8 @@ func _setting_control(d: Dictionary) -> Control:
 	target.set_meta("setting", str(d["label"]))
 	target.set_meta("room_setting", n)
 	target.set_meta("terms", d.get("labels", []))
+	app.ui.ui.edits.watch(target.get_meta("choices", target), rs.value.bind(n),
+			func(v: Variant) -> void: rs.set_value(n, v), str(d["label"]))
 	return c
 
 
@@ -607,7 +631,7 @@ func _use_picture_as_room() -> void:
 	if id == "":
 		app.ui.notify(tr("This picture can't be a room (only local pictures)."))
 		return
-	app.set_environment(id)
+	app.ui.ui.edits.choose_room(id)
 	sync()
 
 

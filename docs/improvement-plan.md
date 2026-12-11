@@ -134,6 +134,11 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     issues remain. Check the same layout with a real PC and headset.
 20. **Undo everyday changes.** Record recent geometry, room, audio and picture edits. One slider drag should
     undo in one step. Reuse the existing remote-change undo experience where appropriate.
+    **Implemented.** [Undo in Quick and the footer](ui-design.md#undo-everyday-changes) keeps 24 local
+    tablet edits for the current file. [38 checks](../app/tests/test_edit_history.gd) passed, including
+    compound presets, detached pins, room changes and competing edits. Controller input (227), tablet
+    (128), gallery (43), settings search (42) and localisation (117) passed on Linux. Headless runs
+    still report worker and object cleanup warnings. Verify dragging and releasing in the headset.
 
 ## Watching films
 

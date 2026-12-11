@@ -11,6 +11,7 @@ const PinnedSettings := preload("res://ui/pinned_settings.gd")
 var app: Node
 var box := W.vbox()
 var pages: HFlowContainer
+var undo: Button
 var playback := W.vbox()
 var pins := PinnedSettings.new()
 var volume: VBoxContainer
@@ -35,7 +36,13 @@ func _init() -> void:
 func bind(p_app: Node) -> void:
 	app = p_app
 	pages = W.choices(["Playback", "Pinned settings"], show_page)
-	box.add_child(pages)
+	undo = W.button("Undo", app.ui.ui.edits.undo)
+	W.content(undo)
+	undo.disabled = true
+	undo.clip_text = true
+	undo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	undo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(W.hbox([pages, undo]))
 	box.add_child(playback)
 	box.add_child(pins)
 	show_page(0)
@@ -53,6 +60,10 @@ func bind(p_app: Node) -> void:
 	var steps: Array = app.features.speed.STEPS
 	var names := steps.map(func(v: float) -> String: return str(v) + "x")
 	speed = W.choices(names, func(i: int) -> void: app.features.speed.set_speed(steps[i]))
+	var edits = app.ui.ui.edits
+	edits.watch_field(volume, app, "volume", app.set_volume)
+	edits.watch_screen(width_row)
+	edits.watch_field(speed, app.features.speed, "speed", app.features.speed.set_speed, "Speed")
 	W.content(speed)
 	speed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	playback.add_child(W.hbox([W.label("Speed"), speed]))
@@ -164,7 +175,7 @@ func _expand(which: Button) -> void:
 	if which == room:
 		for e: Array in app.get_environment_list():
 			var id := str(e[0])
-			_option(_room_title(e), id == app.env_id, func() -> void: app.set_environment(id))
+			_option(_room_title(e), id == app.env_id, func() -> void: app.ui.ui.edits.choose_room(id))
 	elif which == captions:
 		var subs: Node = app.features.subtitles
 		_option(tr("Off"), not subs.enabled, func() -> void: subs.set_enabled(false))

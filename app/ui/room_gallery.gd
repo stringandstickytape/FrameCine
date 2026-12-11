@@ -253,7 +253,7 @@ func _close_preview(enter_id: String) -> void:
 	filters.show()
 	show()
 	if enter_id != "" and enter_id in _source_ids and enter_id != tab.app.env_id:
-		tab.app.set_environment(enter_id)
+		tab.app.ui.ui.edits.choose_room(enter_id)
 	# Wait for the card's minimum height before restoring a scrolled gallery.
 	if is_inside_tree():
 		await get_tree().process_frame

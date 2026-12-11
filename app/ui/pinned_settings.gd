@@ -159,8 +159,17 @@ func _make_control(id: String, title: String, original: Control) -> void:
 		mirror = W.slider_row(title, slider.min_value, slider.max_value, slider.step, original.get_meta("fmt"),
 				func(value: float) -> void:
 					var source := _source(id)
-					if source != null and W.slider_of(source).editable:
-						W.slider_of(source).value = value)
+					if source == null:
+						return
+					var target := W.slider_of(source)
+					if target.editable:
+						var before := target.value
+						var detached := not target.is_inside_tree()
+						target.value = value
+						# Godot Range suppresses value_changed on detached cards.
+						if detached and target.value != before:
+							target.value_changed.emit(target.value))
+		pane.edits.connect_drag(mirror, original)
 		add_child(mirror)
 	elif original is Button:
 		mirror = W.toggle(title, func(on: bool) -> void:
