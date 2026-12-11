@@ -2,13 +2,14 @@ extends SceneTree
 
 ## Render only the rooms that ship. No user environments, actual films or headset camera.
 ## godot --xr-mode off --path app --script res://tools/room_cards.gd -- [room_id ...]
-## Optional ROOM_CARDS output folder, default res://ui/room_cards.
+## ROOM_PANORAMAS=1 renders four horizontal cube faces. ROOM_CARDS overrides the output folder.
 
 const Main := preload("res://scripts/main.gd")
 const Library := preload("res://scripts/env/env_library.gd")
 const Showrooms := preload("res://scripts/env/showrooms.gd")
 const Render := preload("res://tests/room_render.gd")
 const SIZE := Vector2i(384, 216)
+const FACE := 448
 
 
 func _initialize() -> void:
@@ -20,9 +21,10 @@ func _run() -> void:
 		push_error("Room cards require a renderer. Use xvfb-run with Vulkan on a headless build host.")
 		quit(1)
 		return
+	var panorama := OS.get_environment("ROOM_PANORAMAS") == "1"
 	var out := OS.get_environment("ROOM_CARDS")
 	if out == "":
-		out = "res://ui/room_cards"
+		out = "res://ui/room_panoramas" if panorama else "res://ui/room_cards"
 	DirAccess.make_dir_recursive_absolute(out)
 	var only := OS.get_cmdline_user_args()
 	var entries := Main.ENVIRONMENTS + Library.BUILT_IN + Library.document_rooms() + Showrooms.environments()
@@ -37,7 +39,7 @@ func _run() -> void:
 			continue
 		print("Drawing ", id)
 		var start := Time.get_ticks_msec()
-		var vc := Render.viewport(self, 82.0, SIZE * 2)
+		var vc := Render.viewport(self, 90.0, Vector2i.ONE * FACE * 2) if panorama else Render.viewport(self, 82.0, SIZE * 2)
 		vc[1].far = 9000.0
 		var room := Library.instantiate(e)
 		vc[0].add_child(room)
@@ -70,9 +72,19 @@ func _run() -> void:
 			if id == "pillow_fort_1993":
 				# Look a little lower under the fort's sheet.
 				look.y -= 0.28
-		var img := await Render.capture(self, vc, eye, look)
-		img.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_LANCZOS)
-		if img.save_jpg(path, 0.9) != OK:
+		var img: Image
+		if panorama:
+			# Front, right, back, left. Stay level to keep the four edges coincident.
+			img = Image.create_empty(FACE * 4, FACE, false, Image.FORMAT_RGB8)
+			var front := flat.normalized() if flat.length_squared() > 0.001 else Vector3.FORWARD
+			for i in 4:
+				var face := await Render.capture(self, vc, eye, eye + front.rotated(Vector3.UP, -i * PI / 2.0))
+				face.resize(FACE, FACE, Image.INTERPOLATE_LANCZOS)
+				img.blit_rect(face, Rect2i(0, 0, FACE, FACE), Vector2i(i * FACE, 0))
+		else:
+			img = await Render.capture(self, vc, eye, look)
+			img.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_LANCZOS)
+		if img.save_jpg(path, 0.82 if panorama else 0.9) != OK:
 			push_error("Cannot write " + path)
 			failures += 1
 		else:

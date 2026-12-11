@@ -7,6 +7,7 @@ const PaneStyle := preload("res://ui/pane_style.gd")
 const Images := preload("res://scripts/library/library_images.gd")
 const Icons := preload("res://ui/icons.gd")
 const EnvLibrary := preload("res://scripts/env/env_library.gd")
+const Preview := preload("res://ui/room_preview.gd")
 const TAGS := ["Cosy", "Immersive", "Dark", "Moving", "Historical", "Outdoors", "Music", "Reclining"] # i18n
 const SIZE := Vector2i(384, 216)
 const FOLDER := "res://ui/room_cards"
@@ -21,6 +22,8 @@ var _source_ids: Array[String] = []
 var _order: Array[String] = []
 var _tags := {}
 var filters := W.vbox()
+var preview := Preview.new()
+var _saved_scroll := 0
 var _options := W.vbox()
 var _choices := {}
 var _power: Button
@@ -43,6 +46,8 @@ func bind(room_tab: ScrollContainer) -> void:
 	images.prepared = true
 	images.texture_limit = CACHE_LIMIT
 	tab.add_child(images)
+	preview.bind(tab)
+	preview.closed.connect(_close_preview)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visibility_changed.connect(_on_visibility_changed)
 	var expand := W.button("Filters", func() -> void: _options.visible = not _options.visible)
@@ -146,6 +151,11 @@ func set_rooms(room_ids: Array[String], rows: Array[Button]) -> void:
 		_apply_filters()
 	else:
 		_update_summary()
+	if preview.id != "":
+		if not _titles.has(preview.id):
+			preview.close()
+		else:
+			preview.refresh(_titles[preview.id], tab.is_yours(preview.id))
 
 
 func _mark(id: String) -> void:
@@ -231,12 +241,28 @@ static func path_for(id: String) -> String:
 	return FOLDER.path_join(id.replace(":", "_") + ".jpg")
 
 
+func _open_preview(id: String) -> void:
+	_saved_scroll = tab.scroll_vertical
+	preview.open(id, _titles[id], tab.is_yours(id))
+	filters.hide()
+	hide()
+	tab.scroll_vertical = 0
+
+
+func _close_preview(enter_id: String) -> void:
+	filters.show()
+	show()
+	if enter_id != "" and enter_id in _source_ids and enter_id != tab.app.env_id:
+		tab.app.set_environment(enter_id)
+	# Wait for the card's minimum height before restoring a scrolled gallery.
+	if is_inside_tree():
+		await get_tree().process_frame
+		if is_visible_in_tree():
+			tab.scroll_vertical = _saved_scroll
+
+
 func _card(index: int, id: String) -> void:
-	var b := W.button("", func() -> void:
-		tab.app.set_environment(id)
-		# A journey's assets may still be downloading. Keep the actual room selected.
-		if buttons.has(id):
-			_mark(id), &"RowButton")
+	var b := W.button("", _open_preview.bind(id), &"RowButton")
 	b.toggle_mode = true
 	b.position = Vector2((index % _columns) * (_card_width + _gap), (index / _columns) * _stride)
 	b.size = Vector2(_card_width, _stride - _gap)

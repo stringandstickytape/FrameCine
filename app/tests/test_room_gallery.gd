@@ -75,23 +75,65 @@ func _run() -> void:
 	check("default seat selected", gallery.buttons.has("void") and gallery.buttons["void"].button_pressed)
 	var shot := OS.get_environment("GALLERY_SHOT")
 	if shot != "" and DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
-		var view: Image = main.ui.panel.viewport.get_texture().get_image()
-		view.resize(960, roundi(960.0 * view.get_height() / view.get_width()), Image.INTERPOLATE_LANCZOS)
-		check("save the gallery view", view.save_png(shot) == OK)
+		await _save_view(shot)
+	if gallery.buttons.has("bathysphere"):
+		gallery.buttons["bathysphere"].pressed.emit()
+		gallery.preview._cancel.pressed.emit()
+		await _frames(8)
+		check("cancel before first image ignores late replies", gallery.preview._view.texture == null
+				and not gallery.preview.visible and main.env_id == "void")
 	if gallery.buttons.has("cinema"):
 		var button: Button = gallery.buttons["cinema"]
 		check("card fits room tab", button.get_global_rect().end.x <= pane.room.get_global_rect().end.x)
+		var room: Node = main.env
+		main.set_volume(0.45)
+		main.features.seat.nudge_by(0, 0.04)
+		var nudge: Vector3 = main.features.seat.nudge
+		var recent: Variant = main.settings.get_value("view", "recent_rooms", [])
+		var preview := gallery.preview
+		var position := float(main.player.get_position())
 		button.pressed.emit()
+		for i in 120:
+			await process_frame
+			if preview._view.texture != null:
+				break
 		await _frames(4)
-		check("picking a card changes room and keeps film", main.env_id == "cinema" and main.player.source == original)
+		check("panorama loaded", preview.id == "cinema" and preview._view.texture != null and preview._turn.visible)
+		if shot != "" and DisplayServer.get_name() != "headless":
+			await _save_view(shot.get_basename() + "-preview.png")
+		W.slider_of(preview._turn).value = -60
+		await _frames(3)
+		check("look around", is_equal_approx(float(preview._material.get_shader_parameter("yaw")), deg_to_rad(-60.0)))
+		if shot != "" and DisplayServer.get_name() != "headless":
+			await _save_view(shot.get_basename() + "-turned.png")
 		I18n.set_language("zh_CN")
 		await _frames(2)
-		check("translated caption", button.get_node("Title").text == "影院")
+		check("translated preview", preview._name.text == "影院")
+		preview._cancel.pressed.emit()
+		await _frames(6)
+		check("cancel keeps room, seat and history", main.env == room and nudge != Vector3.ZERO
+				and main.features.seat.nudge == nudge and main.settings.get_value("view", "recent_rooms", []) == recent)
+		check("cancel keeps film and volume", main.player.source == original and main.player.is_playing()
+				and main.player.get_position() > position and is_equal_approx(main.volume, 0.45))
+		check("translated caption", gallery.buttons.has("cinema") and gallery.buttons["cinema"].get_node("Title").text == "影院")
 		I18n.set_language("en")
+		if gallery.buttons.has("cinema"):
+			gallery.buttons["cinema"].pressed.emit()
+			check("cached panorama starts facing forward", preview._view.texture != null and W.slider_of(preview._turn).value == 0)
+			preview._enter.pressed.emit()
+			await _frames(6)
+		check("enter changes room and keeps film", main.env_id == "cinema" and main.player.source == original)
 	pane.room.scroll_vertical = gallery._stride * (gallery.ids.find("passthrough") / gallery._columns)
 	await _frames(6)
 	check("passthrough has no camera capture", gallery.buttons.has("passthrough") and not _loaded(gallery, "passthrough"))
+	if gallery.buttons.has("passthrough"):
+		var scroll: int = pane.room.scroll_vertical
+		gallery.buttons["passthrough"].pressed.emit()
+		await _frames(4)
+		check("private preview has no panorama", gallery.preview._view.texture == null and gallery.preview._missing.visible)
+		gallery.preview._cancel.pressed.emit()
+		await _frames(6)
+		check("cancel restores scroll", pane.room.scroll_vertical == scroll and gallery.buttons.has("passthrough"))
 	pane.room.scroll_vertical = 100000
 	await _frames(8)
 	check("last row reachable", gallery.buttons.has(gallery.ids[-1]) and not gallery.buttons.has("cinema"))
@@ -112,10 +154,21 @@ func _run() -> void:
 			if not FileAccess.file_exists(path) or img.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path)) != OK \
 					or img.get_size() != Gallery.SIZE:
 				missing.append(id)
-		check("all shipped thumbnails load (%d rooms): %s" % [gallery.ids.size(), str(missing)], missing.is_empty())
+			path = Gallery.Preview.path_for(id)
+			if not FileAccess.file_exists(path) or img.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path)) != OK \
+					or img.get_size() != Gallery.Preview.SIZE:
+				missing.append("panorama " + id)
+		check("all shipped views load (%d rooms): %s" % [gallery.ids.size(), str(missing)], missing.is_empty())
 	await _test_filters(gallery, original, clip != "")
 	print("test_room_gallery: %d checks, %s" % [checks, "all passed" if failures == 0 else "%d FAILED" % failures])
 	quit(failures)
+
+
+func _save_view(path: String) -> void:
+	await RenderingServer.frame_post_draw
+	var view: Image = main.ui.panel.viewport.get_texture().get_image()
+	view.resize(960, roundi(960.0 * view.get_height() / view.get_width()), Image.INTERPOLATE_LANCZOS)
+	check("save " + path.get_file(), view.save_png(path) == OK)
 
 
 func _test_filters(gallery: Gallery, original: Object, video: bool) -> void:

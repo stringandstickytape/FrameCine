@@ -182,6 +182,7 @@ func bind(p_app: Node) -> void:
 	gallery.bind(self)
 	box.add_child(gallery.filters)
 	box.add_child(gallery)
+	box.add_child(gallery.preview)
 
 	# This room (docs/environments.md, "Room settings"): built from the room's declarations, the common ones and the
 	# room's own; their labels and descriptions are keys (env_doc.gd COMMON_TEXTS, the documents' settings).

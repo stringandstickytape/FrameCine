@@ -54,10 +54,11 @@ returns or removes the pin.
 
 ### Room gallery
 
-Open **Room → Gallery** to see each room from its usual seat. Scroll to see more. Select a card
-to enter that room with the current film. **Room → Environment** still has the grouped list.
-Passthrough and personal rooms use a room icon. The gallery never photographs a viewer's space
-or uses their media to make a thumbnail.
+Open **Room → Gallery** to see each room from its usual seat. Select a card and drag **Look around**
+to turn through a full circle. **Cancel** takes you back to the same place in the list. **Enter room**
+switches rooms with the current film. **Room → Environment** still switches directly.
+Passthrough and personal rooms use a room icon and skip the panorama. The gallery never photographs
+a viewer's space or uses their media to make a thumbnail.
 
 Open **Filters** to combine experiences. **Moving** and **Music**, for example, find journeys
 with a musical instrument. **Clear** restores the full list. **Room → Current** shows who built
@@ -81,6 +82,13 @@ It requests at most one image per frame. The Library image worker decodes the pa
 without rewriting them into the poster cache. It retains at most 18 gallery textures. Leaving the
 section releases its buttons and cancels queued work. A late reply can only fill a card for the same room.
 
+The [preview](../app/ui/room_preview.gd) requests a single strip of four square views on demand and
+keeps at most two panoramas in memory. The [shader](../app/shaders/room_panorama.gdshader) projects
+the front, right, rear and left faces into a 90° view. This is a silent snapshot at the default seat.
+Looking around has no effect on the running environment, audio, seat or playback position.
+
+![Cinema preview with the view turned 60 degrees to the left](shots/room-preview.png)
+
 Regenerate shipped images from the repository root with the Linux playback engine in `$GODOT`.
 The [renderer](../app/tools/room_cards.gd) uses the same viewport, lighting and stand-in screen
 as the room render tests. It follows the default seat height and forward shift. For journeys it
@@ -88,11 +96,12 @@ turns towards a window, and for exhibit rooms it faces the display. It runs outs
 
 ```sh
 xvfb-run -a "$GODOT" --xr-mode off --audio-driver Dummy --path app --script res://tools/room_cards.gd
+ROOM_PANORAMAS=1 xvfb-run -a "$GODOT" --xr-mode off --audio-driver Dummy --path app --script res://tools/room_cards.gd
 ```
 
 Append `-- cinema bathysphere` to select rooms. Set `ROOM_CARDS` to a scratch output folder for review
-or `ROOM_CARDS_SKIP=1` to generate missing images only. Commit the JPEGs in `app/ui/room_cards` with
-the room change. The normal package includes them and omits the render tool.
+or `ROOM_CARDS_SKIP=1` to generate missing images only. Commit the JPEGs in `app/ui/room_cards`
+and `app/ui/room_panoramas` with the room change. The normal package includes them and omits the render tool.
 
 To measure the cold opening while playing a generated clip, run the following from the same directory.
 The test also checks all the shipped JPEGs when `GALLERY_AUDIT=1`. The timing covers the Room tab,

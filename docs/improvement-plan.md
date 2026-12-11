@@ -108,6 +108,12 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Confirm the whole-device wattage readings on an unplugged Frame with a film playing.
 17. **Preview before switching.** Try a panorama, miniature or silent loop. Cancel should leave the current
     seat, film and sound untouched.
+    **Implemented.** [Silent 360° previews](ui-design.md#room-gallery) cover 114 rooms (11.90 MB).
+    Passthrough and personal rooms have no captured view. All 48 desktop gallery checks passed during
+    H.264 playback, including cancelling before decode, inspecting a side view, retaining seat offset,
+    volume, playback, scroll and recent rooms, and decoding both sets of images. Localisation (117) and
+    settings (42) passed with outstanding worker tasks at shutdown. The offline renderer also reported
+    resource leaks on exit. Check slider reach and audio continuity on the headset.
 18. **Immediate first use.** Allow playback while the speech model downloads. Offer agent lessons when an
     agent first opens. Check a new installation on slow Wi-Fi and offline.
 19. **Restore context.** Remember section, folder, scroll position, episode and useful window arrangements.

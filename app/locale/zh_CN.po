@@ -1880,6 +1880,15 @@ msgstr "躺椅"
 msgid "Measured power"
 msgstr "实测功耗"
 
+msgid "Enter room"
+msgstr "进入房间"
+
+msgid "Look around"
+msgstr "查看四周"
+
+msgid "No panorama for this room."
+msgstr "这个房间没有全景图。"
+
 msgid "Quick"
 msgstr "快捷控制"
 
