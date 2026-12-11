@@ -84,8 +84,7 @@ static func author_of(id: String) -> String:
 const DEFAULT_AUTHOR := "Opus 5.5 High"
 
 
-## Who built a room that ships: its author, or DEFAULT_AUTHOR. The Room tab groups the rooms under these and names
-## the one in use ("Built by ..."). Not for the viewer's own rooms.
+## Who built a room that ships, shown in Current. Never assign a default to the viewer's own rooms.
 static func builder_of(id: String) -> String:
 	var a := author_of(id)
 	return a if a != "" else DEFAULT_AUTHOR
@@ -118,11 +117,54 @@ static func _room_section(id: String) -> Dictionary:
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if j is Dictionary and (j as Dictionary).get("room") is Dictionary:
 			r = j["room"]
+			for system in j.get("systems", []):
+				if not system is Dictionary:
+					continue
+				if system.get("system") == "music":
+					_music[id] = true
+				var params: Variant = system.get("params", {})
+				if params is Dictionary and (params.get("seat_model") == "recliner" or params.get("model") == "recliner"):
+					_reclining[id] = true
 	_rooms[id] = r
 	return r
 
 
 static var _rooms := {}
+static var _music := {}
+static var _reclining := {"planetarium": true}
+
+
+## Experience tags are stable across languages. Read physical features from the document while
+## caching its metadata. Mood and setting are editorial choices shared by the gallery and preview.
+static func experiences(id: String) -> Array[String]:
+	var category := category_of(id)
+	var moving := category in ["drive", "train", "journey"]
+	var tags: Array[String] = []
+	if category == "retreat" or id in ["home_theatre", "narrowboat", "night_sleeper_1929", "giants_study",
+			"tv_1987", "tv_1993", "pillow_fort_1993", "screening_room_1962", "salon_1870"]:
+		tags.append("Cosy")
+	if moving or category == "world" or id in ["planetarium", "dome", "bathysphere", "crater", "ice_cinema",
+			"atmospheric_1928", "nave", "reclaimed", "pink_palace"]:
+		tags.append("Immersive")
+	if id in ["void", "dim_room", "cinema", "home_theatre", "planetarium", "drive_in", "flagship",
+			"bathysphere", "nave", "screen_3_1983", "night_greenhouse", "night_sleeper_1929", "liner_1936",
+			"night_ferry_1994", "coach_trip_1988", "clockwork_express", "lantern_pass", "lantern_sea",
+			"lumen_drive", "neon_rain_express", "night_train_evermere", "obsidian_caldera", "starlight_archipelago"]:
+		tags.append("Dark")
+	if moving:
+		tags.append("Moving")
+	var year := id.get_slice("_", id.get_slice_count("_") - 1)
+	if category in ["tv", "cinema", "journey", "drive"] and year.length() == 4 and year.is_valid_int() \
+			and int(year) >= 1800 and int(year) < 2010:
+		tags.append("Historical")
+	if category in ["drive", "train"] or id in ["drive_in", "drive_in_1958", "dome", "rooftop_athens",
+			"reclaimed", "cloud_temple", "orbital_ring", "kyoto_pavilion", "narrowboat", "showboat_1927"]:
+		tags.append("Outdoors")
+	if _music.has(id):
+		tags.append("Music")
+	if _reclining.has(id):
+		tags.append("Reclining")
+	return tags
 
 
 static func _files(dir: String, extensions: Array) -> Array[String]:

@@ -6,6 +6,8 @@ const W := preload("res://ui/pane_widgets.gd")
 const PaneStyle := preload("res://ui/pane_style.gd")
 const Images := preload("res://scripts/library/library_images.gd")
 const Icons := preload("res://ui/icons.gd")
+const EnvLibrary := preload("res://scripts/env/env_library.gd")
+const TAGS := ["Cosy", "Immersive", "Dark", "Moving", "Historical", "Outdoors", "Music", "Reclining"] # i18n
 const SIZE := Vector2i(384, 216)
 const FOLDER := "res://ui/room_cards"
 const CACHE_LIMIT := 18
@@ -16,6 +18,15 @@ var tab: ScrollContainer
 var images := Images.new()
 var ids: Array[String] = []
 var _source_ids: Array[String] = []
+var _order: Array[String] = []
+var _tags := {}
+var filters := W.vbox()
+var _options := W.vbox()
+var _choices := {}
+var _power: Button
+var _limit: VBoxContainer
+var _summary: Label
+var _clear: Button
 var _titles := {}
 var buttons := {}
 var _range := Rect2i()
@@ -34,25 +45,107 @@ func bind(room_tab: ScrollContainer) -> void:
 	tab.add_child(images)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visibility_changed.connect(_on_visibility_changed)
+	var expand := W.button("Filters", func() -> void: _options.visible = not _options.visible)
+	expand.toggle_mode = true
+	_clear = W.button("Clear", _reset)
+	_summary = W.label("", &"MutedLabel")
+	W.content(_summary)
+	filters.add_child(W.flow([expand, _clear, _summary]))
+	filters.add_child(_options)
+	_options.hide()
+	var choices := W.flow()
+	_options.add_child(choices)
+	for tag: String in TAGS:
+		_choices[tag] = _filter_button(tag)
+		choices.add_child(_choices[tag])
+	_power = _filter_button("Measured power") # i18n
+	choices.add_child(_power)
+	_limit = W.slider_row("Maximum draw", 1.0, 30.0, 0.5, func(v: float) -> String: return "%.1f W" % v,
+			func(_v: float) -> void: _apply_filters())
+	_limit.remove_meta("setting")
+	W.set_slider(_limit, 12.0)
+	var power := W.vbox()
+	power.add_child(_limit)
+	power.add_child(W.help("Whole device during video playback on battery. Only rooms with three gauge readings appear."))
+	_options.add_child(power)
+	power.hide()
+	_power.toggled.connect(power.set_visible)
+	tab.app.features.battery.room_power_changed.connect(_on_power_changed)
+
+
+func _filter_button(key: String) -> Button:
+	var b := W.button(key, Callable())
+	b.toggle_mode = true
+	b.toggled.connect(func(_on: bool) -> void: _apply_filters())
+	return b
+
+
+func _reset() -> void:
+	for b: Button in _choices.values():
+		W.set_on(b, false)
+	_power.button_pressed = false
+	W.set_slider(_limit, 12.0)
+	_apply_filters()
+
+
+func _on_power_changed(_id: String) -> void:
+	if _power.button_pressed:
+		_apply_filters()
+
+
+func _apply_filters() -> void:
+	var selected: Array[String] = []
+	for tag: String in _choices:
+		if _choices[tag].button_pressed:
+			selected.append(tag)
+	var matches: Array[String] = []
+	for id in _order:
+		if not selected.all(func(tag: String) -> bool: return _tags[id].has(tag)):
+			continue
+		if _power.button_pressed:
+			var draw: float = tab.app.features.battery.room_watts(id)
+			if draw <= 0.0 or draw > W.slider_of(_limit).value:
+				continue
+		matches.append(id)
+	if ids != matches:
+		_discard()
+		ids = matches
+		if ids.is_empty():
+			custom_minimum_size.y = 0
+	else:
+		for id: String in buttons:
+			_mark(id)
+	_clear.visible = not selected.is_empty() or _power.button_pressed
+	_update_summary()
+
+
+func _update_summary() -> void:
+	_summary.text = tr("No rooms match") if ids.is_empty() else tr("%d of %d rooms") % [ids.size(), _order.size()]
 
 
 func set_rooms(room_ids: Array[String], rows: Array[Button]) -> void:
-	if room_ids != _source_ids:
-		_discard()
+	var changed := room_ids != _source_ids
+	if changed:
 		_source_ids = room_ids.duplicate()
-		ids.clear()
+		_order.clear()
+		_tags.clear()
 		for id: String in FEATURED:
 			if room_ids.has(id):
-				ids.append(id)
+				_order.append(id)
 		for id in room_ids:
+			_tags[id] = [] if tab.is_yours(id) else EnvLibrary.experiences(id)
 			if id not in FEATURED:
-				ids.append(id)
+				_order.append(id)
 		_titles.clear()
 	for i in room_ids.size():
 		var id := room_ids[i]
 		_titles[id] = rows[i].atr(rows[i].text)
-		if buttons.has(id):
+		if not changed and buttons.has(id):
 			_mark(id)
+	if changed:
+		_apply_filters()
+	else:
+		_update_summary()
 
 
 func _mark(id: String) -> void:
@@ -61,6 +154,8 @@ func _mark(id: String) -> void:
 	b.set_pressed_no_signal(selected)
 	var label: Label = b.get_node("Title")
 	label.text = _titles[id]
+	if _power.button_pressed:
+		label.text += "  ·  %.1f W" % tab.app.features.battery.room_watts(id)
 	label.theme_type_variation = &"AccentLabel" if selected else &""
 
 
@@ -103,7 +198,7 @@ func _process(_delta: float) -> void:
 	custom_minimum_size.y = rows * _stride - gap
 	var top := tab.global_position.y - global_position.y
 	var start := maxi(0, floori(top / _stride) - 1)
-	var end := mini(rows, ceili((top + tab.size.y) / _stride) + 1)
+	var end := clampi(ceili((top + tab.size.y) / _stride) + 1, 0, rows)
 	var visible_rows := Rect2i(0, start, _columns, end - start)
 	if _range != visible_rows:
 		_range = visible_rows

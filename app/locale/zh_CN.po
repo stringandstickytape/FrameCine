@@ -1838,6 +1838,48 @@ msgstr "已固定设置"
 msgid "Gallery"
 msgstr "房间画廊"
 
+msgid "Filters"
+msgstr "筛选"
+
+msgid "Maximum draw"
+msgstr "功耗上限"
+
+msgid "Whole device during video playback on battery. Only rooms with three gauge readings appear."
+msgstr "电池供电时播放视频的整机功耗。仅显示已有三次实测读数的房间。"
+
+msgid "No rooms match"
+msgstr "没有符合条件的房间"
+
+msgid "%d of %d rooms"
+msgstr "%d / %d 个房间"
+
+msgid "Cosy"
+msgstr "温暖"
+
+msgid "Immersive"
+msgstr "沉浸"
+
+msgid "Dark"
+msgstr "昏暗"
+
+msgid "Moving"
+msgstr "移动"
+
+msgid "Historical"
+msgstr "怀旧"
+
+msgid "Outdoors"
+msgstr "户外"
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Reclining"
+msgstr "躺椅"
+
+msgid "Measured power"
+msgstr "实测功耗"
+
 msgid "Quick"
 msgstr "快捷控制"
 

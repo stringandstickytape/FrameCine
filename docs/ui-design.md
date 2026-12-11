@@ -59,6 +59,21 @@ to enter that room with the current film. **Room → Environment** still has the
 Passthrough and personal rooms use a room icon. The gallery never photographs a viewer's space
 or uses their media to make a thumbnail.
 
+Open **Filters** to combine experiences. **Moving** and **Music**, for example, find journeys
+with a musical instrument. **Clear** restores the full list. **Room → Current** shows who built
+the active room. Gallery keeps filters while you browse other tabs, until you close the app.
+
+**Measured power** limits results to rooms at or below the selected wattage. Cards show the
+latest average of three battery readings taken 20 seconds apart while playing video in the same
+room on this device. It measures the entire device. The film, volume and display settings also
+affect the readings. Compare similar playback conditions. A missing gauge, charging, test patterns
+and battery forecasts cannot supply measurements. Without qualifying readings, clear this filter
+to see the unmeasured rooms again.
+
+When adding rooms, check [experience tags](../app/scripts/env/env_library.gd). Cosy, Dark and
+other mood tags use categories and curated exceptions. Period rooms use a year suffix. Music
+comes from the music system and Reclining from the seating model or the Planetarium scene.
+
 ![The tablet's Gallery showing Cinema, Bookshop loft, Bernina Line and Bathysphere](shots/room-gallery.png)
 
 The [gallery](../app/ui/room_gallery.gd) creates buttons for visible rows plus a row on either side.

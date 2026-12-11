@@ -113,8 +113,59 @@ func _run() -> void:
 					or img.get_size() != Gallery.SIZE:
 				missing.append(id)
 		check("all shipped thumbnails load (%d rooms): %s" % [gallery.ids.size(), str(missing)], missing.is_empty())
+	await _test_filters(gallery, original, clip != "")
 	print("test_room_gallery: %d checks, %s" % [checks, "all passed" if failures == 0 else "%d FAILED" % failures])
 	quit(failures)
+
+
+func _test_filters(gallery: Gallery, original: Object, video: bool) -> void:
+	var count := gallery.ids.size()
+	var battery: Node = main.features.battery
+	var tab: Node = gallery.tab
+	check("credit in room details", tab._author.visible and tab._author.text == tr("Built by %s") % "Opus 5.5 High")
+	var expected := {"Dark": "void", "Moving": "bernina_line", "Historical": "tv_1930", "Outdoors": "rooftop_athens",
+		"Music": "airship_1931", "Reclining": "flagship", "Cosy": "bookshop_loft", "Immersive": "bathysphere"}
+	gallery._options.show()
+	for key: String in expected:
+		gallery._choices[key].button_pressed = true
+		check(key, gallery.ids.has(expected[key]) and gallery.ids.size() < count)
+		gallery._choices[key].button_pressed = false
+	gallery._choices["Moving"].button_pressed = true
+	gallery._choices["Music"].button_pressed = true
+	await _frames(5)
+	check("moving and music", gallery.ids.has("airship_1931") and not gallery.ids.has("bernina_line")
+			and not gallery.ids.has("shopfront_1906") and gallery.buttons.has("airship_1931"))
+	I18n.set_language("zh_CN")
+	await _frames(3)
+	check("translated filter results", gallery._summary.text.contains("房间") and gallery.ids.has("airship_1931"))
+	I18n.set_language("en")
+	gallery._power.button_pressed = true
+	await _frames(3)
+	check("no estimates or unknown draw", gallery.ids.is_empty() and gallery.buttons.is_empty()
+			and gallery._summary.text == "No rooms match")
+	main.settings.set_value("env_airship_1931", "playback_watts", 9.5)
+	battery.room_power_changed.emit("airship_1931")
+	await _frames(6)
+	check("power combines with both tags and displays watts", gallery.ids == ["airship_1931"]
+			and gallery.buttons.has("airship_1931") and gallery.buttons["airship_1931"].get_node("Title").text.ends_with("9.5 W"))
+	W.slider_of(gallery._limit).value = 9.0
+	check("above threshold hidden", gallery.ids.is_empty())
+	W.slider_of(gallery._limit).value = 9.5
+	check("threshold inclusive", gallery.ids == ["airship_1931"])
+	gallery._clear.pressed.emit()
+	await _frames(4)
+	check("clear restores cards", gallery.ids.size() == count and gallery.buttons.has("cinema")
+			and not gallery._clear.visible and not gallery._limit.get_parent().visible)
+	check("filters leave film and room alone", main.player.source == original and main.env_id == "cinema")
+	if video:
+		var gauge := {"discharging": true, "watts_now": 8.0}
+		battery._sample_room(gauge)
+		battery._sample_room({"discharging": false, "watts_now": 20.0})
+		battery._sample_room(gauge)
+		battery._sample_room(gauge)
+		check("charging broke the sample window", battery.room_watts("cinema") == 0.0)
+		battery._sample_room({"discharging": true, "watts_now": 11.0})
+		check("three playback samples averaged", battery.room_watts("cinema") == 9.0)
 
 
 func _loaded(gallery: Gallery, id: String) -> bool:

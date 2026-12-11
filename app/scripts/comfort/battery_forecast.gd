@@ -31,6 +31,7 @@ extends Node
 const EndTime := preload("res://scripts/play/end_time.gd")
 
 signal forecast_changed(info: Dictionary)
+signal room_power_changed(id: String)
 
 const ROOT := "/sys/class/power_supply"
 const SAMPLE_SECONDS := 20.0
@@ -40,7 +41,7 @@ const MIN_WINDOW_SECONDS := 120.0
 const PRIOR_WATTS := 9.0
 const MARGIN_OK_MINUTES := 15.0
 
-## The app core; only used for the film's remaining time (main.features.remaining()). Null in tests.
+## The app core supplies the film's remaining time and the current viewing session. Null in tests.
 var main: Node3D
 ## Where to look for power supplies (tests point it at a fake tree).
 var root := ROOT
@@ -56,6 +57,8 @@ var _charging := false
 var _timer := 0.0
 var _forecast := {}
 var _last_percent := -1
+var _session: Array = []
+var _draw: Array[float] = []
 
 
 func _ready() -> void:
@@ -98,6 +101,8 @@ func find_battery() -> String:
 func sample(now_s := -1.0) -> Dictionary:
 	var now := now_s if now_s >= 0.0 else Time.get_ticks_msec() / 1000.0
 	var r := read_battery()
+	if main != null:
+		_sample_room(r)
 	if not r.is_empty():
 		var charging: bool = r["charging"]
 		if charging != _charging:
@@ -109,6 +114,36 @@ func sample(now_s := -1.0) -> Dictionary:
 	_forecast = _compute(r, now)
 	forecast_changed.emit(_forecast)
 	return _forecast
+
+
+## Only raw gauge readings during actual film playback count. The slope and prior may
+## span several rooms. Keep the latest three-sample mean per room, never a film name.
+func _sample_room(reading: Dictionary) -> void:
+	var player: Node = main.player
+	var id := str(main.env_id)
+	if main.env == null or id.begins_with("assistant:") or not player.has_source() or not player.is_playing() \
+			or player.source.get_kind() != "hw" or player.source.is_placeholder or not player.source.is_playing() \
+			or not bool(reading.get("discharging", false)) or float(reading.get("watts_now", 0.0)) <= 0.0:
+		_draw.clear()
+		return
+	var session := [main.env.get_instance_id(), player.source.get_instance_id()]
+	if session != _session:
+		_session = session
+		_draw.clear()
+	_draw.append(float(reading["watts_now"]))
+	if _draw.size() == 3:
+		var watts := snappedf((_draw[0] + _draw[1] + _draw[2]) / 3.0, 0.1)
+		_draw.clear()
+		if watts != room_watts(id):
+			main.settings.set_value("env_" + id, "playback_watts", watts)
+			room_power_changed.emit(id)
+
+
+func room_watts(id: String) -> float:
+	var value: Variant = main.settings.get_value("env_" + id, "playback_watts", 0.0)
+	if (value is float or value is int) and is_finite(value) and value > 0.0:
+		return value
+	return 0.0
 
 
 func get_forecast() -> Dictionary:
@@ -151,7 +186,7 @@ func read_battery() -> Dictionary:
 		watts = absf(current_now) / 1e6 * volts
 	var percent := int(round(cap)) if cap >= 0.0 else int(round(level * 100.0))
 	return {"level": clampf(level, 0.0, 1.0), "percent": clampi(percent, 0, 100), "charging": charging,
-			"watts_now": watts, "capacity_wh": capacity_wh}
+			"watts_now": watts, "capacity_wh": capacity_wh, "discharging": status == "Discharging"}
 
 
 func _compute(r: Dictionary, now: float) -> Dictionary:

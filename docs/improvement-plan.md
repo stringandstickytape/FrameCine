@@ -100,6 +100,12 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     0.303 s. Repeat on the Frame with high-resolution media before drawing conclusions about headset speed.
 16. **Choose by experience.** Filter by cosy, immersive, dark, moving, historical, outdoors, music, reclining
     and measured power use. Put authoring credits in room details. Allow combined filters.
+    **Implemented.** [Gallery filters](ui-design.md#room-gallery) passed 37 desktop checks during H.264
+    playback, including simulated gauge readings, threshold changes, language switching and empty results.
+    Battery forecast, localisation (117) and settings (42) passed. Of 531 showroom checks, 530 passed.
+    The generated model comparison reported the same eight GLB differences on a clean snapshot of
+    `a006aa8`. Outstanding worker tasks and an intermittent spatial audio callback error remain on exit.
+    Confirm the whole-device wattage readings on an unplugged Frame with a film playing.
 17. **Preview before switching.** Try a panorama, miniature or silent loop. Cancel should leave the current
     seat, film and sound untouched.
 18. **Immediate first use.** Allow playback while the speech model downloads. Offer agent lessons when an

@@ -276,12 +276,9 @@ func _test_room_tab() -> void:
 	_check("the cinema under Cinemas (%s)" % [cinema_rows], tab._cinema_box.visible and EnvLibrary.category_of("cinema")
 			== "cinema" and cinema_rows.has(tr("Cinema")) and not (tab.room_buttons(tab._envs) as Array).any(
 			func(b: Button) -> bool: return b.text == tr("Cinema")))
-	# Under who built them (EnvLibrary.builder_of()): a heading for each builder, the rooms with no author under the
-	# default one.
+	# One row per category. Credits belong in the details of the current room.
 	var journeys: Container = tab._category_rows["journey"]
-	var builders: Dictionary = journeys.get_meta("builders", {})
-	var gemini_journeys: Array = (tab.room_buttons(builders["Gemini 4 Neon Extra High"]) as Array).map(
-			func(b: Button) -> String: return b.text) if builders.has("Gemini 4 Neon Extra High") else []
+	var journey_names: Array = tab.room_buttons(journeys).map(func(b: Button) -> String: return b.text)
 	var gemini_expected := [
 		["liner_1936", "Liner 1936"],
 		["night_ferry_1994", "Night ferry 1994"],
@@ -297,19 +294,16 @@ func _test_room_tab() -> void:
 		["moon_ferry", "Moon ferry"],
 		["mars_train", "Mars train"],
 	]
-	_check("the journeys stand under their builders %s" % [builders.keys()],
-			builders.has("Gemini 4 Neon Extra High") and builders.has(EnvLibrary.DEFAULT_AUTHOR)
-			and gemini_expected.all(func(e: Array) -> bool: return gemini_journeys.has(tr(str(e[1])))))
+	_check("the period journeys share the Journeys list",
+			gemini_expected.all(func(e: Array) -> bool: return journey_names.has(tr(str(e[1])))))
 	_check("a room with no author is the default builder's (%s)" % EnvLibrary.builder_of("cinema"),
 			EnvLibrary.author_of("cinema") == "" and EnvLibrary.builder_of("cinema") == "Opus 5.5 High"
 			and gemini_expected.all(func(e: Array) -> bool:
 				return EnvLibrary.builder_of(str(e[0])) == "Gemini 4 Neon Extra High"))
-	_check("each builder's heading is a label above its rooms", (journeys.get_children() as Array).filter(
-			func(c: Node) -> bool: return c is Label).map(func(l: Label) -> String: return l.text) == builders.keys())
+	_check("only room buttons in each category", tab._category_rows.values().all(func(rows: Container) -> bool:
+		return rows.get_children().all(func(c: Node) -> bool: return c is Button)))
 	var worlds: Container = tab._category_rows["world"]
-	var world_builders: Dictionary = worlds.get_meta("builders", {})
-	var gemini_worlds: Array = (tab.room_buttons(world_builders["Gemini 4 Neon Extra High"]) as Array).map(
-			func(b: Button) -> String: return b.text) if world_builders.has("Gemini 4 Neon Extra High") else []
+	var gemini_worlds: Array = tab.room_buttons(worlds).map(func(b: Button) -> String: return b.text)
 	var world_expected := [
 		["cenote_cavern", "Cenote cavern"],
 		["orbital_ring", "Orbital ring"],
@@ -318,16 +312,13 @@ func _test_room_tab() -> void:
 		["sunken_rotunda", "Sunken rotunda"],
 		["giants_study", "Giants study"],
 	]
-	_check("the other worlds stand under their builder %s" % [world_builders.keys()],
-			world_builders.has("Gemini 4 Neon Extra High")
-			and world_expected.all(func(e: Array) -> bool:
+	_check("other worlds share their category and keep their credits",
+			world_expected.all(func(e: Array) -> bool:
 				return (gemini_worlds.has(tr(str(e[1])))
 					and EnvLibrary.category_of(str(e[0])) == "world"
 					and EnvLibrary.builder_of(str(e[0])) == "Gemini 4 Neon Extra High")))
 	var retreats: Container = tab._category_rows["retreat"]
-	var retreat_builders: Dictionary = retreats.get_meta("builders", {})
-	var gemini_retreats: Array = (tab.room_buttons(retreat_builders["Gemini 4 Neon Extra High"]) as Array).map(
-			func(b: Button) -> String: return b.text) if retreat_builders.has("Gemini 4 Neon Extra High") else []
+	var gemini_retreats: Array = tab.room_buttons(retreats).map(func(b: Button) -> String: return b.text)
 	var retreat_expected := [
 		["snowed_in_cabin", "Snowed-in cabin"],
 		["lighthouse_watchroom", "Lighthouse watchroom"],
@@ -336,9 +327,8 @@ func _test_room_tab() -> void:
 		["night_greenhouse", "Greenhouse at night"],
 		["bookshop_loft", "Bookshop loft"],
 	]
-	_check("the cozy retreats stand under their builder %s" % [retreat_builders.keys()],
-			retreat_builders.has("Gemini 4 Neon Extra High")
-			and retreat_expected.all(func(e: Array) -> bool:
+	_check("retreats share their category and keep their credits",
+			retreat_expected.all(func(e: Array) -> bool:
 				return (gemini_retreats.has(tr(str(e[1])))
 					and EnvLibrary.category_of(str(e[0])) == "retreat"
 					and EnvLibrary.builder_of(str(e[0])) == "Gemini 4 Neon Extra High")))
