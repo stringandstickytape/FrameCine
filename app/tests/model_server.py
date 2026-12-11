@@ -9,6 +9,7 @@ Routes (NAME is a file in DIR):
     /cut/NAME?at=N        as /full, but the connection closes after byte N of the file (a download cut at half)
     /plain/NAME           ignores Range: always 200 and the whole file
     /stall/NAME?at=N      as /full, but stops sending after byte N and keeps the connection open
+    /slow/NAME            as /full, throttled to ten chunks per second for first-run playback tests
     /silent               reads the request and never answers
     /redirect/REST        302 to /REST (as GitHub sends release downloads elsewhere)
     anything else         404
@@ -67,7 +68,7 @@ def main() -> int:
             if kind == "redirect":
                 self._send_status(302, {"Location": "/" + rest + (("?" + u.query) if u.query else "")})
                 return
-            if kind not in ("full", "cut", "plain", "stall"):
+            if kind not in ("full", "cut", "plain", "stall", "slow"):
                 self._send_status(404, body=b"not found")
                 return
             path = os.path.join(root, os.path.basename(rest))
@@ -106,6 +107,8 @@ def main() -> int:
                     except (BrokenPipeError, ConnectionResetError):
                         return
                     at += len(data)
+                    if kind == "slow":
+                        time.sleep(0.1)
             if kind == "stall" and at < size:
                 self.wfile.flush()
                 time.sleep(600)

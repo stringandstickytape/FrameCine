@@ -2258,8 +2258,8 @@ msgstr "校准无法开始：头显没有提供眼动数据。稍后可在“系
 msgid "Downloading the speech model for voice (about 264 MB): %d %%"
 msgstr "正在下载语音识别模型（约 264 MB）：%d %%"
 
-msgid "Start comes on when the speech model is here: %d %%"
-msgstr "语音模型下载完成后即可开始：%d %%"
+msgid "You can start watching now. Voice is downloading in the background (%d %%)."
+msgstr "现在就可以开始观看。语音模型正在后台下载（%d %%）。"
 
 msgid "The speech model for voice is here."
 msgstr "语音识别模型已就绪。"
@@ -2273,8 +2273,8 @@ msgstr "语音识别模型未能下载：没有网络。请连接 Wi-Fi 后点�
 msgid "Retry"
 msgstr "重试"
 
-msgid "Start without voice"
-msgstr "不使用语音，直接开始"
+msgid "Agent controls"
+msgstr "代理控制"
 
 msgid "TV shows"
 msgstr "电视剧"

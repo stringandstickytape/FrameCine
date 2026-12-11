@@ -46,6 +46,13 @@ const AssistantSwitches := preload("res://scripts/assistant/assistant_switches.g
 const DevCommands := preload("res://scripts/dev/dev_commands.gd")
 
 const ENGINE_CLASS := "X11WindowSource"
+const LESSON := "agent_controls"
+const LESSON_LINES := [
+	"Click a window to select it for typing and voice.", # i18n
+	"With the right hand pointing, press Y to open or hide the agent's terminal.", # i18n
+	"Use the buttons beside the terminal for Enter, Esc and the arrow keys.", # i18n
+	"Point at the terminal and move the stick up or down to scroll.", # i18n
+]
 ## How often the running terminals and the waiting flag are looked at, and the context file written (seconds).
 const POLL_SECONDS := 0.5
 const CONTEXT_SECONDS := 2.0
@@ -413,6 +420,9 @@ func _process(delta: float) -> void:
 				_starting.erase(id)
 		if pane_shown() and _window == 0:
 			_capture()
+		if active != "" and not bool(main.settings.get_value("intro", LESSON, false)) \
+				and ((pane_shown() and _window != 0) or on_big_screen()) and not _intro_pending():
+			show_controls()
 	if not _running.is_empty():
 		_context_left -= delta
 		if _context_left <= 0.0:
@@ -673,6 +683,20 @@ func _answered() -> void:
 
 func _pointer_hand() -> Variant:
 	return main.ui.pointer_hand if main.get("ui") != null else null
+
+
+## Teach the shared controls once a terminal is actually visible. Leave the installation
+## and permission cards alone. The next poll can try again when the card is free.
+func show_controls() -> void:
+	var card := _card()
+	if card == null or card.is_showing():
+		return
+	var lines := PackedStringArray()
+	for line: String in LESSON_LINES:
+		lines.append(tr(line))
+	card.show_card({"id": LESSON, "title": tr("In the agent's terminal"), "seconds": 30.0,
+			"text": "\n".join(lines), "actions": [{"id": "done", "label": tr("Done")}]})
+	main.settings.set_value("intro", LESSON, true)
 
 
 func _card() -> Node:

@@ -1021,18 +1021,20 @@ nothing, and Y opens the menu at the introduction.
 
 ### The introduction at the first start
 
-The first time FrameCine starts, the menu shows an introduction in big type in place of the tabs (`ui/intro.gd`). It
-stays until you go through it to its end. Close the menu and it is there again when the menu opens. Its steps:
+The first time FrameCine starts, the menu shows a short introduction in place of the tabs
+(`ui/intro.gd`). If you close the menu, the introduction returns when you reopen it.
 
-1. **Calibrate your eyes**, only on a headset with eye gaze. It says why: the controller's keys go to what you look at,
-   such as a window or the agent's terminal. **Calibrate** starts the eye calibration: the menu goes while the dots
-   show and comes back after. **Skip** goes on. Skipped or cancelled, the next step says that the gaze still works,
-   but less exactly.
-2. **The controls** of the whole app. Push to talk on the pointer hand's bumper (right, or left when left-handed) types
-   into a text field in the browser, a PC window or the agent's terminal, or talks to a connected assistant. Then the
-   menu button, trigger, stick, A and B.
-3. **In the agent's terminal**: X is Enter while it shows, Y shows and hides it, and the keys in the table above.
-4. **Start** ends it, keeps `[intro] done`, and the tabs come back.
+1. **Calibrate your eyes** appears only on headsets with eye gaze. Choose **Calibrate** to follow the
+   dots or **Skip** to continue. The menu returns after calibration.
+2. **The controls** covers playback, pointing, the keyboard and voice. After the introduction,
+   tap B for the keyboard or hold B to speak with the right hand pointing.
+3. **Start** opens the player and saves `[intro] done`. The voice model downloads in the background.
+   If it fails, you can use **Retry** or start watching offline.
+
+When the first agent terminal appears, a dismissible card shows how to select a window, toggle
+the terminal with Y, answer prompts and scroll. It waits for any installation or permission card
+to close. The controls are shared by all agents, so the guide appears automatically only once.
+To see it again, choose **System → Test and setup → Agent controls**.
 
 A step goes on with its main button (the laser and the trigger, or the trigger on the focused button) or with A. B
 goes back a step. For 0.6 s after a step shows, its buttons are off and A does nothing, so a press already on its way

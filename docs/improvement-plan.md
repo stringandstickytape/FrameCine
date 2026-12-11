@@ -116,6 +116,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     resource leaks on exit. Check slider reach and audio continuity on the headset.
 18. **Immediate first use.** Allow playback while the speech model downloads. Offer agent lessons when an
     agent first opens. Check a new installation on slow Wi-Fi and offline.
+    **Implemented.** Start always opens the player. The first visible terminal gets a dismissible
+    [controls card](assistant.md#the-introduction-at-the-first-start) shared by all agents. Two fresh
+    [desktop profiles](../app/tests/test_first_use.gd) passed eight checks each with H.264 playback.
+    The simulated slow download advanced from 12% to 18% during playback. An unreachable endpoint left
+    Start available without retrying. Introduction (27), agent (193), input (225), model download (100)
+    and localisation (117) checks passed. Worker warnings remain at exit. The optional live Whisper server
+    test was skipped. Physical Wi-Fi, controller fit and voice recognition still need a headset check.
 19. **Restore context.** Remember section, folder, scroll position, episode and useful window arrangements.
     Handle missing folders and devices gracefully.
 20. **Undo everyday changes.** Record recent geometry, room, audio and picture edits. One slider drag should

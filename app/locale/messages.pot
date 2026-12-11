@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:367
+#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:368
 msgid "Keyboard"
 msgstr ""
 
@@ -150,8 +150,7 @@ msgstr ""
 msgid "NEAR-FAR / TURN"
 msgstr ""
 
-#: scripts/screen_surface.gd:138 scripts/screen_surface.gd:140 ui/intro.gd:70 ui/intro.gd:80
-#: ui/intro.gd:88
+#: scripts/screen_surface.gd:138 scripts/screen_surface.gd:140 ui/intro.gd:69 ui/intro.gd:77
 msgid "Back"
 msgstr ""
 
@@ -163,7 +162,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: scripts/screen_surface.gd:142 ui/intro.gd:70 ui/intro.gd:80 ui/pane_ui.gd:57
+#: scripts/screen_surface.gd:142 ui/intro.gd:69 ui/pane_ui.gd:57
 msgid "Next"
 msgstr ""
 
@@ -209,14 +208,38 @@ msgstr ""
 msgid "%s, top / bottom"
 msgstr ""
 
-#: scripts/agents/local_agents.gd:662
+#: scripts/agents/local_agents.gd:672
 #, c-format
 msgid "%s is asking: press Y to see it"
 msgstr ""
 
-#: scripts/agents/local_agents.gd:799
+#: scripts/agents/local_agents.gd:697
+msgid "In the agent's terminal"
+msgstr ""
+
+#: scripts/agents/local_agents.gd:698 ui/pinned_settings.gd:98
+msgid "Done"
+msgstr ""
+
+#: scripts/agents/local_agents.gd:823
 #, c-format
 msgid "%s is asking: answer with the buttons beside its window"
+msgstr ""
+
+#: scripts/agents/local_agents.gd:51
+msgid "Click a window to select it for typing and voice."
+msgstr ""
+
+#: scripts/agents/local_agents.gd:52
+msgid "With the right hand pointing, press Y to open or hide the agent's terminal."
+msgstr ""
+
+#: scripts/agents/local_agents.gd:53
+msgid "Use the buttons beside the terminal for Enter, Esc and the arrow keys."
+msgstr ""
+
+#: scripts/agents/local_agents.gd:54
+msgid "Point at the terminal and move the stick up or down to scroll."
 msgstr ""
 
 #: scripts/android/android_apps.gd:137
@@ -249,7 +272,7 @@ msgstr ""
 msgid "Opening the app"
 msgstr ""
 
-#: scripts/android/android_apps.gd:386 ui/intro.gd:83
+#: scripts/android/android_apps.gd:386 ui/intro.gd:72
 msgid "Ready"
 msgstr ""
 
@@ -1591,7 +1614,7 @@ msgstr ""
 msgid "%s on this headset"
 msgstr ""
 
-#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:372
+#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:373
 msgid "Companion"
 msgstr ""
 
@@ -2102,7 +2125,7 @@ msgstr[1] ""
 msgid "Browse everything"
 msgstr ""
 
-#: ui/files_tab.gd:579 ui/files_tab.gd:415 ui/pc_windows_row.gd:32 ui/system_tab.gd:363
+#: ui/files_tab.gd:579 ui/files_tab.gd:415 ui/pc_windows_row.gd:32 ui/system_tab.gd:364
 msgid "PC windows"
 msgstr ""
 
@@ -2383,7 +2406,7 @@ msgstr ""
 msgid "Repeat: all"
 msgstr ""
 
-#: ui/files_tab.gd:407 ui/system_tab.gd:205
+#: ui/files_tab.gd:407 ui/system_tab.gd:206
 msgid "Test patterns"
 msgstr ""
 
@@ -2735,135 +2758,111 @@ msgstr ""
 msgid "VP9 in hardware: off until FrameCine restarts (the decoder failed on a VP9 video)"
 msgstr ""
 
-#: ui/intro.gd:345
+#: ui/intro.gd:328
 #, c-format
 msgid "Step %d of %d"
 msgstr ""
 
-#: ui/intro.gd:52
+#: ui/intro.gd:51
 msgid "Calibrate your eyes"
 msgstr ""
 
-#: ui/intro.gd:54
+#: ui/intro.gd:53
 msgid "Calibration helps the headset track where you look. It takes about a minute."
 msgstr ""
 
-#: ui/intro.gd:55
+#: ui/intro.gd:54
 msgid "Look at each dot. If the marker is off, move it with the stick. Pull the trigger to confirm."
 msgstr ""
 
-#: ui/intro.gd:56
+#: ui/intro.gd:55
 msgid "During this introduction, A continues and B goes back."
 msgstr ""
 
-#: ui/intro.gd:58 ui/sound_tab.gd:91
+#: ui/intro.gd:57 ui/sound_tab.gd:91
 msgid "Calibrate"
 msgstr ""
 
-#: ui/intro.gd:58
+#: ui/intro.gd:57
 msgid "Skip"
 msgstr ""
 
-#: ui/intro.gd:61
+#: ui/intro.gd:60
 msgid "The controls"
 msgstr ""
 
-#: ui/intro.gd:63
+#: ui/intro.gd:62
 msgid "After this introduction, press A to play or pause."
 msgstr ""
 
-#: ui/intro.gd:64
+#: ui/intro.gd:63
 msgid "Tap B for the keyboard. Hold B to speak with the right hand pointing."
 msgstr ""
 
-#: ui/intro.gd:65
+#: ui/intro.gd:64
 msgid "Point and pull the trigger to click. Look at the controllers for button labels."
 msgstr ""
 
-#: ui/intro.gd:66
+#: ui/intro.gd:65
 msgid "Move the stick left or right to skip 10 seconds. Use the menu for the next or previous video."
 msgstr ""
 
-#: ui/intro.gd:67
+#: ui/intro.gd:66
 msgid "Press Menu to open or close the menu. Hold it to bring the menu in front of you."
 msgstr ""
 
-#: ui/intro.gd:68
+#: ui/intro.gd:67
 msgid "Press X to show or hide the interface."
 msgstr ""
 
-#: ui/intro.gd:73
-msgid "In the agent's terminal"
-msgstr ""
-
-#: ui/intro.gd:75
-msgid "Click a window to select it for typing and voice."
-msgstr ""
-
-#: ui/intro.gd:76
-msgid "With the right hand pointing, press Y to open or hide the agent's terminal."
-msgstr ""
-
-#: ui/intro.gd:77
-msgid "Use the buttons beside the terminal for Enter, Esc and the arrow keys."
-msgstr ""
-
-#: ui/intro.gd:78
-msgid "Point at the terminal and move the stick up or down to scroll."
-msgstr ""
-
-#: ui/intro.gd:85
+#: ui/intro.gd:74
 msgid "The print on the controllers always shows what each button does now."
 msgstr ""
 
-#: ui/intro.gd:86
+#: ui/intro.gd:75
 msgid "To see this again: System, Test and setup, Show the introduction again."
 msgstr ""
 
-#: ui/intro.gd:88
+#: ui/intro.gd:77
 msgid "Start"
 msgstr ""
 
-#: ui/intro.gd:91
+#: ui/intro.gd:80
 msgid "Eye calibration done."
 msgstr ""
 
-#: ui/intro.gd:92
+#: ui/intro.gd:81
 msgid "No calibration: the gaze still works, but less exactly."
 msgstr ""
 
-#: ui/intro.gd:94
+#: ui/intro.gd:83
 msgid "The calibration could not start: the headset gave no eye gaze. Try again later from System, Show the introduction again."
 msgstr ""
 
-#: ui/intro.gd:95
+#: ui/intro.gd:84
 #, c-format
 msgid "Downloading the speech model for voice (about 264 MB): %d %%"
 msgstr ""
 
-#: ui/intro.gd:96
+#: ui/intro.gd:85
 #, c-format
-msgid "Start comes on when the speech model is here: %d %%"
+msgid "You can start watching now. Voice is downloading in the background (%d %%)."
 msgstr ""
 
-#: ui/intro.gd:97
+#: ui/intro.gd:86
 msgid "The speech model for voice is here."
 msgstr ""
 
-#: ui/intro.gd:98
+#: ui/intro.gd:87
 msgid "The speech model for voice did not download."
 msgstr ""
 
-#: ui/intro.gd:99
+#: ui/intro.gd:88
 msgid "The speech model for voice did not download: no network. Connect to Wi-Fi and press Retry."
 msgstr ""
 
-#: ui/intro.gd:100
+#: ui/intro.gd:89
 msgid "Retry"
-msgstr ""
-
-#: ui/intro.gd:101
-msgid "Start without voice"
 msgstr ""
 
 #: ui/library_view.gd:74
@@ -3001,7 +3000,7 @@ msgstr ""
 msgid "%s deleted"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:119 ui/object_section.gd:757 ui/system_tab.gd:714 ui/ui_layer.gd:272
+#: ui/mixed_reality_tab.gd:119 ui/object_section.gd:757 ui/system_tab.gd:715 ui/ui_layer.gd:272
 #: ui/ui_layer.gd:552 ui/ui_layer.gd:1316 ui/ui_layer.gd:1320 ui/ui_layer.gd:1354
 msgid "Undo"
 msgstr ""
@@ -3295,12 +3294,12 @@ msgstr ""
 msgid "%s, %s"
 msgstr ""
 
-#: ui/pane_ui.gd:682 ui/system_tab.gd:447
+#: ui/pane_ui.gd:682 ui/system_tab.gd:448
 #, c-format
 msgid "battery %d %%, charging"
 msgstr ""
 
-#: ui/pane_ui.gd:683 ui/system_tab.gd:447
+#: ui/pane_ui.gd:683 ui/system_tab.gd:448
 #, c-format
 msgid "battery %d %%"
 msgstr ""
@@ -3958,10 +3957,6 @@ msgid "All available controls are pinned."
 msgstr ""
 
 #: ui/pinned_settings.gd:98
-msgid "Done"
-msgstr ""
-
-#: ui/pinned_settings.gd:98
 msgid "Edit pins"
 msgstr ""
 
@@ -3985,7 +3980,7 @@ msgstr ""
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:58 ui/sound_tab.gd:98 ui/system_tab.gd:602
+#: ui/quick_tab.gd:58 ui/sound_tab.gd:98 ui/system_tab.gd:603
 msgid "Speed"
 msgstr ""
 
@@ -5051,207 +5046,211 @@ msgstr ""
 msgid "Show the introduction again"
 msgstr ""
 
-#: ui/system_tab.gd:206
+#: ui/system_tab.gd:205
+msgid "Agent controls"
+msgstr ""
+
+#: ui/system_tab.gd:207
 msgid "Network hosts"
 msgstr ""
 
-#: ui/system_tab.gd:213
+#: ui/system_tab.gd:214
 msgid "Calibration cards"
 msgstr ""
 
-#: ui/system_tab.gd:223
+#: ui/system_tab.gd:224
 msgid "Measure bandwidth"
 msgstr ""
 
-#: ui/system_tab.gd:228
+#: ui/system_tab.gd:229
 msgid "Run benchmark"
 msgstr ""
 
-#: ui/system_tab.gd:239
+#: ui/system_tab.gd:240
 msgid "Stop tour"
 msgstr ""
 
-#: ui/system_tab.gd:247
+#: ui/system_tab.gd:248
 msgid "Hardware video"
 msgstr ""
 
-#: ui/system_tab.gd:252
+#: ui/system_tab.gd:253
 msgid "Rendering"
 msgstr ""
 
-#: ui/system_tab.gd:255
+#: ui/system_tab.gd:256
 msgid "Film drawn by the headset"
 msgstr ""
 
-#: ui/system_tab.gd:258
+#: ui/system_tab.gd:259
 msgid "Curved screen too"
 msgstr ""
 
-#: ui/system_tab.gd:268
+#: ui/system_tab.gd:269
 msgid "Battery"
 msgstr ""
 
-#: ui/system_tab.gd:272
+#: ui/system_tab.gd:273
 msgid "Refresh battery"
 msgstr ""
 
-#: ui/system_tab.gd:275
+#: ui/system_tab.gd:276
 msgid "Controllers"
 msgstr ""
 
-#: ui/system_tab.gd:278
+#: ui/system_tab.gd:279
 msgid "Haptic ticks"
 msgstr ""
 
-#: ui/system_tab.gd:280
+#: ui/system_tab.gd:281
 msgid "Tick strength"
 msgstr ""
 
-#: ui/system_tab.gd:285
+#: ui/system_tab.gd:286
 msgid "Jog wheel"
 msgstr ""
 
-#: ui/system_tab.gd:289
+#: ui/system_tab.gd:290
 msgid "One turn"
 msgstr ""
 
-#: ui/system_tab.gd:294
+#: ui/system_tab.gd:295
 msgid "Seek bar pictures"
 msgstr ""
 
-#: ui/system_tab.gd:298
+#: ui/system_tab.gd:299
 msgid "Zoom lens"
 msgstr ""
 
-#: ui/system_tab.gd:303
+#: ui/system_tab.gd:304
 msgid "Magnification"
 msgstr ""
 
-#: ui/system_tab.gd:309 ui/system_tab.gd:312
+#: ui/system_tab.gd:310 ui/system_tab.gd:313
 msgid "Phone remote"
 msgstr ""
 
-#: ui/system_tab.gd:320
+#: ui/system_tab.gd:321
 msgid "Unpair phones"
 msgstr ""
 
-#: ui/system_tab.gd:337
+#: ui/system_tab.gd:338
 msgid "Share files"
 msgstr ""
 
-#: ui/system_tab.gd:338
+#: ui/system_tab.gd:339
 msgid "Share this headset's files"
 msgstr ""
 
-#: ui/system_tab.gd:347
+#: ui/system_tab.gd:348
 msgid "Phones and computers on this network can download and upload files. Scan the code: it holds the pairing code, which is shown nowhere else."
 msgstr ""
 
-#: ui/system_tab.gd:358
+#: ui/system_tab.gd:359
 msgid "Development AI assistant"
 msgstr ""
 
-#: ui/system_tab.gd:370
+#: ui/system_tab.gd:371
 msgid "Type with either laser or controller tip. Hold the grip to move it, and the stick to resize it."
 msgstr ""
 
-#: ui/system_tab.gd:377
+#: ui/system_tab.gd:378
 msgid "Updates"
 msgstr ""
 
-#: ui/system_tab.gd:384
+#: ui/system_tab.gd:385
 msgid "Dev tools"
 msgstr ""
 
-#: ui/system_tab.gd:388
+#: ui/system_tab.gd:389
 msgid "Reload theme"
 msgstr ""
 
-#: ui/system_tab.gd:389
+#: ui/system_tab.gd:390
 msgid "Remote changes"
 msgstr ""
 
-#: ui/system_tab.gd:394
+#: ui/system_tab.gd:395
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:398 ui/ui_layer.gd:1114
+#: ui/system_tab.gd:399 ui/ui_layer.gd:1114
 msgid "Revoke"
 msgstr ""
 
-#: ui/system_tab.gd:406
+#: ui/system_tab.gd:407
 msgid "About"
 msgstr ""
 
-#: ui/system_tab.gd:411
+#: ui/system_tab.gd:412
 #, c-format
 msgid "Engine %s, %s"
 msgstr ""
 
-#: ui/system_tab.gd:444
+#: ui/system_tab.gd:445
 msgid "No headset battery detected"
 msgstr ""
 
-#: ui/system_tab.gd:449
+#: ui/system_tab.gd:450
 #, c-format
 msgid "Estimated empty at %s"
 msgstr ""
 
-#: ui/system_tab.gd:572
+#: ui/system_tab.gd:573
 msgid "Look"
 msgstr ""
 
-#: ui/system_tab.gd:689
+#: ui/system_tab.gd:690
 msgid "hot-reload on"
 msgstr ""
 
-#: ui/system_tab.gd:689
+#: ui/system_tab.gd:690
 msgid "hot-reload off"
 msgstr ""
 
-#: ui/system_tab.gd:691
+#: ui/system_tab.gd:692
 #, c-format
 msgid "%s; remote changes allowed for %d more min"
 msgstr ""
 
-#: ui/system_tab.gd:724
+#: ui/system_tab.gd:725
 #, c-format
 msgid "Measuring %s ..."
 msgstr ""
 
-#: ui/system_tab.gd:728
+#: ui/system_tab.gd:729
 #, c-format
 msgid "Can't measure: %s"
 msgstr ""
 
-#: ui/system_tab.gd:730
+#: ui/system_tab.gd:731
 #, c-format
 msgid "%.0f Mbit/s average, %.0f peak, opened in %d ms, %.0f MB read"
 msgstr ""
 
-#: ui/system_tab.gd:741
+#: ui/system_tab.gd:742
 msgid "This engine build can't run the benchmark."
-msgstr ""
-
-#: ui/system_tab.gd:763
-#, c-format
-msgid "Tour %s (kiosk): round %d, step %d of %d"
 msgstr ""
 
 #: ui/system_tab.gd:764
 #, c-format
+msgid "Tour %s (kiosk): round %d, step %d of %d"
+msgstr ""
+
+#: ui/system_tab.gd:765
+#, c-format
 msgid "Tour %s: round %d, step %d of %d"
 msgstr ""
 
-#: ui/system_tab.gd:222
+#: ui/system_tab.gd:223
 msgid "a file on a share, e.g. smb://host/share/film.mkv"
 msgstr ""
 
-#: ui/system_tab.gd:261
+#: ui/system_tab.gd:262
 msgid "A curved screen as the headset's cylinder layer; off: drawn in the room, where things in front of it cover it"
 msgstr ""
 
-#: ui/system_tab.gd:301
+#: ui/system_tab.gd:302
 msgid "In 180 and 360: hold the grip and pull the trigger for a magnifier"
 msgstr ""
 

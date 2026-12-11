@@ -201,7 +201,8 @@ func bind(p_app: Node) -> void:
 	box.add_child(W.flow([W.button("Show the introduction again", func() -> void:
 		var layer: Node = app.get("ui")
 		if layer != null and layer.has_method("show_intro"):
-			layer.show_intro())]))
+			layer.show_intro()),
+			W.button("Agent controls", func() -> void: app.local_agents.show_controls())]))
 	box.add_child(W.flow([W.button("Test patterns", func() -> void: open_place.emit("stub://")),
 			W.button("Network hosts", func() -> void: open_place.emit("network://"))]))
 	var cards := W.hbox()

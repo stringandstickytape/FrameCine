@@ -196,7 +196,7 @@ as `get SECTION/KEY` and changes it with `set` (`docs/dev/control-protocol.md`);
 | `[pc_windows]` | `enabled` (false), `port` (47803), `delay` (0.15: seconds behind the PC's own time that its pictures and sound play) | PC windows (`docs/pc-windows.md`). The paired PCs (token hashes) are in `pc_clients.cfg` (owner-only, never logged); the TLS key and certificate are the assistant's. Also in System, PC windows. |
 | `[dev]` | `listener_host` (""), `listener_port` (47800), `hot_reload` (false), `remote_changes` ("ask"; or "allow", "deny"), `remote_code` (false) | `docs/dev/permission-ring.md` |
 | `[benchmark]` | `auto` (true), `result`, `tries`, `last_error` | `docs/benchmark.md` |
-| `[intro]` | `done` (false) | The introduction at the first start (eye calibration, the controls, the agent's terminal) has been gone through. Not shown on a run with `--file`, `--dir`, `--tour`, `--no-ui`, a test or read-only settings. System, Test and setup: Show the introduction again. |
+| `[intro]` | `done` (false), `agent_controls` (false) | Records completion of the introduction and whether the terminal controls card has appeared. First launch skips the introduction with `--file`, `--dir`, `--tour`, `--no-ui`, a test or read-only settings. Replay either guide from System → Test and setup. |
 | `[hwvideo]` | `hw_vp9` (true) | VP9 in hardware, one video at a time (a second VP9 video, such as picture in picture, decodes in software); false: VP9 always in software. Read at start. The removed setup's `iris_bundle` and `iris_setup_prompt` are ignored if still there. 10-bit needs no setting (`docs/features.md`, "Hardware 10-bit video"). |
 | `[voice]` | `whisper_dir` (""; empty: `whisper/` next to the engine or the app), `language` (""; the voice language, a Whisper code such as "fr"; empty follows the menus' language; System, Voice language), `whisper_model` (unset: "small.en" for English, "small", multilingual, for another language; "small.en" means q8_0, else q5_1, else f16; or a stem such as "small.en-q5_1", or a `.bin` path), `whisper_threads` (4), `whisper_backend` ("cpu"; or "vulkan"), `live_partials` (false: the text shows when you let go; true: live text while you hold the button, which costs CPU the film needs) | On-device speech to text: whisper.cpp's server on 127.0.0.1, started when the assistant needs it. Its output: `whisper-server.log` in this folder. `build/whisper/README.md` |
 | `[files]`, `[stereo_depth_files]`, `[zoom_files]`, `[horizon_files]`, `[subtitle_delay_files]` | one key per file (a hash of the path) | What you chose for each file: mode, depth, zoom, horizon, subtitle delay |
@@ -243,6 +243,9 @@ While a form with the keyboard is open, it has the whole main pane.
 | - | - | - | V, O, H, X: next projection, layout, half, swap eyes. E: next environment. Drag: look. |
 
 While the introduction is open, A advances and B goes back. Use the trigger for Calibrate or Skip.
+Press **Start** to browse and play films while voice downloads. If offline, start now and use
+voice when you reconnect, or select **Retry** after connecting. The first agent window shows
+a short guide to its controls. Replay it with **System → Test and setup → Agent controls**.
 Afterwards click a window to select it for typing and dictation. Select a terminal and hold B to dictate
 and submit text. Use Enter, Esc and the arrow buttons beside the terminal to answer prompts. Point at the
 terminal and move the stick up or down to scroll. Y can start the last agent if none is running.

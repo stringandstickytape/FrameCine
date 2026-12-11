@@ -1,8 +1,7 @@
 extends SceneTree
 
 ## The first start's introduction (ui/intro.gd) and the speech model: the download starts as soon as the introduction
-## opens (once, quietly: the backend's own notices are off meanwhile), every step shows how far it is, Start waits for
-## it, a failure offers Retry and Start without voice, and a model that is already there changes nothing. A stand-in
+## opens. Start works at any progress, Retry is independent and a local model needs no line. A stand-in
 ## backend; no network, no renderer. Run:
 ##   godot --headless --xr-mode off --path app --script res://tests/test_intro.gd
 
@@ -38,9 +37,8 @@ func _initialize() -> void:
 	_check("trigger clicks and labels are printed", keys.contains("trigger to click")
 			and keys.contains("controllers for button labels") and not keys.contains("bumper"))
 	_check("X controls visibility", keys.contains("X to show or hide the interface"))
-	var agent := " ".join(Intro.STEPS["agent"]["lines"])
-	_check("Y opens the terminal, Enter is beside it", agent.contains("press Y")
-			and agent.contains("buttons beside the terminal for Enter"))
+	_check("no terminal lesson on first launch", Intro.steps_for(false) == ["keys", "start"]
+			and Intro.steps_for(true) == ["gaze", "keys", "start"])
 	await _test_download()
 	await _test_failure()
 	await _test_model_there()
@@ -60,7 +58,7 @@ func _make(voice: FakeVoice) -> Intro:
 	root.add_child(voice)
 	root.add_child(intro)
 	intro._voice = voice
-	intro.begin(["keys", "start"] as Array[String])
+	intro.begin(Intro.steps_for(false))
 	return intro
 
 
@@ -84,19 +82,20 @@ func _test_download() -> void:
 	intro.next()
 	await _tick(intro)
 	_check("on to the last step", intro.step() == "start")
-	_check("Start waits for the model", intro._primary.disabled)
-	_check("the last step says Start waits", intro._model.text.begins_with("Start comes on"))
-	intro._on_primary()
-	_check("pressing Start meanwhile does nothing", intro.active)
-	voice.state = "done"
-	await _tick(intro)
-	_check("the model is here: Start comes on", not intro._primary.disabled)
-	_check("and says so", intro._model.text == Intro.MODEL_READY)
+	_check("Start opens during a download", not intro._primary.disabled and intro.primary().text == "Start")
+	_check("background progress stays visible", intro._model.text == Intro.MODEL_BACKGROUND % 40)
 	var finished := [false]
 	intro.finished.connect(func() -> void: finished[0] = true)
-	intro._on_primary()
+	intro.next()
+	_check("the download continues after Start", voice.state == "running" and voice.fetches == 1)
 	_check("Start finishes the introduction", finished[0] and not intro.active)
 	_check("the backend's notices are on again", not voice.quiet)
+	intro.begin(Intro.steps_for(false))
+	await _tick(intro)
+	_check("show again picks up progress", intro._model.visible and voice.quiet and voice.fetches == 1)
+	voice.state = "done"
+	await _tick(intro)
+	_check("the model is here", intro._model.text == Intro.MODEL_READY)
 	intro.queue_free()
 	voice.queue_free()
 
@@ -111,19 +110,18 @@ func _test_failure() -> void:
 	voice.offline = true
 	await _tick(intro)
 	_check("no network: it says so", intro._model.text == Intro.MODEL_OFFLINE)
-	_check("the main button is Retry, and on", intro._primary.text == Intro.MODEL_RETRY and not intro._primary.disabled)
-	_check("Start without voice shows", intro._without.visible)
-	intro._on_primary()
+	_check("offline, Start is still the main action", intro.primary().text == "Start" and not intro.primary().disabled)
+	_check("separate Retry button", intro._retry.visible and not intro._retry.disabled)
+	intro._retry.pressed.emit()
 	_check("Retry fetches again", voice.fetches == 2 and voice.state == "running")
 	await _tick(intro)
-	_check("while it runs again: no Retry, no Start without voice", intro._primary.text != Intro.MODEL_RETRY
-			and not intro._without.visible and intro._primary.disabled)
+	_check("Retry leaves Start enabled", not intro._retry.visible and not intro.primary().disabled)
 	voice.state = "failed"
 	await _tick(intro)
 	var finished := [false]
 	intro.finished.connect(func() -> void: finished[0] = true)
-	intro._without.pressed.emit()
-	_check("Start without voice finishes it", finished[0] and not intro.active)
+	intro.primary().pressed.emit()
+	_check("Start finishes offline without retrying", finished[0] and not intro.active and voice.fetches == 2)
 	_check("and leaves the notices on (voice fetches it when used)", not voice.quiet)
 	intro.queue_free()
 	voice.queue_free()
@@ -138,6 +136,6 @@ func _test_model_there() -> void:
 	_check("and no line about it", not intro._model.visible)
 	intro.next()
 	await _tick(intro)
-	_check("Start is on at once", not intro._primary.disabled and not intro._without.visible)
+	_check("Start is on at once", not intro._primary.disabled and not intro._retry.visible)
 	intro.queue_free()
 	voice.queue_free()

@@ -690,6 +690,7 @@ godot --headless --xr-mode off --path app --script res://tests/test_features.gd 
 godot --headless --xr-mode off --path app --script res://tests/test_playback_repairs.gd  # delayed seeks, history, sleep and subtitle cache
 godot --headless --xr-mode off --path app --script res://tests/test_config_store.gd      # recovery and retries, intentional write failures
 godot --headless --xr-mode off --path app --script res://tests/test_intro.gd             # controller guidance and first-run download
+godot --headless --xr-mode off --path app --script res://tests/test_local_agents.gd      # terminal capture, first-use card and controls
 godot --xr-mode off --path app --script res://tests/test_visualisers.gd                  # visualisers: manifests, analysis, parameters; the flash limit with a renderer
 godot --headless --xr-mode off --path app --script res://tests/test_media_features.gd    # features on real files through MediaSource (WSL media)
 godot --headless --xr-mode off --path app --script res://tests/test_end_time.gd          # also test_battery_forecast.gd, test_container_mode.gd
@@ -698,7 +699,7 @@ godot --headless --xr-mode off --path app --script res://tests/test_keyboard.gd 
 godot --headless --xr-mode off --path app --script res://tests/test_assistant.gd         # assistant service: window, pairing, three strikes, token, whitelist, events, voice, Forget
 godot --headless --xr-mode off --path app --script res://tests/test_assistant_room.gd    # assistant rooms: permission, schema paths, model checks, Undo, Keep, restart
 godot --headless --xr-mode off --path app --script res://tests/test_controller_motion.gd # our controller model's moving parts
-godot --headless --xr-mode off --path app -- --ui-test                                     # 190 checks: the panel (menu, hold, world lock), every tab's controls, places, keyboard, forms, cards, focus, keys, mouse
+godot --headless --xr-mode off --path app -- --ui-test                                     # the panel (menu, hold, world lock), every tab's controls, places, keyboard, forms, cards, focus, keys, mouse
 godot --xr-mode off --path app -- --window-test --browser-command="<abs path>/testwin" --browser-match=x11window-test  # 37 Browser checks, X11 only
 godot --xr-mode off --resolution 1280x720 --path app -- --shots=<abs path>/app/docs/screenshots
 godot --headless --xr-mode off --path app --script res://tools/make_action_map.gd         # regenerate the action map
@@ -707,6 +708,19 @@ godot --headless --xr-mode off --path app --script res://tools/make_action_map.g
 `test_video_mode.gd` includes release-style names with the same tags as the user's real files, under neutral
 titles. A `...3D.2019.MULTi.1080p.Half-SBS.mkv` name gives half SBS, and a `...3D.2010.Full-SBS.mkv` name gives full
 SBS. Over the 89 files in the user's film folder, the guess found the 7 3D releases and nothing else.
+
+Exercise first-run playback on the Linux build with a local H.264 clip, Python 3 and Xvfb.
+Each run uses a fresh writable profile. The model server runs on loopback and sends synthetic bytes
+at 640 KiB/s in the slow case. The offline case uses an unbound loopback port.
+
+```sh
+for mode in slow offline; do
+    profile=$(mktemp -d)
+    XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" \
+        FIRST_USE_NETWORK="$mode" FIRST_USE_CLIP=/absolute/path/to/film.mp4 \
+        xvfb-run -a godot --xr-mode off --audio-driver Dummy --path app --script res://tests/test_first_use.gd
+done
+```
 
 `--ui-test` clicks through the pane the way the controllers do. For each control it takes the pixel, finds that point
 on the pane quad in the world, casts a ray from the camera, checks that `ray_hit()` returns the same pixel, and sends

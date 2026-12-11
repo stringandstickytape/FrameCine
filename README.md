@@ -50,7 +50,8 @@ You need a Steam Frame and, once, a PC on the same network.
    > after GitHub's storage ID instead of the file, then refuses it), so it has no button here yet. Dropping the
    > downloaded zip on FrameDrop is the way meanwhile.
 4. **On the headset:** FrameCine is in the Steam library under **Non-Steam**. The first start shows a short
-   introduction: eye calibration, the controls, and a one-time download of the speech model for voice typing.
+   introduction covering eye calibration and the controls. Press **Start** to watch a local film, even offline.
+   The one-time speech model download for voice typing can finish in the background.
    The journeys' scenery (about 330 MB) also downloads once, in the background; the journeys open when it is in.
 
 After that it updates itself; the PC program isn't needed again. [docs/install.md](docs/install.md) has the details,

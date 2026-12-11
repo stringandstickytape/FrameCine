@@ -371,6 +371,8 @@ func _start_checks() -> void:
 	await _frames(2)
 	_check("Install: the terminal runs the installer", agents.active == "claude" and FileAccess.get_file_as_string(
 			home.path_join("Claude/.player/run.sh")).contains("install.sh") and agents.pane_shown())
+	_check("no lesson before a terminal is captured", not main.settings.has_value("intro", LocalAgents.LESSON))
+	card.show_card({"id": "agent_permissions", "text": "Permissions", "seconds": 0})
 	# Installed now; its terminal shows up by its class.
 	DirAccess.make_dir_recursive_absolute(home.path_join(".local/bin"))
 	for bin in ["claude", "codex"]:
@@ -381,6 +383,15 @@ func _start_checks() -> void:
 	await _seconds(0.7)
 	_check("found by its class, running, captured for the pane (%x)" % fake.captured, agents.is_running("claude")
 			and fake.captured == 0x400001)
+	_check("the lesson waits for permissions", card.id == "agent_permissions"
+			and not main.settings.has_value("intro", LocalAgents.LESSON))
+	card.dismiss()
+	await _seconds(0.7)
+	_check("lesson offered when terminal is visible", card.is_showing() and card.id == LocalAgents.LESSON
+			and main.settings.get_value("intro", LocalAgents.LESSON, false))
+	_check("Y opens the terminal, Enter is beside it", card._text.text.contains("press Y")
+			and card._text.text.contains("terminal for Enter") and card._text.text.contains("scroll"))
+	card.dismiss("done")
 	var ups := fake.updates
 	await _frames(3)
 	_check("the capture updates while the pane shows", fake.updates > ups)
@@ -397,6 +408,11 @@ func _start_checks() -> void:
 	agents.open_agent("claude")
 	await _frames(2)
 	_check("opening it again finds the same window, nothing starts", fake.captured == 0x400001 and agents.pane_shown())
+	await _seconds(0.7)
+	_check("reopening skips the lesson", not card.is_showing())
+	agents.show_controls()
+	_check("manual lesson remains available", card.is_showing() and card.id == LocalAgents.LESSON)
+	card.dismiss("done")
 	AgentTerminal.terminal_override.assign(["/bin/true"])
 	# The terminal closed with a prompt up: the marks must not outlive that session.
 	var kept: Array = fake.windows
@@ -882,7 +898,7 @@ func _display_checks() -> void:
 	_check("display: only this user is let in, then it says ready", script.find("+SI:localuser:") > script.find("Xvfb")
 			and script.find(": > \"$ready\"") > script.find("+SI:localuser:"))
 	# From a file: OS.execute() with output goes through a shell, which would mangle the script's own $ and quotes.
-	var file := OS.get_cache_dir().path_join("framecine-display-test.sh")
+	var file := home.path_join("framecine-display-test.sh")
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	f.store_string(script)
 	f.close()

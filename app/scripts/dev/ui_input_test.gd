@@ -32,6 +32,9 @@ func _ready() -> void:
 func _run() -> void:
 	await _frames(5)
 	var ui: PaneUI = main.ui.ui
+	# A fresh install opens in Cinema. Its screen is fixed to the room, so exercise
+	# the placement controls in the Void, including the slider under the laser.
+	main.set_environment("void")
 	main.ui.show_panel()
 	await _seconds(0.3)
 	_check("the panel starts open in front, the right controller pointing", main.ui.is_open() and main.ui.docked
@@ -95,6 +98,8 @@ func _run() -> void:
 	await _frames(2)
 	await _click(_find_button(ui, "Cinema"))
 	_check("environment button loads the cinema", main.env_id == "cinema" and main.env.display_name == "Cinema")
+	_check("Cinema fixes its screen to the room", main.screen_fixed() and not ui.picture._presets.visible)
+	main.set_environment("void")
 
 	# Files tab: wheel scrolling on the list.
 	await _rail(ui, PaneUI.Tab.FILES)
@@ -1420,13 +1425,10 @@ func _intro_checks(ui: PaneUI) -> void:
 			and intro._lines.get_child(1).text.contains("Hold B to speak"))
 	await _seconds(Intro.GUARD + 0.1)
 	main.ui.on_intro_next(hand)
-	_check("A reaches the terminal's side buttons", intro.step() == "agent"
-			and intro._lines.get_children().any(func(l: Label) -> bool: return l.text.contains("terminal for Enter")))
+	_check("A reaches Start without a terminal lesson", intro.step() == "start" and not intro.steps.has("agent"))
 	await _seconds(Intro.GUARD + 0.1)
 	main.ui.on_back(hand)
 	_check("B: back a step", intro.step() == "keys")
-	await _seconds(Intro.GUARD + 0.1)
-	main.ui.on_intro_next(hand)
 	await _seconds(Intro.GUARD + 0.1)
 	_check("the main button has the focus", main.ui.panel.focus_owner() == intro.primary())
 	main.ui.panel.push_action(&"ui_accept")

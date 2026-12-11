@@ -399,10 +399,10 @@ The default model (`ggml-small.en-q8_0.bin`) is 264 MB (264477561 bytes, SHA-256
 - **Where the model is looked for** (`app/scripts/voice/whisper_backend.gd`): `whisper/models/` next to the server
   first, as before (a package made with `--whisper-model`, the benchmark kit, an old package), then
   `user://whisper-models/`. A file there of the wrong size is deleted and downloaded again.
-- **When it downloads:** as soon as the introduction at the first start opens (`app/ui/intro.gd`): every step shows
-  how far it is, Start waits for it, and a failure offers Retry or Start without voice. Otherwise (Start without voice,
-  or a model deleted later) the first time voice is used (push-to-talk in the assistant, the browser, an agent pane
-  or a PC window) with the server there and no model. Only the two default models download: the English-only one, and
+- **When it downloads.** The first introduction (`app/ui/intro.gd`) starts the download and shows progress.
+  **Start** opens the player immediately. The download continues in the background. On failure, **Retry**
+  is optional. If the model is still missing when you use voice, the player tries again after its retry
+  interval. This also covers skipped introductions and deleted models. The two default downloads are the English model and
   the multilingual one (`ggml-small-q8_0.bin`, 264 MB, the same release) when the voice language (System, Voice
   language) is another; another `[voice] whisper_model` that is missing stays off, with the log line as before.
 - **No confirmation.** Pressing the talk button is the request, as the app does its own setup elsewhere (no step for

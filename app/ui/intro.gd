@@ -8,11 +8,10 @@ extends VBoxContainer
 ## Steps (STEPS), in big type, a few plain sentences each:
 ##   gaze   optional calibration on headsets with eye gaze
 ##   keys   everyday playback, menu, voice and interface controls
-##   agent  selecting a window and operating the optional terminal
 ##   start  Start: done ([intro] done = true), the tabs come back
 ## The speech model (about 264 MB, scripts/voice/whisper_backend.gd) downloads from the moment the introduction opens,
 ## not at the first use of voice (the user, 2026-11-09: waiting for it then is a horrible experience). Every step says
-## how far it is; Start waits for it. A failed download: Retry, or Start without voice (voice then fetches it when used).
+## how far it is. Start always opens the player. A failed download offers a separate Retry button.
 ## A step goes forward with its main button (the laser and the trigger, or the trigger on the focused button) or with
 ## A; B goes back a step. For GUARD seconds after a step shows, its buttons are off and A does nothing, so a press
 ## already on its way (the one that opened the menu, a double press) can't tap through it.
@@ -69,16 +68,6 @@ const STEPS := {
 		],
 		"primary": "Next", "secondary": "Back",
 	},
-	"agent": {
-		"title": "In the agent's terminal",
-		"lines": [
-			"Click a window to select it for typing and voice.",
-			"With the right hand pointing, press Y to open or hide the agent's terminal.",
-			"Use the buttons beside the terminal for Enter, Esc and the arrow keys.",
-			"Point at the terminal and move the stick up or down to scroll.",
-		],
-		"primary": "Next", "secondary": "Back",
-	},
 	"start": {
 		"title": "Ready",
 		"lines": [
@@ -93,12 +82,11 @@ const GAZE_SKIPPED := "No calibration: the gaze still works, but less exactly."
 ## Calibrate pressed, but the headset gave no eye gaze then (scripts/xr/eye_gaze.gd available() false).
 const GAZE_UNAVAILABLE := "The calibration could not start: the headset gave no eye gaze. Try again later from System, Show the introduction again."
 const MODEL_RUNNING := "Downloading the speech model for voice (about 264 MB): %d %%"
-const MODEL_WAIT := "Start comes on when the speech model is here: %d %%"
+const MODEL_BACKGROUND := "You can start watching now. Voice is downloading in the background (%d %%)."
 const MODEL_READY := "The speech model for voice is here."
 const MODEL_FAILED := "The speech model for voice did not download."
 const MODEL_OFFLINE := "The speech model for voice did not download: no network. Connect to Wi-Fi and press Retry."
 const MODEL_RETRY := "Retry"
-const MODEL_WITHOUT := "Start without voice"
 # i18n: end
 
 ## scripts/main.gd
@@ -122,9 +110,9 @@ var _scroll: ScrollContainer
 var _progress: Label
 var _primary: Button
 var _secondary: Button
-## The speech model's line, its Start without voice button, and the backend (null: none here, as in tests).
+## The speech model's line, its optional Retry button, and the backend (null: none here, as in tests).
 var _model: Label
-var _without: Button
+var _retry: Button
 var _voice: Node = null
 ## The model was fetched at this showing; its state at the last look ("" none to fetch).
 var _model_asked := false
@@ -145,7 +133,7 @@ static func wanted(settings: Object, args: Dictionary, headless := DisplayServer
 
 ## The steps for a headset with eye gaze or without.
 static func steps_for(has_gaze: bool) -> Array[String]:
-	var out: Array[String] = ["keys", "agent", "start"]
+	var out: Array[String] = ["keys", "start"]
 	if has_gaze:
 		out.push_front("gaze")
 	return out
@@ -178,12 +166,12 @@ func _init() -> void:
 	W.content(_progress)
 	_secondary = W.button("", func() -> void: _on_secondary())
 	_primary = W.button("", func() -> void: _on_primary())
-	_without = W.button(MODEL_WITHOUT, func() -> void: _finish())
-	_without.visible = false
+	_retry = W.button(MODEL_RETRY, _retry_download)
+	_retry.visible = false
 	_primary.name = "IntroPrimary"
 	_secondary.name = "IntroSecondary"
-	_without.name = "IntroWithoutVoice"
-	add_child(W.hbox([_progress, W.spacer(), _without, _secondary, _primary]))
+	_retry.name = "IntroRetry"
+	add_child(W.hbox([_progress, W.spacer(), _retry, _secondary, _primary]))
 
 
 func _notification(what: int) -> void:
@@ -200,7 +188,7 @@ func begin(p_steps: Array[String]) -> void:
 	_calibrating = false
 	_model_asked = false
 	_model_state = ""
-	if _voice == null and app != null and is_inside_tree() and not _headless():
+	if not is_instance_valid(_voice) and app != null and is_inside_tree() and not _headless():
 		_voice = WhisperBackend.ensure(get_tree())
 	_show_step()
 
@@ -243,11 +231,7 @@ func _on_primary() -> void:
 			_set_buttons(false)
 			calibrate_requested.emit()
 		"start":
-			if _model_state == "failed":
-				_voice.call("fetch_model")
-				_update_model()
-			elif not _model_busy():
-				_finish()
+			_finish()
 		_:
 			_go(_index + 1)
 
@@ -265,9 +249,11 @@ static func _headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
 
-## The download runs (or is about to): Start waits.
-func _model_busy() -> bool:
-	return _model_state in ["needed", "running"]
+func _retry_download() -> void:
+	if step() == "start" and _guard <= 0.0 and _model_state == "failed" and is_instance_valid(_voice):
+		_voice.call("fetch_model")
+		_update_model()
+		_primary.grab_focus()
 
 
 ## Fetches the model the first time it's seen missing, then keeps the line, Start and Retry up to date.
@@ -278,29 +264,26 @@ func _update_model() -> void:
 	if is_instance_valid(_voice) and _voice.has_method("model_status"):
 		var m: Dictionary = _voice.call("model_status")
 		st = str(m["state"])
-		pct = int(m["percent"])
-		offline = bool(m["offline"])
-		if st == "needed" and not _model_asked:
+		if st in ["needed", "running", "failed"] and not _model_asked:
 			_model_asked = true
 			_voice.set("quiet", true)
-			_voice.call("fetch_model")
-			st = str(_voice.call("model_status")["state"])
+			if st == "needed":
+				_voice.call("fetch_model")
+				m = _voice.call("model_status")
+				st = str(m["state"])
+		pct = int(m["percent"])
+		offline = bool(m["offline"])
 	var changed := st != _model_state
 	_model_state = st
 	_model.visible = _model_asked and st != ""
 	match st:
 		"needed", "running":
-			_model.text = tr(MODEL_WAIT if step() == "start" else MODEL_RUNNING) % pct
+			_model.text = tr(MODEL_BACKGROUND if step() == "start" else MODEL_RUNNING) % pct
 		"failed":
 			_model.text = tr(MODEL_OFFLINE if offline else MODEL_FAILED)
 		_:
 			_model.text = tr(MODEL_READY)
-	var on_start := step() == "start"
-	_without.visible = on_start and st == "failed"
-	if on_start:
-		_primary.text = tr(MODEL_RETRY) if st == "failed" else tr(STEPS["start"]["primary"])
-		if _guard <= 0.0 and not _calibrating:
-			_primary.disabled = _model_busy()
+	_retry.visible = step() == "start" and st == "failed"
 	if changed:
 		_apply_sizes()
 
@@ -351,9 +334,9 @@ func _show_step() -> void:
 
 
 func _set_buttons(on: bool) -> void:
-	_primary.disabled = not on or (step() == "start" and _model_busy())
+	_primary.disabled = not on
 	_secondary.disabled = not on
-	_without.disabled = not on
+	_retry.disabled = not on
 	if on and is_visible_in_tree():
 		_primary.grab_focus()
 
@@ -394,6 +377,6 @@ func _apply_sizes() -> void:
 	_model.add_theme_font_size_override("font_size", text_px)
 	for l in _lines.get_children():
 		(l as Control).add_theme_font_size_override("font_size", text_px)
-	for b: Button in [_primary, _secondary, _without]:
+	for b: Button in [_primary, _secondary, _retry]:
 		b.add_theme_font_size_override("font_size", text_px)
 		b.custom_minimum_size = Vector2(maxf(160.0, text_px * 6.0), PaneStyle.constant(&"button_height") * 1.4)
