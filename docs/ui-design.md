@@ -41,6 +41,17 @@ controls. Elsewhere it opens Environment sound and explains that the room must s
 **Dialogue** finds the centre-channel boost, **sharpness** opens Sharpen, **sleep** opens the sleep timer
 and **battery** opens System's battery reading and estimated time remaining on a charge.
 
+### Pinned settings
+
+In **Quick**, choose **Pinned settings → Add a setting**. Pick a tab and select a control.
+The new slider, switch or group of choices updates the same setting as the original. Use **Edit pins**
+to move controls up or down and remove them. Choose **Done** to return to the controls. The app saves
+the order in `[pane] pins` with the other tablet preferences.
+
+The picker offers available controls. Connection and sharing settings stay beside their access notices.
+A room-specific pin belongs to that room. If it becomes unavailable, its place is kept until the viewer
+returns or removes the pin.
+
 ## Revision 2 (2026-10-31): a front panel
 
 Status: replaced by Revision 3. It replaces the hand-held pane below (decision D11 in `decisions.md`). The headset run on

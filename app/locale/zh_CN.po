@@ -1808,6 +1808,33 @@ msgstr "未检测到头显电池"
 msgid "Estimated empty at %s"
 msgstr "预计于 %s 耗尽电量"
 
+msgid "Add a setting"
+msgstr "添加设置"
+
+msgid "Pin a setting here to adjust it during playback."
+msgstr "将设置固定在这里，方便播放时调节。"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Choose a setting to pin"
+msgstr "选择要固定的设置"
+
+msgid "All available controls are pinned."
+msgstr "所有可用的控件都已固定。"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Edit pins"
+msgstr "编辑固定项"
+
+msgid "Pinned settings"
+msgstr "已固定设置"
+
 msgid "Quick"
 msgstr "快捷控制"
 

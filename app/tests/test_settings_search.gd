@@ -107,8 +107,95 @@ func _run() -> void:
 	main.ui.hide_panel()
 	check("hiding closes search", not finder.visible)
 	Transcriber.backend = old
+	await _pins()
+	# Let the Linux output detection callback finish before the scene is freed.
+	var end := Time.get_ticks_msec() + 3000
+	while main.features.speakers._detecting and Time.get_ticks_msec() < end:
+		await process_frame
 	print("test_settings_search: %d checks, %s" % [checks, "all passed" if failures == 0 else "%d FAILED" % failures])
 	quit(failures)
+
+
+func _pins() -> void:
+	main.ui.show_panel()
+	pane.show_tab(pane.Tab.QUICK)
+	pane.quick.pages.get_child(1).pressed.emit()
+	await _frames(3)
+	var pins: Node = pane.quick.pins
+	check("empty pins available beside playback", pins.is_visible_in_tree() and pins.ids.is_empty())
+	var sharp := "Picture/Picture/Sharpen"
+	var volume := "Sound/Level and timing/Volume"
+	var speed := "Sound/Speed/Speed"
+	var ticks := "System/Controllers/Haptic ticks"
+	pins.get_child(0).get_child(0).pressed.emit()
+	var picker := false
+	for c in pins.get_children():
+		if c.get_meta("pin_id", "") == sharp:
+			c.pressed.emit()
+			picker = true
+			break
+	check("picker adds Sharpen", picker and pins.controls.has(sharp))
+	pins.pin(volume)
+	pins.pin(speed)
+	pins.pin(ticks)
+	pins.pin(volume)
+	pins.pin("unknown")
+	check("slider, speed and toggle, no duplicates or unknowns", pins.ids == PackedStringArray([sharp, volume, speed, ticks]))
+	if pins.controls.size() != 4:
+		print("pins available: ", pins.controls.keys())
+		return
+	W.slider_of(pins.controls[volume]).value = 53
+	check("pin adjusts live volume", is_equal_approx(main.volume, 0.53) and W.slider_of(pane.sound._volume).value == 53)
+	main.set_volume(0.42)
+	pane.tick()
+	check("outside change updates pin", W.slider_of(pins.controls[volume]).value == 42)
+	pane.sound._volume.hide()
+	pane.tick()
+	check("temporarily unavailable control keeps its place", pins.ids.has(volume) and not pins.controls.has(volume))
+	pane.sound._volume.show()
+	pane.tick()
+	check("control returns when available again", pins.controls.has(volume))
+	var before := bool(main.features.haptics.enabled)
+	pins.controls[ticks].button_pressed = not before
+	check("pin changes haptics", main.features.haptics.enabled != before)
+	pins.controls[speed].get_child(4).pressed.emit()
+	pane.tick()
+	check("pinned choice reaches the player", is_equal_approx(main.features.speed.speed, 1.5)
+			and pins.controls[speed].get_child(4).button_pressed)
+	main.features.speed.reset()
+	pins.get_child(0).get_child(1).pressed.emit()
+	pins.get_child(1).get_child(2).pressed.emit()
+	check("move down", pins.ids[0] == volume and pins.ids[1] == sharp)
+	pins.get_child(3).get_child(1).pressed.emit()
+	check("move up", pins.ids[1] == speed and pins.ids[2] == sharp)
+	pins.get_child(3).get_child(3).pressed.emit()
+	check("remove", not pins.ids.has(sharp))
+	pins.get_child(0).get_child(0).pressed.emit()
+	var restored := preload("res://ui/pinned_settings.gd").new()
+	restored.bind(pane)
+	check("order survives reloading preferences", restored.ids == PackedStringArray([volume, speed, ticks]))
+	restored.free()
+	var weather := "Room/Current/Weather/mushroom_hollow/weather"
+	pins.pin(weather)
+	check("weather pin for this room", pins.controls.has(weather))
+	if pins.controls.has(weather):
+		pins.controls[weather].get_child(2).pressed.emit()
+		check("room pin controls the active room", main.features.room_settings.value("weather") == "rain")
+	await _frames(3)
+	check("pins fit the tablet", pins.get_combined_minimum_size().x <= pane.quick.size.x)
+	main.set_environment("void")
+	await _frames(3)
+	pane.tick()
+	check("other room keeps the pin without a stale control", pins.ids.has(weather) and not pins.controls.has(weather))
+	I18n.set_language("zh_CN")
+	pane.show_tab(pane.Tab.SOUND)
+	pane.show_tab(pane.Tab.QUICK)
+	await _frames(3)
+	check("language and tab changes preserve pins", pins.controls.has(volume) and pins.controls.has(ticks)
+			and pins.controls[ticks].atr("Haptic ticks") != "Haptic ticks")
+	I18n.set_language("en")
+	pane.quick.pages.get_child(0).pressed.emit()
+	check("back to playback", not pins.visible and pane.quick.audio.is_visible_in_tree())
 
 
 func _type(query: String) -> void:

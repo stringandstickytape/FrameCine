@@ -48,6 +48,9 @@ static func _walk(out: Dictionary, pane: Node, index: int, section: String, c: C
 		var title := section
 		if parent is HBoxContainer and parent.get_child(0) is Label:
 			title = parent.get_child(0).text
+		elif section not in ["Speed", "Sleep timer"]:
+			# An unlabelled group does not get to replace the entry for its whole section.
+			return
 		_add(out, pane, index, section, title, c, [], false, shown)
 		return
 	if c is Container:

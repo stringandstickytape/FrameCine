@@ -325,6 +325,7 @@ func bind(p_app: Node) -> void:
 		_body.add_child(t)
 	for t in [picture, sound, subtitles, room, objects, mixed_reality, system, quick]:
 		t.bind(app)
+	quick.pins.bind(self)
 	finder = SettingsSearch.new()
 	finder.pane = self
 	finder.visible = false
@@ -783,6 +784,8 @@ func _on_language_changed(_code: String) -> void:
 	for t in tabs:
 		if t.has_method("sync"):
 			t.sync()
+	if quick.pins.is_visible_in_tree():
+		quick.pins.rebuild()
 	tick()
 
 
@@ -806,6 +809,8 @@ func tick() -> void:
 		_pack_cards()
 	if current_tab == Tab.ROOM:
 		room.tick()
+	elif current_tab == Tab.QUICK:
+		quick.pins.tick()
 	elif current_tab == Tab.SOUND:
 		sound.tick()
 	elif current_tab == Tab.SUBTITLES:

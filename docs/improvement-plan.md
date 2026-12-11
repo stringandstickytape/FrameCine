@@ -86,6 +86,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     languages, room changes, a simulated transcript and stale replies. Tablet (128) and localisation (117)
     passed with resource warnings on exit. Live microphone and speech recognition still need a headset check.
 14. **Pinned settings.** Let viewers add, reorder and remove favourite controls on their own quick panel.
+    **Implemented.** [Pinned settings](ui-design.md#pinned-settings) mirrors sliders, toggles and choices.
+    All 42 search and pin checks passed, including order, reloading preferences, language changes and
+    room-specific controls. Tablet (128) and localisation (117) passed headlessly. Resource warnings
+    remain on exit. Check the picker and edit buttons with the controllers on the Frame.
 15. **Visual room browser.** Generate thumbnails from default seats using the existing rendering tools.
     Load them lazily and measure opening the gallery during playback.
 16. **Choose by experience.** Filter by cosy, immersive, dark, moving, historical, outdoors, music, reclining

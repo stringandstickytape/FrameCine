@@ -6,9 +6,13 @@ extends ScrollContainer
 const W := preload("res://ui/pane_widgets.gd")
 const SoundTab := preload("res://ui/sound_tab.gd")
 const RoomTab := preload("res://ui/room_tab.gd")
+const PinnedSettings := preload("res://ui/pinned_settings.gd")
 
 var app: Node
 var box := W.vbox()
+var pages: HFlowContainer
+var playback := W.vbox()
+var pins := PinnedSettings.new()
 var volume: VBoxContainer
 var width_row: VBoxContainer
 var fixed: Label
@@ -30,7 +34,11 @@ func _init() -> void:
 
 func bind(p_app: Node) -> void:
 	app = p_app
-	box.add_child(W.section("Playback"))
+	pages = W.choices(["Playback", "Pinned settings"], show_page)
+	box.add_child(pages)
+	box.add_child(playback)
+	box.add_child(pins)
+	show_page(0)
 	volume = W.slider_row("Volume", 0.0, 100.0, 1.0, func(v: float) -> String: return "%d %%" % roundi(v),
 			func(v: float) -> void: app.set_volume(v / 100.0))
 	width_row = W.slider_row("Screen size", 0.5, 30.0, 0.1, func(v: float) -> String: return tr("%.1f m") % v,
@@ -41,19 +49,19 @@ func bind(p_app: Node) -> void:
 	screen.add_child(fixed)
 	volume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	screen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(W.hbox([volume, screen]))
+	playback.add_child(W.hbox([volume, screen]))
 	var steps: Array = app.features.speed.STEPS
 	var names := steps.map(func(v: float) -> String: return str(v) + "x")
 	speed = W.choices(names, func(i: int) -> void: app.features.speed.set_speed(steps[i]))
 	W.content(speed)
 	speed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(W.hbox([W.label("Speed"), speed]))
+	playback.add_child(W.hbox([W.label("Speed"), speed]))
 	var row := W.hbox()
-	box.add_child(row)
+	playback.add_child(row)
 	audio = _picker(row, "Audio track") # i18n
 	captions = _picker(row, "Subtitles") # i18n
 	room = _picker(row, "Room") # i18n
-	box.add_child(options)
+	playback.add_child(options)
 	app.audio_settings_changed.connect(_levels)
 	app.screen_changed.connect(func(_w: float, _d: float, _h: float) -> void: _levels())
 	app.features.speed.changed.connect(func(_s: float) -> void: _levels())
@@ -68,6 +76,13 @@ func bind(p_app: Node) -> void:
 		if is_visible_in_tree():
 			sync())
 	sync()
+
+
+func show_page(index: int) -> void:
+	W.set_choice(pages, index)
+	playback.visible = index == 0
+	pins.visible = index == 1
+	scroll_vertical = 0
 
 
 func _picker(row: Container, title: String) -> Button:
