@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:359
+#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:367
 msgid "Keyboard"
 msgstr ""
 
@@ -159,11 +159,11 @@ msgstr ""
 msgid "Bars"
 msgstr ""
 
-#: scripts/screen_surface.gd:142 ui/pane_ui.gd:56
+#: scripts/screen_surface.gd:142 ui/pane_ui.gd:57
 msgid "Previous"
 msgstr ""
 
-#: scripts/screen_surface.gd:142 ui/intro.gd:70 ui/intro.gd:80 ui/pane_ui.gd:56
+#: scripts/screen_surface.gd:142 ui/intro.gd:70 ui/intro.gd:80 ui/pane_ui.gd:57
 msgid "Next"
 msgstr ""
 
@@ -817,7 +817,7 @@ msgstr ""
 msgid "Already in your pictures: %s"
 msgstr ""
 
-#: scripts/pictures/picture_library.gd:85 ui/object_section.gd:499 ui/pane_ui.gd:57 ui/picture_tab.gd:487
+#: scripts/pictures/picture_library.gd:85 ui/object_section.gd:499 ui/pane_ui.gd:58 ui/picture_tab.gd:487
 #: environments/cinema_coach_1935.env.json
 msgid "Picture"
 msgstr ""
@@ -1329,7 +1329,7 @@ msgstr ""
 msgid "Speech to text isn't working on the headset, so nothing was typed."
 msgstr ""
 
-#: scripts/video/browser_dictation.gd:342
+#: scripts/video/browser_dictation.gd:342 ui/settings_search.gd:175
 msgid "Didn't catch that. Try again."
 msgstr ""
 
@@ -1548,7 +1548,7 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:577
+#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:582
 msgid "Assistant"
 msgstr ""
 
@@ -1557,7 +1557,8 @@ msgid "An AI assistant on a computer on this network sees what plays, answers yo
 msgstr ""
 
 #: ui/assistant_row.gd:80 ui/companion_row.gd:321 ui/fab_panel.gd:104 ui/files_tab.gd:977
-#: ui/host_form.gd:60 ui/pc_windows_row.gd:55 ui/search_form.gd:42 ui/url_form.gd:59
+#: ui/host_form.gd:60 ui/pc_windows_row.gd:55 ui/search_form.gd:42 ui/settings_search.gd:68
+#: ui/url_form.gd:59
 msgid "Cancel"
 msgstr ""
 
@@ -1569,7 +1570,7 @@ msgstr ""
 msgid "Let an assistant find me"
 msgstr ""
 
-#: ui/assistant_row.gd:97 ui/pane_ui.gd:56
+#: ui/assistant_row.gd:97 ui/pane_ui.gd:57
 msgid "Stop"
 msgstr ""
 
@@ -1590,7 +1591,7 @@ msgstr ""
 msgid "%s on this headset"
 msgstr ""
 
-#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:364
+#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:372
 msgid "Companion"
 msgstr ""
 
@@ -2034,7 +2035,7 @@ msgid "Search Fab's free Megascans"
 msgstr ""
 
 #: ui/fab_panel.gd:120 ui/files_tab.gd:1468 ui/files_tab.gd:411 ui/picture_panel.gd:75
-#: ui/search_form.gd:16 ui/surface_panel.gd:125
+#: ui/search_form.gd:16 ui/settings_search.gd:25 ui/surface_panel.gd:125
 msgid "Search"
 msgstr ""
 
@@ -2101,7 +2102,7 @@ msgstr[1] ""
 msgid "Browse everything"
 msgstr ""
 
-#: ui/files_tab.gd:579 ui/files_tab.gd:415 ui/pc_windows_row.gd:32 ui/system_tab.gd:355
+#: ui/files_tab.gd:579 ui/files_tab.gd:415 ui/pc_windows_row.gd:32 ui/system_tab.gd:363
 msgid "PC windows"
 msgstr ""
 
@@ -2382,7 +2383,7 @@ msgstr ""
 msgid "Repeat: all"
 msgstr ""
 
-#: ui/files_tab.gd:407 ui/system_tab.gd:204
+#: ui/files_tab.gd:407 ui/system_tab.gd:205
 msgid "Test patterns"
 msgstr ""
 
@@ -2721,7 +2722,7 @@ msgstr ""
 msgid "optional"
 msgstr ""
 
-#: ui/hw_video_row.gd:25 ui/pane_ui.gd:67
+#: ui/hw_video_row.gd:25 ui/pane_ui.gd:68
 msgid "Details"
 msgstr ""
 
@@ -2907,7 +2908,7 @@ msgstr ""
 msgid "Specials"
 msgstr ""
 
-#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:56 ui/pane_ui.gd:741
+#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:57 ui/pane_ui.gd:761
 msgid "Play"
 msgstr ""
 
@@ -3000,12 +3001,12 @@ msgstr ""
 msgid "%s deleted"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:119 ui/object_section.gd:757 ui/system_tab.gd:695 ui/ui_layer.gd:272
-#: ui/ui_layer.gd:547 ui/ui_layer.gd:1309 ui/ui_layer.gd:1313 ui/ui_layer.gd:1347
+#: ui/mixed_reality_tab.gd:119 ui/object_section.gd:757 ui/system_tab.gd:714 ui/ui_layer.gd:272
+#: ui/ui_layer.gd:552 ui/ui_layer.gd:1316 ui/ui_layer.gd:1320 ui/ui_layer.gd:1354
 msgid "Undo"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1277
+#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1284
 msgid "The headset's cameras can't show here."
 msgstr ""
 
@@ -3277,95 +3278,99 @@ msgstr ""
 msgid "abc"
 msgstr ""
 
-#: ui/pane_ui.gd:242
+#: ui/pane_ui.gd:245
 msgid "Steady detail"
 msgstr ""
 
-#: ui/pane_ui.gd:246 ui/picture_tab.gd:33
+#: ui/pane_ui.gd:249 ui/picture_tab.gd:33
 msgid "Smooth banding"
 msgstr ""
 
-#: ui/pane_ui.gd:654
+#: ui/pane_ui.gd:301
+msgid "Find settings"
+msgstr ""
+
+#: ui/pane_ui.gd:674
 #, c-format
 msgid "%s, %s"
 msgstr ""
 
-#: ui/pane_ui.gd:657
+#: ui/pane_ui.gd:677 ui/system_tab.gd:447
 #, c-format
 msgid "battery %d %%, charging"
 msgstr ""
 
-#: ui/pane_ui.gd:658
+#: ui/pane_ui.gd:678 ui/system_tab.gd:447
 #, c-format
 msgid "battery %d %%"
 msgstr ""
 
-#: ui/pane_ui.gd:662 ui/pane_ui.gd:706 ui/ui_layer.gd:616
+#: ui/pane_ui.gd:682 ui/pane_ui.gd:726 ui/ui_layer.gd:621
 msgid "Listening"
 msgstr ""
 
-#: ui/pane_ui.gd:783
+#: ui/pane_ui.gd:803
 #, c-format
 msgid "Chapter %s"
 msgstr ""
 
-#: ui/pane_ui.gd:245
+#: ui/pane_ui.gd:248
 msgid "Fine detail filtered where the picture is shrunk, so it doesn't shimmer."
 msgstr ""
 
-#: ui/pane_ui.gd:249
+#: ui/pane_ui.gd:252
 msgid "Hides the steps in dark gradients (8-bit video)."
 msgstr ""
 
-#: ui/pane_ui.gd:56
+#: ui/pane_ui.gd:57
 msgid "−10 s"
 msgstr ""
 
-#: ui/pane_ui.gd:56
+#: ui/pane_ui.gd:57
 msgid "+10 s"
 msgstr ""
 
-#: ui/pane_ui.gd:57
+#: ui/pane_ui.gd:58
 msgid "Source"
 msgstr ""
 
-#: ui/pane_ui.gd:57
+#: ui/pane_ui.gd:58
 msgid "Sound"
 msgstr ""
 
-#: ui/pane_ui.gd:57 ui/quick_tab.gd:54
+#: ui/pane_ui.gd:58 ui/quick_tab.gd:54
 msgid "Subtitles"
 msgstr ""
 
-#: ui/pane_ui.gd:57 ui/quick_tab.gd:55
+#: ui/pane_ui.gd:58 ui/quick_tab.gd:55
 msgid "Room"
 msgstr ""
 
-#: ui/pane_ui.gd:57 environments/showrooms/index.json
+#: ui/pane_ui.gd:58 environments/showrooms/index.json
 msgid "Objects"
 msgstr ""
 
-#: ui/pane_ui.gd:57
+#: ui/pane_ui.gd:58
 msgid "Mixed reality"
 msgstr ""
 
-#: ui/pane_ui.gd:58
+#: ui/pane_ui.gd:59
 msgid "System"
 msgstr ""
 
-#: ui/pane_ui.gd:58
+#: ui/pane_ui.gd:59
 msgid "Quick"
 msgstr ""
 
-#: ui/pane_ui.gd:67
+#: ui/pane_ui.gd:68
 msgid "List"
 msgstr ""
 
-#: ui/pane_ui.gd:67
+#: ui/pane_ui.gd:68
 msgid "Grid"
 msgstr ""
 
-#: ui/pane_ui.gd:741
+#: ui/pane_ui.gd:761
 msgid "Pause"
 msgstr ""
 
@@ -3537,11 +3542,11 @@ msgstr ""
 msgid "3D"
 msgstr ""
 
-#: ui/picture_tab.gd:412 ui/system_tab.gd:192
+#: ui/picture_tab.gd:412 ui/system_tab.gd:193
 msgid "Left eye"
 msgstr ""
 
-#: ui/picture_tab.gd:412 ui/system_tab.gd:192
+#: ui/picture_tab.gd:412 ui/system_tab.gd:193
 msgid "Right eye"
 msgstr ""
 
@@ -3932,15 +3937,15 @@ msgstr ""
 msgid "Volume"
 msgstr ""
 
-#: ui/quick_tab.gd:36
+#: ui/quick_tab.gd:36 ui/settings_catalogue.gd:12
 msgid "Screen size"
 msgstr ""
 
-#: ui/quick_tab.gd:38
+#: ui/quick_tab.gd:38 ui/settings_search.gd:98
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:50 ui/sound_tab.gd:98 ui/system_tab.gd:583
+#: ui/quick_tab.gd:50 ui/sound_tab.gd:98 ui/system_tab.gd:602
 msgid "Speed"
 msgstr ""
 
@@ -4183,68 +4188,68 @@ msgstr ""
 msgid "Built by %s"
 msgstr ""
 
-#: ui/room_tab.gd:613
+#: ui/room_tab.gd:618
 msgid "This picture can't be a room (only local pictures)."
 msgstr ""
 
-#: ui/room_tab.gd:632
+#: ui/room_tab.gd:637
 #, c-format
 msgid "%s (moved) (%d of %d)"
 msgstr ""
 
-#: ui/room_tab.gd:632
+#: ui/room_tab.gd:637
 #, c-format
 msgid "%s (%d of %d)"
 msgstr ""
 
-#: ui/room_tab.gd:635
+#: ui/room_tab.gd:640
 #, c-format
 msgid "Where %s was (%d seat)"
 msgid_plural "Where %s was (%d seats)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/room_tab.gd:637
+#: ui/room_tab.gd:642
 #, c-format
 msgid "The room's own spot (%d seat)"
 msgid_plural "The room's own spot (%d seats)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/room_tab.gd:642
+#: ui/room_tab.gd:647
 #, c-format
 msgid "Forward %+d cm, right %+d cm, up %+d cm"
 msgstr ""
 
-#: ui/room_tab.gd:644
+#: ui/room_tab.gd:649
 #, c-format
 msgid "Go to %s"
 msgstr ""
 
-#: ui/room_tab.gd:657
+#: ui/room_tab.gd:662
 msgid "Flashes only in rooms that react, such as the drive-in; the room pulses with the bass."
 msgstr ""
 
-#: ui/room_tab.gd:676 ui/seat_plan.gd:186
+#: ui/room_tab.gd:681 ui/seat_plan.gd:186
 #, c-format
 msgid "Seat %d"
 msgstr ""
 
-#: ui/room_tab.gd:684
+#: ui/room_tab.gd:689
 msgid "Curtains: in the cinema and the home theatre, flat screen."
 msgstr ""
 
-#: ui/room_tab.gd:694
+#: ui/room_tab.gd:699
 #, c-format
 msgid "Intermission: %s left. Play ends it."
 msgstr ""
 
-#: ui/room_tab.gd:697
+#: ui/room_tab.gd:702
 #, c-format
 msgid "This film stops at %s."
 msgstr ""
 
-#: ui/room_tab.gd:698
+#: ui/room_tab.gd:703
 #, c-format
 msgid "Films over %d min with chapters stop once, near the middle."
 msgstr ""
@@ -4347,6 +4352,83 @@ msgstr ""
 
 #: ui/search_form.gd:17
 msgid "words from the name"
+msgstr ""
+
+#: ui/settings_catalogue.gd:93 ui/settings_search.gd:105 environments/bookshop_loft.env.json environments/giants_study.env.json
+#: environments/airship_1931.env.json environments/amber_autumn.env.json environments/aqueduct_road.env.json environments/cinema_coach_1935.env.json
+#: environments/clockwork_express.env.json environments/cloud_sea.env.json environments/dome_car_1955.env.json environments/enchanted_forest.env.json
+#: environments/giants_meadow.env.json environments/glass_fjord.env.json environments/jet_1964.env.json environments/lantern_pass.env.json
+#: environments/lantern_sea.env.json environments/liner_1936.env.json environments/lumen_drive.env.json environments/lunar_mare.env.json
+#: environments/mars_train.env.json environments/martian_canyon.env.json environments/mushroom_hollow.env.json environments/narrowboat.env.json
+#: environments/neon_rain_express.env.json environments/night_train_evermere.env.json environments/obsidian_caldera.env.json environments/petrified_jungle.env.json
+#: environments/pillow_fort_1993.env.json environments/reclaimed.env.json environments/red_canyon.env.json environments/rim_road.env.json
+#: environments/sakura_line.env.json environments/salt_flats.env.json environments/showboat_1927.env.json environments/sky_whale_canyon.env.json
+#: environments/solarpunk_valley.env.json environments/starlight_archipelago.env.json
+msgid "Rain"
+msgstr ""
+
+#: ui/settings_catalogue.gd:8
+msgid "Dialogue"
+msgstr ""
+
+#: ui/settings_catalogue.gd:8
+msgid "Dialog"
+msgstr ""
+
+#: ui/settings_catalogue.gd:8
+msgid "Voices"
+msgstr ""
+
+#: ui/settings_catalogue.gd:9
+msgid "Sharpness"
+msgstr ""
+
+#: ui/settings_catalogue.gd:10
+msgid "Sleep"
+msgstr ""
+
+#: ui/settings_catalogue.gd:11
+msgid "Power"
+msgstr ""
+
+#: ui/settings_search.gd:67
+msgid "Search again"
+msgstr ""
+
+#: ui/settings_search.gd:70
+msgid "No matching settings. Try a shorter name."
+msgstr ""
+
+#: ui/settings_search.gd:94
+msgid "Unavailable for this room or source"
+msgstr ""
+
+#: ui/settings_search.gd:96
+msgid "This player lacks dialogue boost"
+msgstr ""
+
+#: ui/settings_search.gd:97
+msgid "VR sharpness needs a headset"
+msgstr ""
+
+#: ui/settings_search.gd:104
+msgid "Dialogue boost needs centre-channel audio"
+msgstr ""
+
+#: ui/settings_search.gd:106
+msgid "Rain needs a room with rainy weather"
+msgstr ""
+
+#: ui/settings_search.gd:147 ui/settings_search.gd:156 ui/settings_search.gd:167
+msgid "Voice unavailable. Type a setting instead."
+msgstr ""
+
+#: ui/settings_search.gd:25
+msgid "Type a setting or hold B to speak"
+msgstr ""
+
+#: ui/settings_search.gd:25
+msgid "Try sleep, rain or dialogue"
 msgstr ""
 
 #: ui/sound_tab.gd:69
@@ -4779,271 +4861,288 @@ msgstr ""
 msgid "words in English, such as brick or oak floor"
 msgstr ""
 
-#: ui/system_tab.gd:129
+#: ui/system_tab.gd:130
 msgid "Views"
 msgstr ""
 
-#: ui/system_tab.gd:130
+#: ui/system_tab.gd:131
 msgid "Info overlay"
 msgstr ""
 
-#: ui/system_tab.gd:131
+#: ui/system_tab.gd:132
 msgid "Stats"
 msgstr ""
 
-#: ui/system_tab.gd:143
+#: ui/system_tab.gd:144
 msgid "Panel"
 msgstr ""
 
-#: ui/system_tab.gd:147
+#: ui/system_tab.gd:148
 msgid "Hold menu to recentre"
 msgstr ""
 
-#: ui/system_tab.gd:148
+#: ui/system_tab.gd:149
 #, c-format
 msgid "%.2f s"
 msgstr ""
 
-#: ui/system_tab.gd:151
+#: ui/system_tab.gd:152
 msgid "Left-handed"
 msgstr ""
 
-#: ui/system_tab.gd:152
+#: ui/system_tab.gd:153
 msgid "Reset layout"
 msgstr ""
 
-#: ui/system_tab.gd:160
+#: ui/system_tab.gd:161
 msgid "Language"
 msgstr ""
 
-#: ui/system_tab.gd:164
+#: ui/system_tab.gd:165
 msgid "The menus and the controller labels. Names of films and files stay as they are."
 msgstr ""
 
-#: ui/system_tab.gd:165
+#: ui/system_tab.gd:166
 msgid "The translations other than English were made automatically, by AI."
 msgstr ""
 
-#: ui/system_tab.gd:169
+#: ui/system_tab.gd:170
 msgid "Voice language"
 msgstr ""
 
-#: ui/system_tab.gd:172
+#: ui/system_tab.gd:173
 msgid "Same as the menus"
 msgstr ""
 
-#: ui/system_tab.gd:184
+#: ui/system_tab.gd:185
 msgid "Holding B types what you say into the selected window. English is tried; the others are not yet. A language other than English uses a second speech model, a one-time download of about 265 MB."
 msgstr ""
 
-#: ui/system_tab.gd:187
+#: ui/system_tab.gd:188
 msgid "Accessibility"
 msgstr ""
 
-#: ui/system_tab.gd:188
+#: ui/system_tab.gd:189
 msgid "Larger panel"
 msgstr ""
 
-#: ui/system_tab.gd:191
+#: ui/system_tab.gd:192
 msgid "One eye for 3D"
 msgstr ""
 
-#: ui/system_tab.gd:194
+#: ui/system_tab.gd:195
 msgid "Subtitles always on"
 msgstr ""
 
-#: ui/system_tab.gd:198
+#: ui/system_tab.gd:199
 msgid "Test and setup"
 msgstr ""
 
-#: ui/system_tab.gd:200
+#: ui/system_tab.gd:201
 msgid "Show the introduction again"
 msgstr ""
 
-#: ui/system_tab.gd:205
+#: ui/system_tab.gd:206
 msgid "Network hosts"
 msgstr ""
 
-#: ui/system_tab.gd:212
+#: ui/system_tab.gd:213
 msgid "Calibration cards"
 msgstr ""
 
-#: ui/system_tab.gd:222
+#: ui/system_tab.gd:223
 msgid "Measure bandwidth"
 msgstr ""
 
-#: ui/system_tab.gd:227
+#: ui/system_tab.gd:228
 msgid "Run benchmark"
 msgstr ""
 
-#: ui/system_tab.gd:238
+#: ui/system_tab.gd:239
 msgid "Stop tour"
 msgstr ""
 
-#: ui/system_tab.gd:246
+#: ui/system_tab.gd:247
 msgid "Hardware video"
 msgstr ""
 
-#: ui/system_tab.gd:251
+#: ui/system_tab.gd:252
 msgid "Rendering"
 msgstr ""
 
-#: ui/system_tab.gd:254
+#: ui/system_tab.gd:255
 msgid "Film drawn by the headset"
 msgstr ""
 
-#: ui/system_tab.gd:257
+#: ui/system_tab.gd:258
 msgid "Curved screen too"
 msgstr ""
 
-#: ui/system_tab.gd:267
-msgid "Controllers"
-msgstr ""
-
-#: ui/system_tab.gd:270
-msgid "Haptic ticks"
+#: ui/system_tab.gd:268
+msgid "Battery"
 msgstr ""
 
 #: ui/system_tab.gd:272
+msgid "Refresh battery"
+msgstr ""
+
+#: ui/system_tab.gd:275
+msgid "Controllers"
+msgstr ""
+
+#: ui/system_tab.gd:278
+msgid "Haptic ticks"
+msgstr ""
+
+#: ui/system_tab.gd:280
 msgid "Tick strength"
 msgstr ""
 
-#: ui/system_tab.gd:277
+#: ui/system_tab.gd:285
 msgid "Jog wheel"
 msgstr ""
 
-#: ui/system_tab.gd:281
+#: ui/system_tab.gd:289
 msgid "One turn"
 msgstr ""
 
-#: ui/system_tab.gd:286
+#: ui/system_tab.gd:294
 msgid "Seek bar pictures"
 msgstr ""
 
-#: ui/system_tab.gd:290
+#: ui/system_tab.gd:298
 msgid "Zoom lens"
 msgstr ""
 
-#: ui/system_tab.gd:295
+#: ui/system_tab.gd:303
 msgid "Magnification"
 msgstr ""
 
-#: ui/system_tab.gd:301 ui/system_tab.gd:304
+#: ui/system_tab.gd:309 ui/system_tab.gd:312
 msgid "Phone remote"
 msgstr ""
 
-#: ui/system_tab.gd:312
+#: ui/system_tab.gd:320
 msgid "Unpair phones"
 msgstr ""
 
-#: ui/system_tab.gd:329
+#: ui/system_tab.gd:337
 msgid "Share files"
 msgstr ""
 
-#: ui/system_tab.gd:330
+#: ui/system_tab.gd:338
 msgid "Share this headset's files"
 msgstr ""
 
-#: ui/system_tab.gd:339
+#: ui/system_tab.gd:347
 msgid "Phones and computers on this network can download and upload files. Scan the code: it holds the pairing code, which is shown nowhere else."
 msgstr ""
 
-#: ui/system_tab.gd:350
+#: ui/system_tab.gd:358
 msgid "Development AI assistant"
 msgstr ""
 
-#: ui/system_tab.gd:362
+#: ui/system_tab.gd:370
 msgid "Type with either laser or controller tip. Hold the grip to move it, and the stick to resize it."
 msgstr ""
 
-#: ui/system_tab.gd:369
+#: ui/system_tab.gd:377
 msgid "Updates"
 msgstr ""
 
-#: ui/system_tab.gd:376
+#: ui/system_tab.gd:384
 msgid "Dev tools"
 msgstr ""
 
-#: ui/system_tab.gd:380
+#: ui/system_tab.gd:388
 msgid "Reload theme"
 msgstr ""
 
-#: ui/system_tab.gd:381
+#: ui/system_tab.gd:389
 msgid "Remote changes"
 msgstr ""
 
-#: ui/system_tab.gd:386
+#: ui/system_tab.gd:394
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:390 ui/ui_layer.gd:1107
+#: ui/system_tab.gd:398 ui/ui_layer.gd:1114
 msgid "Revoke"
 msgstr ""
 
-#: ui/system_tab.gd:398
+#: ui/system_tab.gd:406
 msgid "About"
 msgstr ""
 
-#: ui/system_tab.gd:403
+#: ui/system_tab.gd:411
 #, c-format
 msgid "Engine %s, %s"
 msgstr ""
 
-#: ui/system_tab.gd:553
+#: ui/system_tab.gd:444
+msgid "No headset battery detected"
+msgstr ""
+
+#: ui/system_tab.gd:449
+#, c-format
+msgid "Estimated empty at %s"
+msgstr ""
+
+#: ui/system_tab.gd:572
 msgid "Look"
 msgstr ""
 
-#: ui/system_tab.gd:670
+#: ui/system_tab.gd:689
 msgid "hot-reload on"
 msgstr ""
 
-#: ui/system_tab.gd:670
+#: ui/system_tab.gd:689
 msgid "hot-reload off"
 msgstr ""
 
-#: ui/system_tab.gd:672
+#: ui/system_tab.gd:691
 #, c-format
 msgid "%s; remote changes allowed for %d more min"
 msgstr ""
 
-#: ui/system_tab.gd:705
+#: ui/system_tab.gd:724
 #, c-format
 msgid "Measuring %s ..."
 msgstr ""
 
-#: ui/system_tab.gd:709
+#: ui/system_tab.gd:728
 #, c-format
 msgid "Can't measure: %s"
 msgstr ""
 
-#: ui/system_tab.gd:711
+#: ui/system_tab.gd:730
 #, c-format
 msgid "%.0f Mbit/s average, %.0f peak, opened in %d ms, %.0f MB read"
 msgstr ""
 
-#: ui/system_tab.gd:722
+#: ui/system_tab.gd:741
 msgid "This engine build can't run the benchmark."
 msgstr ""
 
-#: ui/system_tab.gd:744
+#: ui/system_tab.gd:763
 #, c-format
 msgid "Tour %s (kiosk): round %d, step %d of %d"
 msgstr ""
 
-#: ui/system_tab.gd:745
+#: ui/system_tab.gd:764
 #, c-format
 msgid "Tour %s: round %d, step %d of %d"
 msgstr ""
 
-#: ui/system_tab.gd:221
+#: ui/system_tab.gd:222
 msgid "a file on a share, e.g. smb://host/share/film.mkv"
 msgstr ""
 
-#: ui/system_tab.gd:260
+#: ui/system_tab.gd:261
 msgid "A curved screen as the headset's cylinder layer; off: drawn in the room, where things in front of it cover it"
 msgstr ""
 
-#: ui/system_tab.gd:293
+#: ui/system_tab.gd:301
 msgid "In 180 and 360: hold the grip and pull the trigger for a magnifier"
 msgstr ""
 
@@ -5067,7 +5166,7 @@ msgstr ""
 msgid "LIVE"
 msgstr ""
 
-#: ui/ui_layer.gd:190 ui/ui_layer.gd:585
+#: ui/ui_layer.gd:190 ui/ui_layer.gd:590
 msgid "Menu"
 msgstr ""
 
@@ -5085,116 +5184,116 @@ msgstr ""
 msgid "Remote: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:547 ui/ui_layer.gd:552
+#: ui/ui_layer.gd:552 ui/ui_layer.gd:557
 #, c-format
 msgid "Assistant: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:592
+#: ui/ui_layer.gd:597
 #, c-format
 msgid "Left controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:594
+#: ui/ui_layer.gd:599
 #, c-format
 msgid "Right controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:595
+#: ui/ui_layer.gd:600
 #, c-format
 msgid "Controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:602
+#: ui/ui_layer.gd:607
 #, c-format
 msgid "Left controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:604
+#: ui/ui_layer.gd:609
 #, c-format
 msgid "Right controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:605
+#: ui/ui_layer.gd:610
 #, c-format
 msgid "Controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:1107
+#: ui/ui_layer.gd:1114
 msgid "Remote changes allowed for an hour"
 msgstr ""
 
-#: ui/ui_layer.gd:1120
+#: ui/ui_layer.gd:1127
 msgid "Connecting..."
 msgstr ""
 
-#: ui/ui_layer.gd:1130
+#: ui/ui_layer.gd:1137
 msgid "Starting the browser..."
 msgstr ""
 
-#: ui/ui_layer.gd:1144
+#: ui/ui_layer.gd:1151
 msgid "Point at a seat and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1154
+#: ui/ui_layer.gd:1161
 msgid "Seat unchanged"
 msgstr ""
 
-#: ui/ui_layer.gd:1223
+#: ui/ui_layer.gd:1230
 msgid "That can't be applied here"
 msgstr ""
 
-#: ui/ui_layer.gd:1227
+#: ui/ui_layer.gd:1234
 msgid "Point at a part and pull the trigger. Stick: size and turn the pattern. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1228
+#: ui/ui_layer.gd:1235
 msgid "Point at a part and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1240
+#: ui/ui_layer.gd:1247
 msgid "That object can't be placed here"
 msgstr ""
 
-#: ui/ui_layer.gd:1244
+#: ui/ui_layer.gd:1251
 msgid "Point at a wall or the floor and pull the trigger. Stick: turn and size. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1278
+#: ui/ui_layer.gd:1285
 msgid "That's as many areas as there can be: delete one first."
 msgstr ""
 
-#: ui/ui_layer.gd:1295 ui/ui_layer.gd:1306
+#: ui/ui_layer.gd:1302 ui/ui_layer.gd:1313
 msgid "Nothing marked"
 msgstr ""
 
-#: ui/ui_layer.gd:1309
+#: ui/ui_layer.gd:1316
 #, c-format
 msgid "%s added: the cameras show there"
 msgstr ""
 
-#: ui/ui_layer.gd:1313
+#: ui/ui_layer.gd:1320
 #, c-format
 msgid "%s changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1331
+#: ui/ui_layer.gd:1338
 msgid "Nothing changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1331
+#: ui/ui_layer.gd:1338
 msgid "Nothing placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1350
+#: ui/ui_layer.gd:1357
 msgid "Not placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1364
+#: ui/ui_layer.gd:1371
 msgid "No seat there"
 msgstr ""
 
-#: ui/ui_layer.gd:1366
+#: ui/ui_layer.gd:1373
 msgid "Seat"
 msgstr ""
 
@@ -6247,18 +6346,6 @@ msgstr ""
 
 #: environments/bookshop_loft.env.json
 msgid "Reading lamps"
-msgstr ""
-
-#: environments/bookshop_loft.env.json environments/giants_study.env.json environments/airship_1931.env.json environments/amber_autumn.env.json
-#: environments/aqueduct_road.env.json environments/cinema_coach_1935.env.json environments/clockwork_express.env.json environments/cloud_sea.env.json
-#: environments/dome_car_1955.env.json environments/enchanted_forest.env.json environments/giants_meadow.env.json environments/glass_fjord.env.json
-#: environments/jet_1964.env.json environments/lantern_pass.env.json environments/lantern_sea.env.json environments/liner_1936.env.json
-#: environments/lumen_drive.env.json environments/lunar_mare.env.json environments/mars_train.env.json environments/martian_canyon.env.json
-#: environments/mushroom_hollow.env.json environments/narrowboat.env.json environments/neon_rain_express.env.json environments/night_train_evermere.env.json
-#: environments/obsidian_caldera.env.json environments/petrified_jungle.env.json environments/pillow_fort_1993.env.json environments/reclaimed.env.json
-#: environments/red_canyon.env.json environments/rim_road.env.json environments/sakura_line.env.json environments/salt_flats.env.json
-#: environments/showboat_1927.env.json environments/sky_whale_canyon.env.json environments/solarpunk_valley.env.json environments/starlight_archipelago.env.json
-msgid "Rain"
 msgstr ""
 
 #: environments/bookshop_loft.env.json

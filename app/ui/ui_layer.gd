@@ -405,6 +405,8 @@ func talk_hand() -> XRHand:
 ##             in "Voice goes to" ([assistant] voice_to = "companion")
 ##   "before"  anything else: the film, the menu, nothing
 func voice_route() -> String:
+	if _open and ui != null and ui.finder != null and ui.finder.is_visible_in_tree():
+		return "settings"
 	var dictation: Node = app.get("browser_dictation") if app != null else null
 	if dictation != null and dictation.wants_talk():
 		return "page"
@@ -438,6 +440,9 @@ func on_bumper(hand: XRHand, held: bool) -> bool:
 	if not held:
 		_talk_route = ""
 	match route:
+		"settings":
+			ui.finder.on_talk(held)
+			return true
 		"page":
 			var dictation: Node = app.get("browser_dictation")
 			if dictation != null and dictation.on_talk(held, _talk_as_before.bind(hand)):
@@ -680,6 +685,8 @@ func hide_panel() -> void:
 	if not _open:
 		return
 	_open = false
+	if ui.finder != null and ui.finder.visible:
+		ui.finder.close()
 	_menu_hold = {}
 	_frame_hit = {}
 	menu_frame.set_shown(false)

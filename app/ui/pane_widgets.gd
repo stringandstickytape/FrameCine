@@ -76,6 +76,7 @@ static func button(text: String, on_pressed: Callable, variation := &"") -> Butt
 ## A button that stays pressed while its setting is on. on_toggled(on: bool) runs only for the user's changes.
 static func toggle(text: String, on_toggled: Callable) -> Button:
 	var b := button(text, Callable())
+	b.set_meta("setting", text)
 	b.toggle_mode = true
 	b.toggled.connect(func(on: bool) -> void:
 		if not b.has_meta("quiet"):
@@ -93,6 +94,7 @@ static func set_on(b: Button, on: bool) -> void:
 static func choices(names: Array, on_chosen: Callable) -> HFlowContainer:
 	# A row that wraps where it is narrow (a card on the tablet).
 	var row := flow()
+	row.set_meta("choice_names", names)
 	var group := ButtonGroup.new()
 	for i in names.size():
 		var b := button(str(names[i]), Callable())
@@ -143,6 +145,7 @@ static func slider_row(text: String, min_v: float, max_v: float, step: float, fm
 		if not s.has_meta("quiet"):
 			on_change.call(v))
 	row.set_meta("slider", s)
+	row.set_meta("setting", text)
 	row.set_meta("value_label", value_label)
 	row.set_meta("fmt", fmt)
 	return row

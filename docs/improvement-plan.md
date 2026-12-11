@@ -82,6 +82,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     switching rooms and tracks. Teardown logged resource leaks. Check reach and legibility on the Frame.
 13. **Settings search.** Typing or saying rain, dialogue, sharpness, battery or sleep should open the matching
     control. Include translated terms and explain when a setting depends on the current room or source.
+    **Implemented.** [Find settings](ui-design.md#find-settings) passed 23 headless checks, including both
+    languages, room changes, a simulated transcript and stale replies. Tablet (128) and localisation (117)
+    passed with resource warnings on exit. Live microphone and speech recognition still need a headset check.
 14. **Pinned settings.** Let viewers add, reorder and remove favourite controls on their own quick panel.
 15. **Visual room browser.** Generate thumbnails from default seats using the existing rendering tools.
     Load them lazily and measure opening the gallery during playback.

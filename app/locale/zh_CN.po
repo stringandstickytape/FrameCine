@@ -1745,6 +1745,69 @@ msgstr "浏览器"
 msgid "Home"
 msgstr "主页"
 
+msgid "Find settings"
+msgstr "查找设置"
+
+msgid "Dialogue"
+msgstr "对白"
+
+msgid "Dialog"
+msgstr "对话"
+
+msgid "Voices"
+msgstr "人声"
+
+msgid "Sharpness"
+msgstr "清晰度"
+
+msgid "Sleep"
+msgstr "睡眠"
+
+msgid "Power"
+msgstr "电源"
+
+msgid "Search again"
+msgstr "重新搜索"
+
+msgid "No matching settings. Try a shorter name."
+msgstr "没有匹配的设置。请尝试更短的名称。"
+
+msgid "Unavailable for this room or source"
+msgstr "当前房间或播放源不支持此设置"
+
+msgid "This player lacks dialogue boost"
+msgstr "此播放器不支持对白增强"
+
+msgid "VR sharpness needs a headset"
+msgstr "VR 清晰度设置需要头显"
+
+msgid "Dialogue boost needs centre-channel audio"
+msgstr "对白增强需要带中置声道的音频"
+
+msgid "Rain needs a room with rainy weather"
+msgstr "下雨需要支持雨天的房间"
+
+msgid "Voice unavailable. Type a setting instead."
+msgstr "语音不可用。请输入设置名称。"
+
+msgid "Type a setting or hold B to speak"
+msgstr "输入设置名称或按住 B 键说话"
+
+msgid "Try sleep, rain or dialogue"
+msgstr "试试睡眠、雨或对白"
+
+msgid "Battery"
+msgstr "电池"
+
+msgid "Refresh battery"
+msgstr "刷新电量"
+
+msgid "No headset battery detected"
+msgstr "未检测到头显电池"
+
+msgid "Estimated empty at %s"
+msgstr "预计于 %s 耗尽电量"
+
 msgid "Quick"
 msgstr "快捷控制"
 

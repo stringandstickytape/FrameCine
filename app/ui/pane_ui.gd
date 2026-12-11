@@ -38,6 +38,7 @@ const ObjectsTab := preload("res://ui/objects_tab.gd")
 const MixedRealityTab := preload("res://ui/mixed_reality_tab.gd")
 const SystemTab := preload("res://ui/system_tab.gd")
 const QuickTab := preload("res://ui/quick_tab.gd")
+const SettingsSearch := preload("res://ui/settings_search.gd")
 const EndTime := preload("res://scripts/play/end_time.gd")
 const Intro := preload("res://ui/intro.gd")
 
@@ -78,6 +79,8 @@ var objects: ObjectsTab
 var mixed_reality: MixedRealityTab
 var system: SystemTab
 var quick: QuickTab
+var finder: SettingsSearch
+var _find: Button
 var tabs: Array[Control] = []
 var current_tab := 0
 ## The first start's introduction (ui/intro.gd), made when first shown.
@@ -295,6 +298,9 @@ func _build_open() -> void:
 	_footer_count = W.label("", &"MutedLabel")
 	W.content(_footer_count)
 	footer.add_child(_footer_count)
+	_find = W.button("Find settings", func() -> void: finder.start(), &"ViewButton")
+	_find.custom_minimum_size.y = 0
+	footer.add_child(_find)
 	_open.add_child(footer)
 	_build_tablet_row()
 
@@ -319,6 +325,16 @@ func bind(p_app: Node) -> void:
 		_body.add_child(t)
 	for t in [picture, sound, subtitles, room, objects, mixed_reality, system, quick]:
 		t.bind(app)
+	finder = SettingsSearch.new()
+	finder.pane = self
+	finder.visible = false
+	_open.add_child(finder)
+	_open.move_child(finder, _tablet_row.get_index() + 1)
+	finder.visibility_changed.connect(func() -> void:
+		_tablet_row.visible = not finder.visible
+		_find.visible = not finder.visible
+		_views.visible = not finder.visible and current_tab == Tab.FILES
+		_update_footer())
 	files.form_shown.connect(set_form_mode)
 	files.listing_changed.connect(_update_footer)
 	system.open_place.connect(func(p: String) -> void:
@@ -355,6 +371,8 @@ func _trick(speed: float) -> void:
 
 
 func show_tab(index: int) -> void:
+	if finder != null and finder.visible:
+		finder.close()
 	current_tab = clampi(index, 0, tabs.size() - 1)
 	for i in tabs.size():
 		tabs[i].visible = i == current_tab
@@ -382,6 +400,8 @@ func default_focus() -> Control:
 ## Where the stick starts when nothing has the focus: the tab's row on the rail (the introduction's main button while it
 ## shows).
 func stick_focus() -> Control:
+	if finder != null and finder.visible:
+		return finder.focus_start()
 	if intro_showing():
 		return intro.primary()
 	return tablet_tab_buttons[current_tab]
@@ -733,7 +753,7 @@ func _update_footer() -> void:
 	elif picture != null:
 		var crop: String = picture.crop_text()
 		_footer_text.text = picture.mode_text() + (("  ·  " + crop) if crop != "" else "")
-	_footer_count.text = files.count_text() if files != null and current_tab == Tab.FILES else ""
+	_footer_count.text = files.count_text() if files != null and current_tab == Tab.FILES and _find.visible else ""
 
 
 ## The playback state, a few times a second while the pane shows (the time is on the tablet's now playing pane).

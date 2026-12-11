@@ -598,6 +598,11 @@ func _setting_control(d: Dictionary) -> Control:
 			c.add_child(row)
 			c.set_meta("choices", row)
 			_this_room_controls[n] = c
+	# Search includes the labels of the current room's options, e.g. Rain under Weather.
+	var target: Control = _this_room_controls[n]
+	target.set_meta("setting", str(d["label"]))
+	target.set_meta("room_setting", n)
+	target.set_meta("terms", d.get("labels", []))
 	return c
 
 

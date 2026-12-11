@@ -48,6 +48,7 @@ const LOOK_HELP := "Both controllers. The labels change ink, or get a dark outli
 
 var app: Node
 var box: VBoxContainer
+var _battery_status: Label
 var _overlay: Button
 var _stats_toggle: Button
 var _stats_label: Label
@@ -264,6 +265,13 @@ func bind(p_app: Node) -> void:
 	W.content(_film_layer_help)
 	box.add_child(_film_layer_help)
 
+	box.add_child(W.section("Battery"))
+	_battery_status = W.help("")
+	W.content(_battery_status)
+	box.add_child(_battery_status)
+	box.add_child(W.flow([W.button("Refresh battery", func() -> void: app.features.battery.sample())]))
+	app.features.battery.forecast_changed.connect(_sync_battery)
+
 	box.add_child(W.section("Controllers"))
 	_build_look()
 	var haptics: Node = app.features.haptics
@@ -431,7 +439,18 @@ func _sync_tablet() -> void:
 		(_palette_buttons[id] as Button).set_pressed_no_signal(id == current)
 
 
+func _sync_battery(info: Dictionary) -> void:
+	if not info.get("available", false):
+		_battery_status.text = tr("No headset battery detected")
+		return
+	var level := int(info["percent"])
+	_battery_status.text = tr("battery %d %%, charging") % level if info["charging"] else tr("battery %d %%") % level
+	if info.get("battery_end_text", "") != "":
+		_battery_status.text += "  ·  " + tr("Estimated empty at %s") % info["battery_end_text"]
+
+
 func sync() -> void:
+	_sync_battery(app.features.battery.get_forecast())
 	_sync_tablet()
 	W.set_on(_overlay, app.overlay_on)
 	W.set_on(_stats_toggle, _stats != null)

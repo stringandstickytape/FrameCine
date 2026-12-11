@@ -28,6 +28,19 @@ The card uses the same player and room controls as those tabs. When the media ch
 closes so a track number from one film cannot select a track in the next. The rail positions Quick
 second while preserving the numeric IDs that existing commands use.
 
+### Find settings
+
+Choose **Find settings** in the tablet footer. Enter a name with the keyboard and press Search, or hold
+**B** while saying the name. While this form is open, the headset transcribes the search locally. Closing
+the menu cancels the request. Without a speech model the keyboard still works.
+
+Search matches section and control names in English and the current menu language. A unique best match
+opens the corresponding tab and scrolls to the control. When several results tie, choose one from the list.
+Search leaves the value alone. For instance, **rain** focuses the Rain option in a room with weather
+controls. Elsewhere it opens Environment sound and explains that the room must support rain.
+**Dialogue** finds the centre-channel boost, **sharpness** opens Sharpen, **sleep** opens the sleep timer
+and **battery** opens System's battery reading and estimated time remaining on a charge.
+
 ## Revision 2 (2026-10-31): a front panel
 
 Status: replaced by Revision 3. It replaces the hand-held pane below (decision D11 in `decisions.md`). The headset run on
