@@ -19,6 +19,7 @@ const Showrooms := preload("res://scripts/env/showrooms.gd")
 const Icons := preload("res://ui/icons.gd")
 const PaneStyle := preload("res://ui/pane_style.gd")
 const SeatPlan := preload("res://ui/seat_plan.gd")
+const RoomGallery := preload("res://ui/room_gallery.gd")
 
 const SLEEP_WORDS := ["Off", "15 min", "30 min", "60 min", "90 min", "End of file"] # i18n
 ## What the sleep timer does at the end, in sleep_timer.gd THENS' order.
@@ -64,6 +65,7 @@ var _groups := {}
 var _open_group := ""
 ## Every environment row, the rooms' then the showrooms', in _env_ids' order.
 var _env_rows: Array[Button] = []
+var gallery: RoomGallery
 var _use_picture: Button
 ## This room's settings: the controls built from the declarations (name -> control), rebuilt when they change.
 var _this_room_box: VBoxContainer
@@ -174,6 +176,11 @@ func bind(p_app: Node) -> void:
 	_showroom_box = _group("Showrooms")
 	_showrooms = _groups["Showrooms"]["rows"]
 	_showrooms.add_theme_constant_override("separation", 0)
+
+	box.add_child(W.section("Gallery"))
+	gallery = RoomGallery.new()
+	gallery.bind(self)
+	box.add_child(gallery)
 
 	# This room (docs/environments.md, "Room settings"): built from the room's declarations, the common ones and the
 	# room's own; their labels and descriptions are keys (env_doc.gd COMMON_TEXTS, the documents' settings).
@@ -468,6 +475,7 @@ func _sync_envs() -> void:
 		if _env_rows[i].has_meta("photo"):
 			_env_rows[i].text = tr("%s (photo)") % _env_rows[i].get_meta("photo")
 	_use_picture.visible = bool(app.features.slideshow.is_picture()) and not str(app.current_path).begins_with("smb://")
+	gallery.set_rooms(_env_ids, _env_rows)
 	_sync_groups()
 
 

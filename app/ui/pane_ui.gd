@@ -325,6 +325,10 @@ func bind(p_app: Node) -> void:
 		_body.add_child(t)
 	for t in [picture, sound, subtitles, room, objects, mixed_reality, system, quick]:
 		t.bind(app)
+	# Group the room controls during tablet setup. Doing this the first time the gallery
+	# opens reparents every environment button while the film is playing.
+	W.card_layout(room.box, true)
+	W.refresh_cards(room.box, _body.size.x, "Environment")
 	quick.pins.bind(self)
 	finder = SettingsSearch.new()
 	finder.pane = self

@@ -209,6 +209,18 @@ static func group_sections(box: VBoxContainer) -> Array[VBoxContainer]:
 	return groups
 
 
+## A hidden card is detached, so freeing the tab would otherwise leave it and its children
+## (including the room gallery) alive. Attached cards go away with their parent as usual.
+class CardHolder:
+	extends VBoxContainer
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE:
+			for card in get_meta("all", []):
+				if is_instance_valid(card) and card.get_parent() == null:
+					card.free()
+
+
 ## Lays a tab's box out as cards (the tablet, ui/pane_ui.gd): its sections (group_sections()) each in a CardPanel,
 ## packed two to a row where both fit half the width, else one to a row (refresh_cards()); off: the groups back in
 ## the box, one under another. The cards and their rows live in a box kept on the tab's box as meta "cards".
@@ -216,7 +228,7 @@ static func card_layout(box: VBoxContainer, on: bool) -> void:
 	var holder: VBoxContainer = (box.get_meta("cards") if box.has_meta("cards") else null)
 	if on and holder == null:
 		var groups := group_sections(box)
-		holder = VBoxContainer.new()
+		holder = CardHolder.new()
 		holder.name = "Cards"
 		holder.add_theme_constant_override("separation", PaneStyle.constant(&"gap"))
 		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL

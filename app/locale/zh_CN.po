@@ -1835,6 +1835,9 @@ msgstr "编辑固定项"
 msgid "Pinned settings"
 msgstr "已固定设置"
 
+msgid "Gallery"
+msgstr "房间画廊"
+
 msgid "Quick"
 msgstr "快捷控制"
 

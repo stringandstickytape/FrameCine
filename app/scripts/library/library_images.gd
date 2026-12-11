@@ -14,6 +14,9 @@ const MAX_BYTES := 33554432
 const JPEG_QUALITY := 0.85
 ## Textures kept in memory: a screen of posters, and the screens around it.
 const LIMIT := 120
+## Pre-sized JPEG assets can skip both the crop and the on-disk cache.
+var prepared := false
+var texture_limit := LIMIT
 
 ## Tests: how many pictures were decoded from the source and read from the cache.
 var decoded := 0
@@ -83,6 +86,17 @@ func _work() -> void:
 
 ## On the worker: the picture at `size`, or null.
 func _load(path: String, size: Vector2i) -> Image:
+	if prepared:
+		var source := FileAccess.open(path, FileAccess.READ)
+		if source == null or source.get_length() > MAX_BYTES:
+			return null
+		var picture := Image.new()
+		if picture.load_jpg_from_buffer(source.get_buffer(source.get_length())) != OK or picture.get_size() != size:
+			return null
+		_mutex.lock()
+		decoded += 1
+		_mutex.unlock()
+		return picture
 	var stamp := FileAccess.get_modified_time(path)
 	var file := "%s/%s.jpg" % [CACHE_DIR, ("%s|%d|%dx%d" % [path, stamp, size.x, size.y]).md5_text()]
 	if FileAccess.file_exists(file):
@@ -150,7 +164,11 @@ static func _decode(bytes: PackedByteArray, extension: String) -> Image:
 func _process(_delta: float) -> void:
 	_mutex.lock()
 	var job: Dictionary = _done.pop_front() if not _done.is_empty() else {}
+	var pending := not _queue.is_empty()
 	_mutex.unlock()
+	# A new request can arrive between the worker seeing an empty queue and its task completing.
+	if pending:
+		_start()
 	if job.is_empty():
 		return
 	var key := str(job["key"])
@@ -161,7 +179,7 @@ func _process(_delta: float) -> void:
 		return
 	var tex := ImageTexture.create_from_image(img)
 	_textures[key] = tex
-	while _textures.size() > LIMIT:
+	while _textures.size() > texture_limit:
 		_textures.erase(_textures.keys()[0])
 	for c: Callable in callbacks:
 		if c.is_valid():

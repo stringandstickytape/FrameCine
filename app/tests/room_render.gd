@@ -30,8 +30,22 @@ static func set_light(screen_center: Vector3, env_light: float) -> void:
 
 ## The room in a viewport of its own with a camera: [viewport, camera, room]. The host steps only when asked.
 static func open(tree: SceneTree, doc: Dictionary, fov := 90.0) -> Array:
+	var vc := viewport(tree, fov, VIEW)
+	var room: Node3D = EnvRoom.new()
+	room.doc = doc
+	vc[0].add_child(room)
+	room.host.auto = false
+	var s: Dictionary = doc["screen"]
+	var size := Vector2(float(s["size"][0]), float(s["size"][1]))
+	room.host.on_screen_changed(room.get_screen_anchor(), size)
+	var pos := Vector3(float(s["center"][0]), float(s["center"][1]), float(s["center"][2]))
+	stand_in(room, Transform3D(Basis.IDENTITY, pos), size)
+	return [vc[0], vc[1], room]
+
+
+static func viewport(tree: SceneTree, fov: float, resolution: Vector2i) -> Array:
 	var vp := SubViewport.new()
-	vp.size = VIEW
+	vp.size = resolution
 	vp.own_world_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var env := Environment.new()
@@ -47,13 +61,10 @@ static func open(tree: SceneTree, doc: Dictionary, fov := 90.0) -> Array:
 	vp.add_child(cam)
 	cam.current = true
 	tree.root.add_child(vp)
-	var room: Node3D = EnvRoom.new()
-	room.doc = doc
-	vp.add_child(room)
-	room.host.auto = false
-	var s: Dictionary = doc["screen"]
-	var size := Vector2(float(s["size"][0]), float(s["size"][1]))
-	room.host.on_screen_changed(room.get_screen_anchor(), size)
+	return [vp, cam]
+
+
+static func stand_in(room: Node3D, anchor: Transform3D, size: Vector2) -> void:
 	# The stand-in picture: a sunset's colours, unshaded, on the default screen.
 	var pic := Image.create_empty(8, 4, false, Image.FORMAT_RGBA8)
 	for x in 8:
@@ -68,24 +79,28 @@ static func open(tree: SceneTree, doc: Dictionary, fov := 90.0) -> Array:
 	var mi := MeshInstance3D.new()
 	mi.mesh = quad
 	mi.material_override = mat
-	mi.position = Vector3(float(s["center"][0]), float(s["center"][1]), float(s["center"][2]))
+	mi.transform = anchor
 	room.add_child(mi)
-	return [vp, cam, room]
 
 
 ## A picture from `at` towards `look`, saved as <name>.png. Returns the image.
 static func shot(tree: SceneTree, vc: Array, at: Vector3, look: Vector3, name: String) -> Image:
+	var img := await capture(tree, vc, at, look)
+	var out := OS.get_environment("ENV_SHOTS")
+	if out == "":
+		DirAccess.make_dir_recursive_absolute(OUT)
+		out = OUT
+	img.save_png("%s/%s.png" % [out, name])
+	return img
+
+
+static func capture(tree: SceneTree, vc: Array, at: Vector3, look: Vector3) -> Image:
 	(vc[1] as Camera3D).look_at_from_position(at, look)
 	for i in 4:
 		await tree.process_frame
 	await RenderingServer.frame_post_draw
 	var img := (vc[0] as SubViewport).get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
-	var out := OS.get_environment("ENV_SHOTS")
-	if out == "":
-		DirAccess.make_dir_recursive_absolute(OUT)
-		out = OUT
-	img.save_png("%s/%s.png" % [out, name])
 	return img
 
 

@@ -52,6 +52,45 @@ The picker offers available controls. Connection and sharing settings stay besid
 A room-specific pin belongs to that room. If it becomes unavailable, its place is kept until the viewer
 returns or removes the pin.
 
+### Room gallery
+
+Open **Room → Gallery** to see each room from its usual seat. Scroll to see more. Select a card
+to enter that room with the current film. **Room → Environment** still has the grouped list.
+Passthrough and personal rooms use a room icon. The gallery never photographs a viewer's space
+or uses their media to make a thumbnail.
+
+![The tablet's Gallery showing Cinema, Bookshop loft, Bernina Line and Bathysphere](shots/room-gallery.png)
+
+The [gallery](../app/ui/room_gallery.gd) creates buttons for visible rows plus a row on either side.
+It requests at most one image per frame. The Library image worker decodes the packaged 384 × 216 JPEGs
+without rewriting them into the poster cache. It retains at most 18 gallery textures. Leaving the
+section releases its buttons and cancels queued work. A late reply can only fill a card for the same room.
+
+Regenerate shipped images from the repository root with the Linux playback engine in `$GODOT`.
+The [renderer](../app/tools/room_cards.gd) uses the same viewport, lighting and stand-in screen
+as the room render tests. It follows the default seat height and forward shift. For journeys it
+turns towards a window, and for exhibit rooms it faces the display. It runs outside the player.
+
+```sh
+xvfb-run -a "$GODOT" --xr-mode off --audio-driver Dummy --path app --script res://tools/room_cards.gd
+```
+
+Append `-- cinema bathysphere` to select rooms. Set `ROOM_CARDS` to a scratch output folder for review
+or `ROOM_CARDS_SKIP=1` to generate missing images only. Commit the JPEGs in `app/ui/room_cards` with
+the room change. The normal package includes them and omits the render tool.
+
+To measure the cold opening while playing a generated clip, run the following from the same directory.
+The test also checks all the shipped JPEGs when `GALLERY_AUDIT=1`. The timing covers the Room tab,
+switching to Gallery, the time until the Cinema image is assigned, and the longest interval between
+process frames in the sample. These measurements depend on the renderer, storage and hardware.
+
+```sh
+work=$(mktemp -d)
+ffmpeg -v error -f lavfi -i testsrc2=size=640x360:rate=24 -t 120 -c:v libx264 -preset ultrafast -pix_fmt yuv420p "$work/movie.mp4"
+GALLERY_CLIP="$work/movie.mp4" GALLERY_AUDIT=1 xvfb-run -a "$GODOT" --resolution 640x360 --disable-vsync \
+  --xr-mode off --audio-driver Dummy --path app --script res://tests/test_room_gallery.gd -- --no-save
+```
+
 ## Revision 2 (2026-10-31): a front panel
 
 Status: replaced by Revision 3. It replaces the hand-held pane below (decision D11 in `decisions.md`). The headset run on

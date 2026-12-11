@@ -376,9 +376,9 @@ func _picture(path: String, cached_size: Vector2i, at: Rect2, name_on_it: String
 		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		back.add_child(l)
-	images.request(path, cached_size, func(t: Texture2D) -> void:
-		if is_instance_valid(tex):
-			tex.texture = t)
+	# The worker can finish after navigation. Its validity check drops a freed target
+	# before calling it, whereas a lambda would try to recover a freed capture first.
+	images.request(path, cached_size, tex.set_texture)
 	return back
 
 

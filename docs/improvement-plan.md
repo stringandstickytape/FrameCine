@@ -92,6 +92,12 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     remain on exit. Check the picker and edit buttons with the controllers on the Frame.
 15. **Visual room browser.** Generate thumbnails from default seats using the existing rendering tools.
     Load them lazily and measure opening the gallery during playback.
+    **Implemented.** [Gallery and benchmark instructions](ui-design.md#room-gallery). The final desktop
+    run passed 18 checks, including decoding all 114 shipped JPEGs (2.35 MB total). Passthrough uses an icon.
+    During 640 × 360 H.264 playback at 24 fps on Xvfb with software Vulkan, the Room tab took 11.29 ms
+    and Gallery took another 0.92 ms. The first card received its image 61.07 ms after opening Room.
+    Six images decoded over 20 frames, the longest frame interval was 28.27 ms and playback advanced
+    0.303 s. Repeat on the Frame with high-resolution media before drawing conclusions about headset speed.
 16. **Choose by experience.** Filter by cosy, immersive, dark, moving, historical, outdoors, music, reclining
     and measured power use. Put authoring credits in room details. Allow combined filters.
 17. **Preview before switching.** Try a panorama, miniature or silent loop. Cancel should leave the current
