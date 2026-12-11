@@ -16,14 +16,19 @@ Status: phase 1 being built (2026-11-08). The headset's half is in (below, "The 
 4. In the headset: the PC's windows and monitors are listed with their thumbnails (Files tab, the PC's place). Pick
    one: it opens as a pane in front of you. **Show on the big screen** puts it where the film goes, with the room's
    presentation.
-5. Squeeze and hold on a pane to move it; turn the hand to turn it (it stays level); the stick while holding:
-   left / right smaller or bigger, up / down further or nearer (as for the big screen). The pane looked at
-   (half a second) is highlighted and takes the keyboard and voice.
+5. Hold the trigger on the title bar to move a pane. Turn your hand to turn the pane. While holding,
+   use the stick left or right to resize it, up or down to change its distance. Release to save its
+   placement. Click the window to select it for the keyboard and voice.
 6. The mouse paired with the headset moves a cursor round you; over a pane it is that window's mouse. Clicks, the
    wheel and keys go to the PC window. The controller's laser and trigger work as a mouse on a pane too.
 7. At the PC itself: its own mouse and keyboard always win (the headset's input waits until they have been still for
    about 4 s). Ctrl+Alt+F12 is hands off (the headset's mouse and keys ignored until pressed again), Ctrl+Alt+Shift+F12
    stops sending too (`pc/README.md`).
+
+The [saved layout](ui-design.md#returning-to-a-session) matches the paired PC, window kind and
+application. Multiple windows of one application take the first free slot in opening order.
+The saved keys are hashes and the values contain geometry only. No window title, picture or
+temporary window ID is stored. Disconnecting closes the panes. Choose windows again after reconnecting.
 
 ## Phase 1 (now)
 

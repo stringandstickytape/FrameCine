@@ -143,6 +143,9 @@ func _run() -> void:
 	check("leaving releases the visible window", gallery.buttons.is_empty())
 	pane.show_section("Gallery")
 	await _frames(10)
+	check("reopening restores last row", gallery.buttons.has(gallery.ids[-1]))
+	pane.room.scroll_vertical = 0
+	await _frames(10)
 	check("can reopen from memory", _loaded(gallery, "cinema"))
 	if OS.get_environment("GALLERY_AUDIT") == "1":
 		var missing: Array[String] = []

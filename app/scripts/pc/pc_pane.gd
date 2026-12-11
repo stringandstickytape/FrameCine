@@ -21,6 +21,7 @@ const MAX_WIDTH := 8.0
 ## The PC (its client id) and the window's id on it.
 var client_id := ""
 var window_id := ""
+var placement_key := ""
 ## The stream number asked for it.
 var stream := -1
 var title := ""

@@ -722,6 +722,21 @@ for mode in slow offline; do
 done
 ```
 
+Check restoration across two launches on the same Linux profile. Set `CONTEXT_CLIP` to a local video
+whose filename contains an episode number to include the short-episode check. The PC session is simulated.
+
+```sh
+(
+    profile=$(mktemp -d)
+    export XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+    export CONTEXT_CLIP=/absolute/path/to/show_S01E04.mp4
+    for phase in seed restore; do
+        CONTEXT_RUN="$phase" xvfb-run -a godot --xr-mode off --audio-driver Dummy --path app \
+            --script res://tests/test_restore_context.gd || exit 1
+    done
+)
+```
+
 `--ui-test` clicks through the pane the way the controllers do. For each control it takes the pixel, finds that point
 on the pane quad in the world, casts a ray from the camera, checks that `ray_hit()` returns the same pixel, and sends
 pointer events. It covers the panel (open at launch, either controller's menu button, the hold to recentre,

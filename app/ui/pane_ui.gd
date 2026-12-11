@@ -41,6 +41,7 @@ const QuickTab := preload("res://ui/quick_tab.gd")
 const SettingsSearch := preload("res://ui/settings_search.gd")
 const EndTime := preload("res://scripts/play/end_time.gd")
 const Intro := preload("res://ui/intro.gd")
+const ScrollMemory := preload("res://ui/scroll_memory.gd")
 
 signal play_pause_pressed
 signal previous_requested
@@ -139,6 +140,7 @@ var _sections_scroll: ScrollContainer
 var _sections_box: VBoxContainer
 var _sections_rule: VSeparator
 var _section_of := {}
+var _scroll_memory := {}
 var _sections_key := ""
 ## The browser's view selector (VIEWS), in the footer on the tablet while Source shows.
 var _views: HBoxContainer
@@ -325,6 +327,12 @@ func bind(p_app: Node) -> void:
 		_body.add_child(t)
 	for t in [picture, sound, subtitles, room, objects, mixed_reality, system, quick]:
 		t.bind(app)
+		var index := tabs.find(t)
+		_section_of[index] = str(app.settings.get_value("tablet_sections", TABLET_TAB_ICONS[index], ""))
+		if t is ScrollContainer:
+			var memory := ScrollMemory.new()
+			memory.bind(t, app.settings)
+			_scroll_memory[index] = memory
 	# Group the room controls during tablet setup. Doing this the first time the gallery
 	# opens reparents every environment button while the film is playing.
 	W.card_layout(room.box, true)
@@ -584,6 +592,8 @@ func _pack_cards() -> void:
 	var picked := section_shown()
 	_sync_sections(names, picked)
 	W.refresh_cards(box, _body.size.x - 16.0, picked)
+	if _scroll_memory.has(current_tab):
+		_scroll_memory[current_tab].recall(TABLET_TAB_ICONS[current_tab] + "/" + picked)
 
 
 ## The section on show in the current tab on the tablet: the one picked, while it has something to show, else the
@@ -601,10 +611,8 @@ func section_shown() -> String:
 func show_section(section: String) -> void:
 	_section_of[current_tab] = section
 	_pack_cards()
-	# The tab's scroll back to the top: a new card, not the old one's place in it.
-	var t: Control = tabs[current_tab]
-	if t is ScrollContainer:
-		(t as ScrollContainer).scroll_vertical = 0
+	if section == section_shown():
+		app.settings.set_value("tablet_sections", TABLET_TAB_ICONS[current_tab], section)
 
 
 ## The column's buttons, built again only when the tab or its sections change.

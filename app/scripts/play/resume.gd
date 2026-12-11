@@ -22,6 +22,7 @@ extends Node
 ## Test patterns (stub://) are included (they are how this is tested on a desktop); windows are not.
 
 const FileKey := preload("res://scripts/play/file_key.gd")
+const LibraryIndex := preload("res://scripts/library/library_index.gd")
 const ConfigStore := preload("res://scripts/config_store.gd")
 
 signal resumed(position: float)
@@ -97,6 +98,9 @@ func _on_file_opened(path: String) -> void:
 			or main.player.source.is_placeholder:
 		return
 	_key = FileKey.key(path)
+	if path.is_absolute_path() and not path.contains("://") and \
+			LibraryIndex.episode_numbers(path.get_file())[1] >= 0:
+		main.settings.set_value("resume", "last_episode", path)
 	var pos := position_for(path)
 	if pos <= 0.0:
 		return
@@ -219,6 +223,8 @@ func recent_entries(unfinished_only := false) -> Array[Dictionary]:
 
 
 func forget(path: String) -> void:
+	if main.settings.get_value("resume", "last_episode", "") == path:
+		main.settings.set_value("resume", "last_episode", null)
 	var k := FileKey.key(path)
 	if _cfg.has_section(k):
 		_cfg.erase_section(k)

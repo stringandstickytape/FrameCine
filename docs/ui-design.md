@@ -15,6 +15,23 @@ panel below (Revision 2) is gone (the user, 2026-11-06): its size, distance and 
 `distance`, `world_locked`, System's Size, Distance and Follow my head) and the switch between the two (`[pane]
 tablet`, System's Tablet menu) went with it. Revision 2 stays below for its reasons.
 
+### Returning to a session
+
+The tablet opens on **Source → Home**. Choose **Last folder** to return to the most recent local
+folder. Visiting a test pattern, PC or network source leaves that shortcut intact. An unplugged
+drive drops out of Home. If you reconnect the drive at the same path, Home can show it again.
+See [resume and episode behaviour](features.md#7-resume-per-file).
+
+Selecting a settings tab brings back its last section, or its first available section if the saved
+one is unavailable. [Scroll positions](../app/ui/scroll_memory.gd) are separate for each section
+and each folder and view combination. The player stores up to 64 offsets under hashed keys. It waits
+for the listing and layout before scrolling. Navigating away cancels the pending restore.
+
+Moving an agent window or PC pane saves its width, position and orientation relative to the viewer's
+level heading. Reopening it after a restart uses the new seat as the origin. Unknown or invalid
+placements use the usual defaults. **Reset layout** clears the saved placements. The player
+never opens a terminal or PC stream just to restore its position.
+
 ### Quick playback controls
 
 Pick **Quick**, just below **Source**, to keep the current film in view while adjusting playback.

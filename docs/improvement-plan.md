@@ -125,6 +125,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     test was skipped. Physical Wi-Fi, controller fit and voice recognition still need a headset check.
 19. **Restore context.** Remember section, folder, scroll position, episode and useful window arrangements.
     Handle missing folders and devices gracefully.
+    **Implemented.** [Returning to a session](ui-design.md#returning-to-a-session) preserves Home at launch.
+    Two desktop launches passed [37 checks](../app/tests/test_restore_context.gd) with a local H.264 episode
+    and simulated PC windows. They covered missing files and devices, changed window IDs, a new seat and
+    heading, reset and scroll restoration. Tablet (128), agent (193), controller input (225), gallery (43),
+    library (133), playback repairs (39), settings (42) and localisation (117) passed. The headless
+    localisation run logged a mesh error during a house-light fade. Worker and spatial audio teardown
+    issues remain. Check the same layout with a real PC and headset.
 20. **Undo everyday changes.** Record recent geometry, room, audio and picture edits. One slider drag should
     undo in one step. Reuse the existing remote-change undo experience where appropriate.
 

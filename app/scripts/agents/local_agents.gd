@@ -36,6 +36,7 @@ signal changed
 
 const AgentTerminal := preload("res://scripts/agents/agent_terminal.gd")
 const AgentPane := preload("res://ui/agent_pane.gd")
+const Placement := preload("res://ui/pane_placement.gd")
 const PushToTalk := preload("res://scripts/dev/push_to_talk.gd")
 const Transcriber := preload("res://scripts/voice/transcriber.gd")
 const WhisperBackend := preload("res://scripts/voice/whisper_backend.gd")
@@ -373,6 +374,8 @@ func _show_pane(on: bool) -> void:
 		return
 	if on and on_big_screen():
 		return
+	if on and not _pane.placed:
+		_pane.placed = Placement.restore(main.settings, SECTION_WINDOW, main.camera, _pane)
 	_pane.set_shown(on)
 	# Asking for the terminal selects it: what is typed and said next is for the agent. Hidden, it gives that up.
 	if on and AgentTerminal.AGENTS.has(active):
@@ -511,7 +514,7 @@ func _frame_trigger(hand: Node, pressed: bool) -> bool:
 	if not pressed:
 		if _holds.has(hand):
 			_holds.erase(hand)
-			_save_width()
+			_save_placement()
 			return true
 		return false
 	var aim: Dictionary = _aims.get(hand, {})
@@ -576,9 +579,10 @@ func owns_laser(hand: Node) -> bool:
 	return _holds.has(hand) or _aims.has(hand)
 
 
-func _save_width() -> void:
+func _save_placement() -> void:
 	if main.get("settings") != null:
 		main.settings.set_value(SECTION_WINDOW, "width", snappedf(_pane.width, 0.01))
+		Placement.save(main.settings, SECTION_WINDOW, main.camera, _pane)
 
 
 func _update_look(delta: float) -> void:

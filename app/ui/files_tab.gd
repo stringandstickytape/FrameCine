@@ -38,6 +38,7 @@ const VideoMode := preload("res://scripts/video_mode.gd")
 const W := preload("res://ui/pane_widgets.gd")
 const PcPlace := preload("res://ui/pc_place.gd")
 const PaneStyle := preload("res://ui/pane_style.gd")
+const ScrollMemory := preload("res://ui/scroll_memory.gd")
 
 signal file_selected(path: String)
 signal folder_changed(path: String)
@@ -118,6 +119,7 @@ var _search_results: Array = []
 var _search_folder_results: Array = []
 ## The last real (local) folder shown: the Search place walks it.
 var _last_local := ""
+var _scroll_memory: ScrollMemory
 var _discovery: Node
 var _found: Array[Dictionary] = []
 var _queue_bar: HBoxContainer
@@ -198,6 +200,9 @@ func _ready() -> void:
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_list_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_list_scroll)
+	if app != null:
+		_scroll_memory = ScrollMemory.new()
+		_scroll_memory.bind(_list_scroll, app.settings)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 0)
@@ -494,6 +499,8 @@ func open_folder(p: String) -> void:
 	current = p
 	if not _is_virtual(p) and not NetworkHosts.is_smb(p) and not MediaServers.is_upnp(p):
 		_last_local = p
+		if app != null:
+			app.settings.set_value("browser", "last_folder", p)
 	_edit_button.set_pressed_no_signal(false)
 	_edit_hosts = false
 	_edit_pages = false
@@ -636,9 +643,6 @@ var _home_room := ""
 
 
 func open_home() -> void:
-	var last := str(app.settings.get_value("browser", "last_folder", ""))
-	if not _is_virtual(last) and not last.contains("://") and DirAccess.dir_exists_absolute(last):
-		_last_local = last
 	open_folder(HOME_FOLDER)
 
 
@@ -654,7 +658,7 @@ func _list_home() -> void:
 			if path == "" or path.begins_with(PATTERNS_FOLDER) or shown.has(path):
 				continue
 			shown[path] = true
-			if e["finished"] or float(e["position"]) <= 0.0:
+			if e["finished"] or float(e["position"]) <= 0.0 or _missing_local(path):
 				continue
 			if _rows.is_empty():
 				_list.add_child(W.section("Continue watching"))
@@ -662,6 +666,13 @@ func _list_home() -> void:
 			_add_row(W.short_clock(e["position"]) + "    " + title, {"kind": "watch", "path": path, "resume": true})
 			if _rows.size() == 5:
 				break
+		# An episode opened only briefly may not have reached the resume threshold yet.
+		var episode := str(app.settings.get_value("resume", "last_episode", ""))
+		if episode.is_absolute_path() and not episode.contains("://") and not shown.has(episode) \
+				and not _missing_local(episode) and not history.any(func(e: Dictionary) -> bool:
+					return e["path"] == episode and e["finished"]):
+			_add_row(tr("Last episode: %s") % episode.get_file().get_basename(),
+					{"kind": "watch", "path": episode, "resume": true})
 		var prefix := LibraryIndex.root().path_join(LibraryIndex.TV_SHOWS) + "/"
 		if history.any(func(e: Dictionary) -> bool: return e["finished"] and str(e["path"]).begins_with(prefix)):
 			var id := _request
@@ -673,7 +684,10 @@ func _list_home() -> void:
 				if tab != null:
 					tab.call_deferred("_home_episodes", id, at, episodes), false, "next episodes"))
 	_add_row(tr("Browse everything"), {"kind": "browse", "path": BROWSE_FOLDER})
-	if _last_local != "":
+	var last := str(app.settings.get_value("browser", "last_folder", "")) if app != null else ""
+	_last_local = ""
+	if last.is_absolute_path() and not last.contains("://") and DirAccess.dir_exists_absolute(last):
+		_last_local = last
 		_add_row(tr("Last folder: %s") % _last_local.get_file(), {"kind": "dir", "path": _last_local})
 	if _library() != null:
 		var first := true
@@ -699,6 +713,10 @@ func _list_home() -> void:
 			if count == 3:
 				break
 	listing_changed.emit()
+
+
+static func _missing_local(path: String) -> bool:
+	return path.is_absolute_path() and not path.contains("://") and not FileAccess.file_exists(path)
 
 
 func _home_episodes(id: int, at: int, episodes: Array[Dictionary]) -> void:
@@ -746,6 +764,8 @@ func _list_browser() -> void:
 
 
 func _clear(title: String) -> void:
+	if is_instance_valid(_scroll_memory):
+		_scroll_memory.reset()
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
@@ -810,6 +830,7 @@ func _on_library_read(id: int, p: String, data: Dictionary) -> void:
 		add_child(_library_images)
 		_library_view = LibraryView.new(self, _library_images)
 	_library_view.draw(data)
+	_recall_folder(p)
 	listing_changed.emit()
 
 
@@ -883,7 +904,14 @@ func _on_listed(id: int, p: String, result: Dictionary) -> void:
 			shown += 1
 	if shown == 0 and error == "":
 		_add_row(tr("(no folders, videos or pictures here)"), {"kind": "none", "path": ""})
+	if error == "":
+		_recall_folder(p)
 	listing_changed.emit()
+
+
+func _recall_folder(path: String) -> void:
+	if is_instance_valid(_scroll_memory):
+		_scroll_memory.recall("folder/" + view + "/" + path)
 
 
 ## A listing still running when the tab goes (the app quits early) would call back into a freed tab and crash the
@@ -1356,6 +1384,8 @@ func _rebuild_rows() -> void:
 		var r := row.duplicate()
 		r.erase("button")
 		_add_row(str(r["text"]), r)
+	if not _is_virtual(current):
+		_recall_folder(current)
 	listing_changed.emit()
 
 

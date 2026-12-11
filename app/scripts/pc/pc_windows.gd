@@ -33,6 +33,7 @@ signal changed
 const PcService := preload("res://scripts/pc/pc_service.gd")
 const PcSession := preload("res://scripts/pc/pc_session.gd")
 const PcPane := preload("res://scripts/pc/pc_pane.gd")
+const Placement := preload("res://ui/pane_placement.gd")
 const PcVideo := preload("res://scripts/pc/pc_video.gd")
 const PcSound := preload("res://scripts/pc/pc_sound.gd")
 const PcCursor := preload("res://scripts/pc/pc_cursor.gd")
@@ -254,6 +255,7 @@ func open_window(client_id: String, window_id: String) -> PcPane:
 	pane.name = "Pane%d" % (panes.size() + 1)
 	pane.client_id = client_id
 	pane.window_id = window_id
+	pane.placement_key = _placement_key(client_id, w)
 	pane.set_title(str(w.get("title", "")))
 	if int(w.get("w", 0)) > 0 and int(w.get("h", 0)) > 0:
 		var scale := minf(1.0, minf(float(MAX_SIZE.x) / float(w["w"]), float(MAX_SIZE.y) / float(w["h"])))
@@ -261,7 +263,8 @@ func open_window(client_id: String, window_id: String) -> PcPane:
 	add_child(pane)
 	_label(pane)
 	pane.set_width(PcPane.natural_width(pane.pixels.x, PANE_DISTANCE))
-	_place_new(pane)
+	if not Placement.restore(_settings(), pane.placement_key, _head(), pane):
+		_place_new(pane)
 	pane.attach(PcVideo.new())
 	pane.stream = s.open_stream(window_id, MAX_SIZE, full_fps(), FULL_KBPS)
 	panes.append(pane)
@@ -270,6 +273,21 @@ func open_window(client_id: String, window_id: String) -> PcPane:
 	print("PC windows: a pane opened (%d open)" % panes.size())
 	changed.emit()
 	return pane
+
+
+## Session window ids and titles change. Match a paired computer, app and opening
+## order, taking the first free slot when several windows belong to the same app.
+func _placement_key(client: String, w: Dictionary) -> String:
+	var group := JSON.stringify([client, w.get("kind", ""), w.get("app", "")]).sha256_text()
+	var index := 0
+	while panes.any(func(p: PcPane) -> bool: return p.placement_key == group + "_" + str(index)):
+		index += 1
+	return group + "_" + str(index)
+
+
+func _remember_pane(pane: PcPane) -> void:
+	if panes.has(pane):
+		Placement.save(_settings(), pane.placement_key, _head(), pane)
 
 
 func _label(pane: PcPane) -> void:
@@ -663,6 +681,7 @@ func _mouse_button(b: InputEventMouseButton) -> bool:
 			if b.pressed and panes.has(held):
 				held.set_width(held.width * (1.08 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.08))
 		elif b.button_index == MOUSE_BUTTON_LEFT and not b.pressed:
+			_remember_pane(held)
 			_mouse_hold = {}
 			changed.emit()
 		return true
@@ -821,6 +840,7 @@ func _update_hands(delta: float) -> void:
 ## squeeze). True when used.
 func on_trigger(hand: Node, pressed: bool) -> bool:
 	if not pressed and _holds.has(hand):
+		_remember_pane(_holds[hand]["pane"])
 		_holds.erase(hand)
 		changed.emit()
 		return true

@@ -167,6 +167,11 @@ in one press, including in ask mode. Home shows up to five unfinished titles and
 **Next episodes** offers up to three shows from the local Library, following the episode order used by
 the player and continuing across numbered seasons. Both lists disappear when resume is off.
 
+With resume enabled, **Last episode** can reopen a local episode with an S01E02-style name
+even if you watched less than 30 seconds. Its path is kept under `[resume] last_episode` in
+`settings.cfg`. Forgetting that episode removes the shortcut. Home skips unavailable local files,
+finished titles and duplicates of Continue watching. A new session waits for you to choose a title.
+
 Choose a favourite folder or a recent room directly. **Browse everything** lists all the places, including
 the filesystem's **Home folder**. Returning to Home keeps the last local folder available for search.
 

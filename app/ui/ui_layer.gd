@@ -51,6 +51,7 @@ const ScreenButtons := preload("res://ui/screen_buttons.gd")
 const Assistant := preload("res://scripts/assistant/assistant.gd")
 const I18n := preload("res://scripts/i18n.gd")
 const Intro := preload("res://ui/intro.gd")
+const Placement := preload("res://ui/pane_placement.gd")
 const FloatingKeyboard := preload("res://keyboard/floating_keyboard.gd")
 const SurfaceFrame := preload("res://ui/surface_frame.gd")
 var keyboard: FloatingKeyboard
@@ -208,9 +209,6 @@ func setup(p_app: Node3D) -> void:
 		if _hide_on_open:
 			_hide_on_open = false
 			hide_panel())
-	files.folder_changed.connect(func(p: String) -> void:
-		if p not in [files.HOME_FOLDER, files.BROWSE_FOLDER]:
-			app.settings.set_value("browser", "last_folder", p))
 	files.close_requested.connect(func() -> void:
 		_hide_on_window = false
 		app.close_media())
@@ -337,6 +335,8 @@ func layout_value(key: String) -> Variant:
 
 ## Back to the doc's numbers: the hold, right-handed, the text size; opens in front.
 func reset_layout() -> void:
+	Placement.clear(app.settings)
+	app.settings.set_value("agent_window", "width", null)
 	for key: String in LAYOUT_DEFAULTS:
 		app.settings.set_value("pane", key, null)
 	app.features.access.set_value("left_handed", false)
