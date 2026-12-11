@@ -159,8 +159,16 @@ wraps around.
 
 ## #7 Resume per file
 
-Each file remembers where it was left. Opening it again goes back there, 3 s early so the scene is picked up. The B
-button (previous) still goes to the start when more than 3 s in, which is "start over".
+Each file remembers where it was left. Opening it again goes back there, 3 s early so the scene is picked up.
+Choose **Start over** on the resume notice to return to the beginning.
+
+**Source → Home** opens at launch. Choose a title under **Continue watching** to accept its saved position
+in one press, including in ask mode. Home shows up to five unfinished titles and skips test patterns.
+**Next episodes** offers up to three shows from the local Library, following the episode order used by
+the player and continuing across numbered seasons. Both lists disappear when resume is off.
+
+Choose a favourite folder or a recent room directly. **Browse everything** lists all the places, including
+the filesystem's **Home folder**. Returning to Home keeps the last local folder available for search.
 
 - **Stored** in `user://resume.cfg`, not `settings.cfg`, because it changes every few seconds. One section per file
   key (hash of path and size; path only on a share) with `path`, `title`, `position`, `duration`, `updated` (Unix

@@ -82,6 +82,7 @@ func _run() -> void:
 	_place_checks()
 	LibraryFixture.make(root_dir)
 	_index_checks()
+	await _home_checks()
 	await _view_checks()
 	await _play_checks()
 	await _image_checks()
@@ -267,6 +268,56 @@ func _music_checks(home: Dictionary) -> void:
 			after == ["99 Gulls (Acoustic).mkv", "The Tide Tables - Anchor.mkv", "video.mkv", "Harbour Song - Live at the Pier.mkv"])
 	_check("a copy may go there", LibraryCopy.to_refusal("Music Videos/The Tide Tables/Low Water (2014)/03 - Ebb.mkv") == ""
 			and LibraryCopy.to_refusal("Music/x.mkv") != "")
+
+
+func _home_checks() -> void:
+	var r: Node = main.features.resume
+	var show := root_dir.path_join(SHOW)
+	var season := show.path_join("Season 01")
+	var first := season.path_join("Harbour Lights - S01E01 - The Long Tide.mkv")
+	var last := season.path_join("Harbour Lights - S01E10 - Last Light.mkv")
+	var movie := root_dir.path_join("Movies/Quiet Water (2019)/Quiet Water (2019).mkv")
+	var mark := func(path: String, title: String, finished: bool, updated: int) -> void:
+		var key := FileKey.key(path)
+		r._cfg.set_value(key, "path", path)
+		r._cfg.set_value(key, "title", title)
+		r._cfg.set_value(key, "finished", finished)
+		r._cfg.set_value(key, "position", 0 if finished else 95)
+		r._cfg.set_value(key, "updated", updated)
+	mark.call(first, "Finished", true, 1)
+	mark.call(movie, "Quiet Water", false, 2)
+	mark.call("stub://flat_sbs", "Diagnostic", false, 3)
+	var lib: Node = main.features.library
+	lib.add_favourite(show, "My favourite show", true)
+	main.settings.set_value("view", "recent_rooms", PackedStringArray(["missing", "cinema", "void"]))
+	files.open_folder(season)
+	files.open_folder(files.HOME_FOLDER)
+	await _until(func() -> bool: return files.row_button("Harbour Lights S01E02") != null, 5.0)
+	_check("Home leads with the film and skips patterns and finished titles", files.row_texts()[0].ends_with("Quiet Water")
+			and not str(files.row_texts()).contains("Diagnostic") and not str(files.row_texts()).contains("Finished"))
+	_check("Home offers the next episode and a recent room", files.row_button("Harbour Lights S01E02") != null
+			and (files.row_button("Cinema") != null or files.row_button("Void") != null) and files.row_button("missing") == null)
+	_check("Home leaves the last folder and the playlist alone", main.settings.get_value("browser", "last_folder", "") == season
+			and files.get_video_paths().is_empty())
+	if files.row_button("Harbour Lights S01E02") != null:
+		files.row_button("Harbour Lights S01E02").pressed.emit()
+		_check("one selection opens the episode in its season", main.current_path.contains("S01E02") and main.playlist.size() == 4)
+	mark.call(last, "Last", true, 4)
+	var next := LibraryIndex.next_episodes(r.recent_entries())
+	_check("cross to the next season", next.size() == 1 and next[0]["path"].contains("S02E01"))
+	mark.call(last, "Last", false, 5)
+	_check("an unfinished season goes in Continue watching only", LibraryIndex.next_episodes(r.recent_entries()).is_empty())
+	files.open_folder(files.HOME_FOLDER)
+	files.row_button("My favourite show").pressed.emit()
+	await _listed()
+	_check("a favourite opens its folder and a late result cannot overwrite it", files.current == show
+			and files.row_button("Season 1") != null)
+	lib.remove_favourite(show)
+	for path in [first, movie, last, "stub://flat_sbs"]:
+		r.forget(path)
+	files.open_folder(files.HOME_FOLDER)
+	files.row_button("Browse everything").pressed.emit()
+	_check("browse includes all sources", files.row_button("Library") != null and files.row_button("Network") != null)
 
 
 func _view_checks() -> void:

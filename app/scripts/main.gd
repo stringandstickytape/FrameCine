@@ -977,6 +977,11 @@ func use_environment(node: VREnvironment, id: String, keep_screen := false, keep
 	_place_screen()
 	if not env_id.begins_with("assistant:"):
 		settings.set_value("view", "environment", env_id)
+		var recent := PackedStringArray(settings.get_value("view", "recent_rooms", PackedStringArray()))
+		if recent.has(env_id):
+			recent.remove_at(recent.find(env_id))
+		recent.insert(0, env_id)
+		settings.set_value("view", "recent_rooms", recent.slice(0, 6))
 	environment_changed.emit(env_id, room_light)
 	screen_changed.emit(screen_width, screen_distance, screen_height_offset)
 	return old if keep_old else null

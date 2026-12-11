@@ -531,11 +531,66 @@ static func title_for(path: String) -> String:
 	return ""
 
 
+## Only look in shows the viewer has watched. Skip through watched episodes, including over season
+## boundaries. A partially watched episode already has a place in Continue watching.
+static func next_episodes(history: Array[Dictionary], limit := 3) -> Array[Dictionary]:
+	var prefix := root().path_join(TV_SHOWS) + "/"
+	var entries := {}
+	for entry in history:
+		entries[entry["key"]] = entry
+	var seen := {}
+	var out: Array[Dictionary] = []
+	for entry in history:
+		var path := str(entry["path"])
+		if not path.begins_with(prefix) or path.simplify_path() != path:
+			continue
+		var relative := path.trim_prefix(prefix)
+		if relative.count("/") not in [1, 2]:
+			continue
+		var show := prefix + relative.get_slice("/", 0)
+		if seen.has(show) or not FileAccess.file_exists(path) or _key(path) != entry["key"]:
+			continue
+		seen[show] = true
+		if not entry["finished"]:
+			continue
+		var dirs: Array[String] = [show]
+		for dir in _folders(show):
+			if _season_number(dir.get_file()) > 0:
+				dirs.append(dir)
+		dirs.sort_custom(func(a: String, b: String) -> bool:
+			return _season_number(a.get_file()) < _season_number(b.get_file()))
+		var after := false
+		for dir in dirs:
+			if not after and dir != path.get_base_dir():
+				continue
+			for candidate in _ordered_videos(dir):
+				if not after:
+					after = candidate == path
+					continue
+				var mark: Dictionary = entries.get(_key(candidate), {})
+				if mark.get("finished", false):
+					continue
+				if float(mark.get("position", 0.0)) == 0.0:
+					var title := title_for(candidate)
+					out.append({"path": candidate, "title": title if title != "" else candidate.get_file()})
+				after = false
+				break
+			if not after:
+				break
+		if out.size() >= limit:
+			break
+	return out
+
+
 ## The videos of the file's folder: episodes by the numbers in their names, others by name.
 static func playlist_for(path: String) -> Array[String]:
 	if in_music(path) and path.get_base_dir() != music_root():
 		return _music_playlist(path)
-	var vids := _videos(path.get_base_dir())
+	return _ordered_videos(path.get_base_dir())
+
+
+static func _ordered_videos(dir: String) -> Array[String]:
+	var vids := _videos(dir)
 	var key := func(f: String) -> int:
 		var n: Array = episode_numbers(f.get_file())
 		return 1 << 40 if n[1] < 0 else maxi(n[0], 0) * 100000 + n[1]

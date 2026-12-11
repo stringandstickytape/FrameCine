@@ -125,6 +125,17 @@ func _history() -> void:
 	app.open(FILM, retry)
 	await process_frame
 	check("successful retry resumes with rewind", retry.targets == [1997.0])
+	r.mode = "ask"
+	var chosen := Delayed.new()
+	app.open(FILM, chosen)
+	var requested := r.pending_position
+	r.accept_current_opening()
+	await process_frame
+	check("Continue watching explicitly accepts the saved position", requested > 0.0
+			and chosen.targets == [requested - Resume.REWIND])
+	app.open(FILM, Delayed.new())
+	check("a normal opening still asks", r.pending_position > 0.0)
+	r.mode = "auto"
 
 	# Discard pending seeks even when a retry reuses the same path.
 	var other := Delayed.new()

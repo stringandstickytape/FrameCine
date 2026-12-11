@@ -208,7 +208,9 @@ func setup(p_app: Node3D) -> void:
 		if _hide_on_open:
 			_hide_on_open = false
 			hide_panel())
-	files.folder_changed.connect(func(p: String) -> void: app.settings.set_value("browser", "last_folder", p))
+	files.folder_changed.connect(func(p: String) -> void:
+		if p not in [files.HOME_FOLDER, files.BROWSE_FOLDER]:
+			app.settings.set_value("browser", "last_folder", p))
 	files.close_requested.connect(func() -> void:
 		_hide_on_window = false
 		app.close_media())
@@ -256,7 +258,7 @@ func setup(p_app: Node3D) -> void:
 		_update_header_extra())
 	I18n.holder().changed.connect(_on_language_changed)
 
-	files.open_folder(str(app.settings.get_value("browser", "last_folder", "")))
+	files.open_home()
 
 
 ## The dev tools come up a frame after the app (dev_host.gd); their remote changes toast here with Undo.
@@ -652,6 +654,8 @@ func show_panel(hand: XRHand = null) -> void:
 	set_pointer_hand(hand)
 	var was_open := _open
 	_open = true
+	if not was_open and ui.files.current == ui.files.HOME_FOLDER:
+		ui.files.refresh_markers()
 	var kept := tablet.global_transform
 	tablet.show_at(_head())
 	if _placed:

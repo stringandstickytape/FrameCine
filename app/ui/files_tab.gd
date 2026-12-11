@@ -48,6 +48,8 @@ signal form_shown(on: bool)
 ## The list changed (for the footer's item count).
 signal listing_changed
 
+const HOME_FOLDER := "home://"
+const BROWSE_FOLDER := "browse://"
 const PATTERNS_FOLDER := "stub://"
 const NETWORK_FOLDER := "network://"
 const BROWSER_FOLDER := "browser://"
@@ -253,6 +255,11 @@ func _ready() -> void:
 		_queue().changed.connect(refresh_if.bind(QUEUE_FOLDER))
 	if _library() != null:
 		_library().favourites_changed.connect(refresh_if.bind(FAVOURITES_FOLDER))
+		_library().favourites_changed.connect(func() -> void: refresh_place(HOME_FOLDER))
+	if app != null and app.has_signal("environment_changed"):
+		app.environment_changed.connect(func(id: String, _light: float) -> void:
+			if current == HOME_FOLDER and id != _home_room:
+				_refresh())
 	if _android() != null:
 		_android().changed.connect(refresh_if.bind(ANDROID_FOLDER))
 	# A card or a USB drive was mounted (scripts/play/drives.gd): it is a place now.
@@ -303,7 +310,7 @@ func sync() -> void:
 ## A place the app names itself (get_places(): the lines marked i18n, the Library, what an assistant fetched): its
 ## name is a key. Anything else is named by its folder, its drive or the viewer: content.
 static func is_named_place(path: String) -> bool:
-	if path in [PATTERNS_FOLDER, NETWORK_FOLDER, MEDIA_SERVERS_FOLDER, BROWSER_FOLDER, QUEUE_FOLDER, FAVOURITES_FOLDER,
+	if path in [HOME_FOLDER, PATTERNS_FOLDER, NETWORK_FOLDER, MEDIA_SERVERS_FOLDER, BROWSER_FOLDER, QUEUE_FOLDER, FAVOURITES_FOLDER,
 			SEARCH_FOLDER, ANDROID_FOLDER, PC_FOLDER]:
 		return true
 	return path != "" and path in [LibraryIndex.root(), _home(), DEVICE_HOME, _system_dir(OS.SYSTEM_DIR_MOVIES),
@@ -369,7 +376,7 @@ static func places_in_order() -> Array[Dictionary]:
 ## A place's group in the column: 0 the viewer's films, 1 the headset's folders, 2 the network, 3 apps, 4 the
 ## assistants, 5 the test patterns.
 static func place_group(path: String) -> int:
-	if path in [LibraryIndex.root(), SEARCH_FOLDER, FAVOURITES_FOLDER, QUEUE_FOLDER]:
+	if path in [HOME_FOLDER, LibraryIndex.root(), SEARCH_FOLDER, FAVOURITES_FOLDER, QUEUE_FOLDER]:
 		return 0
 	if path in [NETWORK_FOLDER, MEDIA_SERVERS_FOLDER]:
 		return 2
@@ -384,7 +391,7 @@ static func place_group(path: String) -> int:
 
 ## Within a group: the named places in this order, the rest after them as get_places() lists them.
 static func _place_rank(path: String) -> int:
-	var named: Array[String] = [LibraryIndex.root(), SEARCH_FOLDER, FAVOURITES_FOLDER, QUEUE_FOLDER,
+	var named: Array[String] = [HOME_FOLDER, LibraryIndex.root(), SEARCH_FOLDER, FAVOURITES_FOLDER, QUEUE_FOLDER,
 			_system_dir(OS.SYSTEM_DIR_MOVIES), _system_dir(OS.SYSTEM_DIR_DOWNLOADS), NETWORK_FOLDER,
 			MEDIA_SERVERS_FOLDER, BROWSER_FOLDER, ANDROID_FOLDER, PC_FOLDER]
 	var i := named.find(path)
@@ -395,7 +402,8 @@ static func _place_rank(path: String) -> int:
 ## read them); the places column translates the app's own (is_named_place()).
 static func get_places() -> Array[Dictionary]:
 	# Offered before it exists: opening it makes it.
-	var out: Array[Dictionary] = [{"label": LibraryIndex.FOLDER_NAME, "path": LibraryIndex.root()},
+	var out: Array[Dictionary] = [{"label": "Home", "path": HOME_FOLDER}, # i18n
+			{"label": LibraryIndex.FOLDER_NAME, "path": LibraryIndex.root()},
 			{"label": "Test patterns", "path": PATTERNS_FOLDER}, # i18n
 			{"label": "Network", "path": NETWORK_FOLDER}, {"label": "Media servers", "path": MEDIA_SERVERS_FOLDER}, # i18n
 			{"label": "Browser", "path": BROWSER_FOLDER}, # i18n
@@ -410,7 +418,7 @@ static func get_places() -> Array[Dictionary]:
 		if p != "" and not seen.has(p) and DirAccess.dir_exists_absolute(p):
 			seen[p] = true
 			out.append({"label": label, "path": p})
-	add.call("Home", _home()) # i18n
+	add.call("Home folder", _home()) # i18n
 	add.call("Device home", DEVICE_HOME) # i18n
 	add.call("Videos", _system_dir(OS.SYSTEM_DIR_MOVIES)) # i18n
 	add.call("Downloads", _system_dir(OS.SYSTEM_DIR_DOWNLOADS)) # i18n
@@ -468,7 +476,7 @@ static func is_media_file(p: String) -> bool:
 
 
 static func _is_virtual(p: String) -> bool:
-	return p in [PATTERNS_FOLDER, NETWORK_FOLDER, BROWSER_FOLDER, QUEUE_FOLDER, FAVOURITES_FOLDER, SEARCH_FOLDER,
+	return p in [HOME_FOLDER, BROWSE_FOLDER, PATTERNS_FOLDER, NETWORK_FOLDER, BROWSER_FOLDER, QUEUE_FOLDER, FAVOURITES_FOLDER, SEARCH_FOLDER,
 			ANDROID_FOLDER, PC_FOLDER] or p.begins_with(AGENT_PREFIX)
 
 
@@ -524,7 +532,7 @@ func count_text() -> String:
 		match row["kind"]:
 			"dir", "host":
 				dirs += 1
-			"file", "page", "window", "queued", "favourite", "result", "android_app":
+			"file", "page", "window", "queued", "favourite", "result", "android_app", "watch", "room", "browse":
 				files += 1
 	# In the menus' language (the footer shows it as it is; docs/i18n.md).
 	if dirs > 0 and files > 0:
@@ -544,12 +552,23 @@ func _refresh() -> void:
 			FAVOURITES_FOLDER: "Edit favourites"}.get(current, "Edit hosts") # i18n
 	_queue_bar.visible = current == QUEUE_FOLDER and _queue() != null
 	_favourite_folder.visible = not _is_virtual(current) and _library() != null
-	_in_corner.visible = _feature("pip") != null and current not in [NETWORK_FOLDER, BROWSER_FOLDER, PATTERNS_FOLDER,
+	_in_corner.visible = _feature("pip") != null and current not in [HOME_FOLDER, BROWSE_FOLDER, NETWORK_FOLDER, BROWSER_FOLDER, PATTERNS_FOLDER,
 			ANDROID_FOLDER, PC_FOLDER]
 	if not _in_corner.visible:
 		_in_corner.set_pressed_no_signal(false)
 	if _favourite_folder.visible:
 		_favourite_folder.set_pressed_no_signal(_library().is_favourite(current))
+	if current == HOME_FOLDER:
+		_list_home()
+		return
+	if current == BROWSE_FOLDER:
+		_clear(tr("Browse everything"))
+		for place in places_in_order():
+			var p := str(place["path"])
+			if p != HOME_FOLDER:
+				_add_row(tr(place["label"]) if is_named_place(p) else place["label"], {"kind": "dir", "path": p})
+		listing_changed.emit()
+		return
 	if current.begins_with(AGENT_PREFIX):
 		_list_agent(current.trim_prefix(AGENT_PREFIX))
 		return
@@ -611,6 +630,89 @@ func _refresh() -> void:
 		_start_library(current)
 		return
 	_start_listing(current)
+
+
+var _home_room := ""
+
+
+func open_home() -> void:
+	var last := str(app.settings.get_value("browser", "last_folder", ""))
+	if not _is_virtual(last) and not last.contains("://") and DirAccess.dir_exists_absolute(last):
+		_last_local = last
+	open_folder(HOME_FOLDER)
+
+
+func _list_home() -> void:
+	_request += 1
+	_clear(tr("Home"))
+	var resume := _feature("resume")
+	if resume != null and resume.mode != "off":
+		var history: Array[Dictionary] = resume.recent_entries()
+		var shown := {}
+		for e in history:
+			var path := str(e["path"])
+			if path == "" or path.begins_with(PATTERNS_FOLDER) or shown.has(path):
+				continue
+			shown[path] = true
+			if e["finished"] or float(e["position"]) <= 0.0:
+				continue
+			if _rows.is_empty():
+				_list.add_child(W.section("Continue watching"))
+			var title := str(e["title"]) if e["title"] != "" else path.get_file()
+			_add_row(W.short_clock(e["position"]) + "    " + title, {"kind": "watch", "path": path, "resume": true})
+			if _rows.size() == 5:
+				break
+		var prefix := LibraryIndex.root().path_join(LibraryIndex.TV_SHOWS) + "/"
+		if history.any(func(e: Dictionary) -> bool: return e["finished"] and str(e["path"]).begins_with(prefix)):
+			var id := _request
+			var at := _list.get_child_count()
+			var me: WeakRef = weakref(self)
+			_tasks.append(WorkerThreadPool.add_task(func() -> void:
+				var episodes := LibraryIndex.next_episodes(history)
+				var tab: Object = me.get_ref()
+				if tab != null:
+					tab.call_deferred("_home_episodes", id, at, episodes), false, "next episodes"))
+	_add_row(tr("Browse everything"), {"kind": "browse", "path": BROWSE_FOLDER})
+	if _last_local != "":
+		_add_row(tr("Last folder: %s") % _last_local.get_file(), {"kind": "dir", "path": _last_local})
+	if _library() != null:
+		var first := true
+		for fav: Dictionary in _library().favourites():
+			if fav.get("is_dir", false):
+				if first:
+					_list.add_child(W.section("Favourite places"))
+					first = false
+				_add_row(fav["title"], {"kind": "favourite", "path": fav["path"], "is_dir": true})
+	if app != null:
+		_home_room = app.env_id
+		var names := {}
+		for room: Array in app.get_environment_list():
+			names[room[0]] = room[1]
+		var count := 0
+		for id: String in app.settings.get_value("view", "recent_rooms", PackedStringArray()):
+			if id == _home_room or not names.has(id):
+				continue
+			if count == 0:
+				_list.add_child(W.section("Recent rooms"))
+			_add_row(tr(names[id]), {"kind": "room", "path": id})
+			count += 1
+			if count == 3:
+				break
+	listing_changed.emit()
+
+
+func _home_episodes(id: int, at: int, episodes: Array[Dictionary]) -> void:
+	_reap_tasks()
+	if current != HOME_FOLDER or id != _request or episodes.is_empty():
+		return
+	var heading := W.section("Next episodes")
+	_list.add_child(heading)
+	_list.move_child(heading, at)
+	for e in episodes:
+		_add_row(e["title"], {"kind": "watch", "path": e["path"]})
+		at += 1
+		_list.move_child(_rows.back()["button"], at)
+	listing_changed.emit()
 
 
 ## The Browser place: open a page, the saved pages, the desktop's windows (listed on the spot: a local X server
@@ -1027,7 +1129,13 @@ func _on_row_pressed(index: int) -> void:
 	if b != null:
 		b.set_pressed_no_signal(row["kind"] == "file" and row["path"] == active_path)
 	match row["kind"]:
-		"dir", "up":
+		"watch":
+			file_selected.emit(row["path"])
+			if row.get("resume", false) and app.current_path == row["path"]:
+				app.features.resume.accept_current_opening()
+		"room":
+			app.set_environment(row["path"])
+		"dir", "up", "browse":
 			open_folder(row["path"])
 		"host":
 			if _edit_hosts:
@@ -1233,7 +1341,7 @@ func refresh_markers() -> void:
 		return
 	if current != BROWSER_FOLDER and current != NETWORK_FOLDER and not is_form_open() and not _busy:
 		var scroll := _list_scroll.scroll_vertical
-		if current == PATTERNS_FOLDER:
+		if current in [HOME_FOLDER, PATTERNS_FOLDER]:
 			_refresh()
 		else:
 			_rebuild_rows()

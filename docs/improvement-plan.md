@@ -22,8 +22,8 @@ The main engineering risk is interaction between features when media opens, seek
 
 ## First repairs
 
-**Implemented on main, 11 December 2026.** Items 1–10 have headless regression coverage. Items 11–60
-remain proposals. The original failure descriptions below explain what each regression test protects.
+**Implemented on main, 11 December 2026.** Items 1–10 have headless regression coverage.
+The original failure descriptions below explain what each regression test protects.
 
 | Headless checks on the Linux playback fork (4.7.2, `3705e22cf`) | Result |
 | --- | --- |
@@ -71,6 +71,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 
 11. **Home screen.** Lead with Continue watching, the next unwatched episodes, favourite places, recent rooms
     and Browse everything. Use the existing resume API. A returning viewer should resume in one selection.
+    **Implemented.** [Home](features.md#7-resume-per-file) uses local Library seasons for episode suggestions.
+    Headless checks passed for the library (133), tablet (117) and playback repairs (39). The library run
+    logged a freed image callback and skipped MediaBrowser.open_read. Worker and teardown warnings remain.
+    Check fit and selection on the Frame with real media.
 12. **Quick playback controls.** Offer play, timeline, volume, tracks, subtitles, speed, screen size and room
     together. Keep full settings within reach and test with the headset on.
 13. **Settings search.** Typing or saying rain, dialogue, sharpness, battery or sleep should open the matching

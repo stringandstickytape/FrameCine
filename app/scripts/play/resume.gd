@@ -43,6 +43,7 @@ var main: Node3D
 var mode := "auto"
 ## Offered position in "ask" mode, or -1.
 var pending_position := -1.0
+var _continue_opening := -1
 var read_only := false
 var _cfg := ConfigFile.new()
 var _store := ConfigStore.new(PATH)
@@ -99,7 +100,7 @@ func _on_file_opened(path: String) -> void:
 	var pos := position_for(path)
 	if pos <= 0.0:
 		return
-	if mode == "ask":
+	if mode == "ask" and main.player.opening_id() != _continue_opening:
 		pending_position = pos
 		resume_offered.emit(pos)
 	else:
@@ -115,6 +116,19 @@ func _seek_and_announce(pos: float, opening: int) -> void:
 	main.player.seek(maxf(pos - REWIND, 0.0))
 	resumed.emit(pos)
 	print("Resumed %s at %s" % [_path.get_file(), _clock(pos)])
+
+
+## Selecting Continue watching is an explicit choice, even in ask mode. A network opening
+## may still be connecting. Restrict the choice to that exact attempt, including on retry.
+func accept_current_opening() -> void:
+	if mode != "ask":
+		return
+	if main.player.connecting_path != "":
+		_continue_opening = main.player.opening_id()
+	elif pending_position > 0.0:
+		var pos := pending_position
+		pending_position = -1.0
+		_seek_and_announce.call_deferred(pos, main.player.opening_id())
 
 
 ## "ask" mode: go to the offered position.
@@ -189,13 +203,19 @@ func entry_by_key(key: String) -> Dictionary:
 
 ## Files started and not finished, most recent first: [{path, title, position, duration, updated, progress}].
 func continue_watching(limit := 10) -> Array[Dictionary]:
+	return recent_entries(true).slice(0, limit)
+
+
+## Snapshot for Home. The worker reading season folders never touches the live ConfigFile.
+func recent_entries(unfinished_only := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for k in _cfg.get_sections():
 		var e := _entry(k)
-		if not e["finished"] and float(e["position"]) > 0.0:
+		if not unfinished_only or (not e["finished"] and float(e["position"]) > 0.0):
+			e["key"] = k
 			out.append(e)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["updated"]) > int(b["updated"]))
-	return out.slice(0, limit)
+	return out
 
 
 func forget(path: String) -> void:

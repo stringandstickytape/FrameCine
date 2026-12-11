@@ -1743,6 +1743,27 @@ msgid "Browser"
 msgstr "浏览器"
 
 msgid "Home"
+msgstr "主页"
+
+msgid "Continue watching"
+msgstr "继续观看"
+
+msgid "Next episodes"
+msgstr "接下来观看"
+
+msgid "Favourite places"
+msgstr "收藏的位置"
+
+msgid "Recent rooms"
+msgstr "最近使用的房间"
+
+msgid "Browse everything"
+msgstr "浏览全部"
+
+msgid "Last folder: %s"
+msgstr "上次打开的文件夹：%s"
+
+msgid "Home folder"
 msgstr "主文件夹"
 
 msgid "Device home"

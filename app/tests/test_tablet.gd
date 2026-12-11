@@ -288,12 +288,12 @@ func _run() -> void:
 	var place_buttons: Array = pui.files._places_box.get_children().filter(func(c: Node) -> bool:
 		return c is Button and not c.is_queued_for_deletion())
 	var names: Array = place_buttons.map(func(b: Button) -> String: return b.text)
-	_check("Source's places as a list beside the rail, Library first, Test patterns last (%s)" % [names],
-			names[0] == "Library" and names[-1] == "Test patterns" and names.has("Network")
+	_check("Source's places as a list beside the rail, Home first, Test patterns last (%s)" % [names],
+			names[0] == "Home" and names[-1] == "Test patterns" and names.has("Network")
 			and pui.files._places_scroll.is_visible_in_tree())
 	var at_name := func(n: String) -> int: return names.find(n)
 	_check("in groups: the films, the headset's folders, the network, apps, assistants, test patterns (%s)" % [names],
-			names.slice(0, 4) == ["Library", "Search", "Favourites", "Queue"]
+			names.slice(0, 5) == ["Home", "Library", "Search", "Favourites", "Queue"]
 			and at_name.call("Network") < at_name.call("Media servers")
 			and at_name.call("Media servers") < at_name.call("Browser")
 			and at_name.call("Browser") < at_name.call("Android apps")
