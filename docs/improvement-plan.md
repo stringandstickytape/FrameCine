@@ -1,0 +1,193 @@
+# FrameCine improvement plan
+
+Review of main at `0ae36ee`, 11 December 2026. The goal is to make choosing a film, settling into a room and
+watching to the end effortless. Keep local playback independent of online services. Protect the things that
+already work well, especially the film layer, spatial sound, controller legends and the choice of environments.
+
+Numbers are stable references to the original review. The first ten are the initial repair batch. The rest are
+proposals. Release groupings are suggestions and each item includes an outcome to check before calling it done.
+Record desktop results separately from checks made while wearing the headset.
+
+| Suggested release | Focus | Main work |
+| --- | --- | --- |
+| 0.2.x | Reliability | 1–10, with regression tests. Start collecting evidence for 58–60. |
+| 0.3 | Everyday use | Home, quick controls, visual room browser, library, private sessions and clearer sharing information |
+| 0.4 | Cinema | Playback quality, sound, subtitles, accessibility, performance and companion behaviour |
+| 0.5 | Experiences | Personal rooms, journeys, period screenings, soundscapes and workspaces |
+| 0.6 | Creativity | Room editor, portable packages and collections |
+
+The five most promising larger projects are the visual room browser (15), a personalised home cinema
+(11, 28, 46), journey planning (47), period screenings (49) and room creation and sharing (52).
+The main engineering risk is interaction between features when media opens, seeks, fails or changes.
+
+## First repairs
+
+1. **Protect watch history on open failure.** A failed open can replace a 33-minute bookmark with the
+   120-second stand-in's completed state. Exclude failed sources from resume reads and writes. Retry the real
+   film and check its original position, duration and watched mark. Keep deliberate test patterns usable.
+2. **Teach today's controls.** Align the introduction, translations and user guide with the live bindings.
+   Check A for playback, tap B for keyboard, hold B for voice, X for interface visibility and the bumper for
+   labels. Check the tutorial's own navigation separately and remove obsolete gaze and terminal instructions.
+3. **Finish short videos fairly.** Five seconds of a 45-second clip must not count as watched. Scale the end
+   margin for short media, retain the long-film rule and test natural completion and accidental opens.
+4. **Accumulate rapid skips.** Use the pending target during decoder catch-up. Two +10 presses from 10 seconds
+   must request 30 seconds. Check reverse skips and clamping at both ends.
+5. **Reset seeks on source changes.** Close, replace or adopt a source mid-seek. The next file must start with
+   its own clock and no inherited seek or audio hold.
+6. **Bind delayed resume to an opening.** Invalidate outstanding work on close, switch or reopen, even for the
+   same path. Exercise two opens in one frame and check recovery and picture-in-picture swaps too.
+7. **Fade to sleep in real time.** At half speed the end-of-file timer can stop 30 media seconds early.
+   Test 0.5×, 1×, 2×, changing speed, pauses and a stalled clock. Preserve the ordinary wall-clock timer.
+8. **Respect long subtitle end times.** A 90-second cue must remain at 61 seconds and end at 90, including
+   when other cues overlap. Preserve sensible limits for cues without an end.
+9. **Evict subtitle events and duplicate keys together.** Go past 20,000 cues, seek back and reload an old
+   line exactly once. Bound both collections and keep ordinary per-frame lookup fast.
+10. **Save settings and history reliably.** Write and validate a temporary file, keep a known good backup,
+    replace the saved file and retry failed writes. Simulate an interrupted write, malformed file and failed
+    replacement. Check that read-only runs touch nothing.
+
+Key code lives in [playback_controller.gd](../app/scripts/playback_controller.gd),
+[resume.gd](../app/scripts/play/resume.gd), [intro.gd](../app/ui/intro.gd),
+[sleep_timer.gd](../app/scripts/comfort/sleep_timer.gd), [subtitles.gd](../app/scripts/play/subtitles.gd)
+and [app_settings.gd](../app/scripts/app_settings.gd).
+
+## Finding things and getting started
+
+11. **Home screen.** Lead with Continue watching, the next unwatched episodes, favourite places, recent rooms
+    and Browse everything. Use the existing resume API. A returning viewer should resume in one selection.
+12. **Quick playback controls.** Offer play, timeline, volume, tracks, subtitles, speed, screen size and room
+    together. Keep full settings within reach and test with the headset on.
+13. **Settings search.** Typing or saying rain, dialogue, sharpness, battery or sleep should open the matching
+    control. Include translated terms and explain when a setting depends on the current room or source.
+14. **Pinned settings.** Let viewers add, reorder and remove favourite controls on their own quick panel.
+15. **Visual room browser.** Generate thumbnails from default seats using the existing rendering tools.
+    Load them lazily and measure opening the gallery during playback.
+16. **Choose by experience.** Filter by cosy, immersive, dark, moving, historical, outdoors, music, reclining
+    and measured power use. Put authoring credits in room details. Allow combined filters.
+17. **Preview before switching.** Try a panorama, miniature or silent loop. Cancel should leave the current
+    seat, film and sound untouched.
+18. **Immediate first use.** Allow playback while the speech model downloads. Offer agent lessons when an
+    agent first opens. Check a new installation on slow Wi-Fi and offline.
+19. **Restore context.** Remember section, folder, scroll position, episode and useful window arrangements.
+    Handle missing folders and devices gracefully.
+20. **Undo everyday changes.** Record recent geometry, room, audio and picture edits. One slider drag should
+    undo in one step. Reuse the existing remote-change undo experience where appropriate.
+
+## Watching films
+
+21. **One-button cinema mode.** Hide idle controllers, pointers and panes, quiet nonessential notifications,
+    dim the room and apply playback preferences. Restore the previous scene when the film ends.
+22. **Useful failure screens.** Explain the specific problem and offer reconnect for a NAS, wait or browse for
+    removed drives, retry at position for a decoder fault, format details or local copying for a slow link.
+    Keep technical diagnostics available on request.
+23. **Playback health.** Distinguish network starvation, decoder overload, room rendering cost, audio
+    buffering and damaged frames using existing counters. Check against deliberately constrained playback.
+24. **Adaptive room quality.** Shed decorative effects and room detail first. Preserve tracking, input, film,
+    sound and legible subtitles. Recover gradually when load falls and avoid oscillation.
+25. **Skip intros and recaps.** Start with chapter names and user markers. Explore local detection of repeated
+    sequences across episodes. Offer Play next at credits and let viewers correct the markers.
+26. **Scene bookmarks.** Store timestamp, thumbnail, optional note and spherical viewing orientation. Test
+    revisiting a concert moment, lesson or VR demonstration.
+27. **Hold to compare picture settings.** Hold to see the original, release to restore the adjusted picture.
+    Include HDR, sharpening, gamma, debanding, black levels and colour without changing saved values.
+28. **Viewing profiles.** Save a room, screen geometry, subtitle, audio and picture preferences as a set.
+    Try Film night, TV, Bedtime, Music, Documentary and VR180 with different screen and audio needs.
+29. **Folder preferences.** Extend projection rules to speed, languages, room, continuous play and picture
+    settings. Show which rule won and let a single file override it.
+30. **Compare refresh rates.** Measure cadence, actual presentation, power and switching interruptions at 72
+    and 120 Hz. Include British 25/50 fps material alongside 24, 30, 60 and fractional rates.
+
+## Subtitles, sound and accessibility
+
+31. **Spherical subtitle placement.** Offer original heading, gentle follow and reposition after a large turn.
+    Check readability during a full turn without distracting movement.
+32. **Original subtitle positions.** Preserve bitmap signs and captions in their intended screen positions as an
+    option alongside the existing band. Check stereo placement, cropping and two simultaneous tracks.
+33. **Subtitle sync wizard.** Mark when several displayed lines are spoken, estimate offset and optionally use
+    samples near both ends to correct drift. Preview and undo before saving.
+34. **Local subtitle generation.** Explore the offline speech stack, background processing, cached SRT files
+    and optional PC processing for longer programmes. Measure battery and playback impact.
+35. **Programme language preferences.** Remember original audio with translated subtitles for one series and
+    another series without captions. Preserve global defaults for unrelated titles.
+36. **Dialogue listening mode.** Combine centre gain, night mode and spatial controls into one speech-focused
+    option. Compare quiet dialogue, music and loud effects at matched listening volume.
+37. **Output calibration.** Remember latency, spatial tuning, volume and EQ per headset speaker, wired,
+    Bluetooth or PC output. Combine with per-refresh-rate offsets and test switching during a film.
+38. **Reduce motion and flashes.** Give journeys, lightning, reactive light, visualisers, transitions and
+    screen-follow a common override. Offer stationary variants where practical.
+
+## Library and queues
+
+39. **Durable watched history.** Separate completed titles from the 500-entry resume cache. Offer Mark watched,
+    Mark unwatched and Remove from Continue watching. Check an old series after 501 other files.
+40. **Recognise moved media.** Explore optional lightweight fingerprints that preserve progress and preferences
+    after renaming or moving a file. Reject ambiguous matches and avoid automatic network scans.
+41. **Manage the Library in VR.** Add films and episodes, copy from a NAS, include nearby art and subtitles,
+    rename and correct metadata without requiring an agent.
+42. **Offline downloads.** Extend the library copy worker with progress, space estimates, interruption recovery,
+    cancellation and optional removal of watched downloads. Test a disconnected share and low storage.
+43. **Television viewing.** Continue the next unwatched episode across seasons, hide spoiler art and plots,
+    show season time remaining and integrate the episode sleep timer. Handle specials and alternative orders.
+44. **Queue editing.** Expose Play next, append, drag to reorder, saved queues and restoration. Verify the
+    current item stays selected through shuffle, edits and restart.
+45. **Broader search.** Search titles, metadata, episode names, artists, folders and history. Respect the
+    existing policy against unsolicited network scans and show where results came from.
+
+## Rooms and journeys
+
+46. **Personal rooms.** Save several named variants with object placement, weather, light, seats, windows and
+    sound. Restore a rainy bookshop or midnight sleeper without changing the original.
+47. **Journey planner.** Combine maps, directions, stops, departure time, seat, weather and film duration.
+    Try St. Moritz to Tirano from a left-hand window, arriving at sunset. Support connections and continuing
+    tomorrow from the same location.
+48. **Rooms that change over time.** Coordinate fires burning down, condensation, weather, sunset, town lights,
+    passengers and snow accumulation over a feature-length film. Define pause and seek behaviour.
+49. **Period screenings.** Use programme dates to suggest a period television, living room or picture palace.
+    Offer adjustable authenticity so the viewer can retain a clean modern picture.
+50. **Optional local audience.** Prototype low-cost original figures settling in, moving occasionally and
+    leaving during credits. Compare cinema and concert behaviour and measure distraction and frame cost.
+51. **Room sound mixer.** Mix weather, machinery, distant activity, animals, music, reverberation and occasional
+    events. Save mixes independently and allow listening with the screen off.
+52. **Room creation and sharing.** Build a visual editor on the existing environment documents, trusted systems,
+    validation and material library. Export portable data packages with previews, credits, dependencies and
+    performance information. Verify import on a clean installation.
+
+## PC, privacy and optional AI
+
+53. **PC workspaces.** Restore arrangements of browser, film and messaging windows on reconnection. Clearly
+    mark unavailable applications and let viewers replace them.
+54. **PC sharing controls.** Expose window filtering in the Windows UI, plus view-only mode, an application
+    allowlist, explicit monitor sharing and a visible indication of active streams.
+55. **Private and guest sessions.** Temporarily suppress viewing history, recent files, persisted bookmarks,
+    companion memory and unnecessary title logging. Check the next launch for traces in these features.
+56. **Privacy dashboard and accurate documentation.** Reconcile the README with direct provider integrations
+    and optional Gemini preparation using sound and subtitles. Show enabled services, data recipients and
+    paired devices. Explain what stays local before someone enables each service.
+57. **Considerate companion.** Account for playback speed, offer strict silence during dialogue and a spoiler
+    mode limited to information already seen. Check gapless handover, show estimated cost per programme and
+    provide one-button dismissal for the remainder.
+
+## Engineering and evidence
+
+58. **One authoritative playback session.** Define who owns media identity, desired and actual position,
+    playback intent, successful opening and asynchronous work. Cover opening, buffering, playing, pausing,
+    seeking, recovering, ending and failure. Migrate incrementally with tests for resume, queue, gapless,
+    crossfade, sleep, recovery and picture-in-picture interactions.
+59. **Trustworthy desktop tests.** Run on a supported desktop engine and the playback fork. Fail on script
+    errors, missing completion summaries and timeouts even after a zero exit. Separate desktop, engine and
+    worn-headset suites. Add UI snapshots, repeated switches and long runs. At review, the desktop pane
+    suite reported five failures, the controller suite reported success alongside parse errors and the
+    integrated features suite did not finish cleanly. Investigate optional hardware symbols and helper
+    methods named `_get` that conflict with native methods.
+60. **Measured performance budget.** Keep a fixed film, room and interaction matrix for each release. Record
+    time to first frame, seek latency, dropped frames, worst and 99th-percentile frame time, power, memory
+    after room changes, network recovery, two-hour A/V drift and shader stalls. Exercise simultaneous
+    thumbnails, picture-in-picture, gapless, fades and PC streams. Use the results to coordinate scarce
+    decoder sessions and set realistic budgets.
+
+### Validation order
+
+Start with isolated logic tests, then exercise the main scene and simulated media. On the playback fork,
+repeat with local files, network shares, real subtitles and a slow decoder. On the headset, check the
+controls, comfort, readability, sound and sustained performance. Record engine and firmware versions,
+test material characteristics and pass or fail for each run without disclosing private filenames.

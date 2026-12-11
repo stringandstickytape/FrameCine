@@ -70,6 +70,7 @@ the pairing, privacy and how to stop it.
 | [`docs/install.md`](docs/install.md) | Installing, updating, uninstalling; the PC windows app |
 | [`docs/USAGE.md`](docs/USAGE.md) | Every setting, the controls, command-line flags, the PC tools |
 | [`docs/features.md`](docs/features.md) | The playback features, one section each |
+| [`docs/improvement-plan.md`](docs/improvement-plan.md) | Proposed improvements and how to check them |
 | [`docs/environments.md`](docs/environments.md) | The rooms |
 | [`docs/assistant.md`](docs/assistant.md) | The optional AI assistant link (off by default) |
 
