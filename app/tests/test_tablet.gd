@@ -327,6 +327,7 @@ func _run() -> void:
 	await _frames(2)
 	_check("details again: full rows", pui.files.view == "details"
 			and (pui.files._rows[0]["button"] as Button).custom_minimum_size.y >= 40.0)
+	await _quick_checks(pui)
 	pui.tablet_tab_buttons[1].pressed.emit()
 	await _frames(2)
 	var cards: Array = pui.cards(1)
@@ -539,6 +540,55 @@ func _surface_checks(layer: Node, tablet: Tablet, head: Transform3D, turned: Tra
 	holder.queue_free()
 	main.camera.global_transform = head
 	await _frames(1)
+
+
+func _quick_checks(pui: Node) -> void:
+	pui.tablet_tab_buttons[pui.Tab.QUICK].pressed.emit()
+	await _frames(3)
+	var quick: Node = pui.quick
+	_check("Quick shares the transport and keeps the rail", quick.is_visible_in_tree()
+			and pui._play_button.is_visible_in_tree() and pui.tablet_tab_buttons[1].is_visible_in_tree()
+			and not pui._sections_scroll.visible)
+	_check("Quick controls fit the card", quick.box.get_combined_minimum_size().x <= quick.size.x
+			and quick.room.get_global_rect().end.y <= quick.get_global_rect().end.y)
+	var volume := float(main.volume)
+	W.slider_of(quick.volume).value = 43
+	_check("Quick volume reaches Sound", is_equal_approx(main.volume, 0.43)
+			and W.slider_of(pui.sound._volume).value == 43)
+	main.set_volume(volume)
+	quick.speed.get_child(3).pressed.emit()
+	_check("Quick speed reaches the player", is_equal_approx(main.features.speed.speed, 1.25))
+	main.features.speed.reset()
+	quick.audio.pressed.emit()
+	quick.options.get_child(1).pressed.emit()
+	_check("Quick audio selects a stream", main.player.source.get_audio_track() == 1 and "jpn" in quick.audio.text)
+	quick.captions.pressed.emit()
+	quick.options.get_child(2).pressed.emit()
+	_check("Quick captions select a stream", main.features.subtitles.enabled and main.features.subtitles.track == 1)
+	quick.captions.pressed.emit()
+	quick.options.get_child(0).pressed.emit()
+	_check("Quick captions switch off", not main.features.subtitles.enabled)
+	quick.room.pressed.emit()
+	_check("Quick room choices follow the room library", quick.options.get_child_count() == main.get_environment_list().size())
+	quick.room.pressed.emit()
+	_check("screen size follows room constraints", quick.width_row.visible != main.screen_fixed()
+			and quick.fixed.visible == main.screen_fixed())
+	var original := str(main.env_id)
+	quick.room.pressed.emit()
+	var target := "void" if original != "void" else "dim_room"
+	var rooms: Array = main.get_environment_list()
+	for i in rooms.size():
+		if rooms[i][0] == target:
+			quick.options.get_child(i).pressed.emit()
+			break
+	_check("a quick room choice switches the active room", main.env_id == target and not quick.options.visible)
+	var width := float(main.screen_width)
+	var distance := float(main.screen_distance)
+	W.slider_of(quick.width_row).value = 4.5
+	_check("Quick resizes the screen at the current distance", is_equal_approx(main.screen_width, 4.5)
+			and is_equal_approx(distance, main.screen_distance))
+	W.slider_of(quick.width_row).value = width
+	main.set_environment(original)
 
 
 func _frames(n: int) -> void:

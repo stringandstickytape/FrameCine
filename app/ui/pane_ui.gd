@@ -37,6 +37,7 @@ const RoomTab := preload("res://ui/room_tab.gd")
 const ObjectsTab := preload("res://ui/objects_tab.gd")
 const MixedRealityTab := preload("res://ui/mixed_reality_tab.gd")
 const SystemTab := preload("res://ui/system_tab.gd")
+const QuickTab := preload("res://ui/quick_tab.gd")
 const EndTime := preload("res://scripts/play/end_time.gd")
 const Intro := preload("res://ui/intro.gd")
 
@@ -47,20 +48,20 @@ signal next_requested
 signal stop_requested
 signal skip_requested(delta_seconds: float)
 
-enum Tab { FILES, PICTURE, SOUND, SUBTITLES, ROOM, OBJECTS, MIXED_REALITY, SYSTEM }
-const TAB_NAMES: Array[String] = ["Files", "Picture", "Sound", "Subtitles", "Room", "Objects", "Mixed reality", "System"]
+enum Tab { FILES, PICTURE, SOUND, SUBTITLES, ROOM, OBJECTS, MIXED_REALITY, SYSTEM, QUICK }
+const TAB_NAMES: Array[String] = ["Files", "Picture", "Sound", "Subtitles", "Room", "Objects", "Mixed reality", "System", "Quick"]
 ## The rail's names and icons for the tabs (Files is called Source there), its width and its icons' size (pixels), and
 ## Source's views.
 ## The transport buttons' names, in order (tooltips and meta "label"; "Play" turns "Pause" while playing).
 const TRANSPORT_NAMES: Array[String] = ["Previous", "−10 s", "Play", "Stop", "+10 s", "Next"] # i18n
 const TABLET_TAB_NAMES: Array[String] = ["Source", "Picture", "Sound", "Subtitles", "Room", "Objects", "Mixed reality", # i18n
-		"System"] # i18n
+		"System", "Quick"] # i18n
 const TABLET_TAB_ICONS: Array[String] = ["source", "picture", "sound", "subtitles", "room", "objects", "mixed-reality",
-		"system"]
+		"system", "quick"]
 const TABLET_TABS_WIDTH := 190
 const RAIL_ICON_PX := 30
 ## The rail's rows, pixels.
-const RAIL_ROW := 44
+const RAIL_ROW := 43
 const VIEWS: Array[String] = ["details", "list", "grid"]
 ## The view buttons' tooltips (keys: the buttons translate them).
 const VIEW_NAMES := {"details": "Details", "list": "List", "grid": "Grid"} # i18n
@@ -76,6 +77,7 @@ var room: RoomTab
 var objects: ObjectsTab
 var mixed_reality: MixedRealityTab
 var system: SystemTab
+var quick: QuickTab
 var tabs: Array[Control] = []
 var current_tab := 0
 ## The first start's introduction (ui/intro.gd), made when first shown.
@@ -310,11 +312,12 @@ func bind(p_app: Node) -> void:
 	objects = ObjectsTab.new()
 	mixed_reality = MixedRealityTab.new()
 	system = SystemTab.new()
-	tabs = [files, picture, sound, subtitles, room, objects, mixed_reality, system]
+	quick = QuickTab.new()
+	tabs = [files, picture, sound, subtitles, room, objects, mixed_reality, system, quick]
 	for t in tabs:
 		t.visible = false
 		_body.add_child(t)
-	for t in [picture, sound, subtitles, room, objects, mixed_reality, system]:
+	for t in [picture, sound, subtitles, room, objects, mixed_reality, system, quick]:
 		t.bind(app)
 	files.form_shown.connect(set_form_mode)
 	files.listing_changed.connect(_update_footer)
@@ -360,7 +363,7 @@ func show_tab(index: int) -> void:
 	if _views != null:
 		_views.visible = current_tab == Tab.FILES
 	if _sections_scroll != null:
-		_sections_scroll.visible = current_tab != Tab.FILES
+		_sections_scroll.visible = current_tab not in [Tab.FILES, Tab.QUICK]
 		_sections_rule.visible = _sections_scroll.visible
 	if _tablet_row != null:
 		_refresh_rail()
@@ -437,7 +440,7 @@ func _build_tablet_row() -> void:
 	rail.custom_minimum_size.x = TABLET_TABS_WIDTH
 	for i in TABLET_TAB_NAMES.size():
 		var b := W.button(TABLET_TAB_NAMES[i], func() -> void: show_tab(i), &"RailButton")
-		# Eight rows, the transport and the footer in the main pane's height (ui/tablet.gd panel_pixels()).
+		# The transport and the footer share the main pane's height (ui/tablet.gd panel_pixels()).
 		b.custom_minimum_size.y = RAIL_ROW
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.toggle_mode = true
@@ -445,6 +448,8 @@ func _build_tablet_row() -> void:
 		b.set_meta("icon", TABLET_TAB_ICONS[i])
 		rail.add_child(b)
 		tablet_tab_buttons.append(b)
+	# Keep existing numeric tab IDs stable for the dev link and controller shortcuts.
+	rail.move_child(tablet_tab_buttons[Tab.QUICK], 1)
 	# In its own scroll: with larger text (accessibility) the rail scrolls rather than push the footer off the pane.
 	_rail_scroll = ScrollContainer.new()
 	_rail_scroll.name = "RailScroll"

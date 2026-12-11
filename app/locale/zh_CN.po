@@ -1745,6 +1745,24 @@ msgstr "浏览器"
 msgid "Home"
 msgstr "主页"
 
+msgid "Quick"
+msgstr "快捷控制"
+
+msgid "Playback"
+msgstr "播放控制"
+
+msgid "Screen size"
+msgstr "屏幕大小"
+
+msgid "This room has a fixed screen"
+msgstr "此房间的屏幕大小固定"
+
+msgid "No subtitles"
+msgstr "无字幕"
+
+msgid "Choose a room"
+msgstr "选择房间"
+
 msgid "Continue watching"
 msgstr "继续观看"
 

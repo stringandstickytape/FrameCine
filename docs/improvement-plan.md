@@ -77,6 +77,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Check fit and selection on the Frame with real media.
 12. **Quick playback controls.** Offer play, timeline, volume, tracks, subtitles, speed, screen size and room
     together. Keep full settings within reach and test with the headset on.
+    **Implemented, headset check pending.** The [Quick tab](ui-design.md#quick-playback-controls) shares the
+    tablet's timeline and transport. All 128 tablet and 117 localisation checks passed headlessly, including
+    switching rooms and tracks. Teardown logged resource leaks. Check reach and legibility on the Frame.
 13. **Settings search.** Typing or saying rain, dialogue, sharpness, battery or sleep should open the matching
     control. Include translated terms and explain when a setting depends on the current room or source.
 14. **Pinned settings.** Let viewers add, reorder and remove favourite controls on their own quick panel.

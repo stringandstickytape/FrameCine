@@ -159,11 +159,11 @@ msgstr ""
 msgid "Bars"
 msgstr ""
 
-#: scripts/screen_surface.gd:142 ui/pane_ui.gd:55
+#: scripts/screen_surface.gd:142 ui/pane_ui.gd:56
 msgid "Previous"
 msgstr ""
 
-#: scripts/screen_surface.gd:142 ui/intro.gd:70 ui/intro.gd:80 ui/pane_ui.gd:55
+#: scripts/screen_surface.gd:142 ui/intro.gd:70 ui/intro.gd:80 ui/pane_ui.gd:56
 msgid "Next"
 msgstr ""
 
@@ -817,7 +817,7 @@ msgstr ""
 msgid "Already in your pictures: %s"
 msgstr ""
 
-#: scripts/pictures/picture_library.gd:85 ui/object_section.gd:499 ui/pane_ui.gd:56 ui/picture_tab.gd:487
+#: scripts/pictures/picture_library.gd:85 ui/object_section.gd:499 ui/pane_ui.gd:57 ui/picture_tab.gd:487
 #: environments/cinema_coach_1935.env.json
 msgid "Picture"
 msgstr ""
@@ -1569,7 +1569,7 @@ msgstr ""
 msgid "Let an assistant find me"
 msgstr ""
 
-#: ui/assistant_row.gd:97 ui/pane_ui.gd:55
+#: ui/assistant_row.gd:97 ui/pane_ui.gd:56
 msgid "Stop"
 msgstr ""
 
@@ -2721,7 +2721,7 @@ msgstr ""
 msgid "optional"
 msgstr ""
 
-#: ui/hw_video_row.gd:25 ui/pane_ui.gd:66
+#: ui/hw_video_row.gd:25 ui/pane_ui.gd:67
 msgid "Details"
 msgstr ""
 
@@ -2907,7 +2907,7 @@ msgstr ""
 msgid "Specials"
 msgstr ""
 
-#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:55 ui/pane_ui.gd:736
+#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:56 ui/pane_ui.gd:741
 msgid "Play"
 msgstr ""
 
@@ -3277,91 +3277,95 @@ msgstr ""
 msgid "abc"
 msgstr ""
 
-#: ui/pane_ui.gd:240
+#: ui/pane_ui.gd:242
 msgid "Steady detail"
 msgstr ""
 
-#: ui/pane_ui.gd:244 ui/picture_tab.gd:33
+#: ui/pane_ui.gd:246 ui/picture_tab.gd:33
 msgid "Smooth banding"
 msgstr ""
 
-#: ui/pane_ui.gd:649
+#: ui/pane_ui.gd:654
 #, c-format
 msgid "%s, %s"
 msgstr ""
 
-#: ui/pane_ui.gd:652
+#: ui/pane_ui.gd:657
 #, c-format
 msgid "battery %d %%, charging"
 msgstr ""
 
-#: ui/pane_ui.gd:653
+#: ui/pane_ui.gd:658
 #, c-format
 msgid "battery %d %%"
 msgstr ""
 
-#: ui/pane_ui.gd:657 ui/pane_ui.gd:701 ui/ui_layer.gd:616
+#: ui/pane_ui.gd:662 ui/pane_ui.gd:706 ui/ui_layer.gd:616
 msgid "Listening"
 msgstr ""
 
-#: ui/pane_ui.gd:778
+#: ui/pane_ui.gd:783
 #, c-format
 msgid "Chapter %s"
 msgstr ""
 
-#: ui/pane_ui.gd:243
+#: ui/pane_ui.gd:245
 msgid "Fine detail filtered where the picture is shrunk, so it doesn't shimmer."
 msgstr ""
 
-#: ui/pane_ui.gd:247
+#: ui/pane_ui.gd:249
 msgid "Hides the steps in dark gradients (8-bit video)."
 msgstr ""
 
-#: ui/pane_ui.gd:55
+#: ui/pane_ui.gd:56
 msgid "−10 s"
 msgstr ""
 
-#: ui/pane_ui.gd:55
+#: ui/pane_ui.gd:56
 msgid "+10 s"
 msgstr ""
 
-#: ui/pane_ui.gd:56
+#: ui/pane_ui.gd:57
 msgid "Source"
 msgstr ""
 
-#: ui/pane_ui.gd:56
+#: ui/pane_ui.gd:57
 msgid "Sound"
 msgstr ""
 
-#: ui/pane_ui.gd:56
+#: ui/pane_ui.gd:57 ui/quick_tab.gd:54
 msgid "Subtitles"
 msgstr ""
 
-#: ui/pane_ui.gd:56
+#: ui/pane_ui.gd:57 ui/quick_tab.gd:55
 msgid "Room"
 msgstr ""
 
-#: ui/pane_ui.gd:56 environments/showrooms/index.json
+#: ui/pane_ui.gd:57 environments/showrooms/index.json
 msgid "Objects"
 msgstr ""
 
-#: ui/pane_ui.gd:56
+#: ui/pane_ui.gd:57
 msgid "Mixed reality"
 msgstr ""
 
-#: ui/pane_ui.gd:57
+#: ui/pane_ui.gd:58
 msgid "System"
 msgstr ""
 
-#: ui/pane_ui.gd:66
+#: ui/pane_ui.gd:58
+msgid "Quick"
+msgstr ""
+
+#: ui/pane_ui.gd:67
 msgid "List"
 msgstr ""
 
-#: ui/pane_ui.gd:66
+#: ui/pane_ui.gd:67
 msgid "Grid"
 msgstr ""
 
-#: ui/pane_ui.gd:736
+#: ui/pane_ui.gd:741
 msgid "Pause"
 msgstr ""
 
@@ -3450,12 +3454,13 @@ msgstr ""
 msgid "words to search for, such as autumn forest"
 msgstr ""
 
-#: ui/picture_tab.gd:230 ui/picture_tab.gd:39 ui/room_tab.gd:23 ui/sound_tab.gd:137
-#: environments/airship_1931.env.json environments/bookshop_loft.env.json environments/cinema_coach_1935.env.json environments/cloud_temple.env.json
-#: environments/coach_trip_1988.env.json environments/dome_car_1955.env.json environments/flagship.env.json environments/ice_cinema.env.json
-#: environments/jet_1964.env.json environments/lighthouse_watchroom.env.json environments/mars_train.env.json environments/moon_ferry.env.json
-#: environments/night_ferry_1994.env.json environments/night_sleeper_1929.env.json environments/orbital_ring.env.json environments/rainy_treehouse.env.json
-#: environments/salon_1870.env.json environments/sky_lift.env.json environments/venus_aerostat.env.json
+#: ui/picture_tab.gd:230 ui/picture_tab.gd:39 ui/quick_tab.gd:120 ui/quick_tab.gd:155
+#: ui/room_tab.gd:23 ui/sound_tab.gd:137 environments/airship_1931.env.json environments/bookshop_loft.env.json
+#: environments/cinema_coach_1935.env.json environments/cloud_temple.env.json environments/coach_trip_1988.env.json environments/dome_car_1955.env.json
+#: environments/flagship.env.json environments/ice_cinema.env.json environments/jet_1964.env.json environments/lighthouse_watchroom.env.json
+#: environments/mars_train.env.json environments/moon_ferry.env.json environments/night_ferry_1994.env.json environments/night_sleeper_1929.env.json
+#: environments/orbital_ring.env.json environments/rainy_treehouse.env.json environments/salon_1870.env.json environments/sky_lift.env.json
+#: environments/venus_aerostat.env.json
 msgid "Off"
 msgstr ""
 
@@ -3769,7 +3774,7 @@ msgstr ""
 msgid "Bottom left"
 msgstr ""
 
-#: ui/picture_tab.gd:585
+#: ui/picture_tab.gd:585 ui/quick_tab.gd:36
 #, c-format
 msgid "%.1f m"
 msgstr ""
@@ -3917,6 +3922,52 @@ msgstr ""
 #: ui/picture_tab.gd:46
 #, c-format
 msgid "%s (the folder's rule)"
+msgstr ""
+
+#: ui/quick_tab.gd:33
+msgid "Playback"
+msgstr ""
+
+#: ui/quick_tab.gd:34 ui/sound_tab.gd:70
+msgid "Volume"
+msgstr ""
+
+#: ui/quick_tab.gd:36
+msgid "Screen size"
+msgstr ""
+
+#: ui/quick_tab.gd:38
+msgid "This room has a fixed screen"
+msgstr ""
+
+#: ui/quick_tab.gd:50 ui/sound_tab.gd:98 ui/system_tab.gd:583
+msgid "Speed"
+msgstr ""
+
+#: ui/quick_tab.gd:103 ui/sound_tab.gd:217 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
+#, c-format
+msgid "Track %d"
+msgstr ""
+
+#: ui/quick_tab.gd:114 ui/sound_tab.gd:203
+msgid "No audio tracks"
+msgstr ""
+
+#: ui/quick_tab.gd:120
+msgid "No subtitles"
+msgstr ""
+
+#: ui/quick_tab.gd:125
+msgid "Choose a room"
+msgstr ""
+
+#: ui/quick_tab.gd:135 ui/room_tab.gd:453 ui/room_tab.gd:469
+#, c-format
+msgid "%s (photo)"
+msgstr ""
+
+#: ui/quick_tab.gd:53 ui/sound_tab.gd:65
+msgid "Audio track"
 msgstr ""
 
 #: ui/room_tab.gd:132
@@ -4127,11 +4178,6 @@ msgstr ""
 msgid "Then"
 msgstr ""
 
-#: ui/room_tab.gd:453 ui/room_tab.gd:469
-#, c-format
-msgid "%s (photo)"
-msgstr ""
-
 #: ui/room_tab.gd:574
 #, c-format
 msgid "Built by %s"
@@ -4303,16 +4349,8 @@ msgstr ""
 msgid "words from the name"
 msgstr ""
 
-#: ui/sound_tab.gd:65
-msgid "Audio track"
-msgstr ""
-
 #: ui/sound_tab.gd:69
 msgid "Level and timing"
-msgstr ""
-
-#: ui/sound_tab.gd:70
-msgid "Volume"
 msgstr ""
 
 #: ui/sound_tab.gd:76
@@ -4346,10 +4384,6 @@ msgstr ""
 
 #: ui/sound_tab.gd:94
 msgid "Live delay"
-msgstr ""
-
-#: ui/sound_tab.gd:98 ui/system_tab.gd:583
-msgid "Speed"
 msgstr ""
 
 #: ui/sound_tab.gd:112 ui/sound_tab.gd:113
@@ -4414,18 +4448,9 @@ msgstr ""
 msgid "Could not fetch %s: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:203
-msgid "No audio tracks"
-msgstr ""
-
 #: ui/sound_tab.gd:213
 #, c-format
 msgid "%d ch"
-msgstr ""
-
-#: ui/sound_tab.gd:217 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
-#, c-format
-msgid "Track %d"
 msgstr ""
 
 #: ui/sound_tab.gd:267

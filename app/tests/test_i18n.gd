@@ -466,7 +466,7 @@ func _set_b() -> void:
 	_check("the find heading in Chinese, the words as typed (%s)" % _shown(pui.subtitles._script_label),
 			_shown(pui.subtitles._script_label) == "1 行含有“Room”")
 	pui.subtitles._clear_script()
-	for tab: int in [pui.Tab.PICTURE, pui.Tab.SOUND, pui.Tab.SUBTITLES]:
+	for tab: int in [pui.Tab.PICTURE, pui.Tab.SOUND, pui.Tab.SUBTITLES, pui.Tab.QUICK]:
 		pui.show_tab(tab)
 		await _frames(2)
 		_check("zh_CN: no card of %s wider than the tab" % pui.tabs[tab].name, _cards_fit(pui, tab))
@@ -474,7 +474,7 @@ func _set_b() -> void:
 	I18n.set_language(I18n.PSEUDO)
 	await _frames(2)
 	var plain: Array[String] = []
-	for tab: int in [pui.Tab.PICTURE, pui.Tab.SOUND, pui.Tab.SUBTITLES]:
+	for tab: int in [pui.Tab.PICTURE, pui.Tab.SOUND, pui.Tab.SUBTITLES, pui.Tab.QUICK]:
 		pui.show_tab(tab)
 		await _frames(2)
 		var box: VBoxContainer = pui.tabs[tab].get("box")
@@ -483,17 +483,19 @@ func _set_b() -> void:
 		for s in sections:
 			pui.show_section(s)
 			await _frames(1)
-			_plain_under(pui.tabs[tab], [], plain)
+			# The two track titles come from the media, in the language it supplies.
+			var content := [pui.quick.audio, pui.quick.captions] if tab == pui.Tab.QUICK else []
+			_plain_under(pui.tabs[tab], content, plain)
 			if not _cards_fit(pui, tab):
 				wide.append(s)
 		_check("pseudo: %s has its sections (%d), each fits the tab (%s)" % [pui.tabs[tab].name, sections.size(),
-				", ".join(wide)], sections.size() >= 3 and wide.is_empty())
+				", ".join(wide)], sections.size() >= (1 if tab == pui.Tab.QUICK else 3) and wide.is_empty())
 	pui.show_tab(pui.Tab.PICTURE)
 	await _frames(2)
 	_plain_under(pui._footer_text, [], plain)
 	if not str(pui._footer_text.text).begins_with("["):
 		plain.append("footer '%s'" % pui._footer_text.text)
-	_check("pseudo: no plain English in Picture, Sound, Subtitles or the footer (%s)" % " | ".join(plain), plain.is_empty())
+	_check("pseudo: no plain English in Picture, Sound, Subtitles, Quick or the footer (%s)" % " | ".join(plain), plain.is_empty())
 	I18n.set_language("en")
 	await _frames(2)
 	_check("English again: the footer's mode line (%s)" % pui._footer_text.text,

@@ -15,6 +15,19 @@ panel below (Revision 2) is gone (the user, 2026-11-06): its size, distance and 
 `distance`, `world_locked`, System's Size, Distance and Follow my head) and the switch between the two (`[pane]
 tablet`, System's Tablet menu) went with it. Revision 2 stays below for its reasons.
 
+### Quick playback controls
+
+Pick **Quick**, just below **Source**, to keep the current film in view while adjusting playback.
+Use the usual transport and timeline above the card. The first row controls volume and screen width.
+Rooms that set their own screen size explain why the width slider is unavailable. Choose a speed
+directly, or select **Audio track**, **Subtitles** or **Room** to expand a list under the controls.
+Select the same button to collapse the list. Select **Off** in the subtitle list to hide captions.
+The rail keeps the full Picture, Sound, Subtitles and Room settings available.
+
+The card uses the same player and room controls as those tabs. When the media changes, the list
+closes so a track number from one film cannot select a track in the next. The rail positions Quick
+second while preserving the numeric IDs that existing commands use.
+
 ## Revision 2 (2026-10-31): a front panel
 
 Status: replaced by Revision 3. It replaces the hand-held pane below (decision D11 in `decisions.md`). The headset run on
