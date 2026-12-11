@@ -760,7 +760,7 @@ func _on_opened() -> void:
 		mode_source = "metadata" if _container_mode()["mode"] != null else "auto"
 	# A browser that is still starting, or a picture still decoding, has nothing to show yet: the screen shows once
 	# there is (format_changed).
-	screen.set_shown(src.has_frame() or not src.get_kind() in ["window", "image"])
+	screen.set_shown((not src.is_placeholder or ui == null) and (src.has_frame() or not src.get_kind() in ["window", "image"]))
 	# An agent's terminal and an Android app stay out of the room snapshots for assistants.
 	# So does a PC window (scripts/pc/pc_window_source.gd).
 	screen.set_private((src.get_kind() == "window" and (src.is_terminal() or src.is_named()))
@@ -819,6 +819,8 @@ func close_media() -> void:
 ## What is on screen, for titles: the window's title, the page's URL, the file name or the test pattern.
 func display_title() -> String:
 	var src := player.source
+	if src != null and src.is_placeholder:
+		return tr("Playback failed")
 	if src is WindowVideoSource:
 		var title: String = (src as WindowVideoSource).get_title()
 		return title if title != "" else WindowVideoSource.describe_path(current_path)
@@ -833,6 +835,8 @@ func display_title() -> String:
 			_library_title = [current_path, LibraryIndex.title_for(current_path)]
 		if _library_title[1] != "":
 			return _library_title[1]
+	if current_path.begins_with("http://") or current_path.begins_with("https://"):
+		return current_path.get_slice("?", 0).get_slice("#", 0).get_file()
 	return current_path.get_file() if not current_path.begins_with("stub://") else current_path
 
 

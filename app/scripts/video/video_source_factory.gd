@@ -3,7 +3,7 @@ extends RefCounted
 ## Picks the source for a path: test patterns (stub://) are always the stub; browser:// and window:// the window source
 ## (a desktop window, docs/window-source.md); pcwindow:// a PC window's pane (scripts/pc/pc_window_source.gd); pictures (jpg, png, webp, jps, mpo) the image source
 ## (scripts/play/image_source.gd, ideas #22); otherwise the hardware source when the engine has HWVideoTexture and the
-## file opens. When the right source can't open, the stub stands in (with the reason on screen).
+## file opens. A failed open keeps its reason and original format for the tablet's recovery actions.
 
 const VideoSource := preload("res://scripts/video/video_source.gd")
 const HWVideoSource := preload("res://scripts/video/hw_video_source.gd")
@@ -107,12 +107,14 @@ static func create(path: String, host: Node) -> VideoSource:
 			return music
 		return _placeholder(path, host, music.last_error)
 	var reason := ""
+	var info := {}
 	if HWVideoSource.is_available():
 		var hw := HWVideoSource.new()
 		hw.attach(host)
 		if hw.open(path) == OK:
 			return hw
 		reason = hw.last_error
+		info = hw.get_video_info()
 	else:
 		reason = "no hardware video in this engine build"
 	# Only sound (an audio-only .mp4, .mkv or .webm): the music card and its visualiser, not the stand-in.
@@ -121,7 +123,7 @@ static func create(path: String, host: Node) -> VideoSource:
 		sound.attach(host)
 		if sound.open(path) == OK:
 			return sound
-	return _placeholder(path, host, reason)
+	return _placeholder(path, host, reason, info)
 
 
 ## For an smb:// file whose MediaSource was opened on a worker thread (HWVideoSource.open_media_blocking()).
@@ -144,12 +146,13 @@ static func create_from_media(path: String, host: Node, result: Dictionary) -> V
 	hw.attach(host)
 	if hw.open_with_media(path, result) == OK:
 		return hw
-	return _placeholder(path, host, hw.last_error)
+	return _placeholder(path, host, hw.last_error, hw.get_video_info())
 
 
-static func _placeholder(path: String, host: Node, reason: String) -> VideoSource:
+static func _placeholder(path: String, host: Node, reason: String, info := {}) -> VideoSource:
 	push_warning("Using the test-pattern stand-in for %s: %s" % [path, reason])
 	var stub := StubVideoSource.new()
+	stub.failed_format = info
 	stub.attach(host)
 	stub.open_placeholder(path, reason)
 	return stub

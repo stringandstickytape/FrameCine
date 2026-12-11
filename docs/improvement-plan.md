@@ -153,6 +153,12 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 22. **Useful failure screens.** Explain the specific problem and offer reconnect for a NAS, wait or browse for
     removed drives, retry at position for a decoder fault, format details or local copying for a slow link.
     Keep technical diagnostics available on request.
+    **Implemented.** [Playback recovery](ui-design.md#playback-recovery) keeps failed opens on the tablet.
+    Interrupted streams bypass normal end-of-film handling. The [34 desktop checks](../app/tests/test_playback_failure.gd)
+    passed with an H.264 film over loopback HTTP, a simulated NAS reader, a file removed and restored
+    during playback and injected decoder faults. Controller input (235), tablet (128), playback repairs (39),
+    decoder recovery (9), Library (133) and localisation (117) passed. Check physical drive removal, a live NAS and the headset
+    decoder on the Frame. The Linux test build still reports script cache and worker cleanup warnings.
 23. **Playback health.** Distinguish network starvation, decoder overload, room rendering cost, audio
     buffering and damaged frames using existing counters. Check against deliberately constrained playback.
 24. **Adaptive room quality.** Shed decorative effects and room detail first. Preserve tracking, input, film,

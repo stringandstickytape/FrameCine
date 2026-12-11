@@ -211,7 +211,8 @@ func setup(p_app: Node3D) -> void:
 	app.player.opened.connect(func() -> void:
 		if _hide_on_open:
 			_hide_on_open = false
-			hide_panel())
+			if not ui.failure.visible:
+				hide_panel())
 	files.close_requested.connect(func() -> void:
 		_hide_on_window = false
 		app.close_media())
@@ -278,13 +279,18 @@ func _connect_dev() -> void:
 					func() -> void: dev.permissions.undo(id), 8.0))
 
 
+func retry_at(path: String, position: float, playing: bool) -> void:
+	_hide_on_open = true
+	app.features.decoder_recovery.retry_at(path, position, playing)
+
+
 func _on_file_selected(p: String) -> void:
 	# The folder on show is the playlist (no second listing, which matters on network shares).
 	app.open_path(p, true, ui.files.get_video_paths())
 	# A network file connects first: the panel stays (saying "Connecting...") until it is open. The same for a
 	# browser window ("Starting the browser...").
 	var src = app.player.source
-	if not _open:
+	if not _open or ui.failure.visible:
 		return
 	if WindowVideoSource.is_window_path(p) and src != null and not src.has_frame() and not src.is_ended():
 		_hide_on_window = true

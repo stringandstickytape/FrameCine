@@ -19,6 +19,7 @@ extends Node
 ## No setting: nothing here runs while the decoder is well.
 
 signal recovered(path: String, position: float)
+signal exhausted(position: float, playing: bool)
 
 const CHECK_SECONDS := 0.5
 const MAX_TRIES := 3
@@ -35,6 +36,8 @@ var _wanted_playing := false
 var _tries: Array[float] = []
 ## Waiting for the reopened file: {path, position, playing}.
 var _pending := {}
+## If reopening itself fails, the failure screen can still offer the original position.
+var failed_retry := {}
 
 
 func _ready() -> void:
@@ -48,7 +51,7 @@ func _process(delta: float) -> void:
 		return
 	_timer = 0.0
 	var player: Node = main.player
-	if player == null or not player.has_source() or not _pending.is_empty():
+	if player == null or not player.has_source() or player.source.is_placeholder or not _pending.is_empty():
 		return
 	var path := str(main.current_path)
 	if path != _path:
@@ -80,20 +83,35 @@ func _recover(path: String) -> void:
 	if path == "" or _tries.size() >= MAX_TRIES:
 		if path != "" and gave_up != path:
 			gave_up = path
+			exhausted.emit(_good_pos, _wanted_playing)
 			print("Decoder recovery: %s keeps stopping the decoder; left alone" % path.get_file())
-			if main.get("ui") != null and main.ui.has_method("notify"):
+			if exhausted.get_connections().is_empty() and main.get("ui") != null and main.ui.has_method("notify"):
 				main.ui.notify(tr("The video decoder keeps stopping on this video.") + "\n"
 						+ tr("This can be a headset firmware bug.") + "\n"
 						+ tr("If other videos stop too, restart the headset."), 15.0, true)
 		return
 	_tries.append(now)
 	recoveries += 1
-	_pending = {"path": path, "position": _good_pos, "playing": _wanted_playing}
 	print("Decoder recovery: the decoder stopped at %.1f s; opening %s again (%d)" % [_good_pos, path.get_file(),
 			_tries.size()])
 	if main.get("ui") != null and main.ui.has_method("notify") and not _vp9_is_off(main.player.source):
 		main.ui.notify(tr("The video decoder stopped. Picking up where it was."), 0.0, true)
-	main.open_path(path, false)
+	_reopen(path, _good_pos, _wanted_playing)
+
+
+## An explicit retry gets a fresh recovery budget. A local copy can also pick up
+## where the network stream stopped without altering the original's resume point.
+func retry_at(path: String, position: float, playing: bool) -> void:
+	_tries.clear()
+	gave_up = ""
+	_reopen(path, position, playing)
+
+
+func _reopen(path: String, position: float, playing: bool) -> void:
+	_pending = {"path": path, "position": position, "playing": playing}
+	main.open_path(path, path != main.current_path)
+	if not _pending.is_empty():
+		_pending["opening"] = main.player.opening_id()
 
 
 ## True for a VP9 film after a decoder fault on VP9 in this run: hardware VP9 is off, so it cannot be picked up.
@@ -107,12 +125,22 @@ func _vp9_is_off(source: Object) -> bool:
 
 
 func _on_file_opened(path: String) -> void:
-	if _pending.is_empty():
-		return
+	failed_retry = {}
 	var p := _pending
 	_pending = {}
-	if path != str(p["path"]):
+	var same_attempt: bool = p.get("path") == path and p.get("opening", main.player.opening_id()) == main.player.opening_id()
+	if not same_attempt:
+		_tries.clear()
+		gave_up = ""
+		_good_pos = 0.0
+		_wanted_playing = true
+		_path = path
 		return
+	if main.player.source.is_placeholder:
+		failed_retry = p
+		return
+	if float(p.position) > 0.0:
+		main.features.resume.pending_position = -1.0
 	# Next frame, after the resume feature's own seek for this file: this position is the newer one.
 	_seek.call_deferred(float(p["position"]), bool(p["playing"]), main.player.opening_id())
 

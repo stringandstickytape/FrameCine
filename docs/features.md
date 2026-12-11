@@ -875,8 +875,8 @@ shader's RGB path (the one a captured window uses). Folders and the playlist now
 - **Untested:**
   - The headset, and real camera files: no MPO, VR180 or GPano photo was on hand. They were built from the formats'
     descriptions.
-  - Pictures on a share: these need `MediaBrowser.read_file()` in the engine. Until then they show the stand-in
-    pattern with the reason.
+  - Pictures on a share need `MediaBrowser.read_file()` in the engine. If opening fails, the tablet
+    offers [playback recovery](ui-design.md#playback-recovery) with the reason under Technical details.
   - Very large pictures on the device: decode time and memory for 8192 x 4096.
 
 ## #71 Passthrough room
@@ -2417,7 +2417,7 @@ plays, with no licence fees paid (`docs/decisions.md` D18, which also has the li
   field order, so deinterlace "auto" (#95) turns on for them.
 - **Overlay:** the decode path names the codec when only software decodes it: `software (DivX 3)`, `software
   (MPEG-2)`, `software (AV1, 10-bit)`.
-- **What is refused,** with the reason on the stand-in: a video beyond the size limit ("1920x1080 AV1 at 120 fps is
+- **What is refused,** with the reason under Technical details on the tablet: a video beyond the size limit ("1920x1080 AV1 at 120 fps is
   too much to decode in software on the Frame (up to 3840x2176 at 30 fps, 2560x1440 at 60)."; "3840x2160 H.265 / HEVC
   (yuv422p10le) at 30 fps is too much to decode in software on the Frame (up to 2560x1440 at 30 fps, 1920x1080 at 60,
   for video that isn't 4:2:0 at 8 or 10 bits).") or a codec FFmpeg doesn't know.

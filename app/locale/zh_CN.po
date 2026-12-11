@@ -1901,6 +1901,96 @@ msgstr "将房间声音静音"
 msgid "In Quick, press Cinema mode to start. Press it again to leave early."
 msgstr "在快捷设置中按影院模式开始。再次按下可提前退出。"
 
+msgid "%.1f Mbit/s, %d stalls, %d reconnects"
+msgstr "%.1f Mbit/s，卡顿 %d 次，重连 %d 次"
+
+msgid "Playback failed"
+msgstr "播放失败"
+
+msgid "Reconnect"
+msgstr "重新连接"
+
+msgid "Browse files"
+msgstr "浏览文件"
+
+msgid "Technical details"
+msgstr "技术详情"
+
+msgid "Copy to Library"
+msgstr "复制到媒体库"
+
+msgid "Retry at %s"
+msgstr "从 %s 重试"
+
+msgid "Drive unavailable"
+msgstr "驱动器不可用"
+
+msgid "Reconnect the drive. Wait will reopen this file when it returns."
+msgstr "请重新连接驱动器。选择等待后，驱动器恢复时会自动重新打开此文件。"
+
+msgid "Waiting for drive"
+msgstr "正在等待驱动器"
+
+msgid "Wait for drive"
+msgstr "等待驱动器"
+
+msgid "Can't open the network file"
+msgstr "无法打开网络文件"
+
+msgid "Check the saved login and share permissions."
+msgstr "请检查保存的登录信息和共享权限。"
+
+msgid "Check that the server is running and the headset is connected to the same network."
+msgstr "请检查服务器是否正在运行，头显是否已连接到同一网络。"
+
+msgid "File not found"
+msgstr "找不到文件"
+
+msgid "The file may have moved. Browse to its new location."
+msgstr "文件可能已移动。请浏览到新位置。"
+
+msgid "The decoder stopped"
+msgstr "解码器已停止"
+
+msgid "Retry from the last good frame. If other videos stop too, restart the headset."
+msgstr "从最后正常播放的位置重试。如果其他视频也停止，请重启头显。"
+
+msgid "The network is falling behind"
+msgstr "网络速度不足"
+
+msgid "Playback has stalled several times. You can play a local copy instead."
+msgstr "播放已多次卡顿。可以改为播放本地副本。"
+
+msgid "Playback has stalled several times. Try a faster connection or a smaller video."
+msgstr "播放已多次卡顿。请使用更快的网络或更小的视频。"
+
+msgid "Keep playing"
+msgstr "继续播放"
+
+msgid "Can't play this format"
+msgstr "无法播放此格式"
+
+msgid "The file may be damaged or use an unsupported codec. Try another version."
+msgstr "此文件可能已损坏，或使用了不支持的编码。请尝试其他版本。"
+
+msgid "Play local copy"
+msgstr "播放本地副本"
+
+msgid "Copying to the Library…"
+msgstr "正在复制到媒体库……"
+
+msgid "Local copy ready"
+msgstr "本地副本已就绪"
+
+msgid "Copy cancelled"
+msgstr "已取消复制"
+
+msgid "Couldn't copy the file. Check storage and the connection."
+msgstr "无法复制文件。请检查存储空间和网络连接。"
+
+msgid "Can't open the network folder"
+msgstr "无法打开网络文件夹"
+
 msgid "Quick"
 msgstr "快捷控制"
 

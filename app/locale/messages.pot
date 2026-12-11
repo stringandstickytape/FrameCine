@@ -35,11 +35,15 @@ msgstr ""
 msgid "the browser"
 msgstr ""
 
-#: scripts/main.gd:829
+#: scripts/main.gd:823 scripts/video/stub_video_source.gd:151
+msgid "Playback failed"
+msgstr ""
+
+#: scripts/main.gd:831
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1552
+#: scripts/main.gd:1556
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -897,19 +901,19 @@ msgstr ""
 msgid "right eye first"
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:85
+#: scripts/play/decoder_recovery.gd:89
 msgid "The video decoder keeps stopping on this video."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:86
+#: scripts/play/decoder_recovery.gd:90
 msgid "This can be a headset firmware bug."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:87 scripts/play/hw_video.gd:68
+#: scripts/play/decoder_recovery.gd:91 scripts/play/hw_video.gd:68
 msgid "If other videos stop too, restart the headset."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:95
+#: scripts/play/decoder_recovery.gd:98
 msgid "The video decoder stopped. Picking up where it was."
 msgstr ""
 
@@ -1114,6 +1118,11 @@ msgstr ""
 
 #: scripts/play/hw_video.gd:63 scripts/play/hw_video.gd:67
 msgid "Restart FrameCine for VP9 above 4K at 30 fps."
+msgstr ""
+
+#: scripts/play/media_issue.gd:65
+#, c-format
+msgid "%.1f Mbit/s, %d stalls, %d reconnects"
 msgstr ""
 
 #: scripts/play/real_windows.gd:210
@@ -1563,7 +1572,7 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:593
+#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:599
 msgid "Assistant"
 msgstr ""
 
@@ -1571,7 +1580,7 @@ msgstr ""
 msgid "An AI assistant on a computer on this network sees what plays, answers you on a card, and hears you while you hold the bumper. No program to install."
 msgstr ""
 
-#: ui/assistant_row.gd:80 ui/companion_row.gd:321 ui/fab_panel.gd:104 ui/files_tab.gd:1005
+#: ui/assistant_row.gd:80 ui/companion_row.gd:321 ui/fab_panel.gd:104 ui/files_tab.gd:1017
 #: ui/host_form.gd:60 ui/pc_windows_row.gd:55 ui/pinned_settings.gd:128 ui/room_preview.gd:31
 #: ui/search_form.gd:42 ui/settings_search.gd:68 ui/url_form.gd:59
 msgid "Cancel"
@@ -1914,8 +1923,8 @@ msgid "Getting ready: listening first"
 msgstr ""
 
 #: ui/edit_history.gd:93 ui/edit_history.gd:105 ui/mixed_reality_tab.gd:119 ui/object_section.gd:757
-#: ui/quick_tab.gd:40 ui/system_tab.gd:715 ui/ui_layer.gd:277 ui/ui_layer.gd:563
-#: ui/ui_layer.gd:1327 ui/ui_layer.gd:1331 ui/ui_layer.gd:1365
+#: ui/quick_tab.gd:40 ui/system_tab.gd:715 ui/ui_layer.gd:278 ui/ui_layer.gd:569
+#: ui/ui_layer.gd:1333 ui/ui_layer.gd:1337 ui/ui_layer.gd:1371
 msgid "Undo"
 msgstr ""
 
@@ -2055,7 +2064,7 @@ msgstr ""
 msgid "Search Fab's free Megascans"
 msgstr ""
 
-#: ui/fab_panel.gd:120 ui/files_tab.gd:1498 ui/files_tab.gd:416 ui/picture_panel.gd:75
+#: ui/fab_panel.gd:120 ui/files_tab.gd:1510 ui/files_tab.gd:416 ui/picture_panel.gd:75
 #: ui/search_form.gd:16 ui/settings_search.gd:25 ui/surface_panel.gd:125
 msgid "Search"
 msgstr ""
@@ -2251,153 +2260,169 @@ msgstr ""
 msgid "%s   (simulated)"
 msgstr ""
 
-#: ui/files_tab.gd:894
-msgid "Look again for media servers"
+#: ui/files_tab.gd:892
+msgid "Can't open the network folder"
+msgstr ""
+
+#: ui/files_tab.gd:893 ui/playback_failure.gd:171
+msgid "Reconnect"
+msgstr ""
+
+#: ui/files_tab.gd:894 ui/playback_failure.gd:22
+msgid "Browse files"
+msgstr ""
+
+#: ui/files_tab.gd:901 ui/playback_failure.gd:23
+msgid "Technical details"
 msgstr ""
 
 #: ui/files_tab.gd:906
+msgid "Look again for media servers"
+msgstr ""
+
+#: ui/files_tab.gd:918
 msgid "(no folders, videos or pictures here)"
 msgstr ""
 
-#: ui/files_tab.gd:963
+#: ui/files_tab.gd:975
 msgid "No such agent"
 msgstr ""
 
-#: ui/files_tab.gd:967
+#: ui/files_tab.gd:979
 msgid "Running in its terminal"
 msgstr ""
 
-#: ui/files_tab.gd:967
+#: ui/files_tab.gd:979
 msgid "Not running"
 msgstr ""
 
-#: ui/files_tab.gd:969
+#: ui/files_tab.gd:981
 msgid "Not installed"
 msgstr ""
 
-#: ui/files_tab.gd:973
+#: ui/files_tab.gd:985
 msgid "Install"
 msgstr ""
 
-#: ui/files_tab.gd:977
+#: ui/files_tab.gd:989
 msgid "Show the window"
 msgstr ""
 
-#: ui/files_tab.gd:978
+#: ui/files_tab.gd:990
 msgid "Restart, briefed on the player"
 msgstr ""
 
-#: ui/files_tab.gd:979
+#: ui/files_tab.gd:991
 msgid "Restart plain, no briefing"
 msgstr ""
 
-#: ui/files_tab.gd:981
+#: ui/files_tab.gd:993
 msgid "Start, briefed on the player"
 msgstr ""
 
-#: ui/files_tab.gd:982
+#: ui/files_tab.gd:994
 msgid "Start plain, no briefing"
 msgstr ""
 
-#: ui/files_tab.gd:984
+#: ui/files_tab.gd:996
 msgid "Hide the window (it keeps working)"
 msgstr ""
 
-#: ui/files_tab.gd:985
+#: ui/files_tab.gd:997
 msgid "Put it on the big screen"
 msgstr ""
 
-#: ui/files_tab.gd:993 ui/files_tab.gd:419
+#: ui/files_tab.gd:1005 ui/files_tab.gd:419
 msgid "Android apps"
 msgstr ""
 
-#: ui/files_tab.gd:1007
+#: ui/files_tab.gd:1019
 #, c-format
 msgid "Stop %s"
 msgstr ""
 
-#: ui/files_tab.gd:1014
+#: ui/files_tab.gd:1026
 #, c-format
 msgid "%s: its APK's file name has spaces, so it can't run yet"
 msgstr ""
 
-#: ui/files_tab.gd:1115
+#: ui/files_tab.gd:1127
 #, c-format
 msgid "PICTURE %s"
 msgstr ""
 
-#: ui/files_tab.gd:1115
+#: ui/files_tab.gd:1127
 msgid "PICTURE"
 msgstr ""
 
-#: ui/files_tab.gd:1117
+#: ui/files_tab.gd:1129
 msgid "MUSIC"
 msgstr ""
 
-#: ui/files_tab.gd:1133
+#: ui/files_tab.gd:1145
 msgid "FISHEYE"
 msgstr ""
 
-#: ui/files_tab.gd:1135
+#: ui/files_tab.gd:1147
 msgid "DUAL 360"
 msgstr ""
 
-#: ui/files_tab.gd:1138 ui/picture_tab.gd:27
+#: ui/files_tab.gd:1150 ui/picture_tab.gd:27
 msgid "SBS"
 msgstr ""
 
-#: ui/files_tab.gd:1140 ui/picture_tab.gd:27
+#: ui/files_tab.gd:1152 ui/picture_tab.gd:27
 msgid "TB"
 msgstr ""
 
-#: ui/files_tab.gd:1449
+#: ui/files_tab.gd:1461
 msgid "Queue: pick a file to remove"
 msgstr ""
 
-#: ui/files_tab.gd:1449 ui/files_tab.gd:415
+#: ui/files_tab.gd:1461 ui/files_tab.gd:415
 msgid "Queue"
 msgstr ""
 
-#: ui/files_tab.gd:1462
+#: ui/files_tab.gd:1474
 msgid "(nothing queued: open a file from a folder)"
 msgstr ""
 
-#: ui/files_tab.gd:1468
+#: ui/files_tab.gd:1480
 #, c-format
 msgid "Playing: %s"
 msgstr ""
 
-#: ui/files_tab.gd:1470 ui/files_tab.gd:1491
+#: ui/files_tab.gd:1482 ui/files_tab.gd:1503
 #, c-format
 msgid "Remove: %s"
 msgstr ""
 
-#: ui/files_tab.gd:1479
+#: ui/files_tab.gd:1491
 msgid "Favourites: pick one to remove"
 msgstr ""
 
-#: ui/files_tab.gd:1479 ui/files_tab.gd:415
+#: ui/files_tab.gd:1491 ui/files_tab.gd:415
 msgid "Favourites"
 msgstr ""
 
-#: ui/files_tab.gd:1483
+#: ui/files_tab.gd:1495
 msgid "+ Add the playing file"
 msgstr ""
 
-#: ui/files_tab.gd:1486
+#: ui/files_tab.gd:1498
 msgid "(no favourites yet: open a folder and press Favourite)"
 msgstr ""
 
-#: ui/files_tab.gd:1498 ui/files_tab.gd:1499
+#: ui/files_tab.gd:1510 ui/files_tab.gd:1511
 #, c-format
 msgid "Search: %s"
 msgstr ""
 
-#: ui/files_tab.gd:1499
+#: ui/files_tab.gd:1511
 msgid "type a name..."
 msgstr ""
 
-#: ui/files_tab.gd:1510
+#: ui/files_tab.gd:1522
 msgid "(nothing found yet)"
 msgstr ""
 
@@ -2864,7 +2889,7 @@ msgstr ""
 msgid "The speech model for voice did not download: no network. Connect to Wi-Fi and press Retry."
 msgstr ""
 
-#: ui/intro.gd:89
+#: ui/intro.gd:89 ui/playback_failure.gd:161
 msgid "Retry"
 msgstr ""
 
@@ -2910,7 +2935,7 @@ msgstr ""
 msgid "Specials"
 msgstr ""
 
-#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:58 ui/pane_ui.gd:779
+#: ui/library_view.gd:250 ui/library_view.gd:254 ui/pane_ui.gd:58 ui/pane_ui.gd:793
 msgid "Play"
 msgstr ""
 
@@ -3003,7 +3028,7 @@ msgstr ""
 msgid "%s deleted"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1295
+#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1301
 msgid "The headset's cameras can't show here."
 msgstr ""
 
@@ -3275,47 +3300,47 @@ msgstr ""
 msgid "abc"
 msgstr ""
 
-#: ui/pane_ui.gd:248
+#: ui/pane_ui.gd:249
 msgid "Steady detail"
 msgstr ""
 
-#: ui/pane_ui.gd:252 ui/picture_tab.gd:33
+#: ui/pane_ui.gd:253 ui/picture_tab.gd:33
 msgid "Smooth banding"
 msgstr ""
 
-#: ui/pane_ui.gd:304
+#: ui/pane_ui.gd:305
 msgid "Find settings"
 msgstr ""
 
-#: ui/pane_ui.gd:692
+#: ui/pane_ui.gd:703
 #, c-format
 msgid "%s, %s"
 msgstr ""
 
-#: ui/pane_ui.gd:695 ui/system_tab.gd:448
+#: ui/pane_ui.gd:706 ui/system_tab.gd:448
 #, c-format
 msgid "battery %d %%, charging"
 msgstr ""
 
-#: ui/pane_ui.gd:696 ui/system_tab.gd:448
+#: ui/pane_ui.gd:707 ui/system_tab.gd:448
 #, c-format
 msgid "battery %d %%"
 msgstr ""
 
-#: ui/pane_ui.gd:700 ui/pane_ui.gd:744 ui/ui_layer.gd:632
+#: ui/pane_ui.gd:711 ui/pane_ui.gd:755 ui/ui_layer.gd:638
 msgid "Listening"
 msgstr ""
 
-#: ui/pane_ui.gd:824
+#: ui/pane_ui.gd:839
 #, c-format
 msgid "Chapter %s"
 msgstr ""
 
-#: ui/pane_ui.gd:251
+#: ui/pane_ui.gd:252
 msgid "Fine detail filtered where the picture is shrunk, so it doesn't shimmer."
 msgstr ""
 
-#: ui/pane_ui.gd:255
+#: ui/pane_ui.gd:256
 msgid "Hides the steps in dark gradients (8-bit video)."
 msgstr ""
 
@@ -3367,7 +3392,7 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
-#: ui/pane_ui.gd:779
+#: ui/pane_ui.gd:793
 msgid "Pause"
 msgstr ""
 
@@ -3956,6 +3981,103 @@ msgstr ""
 
 #: ui/pinned_settings.gd:98
 msgid "Edit pins"
+msgstr ""
+
+#: ui/playback_failure.gd:21
+msgid "Copy to Library"
+msgstr ""
+
+#: ui/playback_failure.gd:161
+#, c-format
+msgid "Retry at %s"
+msgstr ""
+
+#: ui/playback_failure.gd:164
+msgid "Drive unavailable"
+msgstr ""
+
+#: ui/playback_failure.gd:165
+msgid "Reconnect the drive. Wait will reopen this file when it returns."
+msgstr ""
+
+#: ui/playback_failure.gd:166
+msgid "Waiting for drive"
+msgstr ""
+
+#: ui/playback_failure.gd:166
+msgid "Wait for drive"
+msgstr ""
+
+#: ui/playback_failure.gd:168
+msgid "Can't open the network file"
+msgstr ""
+
+#: ui/playback_failure.gd:169
+msgid "Check the saved login and share permissions."
+msgstr ""
+
+#: ui/playback_failure.gd:170
+msgid "Check that the server is running and the headset is connected to the same network."
+msgstr ""
+
+#: ui/playback_failure.gd:173
+msgid "File not found"
+msgstr ""
+
+#: ui/playback_failure.gd:174
+msgid "The file may have moved. Browse to its new location."
+msgstr ""
+
+#: ui/playback_failure.gd:176
+msgid "The decoder stopped"
+msgstr ""
+
+#: ui/playback_failure.gd:177
+msgid "Retry from the last good frame. If other videos stop too, restart the headset."
+msgstr ""
+
+#: ui/playback_failure.gd:179
+msgid "The network is falling behind"
+msgstr ""
+
+#: ui/playback_failure.gd:180
+msgid "Playback has stalled several times. You can play a local copy instead."
+msgstr ""
+
+#: ui/playback_failure.gd:181
+msgid "Playback has stalled several times. Try a faster connection or a smaller video."
+msgstr ""
+
+#: ui/playback_failure.gd:182
+msgid "Keep playing"
+msgstr ""
+
+#: ui/playback_failure.gd:184
+msgid "Can't play this format"
+msgstr ""
+
+#: ui/playback_failure.gd:185
+msgid "The file may be damaged or use an unsupported codec. Try another version."
+msgstr ""
+
+#: ui/playback_failure.gd:187
+msgid "Play local copy"
+msgstr ""
+
+#: ui/playback_failure.gd:274
+msgid "Copying to the Library…"
+msgstr ""
+
+#: ui/playback_failure.gd:286
+msgid "Local copy ready"
+msgstr ""
+
+#: ui/playback_failure.gd:291
+msgid "Copy cancelled"
+msgstr ""
+
+#: ui/playback_failure.gd:294
+msgid "Couldn't copy the file. Check storage and the connection."
 msgstr ""
 
 #: ui/quick_tab.gd:39
@@ -5192,7 +5314,7 @@ msgstr ""
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:399 ui/ui_layer.gd:1125
+#: ui/system_tab.gd:399 ui/ui_layer.gd:1131
 msgid "Revoke"
 msgstr ""
 
@@ -5292,134 +5414,134 @@ msgstr ""
 msgid "LIVE"
 msgstr ""
 
-#: ui/ui_layer.gd:194 ui/ui_layer.gd:601
+#: ui/ui_layer.gd:194 ui/ui_layer.gd:607
 msgid "Menu"
 msgstr ""
 
-#: ui/ui_layer.gd:236
+#: ui/ui_layer.gd:237
 #, c-format
 msgid "Resumed at %s"
 msgstr ""
 
-#: ui/ui_layer.gd:236
+#: ui/ui_layer.gd:237
 msgid "Start over"
 msgstr ""
 
-#: ui/ui_layer.gd:277
+#: ui/ui_layer.gd:278
 #, c-format
 msgid "Remote: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:563 ui/ui_layer.gd:568
+#: ui/ui_layer.gd:569 ui/ui_layer.gd:574
 #, c-format
 msgid "Assistant: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:608
+#: ui/ui_layer.gd:614
 #, c-format
 msgid "Left controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:610
+#: ui/ui_layer.gd:616
 #, c-format
 msgid "Right controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:611
+#: ui/ui_layer.gd:617
 #, c-format
 msgid "Controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:618
+#: ui/ui_layer.gd:624
 #, c-format
 msgid "Left controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:620
+#: ui/ui_layer.gd:626
 #, c-format
 msgid "Right controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:621
+#: ui/ui_layer.gd:627
 #, c-format
 msgid "Controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:1125
+#: ui/ui_layer.gd:1131
 msgid "Remote changes allowed for an hour"
 msgstr ""
 
-#: ui/ui_layer.gd:1138
+#: ui/ui_layer.gd:1144
 msgid "Connecting..."
 msgstr ""
 
-#: ui/ui_layer.gd:1148
+#: ui/ui_layer.gd:1154
 msgid "Starting the browser..."
 msgstr ""
 
-#: ui/ui_layer.gd:1162
+#: ui/ui_layer.gd:1168
 msgid "Point at a seat and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1172
+#: ui/ui_layer.gd:1178
 msgid "Seat unchanged"
 msgstr ""
 
-#: ui/ui_layer.gd:1241
+#: ui/ui_layer.gd:1247
 msgid "That can't be applied here"
 msgstr ""
 
-#: ui/ui_layer.gd:1245
+#: ui/ui_layer.gd:1251
 msgid "Point at a part and pull the trigger. Stick: size and turn the pattern. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1246
+#: ui/ui_layer.gd:1252
 msgid "Point at a part and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1258
+#: ui/ui_layer.gd:1264
 msgid "That object can't be placed here"
 msgstr ""
 
-#: ui/ui_layer.gd:1262
+#: ui/ui_layer.gd:1268
 msgid "Point at a wall or the floor and pull the trigger. Stick: turn and size. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1296
+#: ui/ui_layer.gd:1302
 msgid "That's as many areas as there can be: delete one first."
 msgstr ""
 
-#: ui/ui_layer.gd:1313 ui/ui_layer.gd:1324
+#: ui/ui_layer.gd:1319 ui/ui_layer.gd:1330
 msgid "Nothing marked"
 msgstr ""
 
-#: ui/ui_layer.gd:1327
+#: ui/ui_layer.gd:1333
 #, c-format
 msgid "%s added: the cameras show there"
 msgstr ""
 
-#: ui/ui_layer.gd:1331
+#: ui/ui_layer.gd:1337
 #, c-format
 msgid "%s changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1349
+#: ui/ui_layer.gd:1355
 msgid "Nothing changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1349
+#: ui/ui_layer.gd:1355
 msgid "Nothing placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1368
+#: ui/ui_layer.gd:1374
 msgid "Not placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1382
+#: ui/ui_layer.gd:1388
 msgid "No seat there"
 msgstr ""
 
-#: ui/ui_layer.gd:1384
+#: ui/ui_layer.gd:1390
 msgid "Seat"
 msgstr ""
 

@@ -210,6 +210,16 @@ func _run() -> void:
 
 	await _focus_checks()
 	await _intro_checks(ui)
+	main.ui.show_panel()
+	main.ui._on_file_selected(OS.get_user_data_dir().path_join("missing.mp4"))
+	await _seconds(0.3)
+	_check("a failed open keeps the recovery controls visible", ui.failure.primary.is_visible_in_tree()
+			and ui._play_button.disabled and not ui.failure.diagnostics.visible)
+	await _click(ui.failure.details)
+	_check("technical details expand on request", ui.failure.diagnostics.is_visible_in_tree())
+	await _click(ui.failure.browse)
+	_check("browse leaves recovery and opens Home", not ui.failure.visible and ui._tablet_row.is_visible_in_tree()
+			and ui.files.current == ui.files.HOME_FOLDER)
 
 	print("UI input test: %d checks, %s" % [_checks, "all passed" if _failures == 0 else "%d FAILED" % _failures])
 	main.get_tree().quit(_failures)
@@ -516,7 +526,8 @@ func _network_checks(ui: PaneUI) -> void:
 	if DirectoryLister.has_media_browser():
 		# A real SMB client: nas.local doesn't exist here, so its listing is an error row. The simulated shares below
 		# need an engine build without MediaBrowser.
-		_check("a host that doesn't resolve shows its error (%s)" % ", ".join(files.row_texts()), _has_error_row(files))
+		_check("a host that doesn't resolve offers recovery (%s)" % ", ".join(files.row_texts()),
+				"Can't open the network folder" in files.row_texts() and files.row_button("Reconnect") != null)
 		print("SKIP simulated share browsing: this engine build has a real MediaBrowser")
 	else:
 		await _simulated_share_checks(files)
@@ -524,7 +535,17 @@ func _network_checks(ui: PaneUI) -> void:
 	NetworkHosts.save_host(-1, {"host": "offline.invalid"})
 	files.open_folder("smb://offline.invalid")
 	await _wait_listing(files)
-	_check("an unreachable host shows its error", _has_error_row(files))
+	var info := files._list.get_node_or_null("NetworkError") as Label
+	_check("a folder error keeps the technical reason hidden", info != null and not info.visible)
+	await _click(_find_button(ui, "Technical details"))
+	_check("the folder error expands on request", info != null and info.is_visible_in_tree()
+			and info.text.begins_with("Can't"))
+	var request: int = files._request
+	await _click(files.row_button("Reconnect"))
+	await _wait_listing(files)
+	_check("Reconnect lists the same host again", files._request > request and files.current == "smb://offline.invalid")
+	await _click(files.row_button("Browse files"))
+	_check("Browse files leaves the offline server", files.current == files.HOME_FOLDER)
 
 	# Desktop keyboard into a field: the key types, the shortcut (X = swap eyes) doesn't fire.
 	files.open_folder("network://")
@@ -566,12 +587,6 @@ func _simulated_share_checks(files: Node) -> void:
 	await _wait_listing(files)
 	_check("up goes to the parent folder on the share", files.current == "smb://nas.local/Movies")
 
-
-func _has_error_row(files: Node) -> bool:
-	for t: String in files.row_texts():
-		if t.begins_with("(Can't"):
-			return true
-	return false
 
 func _has_chip(row: Control) -> bool:
 	for c in row.find_children("*", "Label", true, false):

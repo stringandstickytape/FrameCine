@@ -886,10 +886,22 @@ func _on_listed(id: int, p: String, result: Dictionary) -> void:
 	var parent := str(result.get("parent", "")) if upnp else _parent_of(p)
 	if parent != "":
 		_add_row("..", {"kind": "up", "path": parent})
-	# A lister's error stays as it words it (English, shared with the dev link).
 	var error: String = result.get("error", "")
 	if error != "":
-		_add_row("(%s)" % error, {"kind": "none", "path": ""})
+		if NetworkHosts.is_smb(p):
+			_add_row(tr("Can't open the network folder"), {"kind": "none", "path": ""})
+			_add_row(tr("Reconnect"), {"kind": "dir", "path": p})
+			_add_row(tr("Browse files"), {"kind": "dir", "path": HOME_FOLDER})
+			var issue := preload("res://scripts/play/media_issue.gd")
+			var info := W.label(issue.safe_error(error), &"MutedLabel")
+			info.name = "NetworkError"
+			W.content(info)
+			info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.visible = false
+			_list.add_child(W.toggle("Technical details", func(on: bool) -> void: info.visible = on))
+			_list.add_child(info)
+		else:
+			_add_row("(%s)" % error, {"kind": "none", "path": ""})
 	if p == MEDIA_SERVERS_FOLDER:
 		_add_row(tr("Look again for media servers"), {"kind": "rediscover", "path": ""})
 	var shown := 0

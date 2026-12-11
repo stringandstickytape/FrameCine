@@ -5,7 +5,7 @@ extends "res://scripts/video/video_source.gd"
 ## gives (BT.709 limited range, height padded to 32 lines, CbCr read as .r/.a), so the real video shader, crop and
 ## eye selection are exercised. The card redraws 10 times a second (timecode, moving markers).
 ## Paths: "stub://<mode id>" (see PATTERNS; any VideoMode id works), or a real file the hardware path couldn't open,
-## shown as the pattern for the mode its name suggests, with the reason on the card.
+## whose stand-in supplies a diagnostic texture while the tablet offers recovery.
 
 const TestCard := preload("res://scripts/video/test_card.gd")
 const ENCODE_SHADER := preload("res://shaders/nv12_encode.gdshader")
@@ -136,6 +136,10 @@ func open(p_path: String) -> Error:
 	return OK
 
 
+## The actual media's format, kept separate from the dimensions of the diagnostic pattern.
+var failed_format := {}
+
+
 ## Stands in for a real file the hardware path can't play here: the pattern for the mode its name suggests.
 func open_placeholder(p_path: String, reason: String) -> Error:
 	is_placeholder = true
@@ -144,7 +148,7 @@ func open_placeholder(p_path: String, reason: String) -> Error:
 	var mode := VideoMode.guess(p_path.get_file())
 	_known_mode = null
 	_duration = 120.0
-	_build(mode, _default_size(mode), p_path.get_file(), "Stand-in pattern: " + reason)
+	_build(mode, _default_size(mode), p_path.get_slice("?", 0).get_file(), tr("Playback failed"))
 	return OK
 
 

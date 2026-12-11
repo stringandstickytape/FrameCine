@@ -189,6 +189,8 @@ func _finish_media(result: Dictionary) -> Error:
 	var err: Error = result["err"]
 	if err != OK:
 		last_error = result["error"]
+		if _media != null and _media.has_method("get_video_info"):
+			_info = _media.get_video_info()
 		return err
 	_info = _media.get_video_info()
 	_duration = _media.get_duration()

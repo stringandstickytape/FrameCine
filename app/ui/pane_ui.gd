@@ -72,6 +72,7 @@ const I18n := preload("res://scripts/i18n.gd")
 
 var app: Node
 var edits := preload("res://ui/edit_history.gd").new()
+var failure := preload("res://ui/playback_failure.gd").new()
 var files: FilesTab
 var picture: PictureTab
 var sound: SoundTab
@@ -348,11 +349,11 @@ func bind(p_app: Node) -> void:
 	finder.visible = false
 	_open.add_child(finder)
 	_open.move_child(finder, _tablet_row.get_index() + 1)
-	finder.visibility_changed.connect(func() -> void:
-		_tablet_row.visible = not finder.visible
-		_find.visible = not finder.visible
-		_views.visible = not finder.visible and current_tab == Tab.FILES
-		_update_footer())
+	failure.bind(app)
+	_open.add_child(failure)
+	_open.move_child(failure, _tablet_row.get_index() + 1)
+	finder.visibility_changed.connect(_update_content)
+	failure.visibility_changed.connect(_update_content)
 	files.form_shown.connect(set_form_mode)
 	files.listing_changed.connect(_update_footer)
 	system.open_place.connect(func(p: String) -> void:
@@ -388,6 +389,14 @@ func _trick(speed: float) -> void:
 		trick.stop()
 
 
+func _update_content() -> void:
+	var normal := not finder.visible and not failure.visible
+	_tablet_row.visible = normal
+	_find.visible = normal
+	_views.visible = normal and current_tab == Tab.FILES
+	_update_footer()
+
+
 func show_tab(index: int) -> void:
 	if finder != null and finder.visible:
 		finder.close()
@@ -397,7 +406,7 @@ func show_tab(index: int) -> void:
 	for i in tablet_tab_buttons.size():
 		tablet_tab_buttons[i].set_pressed_no_signal(i == current_tab)
 	if _views != null:
-		_views.visible = current_tab == Tab.FILES
+		_views.visible = current_tab == Tab.FILES and not failure.visible
 	if _sections_scroll != null:
 		_sections_scroll.visible = current_tab not in [Tab.FILES, Tab.QUICK]
 		_sections_rule.visible = _sections_scroll.visible
@@ -418,6 +427,8 @@ func default_focus() -> Control:
 ## Where the stick starts when nothing has the focus: the tab's row on the rail (the introduction's main button while it
 ## shows).
 func stick_focus() -> Control:
+	if failure.visible:
+		return failure.browse if failure.primary.disabled else failure.primary
 	if finder != null and finder.visible:
 		return finder.focus_start()
 	if intro_showing():
@@ -766,7 +777,9 @@ func _process(delta: float) -> void:
 func _update_footer() -> void:
 	if _footer_text == null:
 		return
-	if _status != "":
+	if failure.visible:
+		_footer_text.text = ""
+	elif _status != "":
 		_footer_text.text = _status
 	elif picture != null:
 		var crop: String = picture.crop_text()
@@ -776,6 +789,7 @@ func _update_footer() -> void:
 
 ## The playback state, a few times a second while the pane shows (the time is on the tablet's now playing pane).
 func set_playback(_position_s: float, _duration: float, playing: bool, can_seek: bool) -> void:
+	_play_button.disabled = failure.visible and failure.kind != "slow"
 	var label := "Pause" if playing else "Play" # i18n
 	if str(_play_button.get_meta("label", "")) != label:
 		_play_button.set_meta("label", label)
@@ -799,6 +813,7 @@ func _on_language_changed(_code: String) -> void:
 	if app == null:
 		return
 	edits.refresh_caption()
+	failure.retranslate()
 	for t in tabs:
 		if t.has_method("sync"):
 			t.sync()
@@ -820,7 +835,7 @@ func tick() -> void:
 			int(forecast.get("percent", -1)) if available else -1, available and bool(forecast.get("charging", false)),
 			header_extra, listening)
 	# "Chapter 3/12 Title": the chapter's title as the file has it.
-	var chapter: String = f.chapters.title_text() if int(f.chapters.current) >= 0 else ""
+	var chapter: String = f.chapters.title_text() if int(f.chapters.current) >= 0 and not failure.visible else ""
 	_now.text = tr("Chapter %s") % chapter if chapter != "" else ""
 	_update_footer()
 	if current_tab != Tab.FILES:

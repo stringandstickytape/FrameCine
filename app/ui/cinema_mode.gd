@@ -33,7 +33,8 @@ func setup(ui: Node) -> void:
 
 
 func available() -> bool:
-	return app.player.has_source() and app.player.source.get_kind() in ["hw", "lab", "stub"]
+	return app.player.has_source() and not app.player.source.is_placeholder \
+			and app.player.source.get_kind() in ["hw", "lab", "stub"]
 
 
 func set_light(value: float) -> void:

@@ -17,6 +17,8 @@ signal connecting(path: String)
 signal format_changed
 signal playing_changed(playing: bool)
 signal ended
+## A broken stream must not mark an episode watched or advance the queue.
+signal interrupted(was_playing: bool)
 ## A seek was issued to `seconds` (after clamping), by anyone.
 signal seeked(seconds: float)
 ## select_audio_track() was called (by the menu or a feature); index into source.get_audio_tracks().
@@ -118,7 +120,7 @@ func _use_source(new_source: VideoSource) -> void:
 	source = new_source
 	source.format_changed.connect(func() -> void: format_changed.emit())
 	audio.stream = null if audio_external else source.get_audio_stream()
-	_want_playing = true
+	_want_playing = not source.is_placeholder
 	opened.emit()
 
 
@@ -171,7 +173,7 @@ func is_playing() -> bool:
 
 
 func play() -> void:
-	if source == null:
+	if source == null or source.is_placeholder:
 		return
 	if source.is_ended():
 		seek(0.0)
@@ -238,7 +240,7 @@ func is_settling() -> bool:
 
 
 func can_seek() -> bool:
-	return source != null and source.can_seek()
+	return source != null and not source.is_placeholder and source.can_seek()
 
 
 ## Media time of playback. While a seek settles (the decoder works from the keyframe up to the target), the source
@@ -251,7 +253,7 @@ func get_position() -> float:
 
 
 func get_duration() -> float:
-	return source.get_duration() if source != null else 0.0
+	return source.get_duration() if source != null and not source.is_placeholder else 0.0
 
 
 func select_audio_track(index: int) -> void:
@@ -310,7 +312,17 @@ func _process(delta: float) -> void:
 				audio.play(source.get_position())
 	if source.is_ended() and not _ended_sent:
 		_ended_sent = true
+		var was_playing := _want_playing
+		var opening := _open_id
+		if source.get_kind() == "hw":
+			source.get_stats() # Flush the demuxer's final error before deciding this was EOF.
+		var failed := source.get_kind() == "hw" and source.last_error != ""
 		_want_playing = false
 		audio.stream_paused = true
 		playing_changed.emit(false)
-		ended.emit()
+		if opening != _open_id:
+			return
+		if failed:
+			interrupted.emit(was_playing)
+		else:
+			ended.emit()

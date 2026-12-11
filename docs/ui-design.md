@@ -61,6 +61,22 @@ Open Quick and press **Cinema mode** again to leave early. Ending the film, stop
 another film also restores the previous scene. Windows that disconnected stay closed. If you changed
 speed during the film, the new speed stays in effect.
 
+### Playback recovery
+
+When a file fails to open, the tablet shows its name and what you can try next. **Technical details**
+expands the available format, connection counters and error message. **Browse files** returns to Home.
+
+- Choose **Reconnect** to retry a network file or folder. For a login failure, check the saved account
+  and share permissions first.
+- Choose **Wait for drive** to reopen the same file when it returns at the same path. Opening something
+  else or browsing away cancels the wait.
+- If automatic decoder recovery runs out of attempts, **Retry** reopens the film at the last good
+  position and preserves whether it was paused.
+- After three reported network stalls, choose **Keep playing** to put the suggestion away for the
+  rest of this opening. For eligible videos on saved shares and direct LAN links, **Copy to Library**
+  saves a separate file under Movies. Playback can continue during the copy. Choose **Play local copy**
+  to switch at the current position.
+
 ### Undo everyday changes
 
 Choose **Undo** in the footer after an edit, or open **Quick** to see which change you can undo
