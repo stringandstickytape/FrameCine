@@ -2,7 +2,7 @@ extends Node
 
 ## Subtitle state: the file's tracks, the selected one, on/off, and the lines to show now. Events come from the source
 ## (MediaSource's read_subtitle_event(); the test patterns have two text tracks of their own) and are kept for the
-## whole file, de-duplicated, so a jump back (catch-up replay, a seek) shows earlier lines even when the demuxer does
+## file up to MAX_EVENTS per track, de-duplicated, so a jump back shows earlier lines even when the demuxer does
 ## not deliver them again. The renderer (scripts/play/subtitle_renderer.gd, `display`) draws them as a quad below the
 ## picture with their style (text) or pictures (PGS, VobSub, DVB); anything else can listen to text_changed.
 ##
@@ -53,28 +53,37 @@ const BITMAP_OPEN_END_SECONDS := 30.0
 class EventList:
 	var events: Array = []
 	var seen := {}
+	# A conservative bound on the backward scan, including explicit ends longer than a minute.
+	var _lookback := maxf(OPEN_END_SECONDS, BITMAP_OPEN_END_SECONDS)
 
 	func clear() -> void:
 		events.clear()
 		seen.clear()
+		_lookback = maxf(OPEN_END_SECONDS, BITMAP_OPEN_END_SECONDS)
 
-	## False for a duplicate (same start and text, or same start and picture count).
-	func add(entry: Array) -> bool:
+	static func _key(entry: Array) -> String:
 		var e: Dictionary = entry[3]
 		var what: String = ("bitmap%d" % (e.get("images", []) as Array).size()) if bool(e.get("bitmap", false)) \
 				else str(entry[2])
-		var key := "%.3f|%s" % [entry[0], what]
+		return "%.3f|%s" % [entry[0], what]
+
+	## False for a duplicate (same start and text, or same start and picture count).
+	func add(entry: Array) -> bool:
+		var key := _key(entry)
 		if seen.has(key):
 			return false
 		seen[key] = true
 		var start: float = entry[0]
-		if events.is_empty() or float(events[-1][0]) <= start:
-			events.append(entry)
-		else:
-			events.insert(events.bsearch_custom(start, func(a: Variant, b: Variant) -> bool:
-				return (float(a[0]) if a is Array else float(a)) < (float(b[0]) if b is Array else float(b))), entry)
+		_lookback = maxf(_lookback, float(entry[1]) - start)
+		var index := events.size()
+		if not events.is_empty() and float(events[-1][0]) > start:
+			index = events.bsearch_custom(start, func(a: Variant, b: Variant) -> bool:
+				return (float(a[0]) if a is Array else float(a)) < (float(b[0]) if b is Array else float(b)))
+		events.insert(index, entry)
 		if events.size() > MAX_EVENTS:
-			events.pop_front()
+			# On a backward seek, keep the newly read cues at the front.
+			var removed: Array = events.pop_back() if index < MAX_EVENTS / 2 else events.pop_front()
+			seen.erase(_key(removed))
 		return true
 
 	## Entries showing at t, oldest first. An event without an end lasts until the next one.
@@ -85,7 +94,7 @@ class EventList:
 		var hi := events.bsearch_custom(t, func(a: Variant, b: Variant) -> bool:
 			return (float(a[0]) if a is Array else float(a)) <= (float(b[0]) if b is Array else float(b)))
 		var i := hi - 1
-		while i >= 0 and t - float(events[i][0]) < 60.0:
+		while i >= 0 and t - float(events[i][0]) <= _lookback:
 			var e: Array = events[i]
 			var end: float = e[1]
 			if end < 0.0:

@@ -49,7 +49,7 @@ var _fade_t := 0.0
 var _own := false
 ## The room and picture stay dim after the sleep until playback starts again.
 var _dimmed := false
-var _prev_left := 0.0
+var _prev_media_left := 0.0
 ## main.auto_advance while an end-of-file sleep holds it off, or null.
 var _held_advance: Variant = null
 
@@ -70,7 +70,7 @@ func _ready() -> void:
 		if active and end_of_file and files_left > 1:
 			files_left -= 1
 			main.auto_advance = files_left > 1
-			_prev_left = remaining()
+			_prev_media_left = main.features.remaining()
 			changed.emit(true, remaining()))
 
 
@@ -106,7 +106,7 @@ func start_end_of_file(files := 1) -> void:
 		_held_advance = main.auto_advance
 	# Until the last of them the playlist goes on, whatever play-on is set to; at the last it does not.
 	main.auto_advance = files_left > 1
-	_prev_left = remaining()
+	_prev_media_left = main.features.remaining()
 	changed.emit(true, remaining())
 
 
@@ -137,7 +137,7 @@ func remaining() -> float:
 	if not active:
 		return 0.0
 	if end_of_file:
-		return main.features.remaining()
+		return main.features.remaining_real()
 	return maxf(_left, 0.0)
 
 
@@ -168,29 +168,42 @@ func then_text() -> String:
 func _process(delta: float) -> void:
 	if not active:
 		return
-	if not end_of_file:
-		_left -= delta
 	var playing: bool = main.player.is_playing() and main.player.has_source()
-	var left := remaining()
-	if end_of_file and files_left > 1:
-		# Not the last file yet: nothing to fade.
-		_prev_left = left
+	if end_of_file:
+		if files_left > 1 or not playing:
+			return
+		# Use media time for wrap detection. A speed change can increase real time remaining.
+		var media_left: float = main.features.remaining()
+		var wrapped := fading and media_left > _prev_media_left + 1.0
+		_prev_media_left = media_left
+		var seconds := remaining()
+		if wrapped or (fading and media_left <= 0.0):
+			_set_level(0.0)
+			_sleep()
+		elif seconds > fade_seconds:
+			if fading:
+				_undo_fade()
+		elif seconds > 0.0:
+			if not fading:
+				fading = true
+				fade_started.emit()
+			# Follow the film through stalls and speed changes instead of running a second clock.
+			_set_level(seconds / fade_seconds)
 		return
-	if not fading and playing and left <= fade_seconds and (left > 0.0 or not end_of_file):
+	_left -= delta
+	if not fading and playing and _left <= fade_seconds:
 		fading = true
-		_fade_t = clampf(fade_seconds - left, 0.0, fade_seconds) if end_of_file else 0.0
+		_fade_t = 0.0
 		fade_started.emit()
 	if fading:
 		_fade_t += delta
 		_set_level(1.0 - clampf(_fade_t / fade_seconds, 0.0, 1.0))
-		# End of file: the end reached, or the position wrapped (a looping source).
-		if _fade_t >= fade_seconds or (end_of_file and (left <= 0.05 or left > _prev_left + 1.0)):
+		if _fade_t >= fade_seconds:
 			_sleep()
-	elif not end_of_file and _left <= 0.0:
+	elif _left <= 0.0:
 		# Ran out while paused or with nothing open: nothing to fade.
 		active = false
 		changed.emit(false, 0.0)
-	_prev_left = left
 
 
 ## 1 = normal, 0 = fully faded: sound silent, room and picture at their dim levels.

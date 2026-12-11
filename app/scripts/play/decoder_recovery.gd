@@ -114,12 +114,12 @@ func _on_file_opened(path: String) -> void:
 	if path != str(p["path"]):
 		return
 	# Next frame, after the resume feature's own seek for this file: this position is the newer one.
-	_seek.call_deferred(float(p["position"]), bool(p["playing"]))
+	_seek.call_deferred(float(p["position"]), bool(p["playing"]), main.player.opening_id())
 
 
-func _seek(position: float, playing: bool) -> void:
+func _seek(position: float, playing: bool, opening: int) -> void:
 	var player: Node = main.player
-	if player == null or not player.has_source():
+	if player == null or player.opening_id() != opening or not player.has_source() or player.source.is_placeholder:
 		return
 	_good_pos = position
 	if position > 0.0 and player.can_seek():

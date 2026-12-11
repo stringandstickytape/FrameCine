@@ -225,7 +225,10 @@ func setup(p_app: Node3D) -> void:
 	app.playback_ended.connect(show_panel)
 	var f: Node = app.features
 	f.resume.resumed.connect(func(position_s: float) -> void:
-		ui.show_toast(tr("Resumed at %s") % W.clock(position_s), tr("Start over"), func() -> void: f.resume.start_over()))
+		var opening: int = app.player.opening_id()
+		ui.show_toast(tr("Resumed at %s") % W.clock(position_s), tr("Start over"), func() -> void:
+			if app.player.opening_id() == opening:
+				f.resume.start_over()))
 	f.resume.entries_changed.connect(func() -> void: ui.files.refresh_markers())
 	_connect_dev.call_deferred()
 	card = WatchCard.new()

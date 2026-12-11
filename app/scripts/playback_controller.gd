@@ -114,13 +114,25 @@ func _on_media_opened(id: int, path: String, result: Dictionary) -> void:
 
 
 func _use_source(new_source: VideoSource) -> void:
+	_reset_clock()
 	source = new_source
 	source.format_changed.connect(func() -> void: format_changed.emit())
 	audio.stream = null if audio_external else source.get_audio_stream()
-	_started = false
-	_ended_sent = false
 	_want_playing = true
 	opened.emit()
+
+
+func _reset_clock() -> void:
+	_started = false
+	_ended_sent = false
+	_settle_target = -1.0
+	_settle_frames = 0
+	_smooth_clock = -1.0
+
+
+## Changes on close, open (including a retry of the same path) and adoption.
+func opening_id() -> int:
+	return _open_id
 
 
 ## Gapless change (scripts/play/gapless.gd, ideas #44): `new_source` took over the plane textures at the end of the
@@ -132,7 +144,6 @@ func adopt(new_source: VideoSource, keep_old := false) -> VideoSource:
 	_open_id += 1
 	connecting_path = ""
 	audio.stop()
-	_settle_target = -1.0
 	_use_source(new_source)
 	if old != null and old != new_source and not keep_old:
 		old.close()
@@ -148,7 +159,7 @@ func close() -> void:
 	if source != null:
 		source.close()
 	source = null
-	_started = false
+	_reset_clock()
 
 
 func has_source() -> bool:
@@ -218,7 +229,7 @@ func seek(seconds: float) -> void:
 
 func seek_relative(delta_seconds: float) -> void:
 	if source != null:
-		seek(source.get_position() + delta_seconds)
+		seek(get_position() + delta_seconds)
 
 
 ## A seek is settling: the decoder works up to the target, the video clock is held there.

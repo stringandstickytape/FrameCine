@@ -4,6 +4,8 @@ extends RefCounted
 ## Writes are batched: set() marks the file dirty, save_if_dirty() (called every second and on exit) writes it.
 
 const PATH := "user://settings.cfg"
+const ConfigStore := preload("res://scripts/config_store.gd")
+var _store := ConfigStore.new(PATH)
 
 ## Tests and screenshot runs: start from defaults and never write.
 var read_only := false
@@ -14,9 +16,7 @@ var _dirty := false
 func load_file() -> void:
 	if read_only:
 		return
-	var err := _cfg.load(PATH)
-	if err != OK and err != ERR_FILE_NOT_FOUND:
-		push_warning("Can't read %s (%s); using defaults." % [PATH, error_string(err)])
+	_dirty = _store.load_into(_cfg)
 
 
 func get_value(section: String, key: String, default: Variant) -> Variant:
@@ -48,9 +48,10 @@ func set_value(section: String, key: String, value: Variant) -> void:
 func save_if_dirty() -> void:
 	if not _dirty or read_only:
 		return
-	var err := _cfg.save(PATH)
+	var err := _store.save(_cfg)
 	if err != OK:
 		push_warning("Can't write %s: %s" % [PATH, error_string(err)])
+		return
 	_dirty = false
 
 

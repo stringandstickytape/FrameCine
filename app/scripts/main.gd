@@ -767,7 +767,7 @@ func _on_opened() -> void:
 			or src.get_kind() == "pc")
 	_apply_mode()
 	# A PC window is there only while its pane is: nothing to open again at the next start.
-	if src.get_kind() != "pc":
+	if src.get_kind() != "pc" and not src.is_placeholder:
 		settings.set_value("player", "last_file", current_path)
 	_last_stats = {}
 	_last_stats_msec = Time.get_ticks_msec()

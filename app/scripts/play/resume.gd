@@ -8,13 +8,13 @@ extends Node
 ##   path, title, position, duration, updated (Unix time), finished (bool)
 ## A position is saved every SAVE_SECONDS while playing, on pause, when another file opens, and on exit. Positions
 ## under MIN_POSITION are not saved and don't replace a saved one, so opening a file by mistake keeps its place.
-## Within the last FINISHED_FRACTION of the duration, or FINISHED_SECONDS, whichever is longer, or at the end, the
+## Within the last 5% or the last minute (whichever is longer, capped at 10% for short clips), the
 ## file counts as finished: its position is cleared and `finished` set, so a row can show it as watched. At most
 ## MAX_ENTRIES are kept (the oldest go first).
 ##
 ## Behaviour on open, setting [resume] mode:
 ##   "auto" (default)  seek to the saved position, then emit resumed(position). The pane can show "Resumed at 0:42:17,
-##                     start over?"; start_over() goes back to 0 (so does the B button / previous, as before).
+##                     start over?"; start_over() goes back to 0.
 ##   "ask"             don't seek; emit resume_offered(position). The pane calls resume() or start_over().
 ##   "off"             neither saves nor resumes.
 ## API: position_for(path), entry_for(path), continue_watching(limit), forget(path), resume(), start_over(),
@@ -22,6 +22,7 @@ extends Node
 ## Test patterns (stub://) are included (they are how this is tested on a desktop); windows are not.
 
 const FileKey := preload("res://scripts/play/file_key.gd")
+const ConfigStore := preload("res://scripts/config_store.gd")
 
 signal resumed(position: float)
 signal resume_offered(position: float)
@@ -33,6 +34,7 @@ const SAVE_SECONDS := 5.0
 const MIN_POSITION := 30.0
 const FINISHED_FRACTION := 0.05
 const FINISHED_SECONDS := 60.0
+const MAX_FINISHED_FRACTION := 0.10
 const MAX_ENTRIES := 500
 ## Resume this far before the saved position, so the scene is picked up again.
 const REWIND := 3.0
@@ -43,6 +45,7 @@ var mode := "auto"
 var pending_position := -1.0
 var read_only := false
 var _cfg := ConfigFile.new()
+var _store := ConfigStore.new(PATH)
 var _dirty := false
 var _path := ""
 var _key := ""
@@ -56,9 +59,7 @@ func _ready() -> void:
 	mode = str(main.settings.get_value("resume", "mode", "auto"))
 	read_only = main.settings.read_only
 	if not read_only:
-		var err := _cfg.load(PATH)
-		if err != OK and err != ERR_FILE_NOT_FOUND:
-			push_warning("Can't read %s (%s)" % [PATH, error_string(err)])
+		_dirty = _store.load_into(_cfg)
 	main.file_opened.connect(_on_file_opened)
 	main.player.playing_changed.connect(func(playing: bool) -> void:
 		if not playing:
@@ -91,7 +92,8 @@ func _on_file_opened(path: String) -> void:
 	_last_duration = 0.0
 	_timer = 0.0
 	pending_position = -1.0
-	if path == "" or mode == "off" or not _tracked(path):
+	if path == "" or mode == "off" or not _tracked(path) or not main.player.has_source() \
+			or main.player.source.is_placeholder:
 		return
 	_key = FileKey.key(path)
 	var pos := position_for(path)
@@ -102,11 +104,11 @@ func _on_file_opened(path: String) -> void:
 		resume_offered.emit(pos)
 	else:
 		# Next frame: the source has just been opened in this call chain.
-		_seek_and_announce.call_deferred(pos)
+		_seek_and_announce.call_deferred(pos, main.player.opening_id())
 
 
-func _seek_and_announce(pos: float) -> void:
-	if not main.player.can_seek():
+func _seek_and_announce(pos: float, opening: int) -> void:
+	if opening != main.player.opening_id() or not main.player.can_seek():
 		return
 	if main.player.get_position() > 0.5:
 		return  # Already playing on from elsewhere (picture in picture swapped in, #87): keep its place.
@@ -120,7 +122,7 @@ func resume() -> void:
 	if pending_position > 0.0:
 		var pos := pending_position
 		pending_position = -1.0
-		_seek_and_announce(pos)
+		_seek_and_announce(pos, main.player.opening_id())
 
 
 func start_over() -> void:
@@ -149,7 +151,8 @@ func _record() -> void:
 	var duration := _last_duration
 	if duration <= 0.0:
 		return
-	var finished := pos >= duration - maxf(duration * FINISHED_FRACTION, FINISHED_SECONDS)
+	var margin := minf(duration * MAX_FINISHED_FRACTION, maxf(duration * FINISHED_FRACTION, FINISHED_SECONDS))
+	var finished := pos >= duration - margin
 	if not finished and pos < MIN_POSITION:
 		# A short visit doesn't wipe a saved place (start_over() does).
 		return
@@ -242,9 +245,10 @@ func save_now() -> void:
 func save_if_dirty() -> void:
 	if not _dirty or read_only:
 		return
-	var err := _cfg.save(PATH)
+	var err := _store.save(_cfg)
 	if err != OK:
 		push_warning("Can't write %s: %s" % [PATH, error_string(err)])
+		return
 	_dirty = false
 
 

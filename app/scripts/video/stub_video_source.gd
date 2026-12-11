@@ -118,6 +118,7 @@ func attach(host: Node) -> void:
 
 
 func open(p_path: String) -> Error:
+	is_placeholder = false
 	path = p_path
 	var id := p_path.trim_prefix(SCHEME)
 	var label := id
@@ -137,6 +138,7 @@ func open(p_path: String) -> Error:
 
 ## Stands in for a real file the hardware path can't play here: the pattern for the mode its name suggests.
 func open_placeholder(p_path: String, reason: String) -> Error:
+	is_placeholder = true
 	path = p_path
 	last_error = reason
 	var mode := VideoMode.guess(p_path.get_file())

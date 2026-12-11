@@ -167,7 +167,8 @@ button (previous) still goes to the start when more than 3 s in, which is "start
   time) and `finished`. At most 500 files; the oldest go first.
 - **When saved:** every 5 s while playing, on pause, when another file opens, and on exit.
 - **Rules:** a position under 30 s is never saved and never replaces a saved one, so opening a file by mistake keeps
-  its place. Within the last 5 % or the last minute, whichever is longer, the file counts as finished: its position
+  its place. A failed open leaves the bookmark alone. Within the last 5 % or the last minute, whichever is longer
+  (capped at 10 % for short videos), the file counts as finished. Its position
   is cleared and `finished` is set, so a row can show it as watched. Captured windows are not tracked; test patterns
   are.
 - **Modes** (`[resume] mode`): `auto` (default) seeks and emits `resumed(position)`, so the pane can show "Resumed at

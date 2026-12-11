@@ -15,6 +15,8 @@ signal format_changed
 
 var path := ""
 var last_error := ""
+## True only when a failed open is displaying a diagnostic pattern in place of the requested media.
+var is_placeholder := false
 
 
 ## "hw", "stub", "window" or "none".
