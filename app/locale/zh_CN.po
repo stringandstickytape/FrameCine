@@ -787,20 +787,14 @@ msgstr "关：10 位视频用软件播放"
 msgid "checking ..."
 msgstr "正在检查……"
 
-msgid "A headset firmware bug made the decoder fail on this VP9 video."
-msgstr "头显固件的错误导致解码器在这个 VP9 视频上出错。"
+msgid "A firmware bug stopped the VP9 decoder."
+msgstr "固件错误导致 VP9 解码器停止工作。"
 
 msgid "It now plays in software."
 msgstr "现在用软件播放。"
 
-msgid "VP9 videos above 4K at 30 fps will not play until you restart FrameCine."
-msgstr "在重新启动 FrameCine 之前，超过 4K 30 fps 的 VP9 视频无法播放。"
-
-msgid "A headset firmware bug made the decoder fail on a VP9 video."
-msgstr "头显固件的错误导致解码器在一个 VP9 视频上出错。"
-
-msgid "Restart FrameCine to play VP9 videos above 4K at 30 fps."
-msgstr "重新启动 FrameCine 才能播放超过 4K 30 fps 的 VP9 视频。"
+msgid "Restart FrameCine for VP9 above 4K at 30 fps."
+msgstr "超过 4K 30 fps 的 VP9 需重启 FrameCine。"
 
 msgid ""
 "Turn\n"
@@ -1891,6 +1885,21 @@ msgstr "这个房间没有全景图。"
 
 msgid "Last episode: %s"
 msgstr "上次观看的剧集：%s"
+
+msgid "Cinema mode"
+msgstr "影院模式"
+
+msgid "Cinema light"
+msgstr "影院灯光"
+
+msgid "Play at normal speed"
+msgstr "以正常速度播放"
+
+msgid "Mute room sounds"
+msgstr "将房间声音静音"
+
+msgid "In Quick, press Cinema mode to start. Press it again to leave early."
+msgstr "在快捷设置中按影院模式开始。再次按下可提前退出。"
 
 msgid "Quick"
 msgstr "快捷控制"

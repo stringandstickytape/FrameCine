@@ -132,6 +132,7 @@ var toast: CompanionToast
 var panel: CompanionPanel
 ## The viewer pressed Hide on the panel: hidden until the next programme or show_panel().
 var panel_hidden := false
+var cinema_quiet := false
 var jobs: Jobs
 ## Tests.
 var position_source: Callable
@@ -897,7 +898,7 @@ static func whole_programme_text(intro: String, subs: Subtitles) -> String:
 
 func _process(_delta: float) -> void:
 	if panel != null:
-		panel.active = enabled and display() == "panel" and not panel_hidden \
+		panel.active = enabled and display() == "panel" and not panel_hidden and (not cinema_quiet or not gate.is_empty()) \
 				and (session != null or not panel.items.is_empty() or not gate.is_empty())
 	if session != null and str(main.current_path) != _path:
 		# Another file is opening (file_opened follows and starts the next session), or a gapless change took over
@@ -1076,8 +1077,10 @@ func _display(t: Dictionary) -> void:
 	if display() == "panel":
 		var at := float(t["at"]) if kind == "remark" and t.has("at") else _film_position()
 		_ensure_panel().add_item(t, at)
-		if (not panel_hidden and panel.can_show()) or (panel_hidden and kind == "remark"):
+		if not cinema_quiet and ((not panel_hidden and panel.can_show()) or (panel_hidden and kind == "remark")):
 			return
+	if cinema_quiet and kind == "remark":
+		return
 	var shown := t.duplicate()
 	if shown.has("sources"):
 		shown["text"] = str(t["text"]) + "\n\n" + tr("Sources: %s") % "; ".join(PackedStringArray(t["sources"]))

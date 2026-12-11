@@ -103,9 +103,17 @@ func set_enabled(on: bool) -> void:
 func open_curtains(seconds := OPEN_SECONDS) -> void:
 	_target = 1.0
 	_rate = 1.0 / maxf(seconds, 0.01)
-	if not main.features.light_follow.enabled:
+	if not main.features.light_follow.enabled and main.features.light_follow.cinema_level < 0.0:
 		main.features.room_light.set_factor(FACTOR, main.features.light_follow.play_level, seconds)
 		_dimmed = true
+
+
+## Curtains may already have dimmed a room with automatic dimming disabled.
+## Hand that fade to cinema mode and restore it on early exit only.
+func cinema_lighting(on: bool) -> void:
+	if _dimmed:
+		var restore: bool = not on and main.player.is_playing() and not main.features.light_follow.enabled
+		main.features.room_light.set_factor(FACTOR, main.features.light_follow.play_level if restore else 1.0, 0.8)
 
 
 func close_curtains(seconds := CLOSE_SECONDS) -> void:

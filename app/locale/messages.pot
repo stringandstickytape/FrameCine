@@ -464,102 +464,102 @@ msgstr ""
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr ""
 
-#: scripts/companion/companion.gd:390
+#: scripts/companion/companion.gd:391
 msgid "Ready: press Start, or play."
 msgstr ""
 
-#: scripts/companion/companion.gd:390
+#: scripts/companion/companion.gd:391
 msgid "Ready."
 msgstr ""
 
-#: scripts/companion/companion.gd:394
+#: scripts/companion/companion.gd:395
 #, c-format
 msgid "(part %d of %d)"
 msgstr ""
 
-#: scripts/companion/companion.gd:396
+#: scripts/companion/companion.gd:397
 #, c-format
 msgid "Getting ready: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:397
+#: scripts/companion/companion.gd:398
 #, c-format
 msgid "Getting ready: %s, %d %%"
 msgstr ""
 
-#: scripts/companion/companion.gd:550
+#: scripts/companion/companion.gd:551
 msgid "Part of the programme was refused by the provider: those lines are as the subtitles have them."
 msgstr ""
 
-#: scripts/companion/companion.gd:562
+#: scripts/companion/companion.gd:563
 msgid "Getting ready failed: the Google Gemini API key was refused. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:564
+#: scripts/companion/companion.gd:565
 msgid "Getting ready failed: the Google account has no credit left. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:566
+#: scripts/companion/companion.gd:567
 msgid "Getting ready failed: Google could not be reached. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:568
+#: scripts/companion/companion.gd:569
 msgid "Getting ready failed: the sound could not be taken from this file. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:570
+#: scripts/companion/companion.gd:571
 msgid "Getting ready failed: the provider refused this programme. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:571
+#: scripts/companion/companion.gd:572
 msgid "Getting ready failed. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:644
+#: scripts/companion/companion.gd:645
 msgid "Getting ready needs a Google Gemini API key: set one in the PC companion app, in its \"API keys\" group. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:645
+#: scripts/companion/companion.gd:646
 msgid "Getting ready can't use this provider in this version of the app. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:717
+#: scripts/companion/companion.gd:718
 #, c-format
 msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:723
+#: scripts/companion/companion.gd:724
 #, c-format
 msgid "The companion can't use %s in this version of the app."
 msgstr ""
 
-#: scripts/companion/companion.gd:728
+#: scripts/companion/companion.gd:729
 #, c-format
 msgid "The companion is off: the %s API key was refused. Set a new one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:750
+#: scripts/companion/companion.gd:751
 msgid "The companion needs subtitles it can read: none found for this file"
 msgstr ""
 
-#: scripts/companion/companion.gd:1083 ui/companion_panel.gd:357
+#: scripts/companion/companion.gd:1086 ui/companion_panel.gd:357
 #, c-format
 msgid "Sources: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:1210
+#: scripts/companion/companion.gd:1213
 msgid "Nothing is next in the queue: choose something in the library."
 msgstr ""
 
-#: scripts/companion/companion.gd:1356
+#: scripts/companion/companion.gd:1359
 msgid "The companion didn't hear anything: hold B and speak."
 msgstr ""
 
-#: scripts/companion/companion.gd:1390
+#: scripts/companion/companion.gd:1393
 msgid "Speech to text isn't working on the headset, so the companion heard nothing"
 msgstr ""
 
-#: scripts/companion/companion.gd:1403
+#: scripts/companion/companion.gd:1406
 msgid "The companion couldn't make out what you said."
 msgstr ""
 
@@ -744,7 +744,7 @@ msgstr ""
 msgid "An open geodesic dome on a wide plain at dusk, the first stars coming out overhead."
 msgstr ""
 
-#: scripts/env/room_settings.gd:204 ui/room_tab.gd:357 ui/sound_tab.gd:77
+#: scripts/env/room_settings.gd:204 ui/room_tab.gd:372 ui/sound_tab.gd:77
 msgid "off"
 msgstr ""
 
@@ -758,7 +758,7 @@ msgstr ""
 msgid "%.1f s"
 msgstr ""
 
-#: scripts/env/room_settings.gd:213 ui/library_view.gd:241 ui/library_view.gd:444 ui/room_tab.gd:348
+#: scripts/env/room_settings.gd:213 ui/library_view.gd:241 ui/library_view.gd:444 ui/room_tab.gd:363
 #, c-format
 msgid "%d min"
 msgstr ""
@@ -1104,24 +1104,16 @@ msgstr ""
 msgid "checking ..."
 msgstr ""
 
-#: scripts/play/hw_video.gd:61
-msgid "A headset firmware bug made the decoder fail on this VP9 video."
+#: scripts/play/hw_video.gd:61 scripts/play/hw_video.gd:66
+msgid "A firmware bug stopped the VP9 decoder."
 msgstr ""
 
 #: scripts/play/hw_video.gd:62
 msgid "It now plays in software."
 msgstr ""
 
-#: scripts/play/hw_video.gd:63
-msgid "VP9 videos above 4K at 30 fps will not play until you restart FrameCine."
-msgstr ""
-
-#: scripts/play/hw_video.gd:66
-msgid "A headset firmware bug made the decoder fail on a VP9 video."
-msgstr ""
-
-#: scripts/play/hw_video.gd:67
-msgid "Restart FrameCine to play VP9 videos above 4K at 30 fps."
+#: scripts/play/hw_video.gd:63 scripts/play/hw_video.gd:67
+msgid "Restart FrameCine for VP9 above 4K at 30 fps."
 msgstr ""
 
 #: scripts/play/real_windows.gd:210
@@ -1571,7 +1563,7 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:582
+#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:593
 msgid "Assistant"
 msgstr ""
 
@@ -1922,8 +1914,8 @@ msgid "Getting ready: listening first"
 msgstr ""
 
 #: ui/edit_history.gd:93 ui/edit_history.gd:105 ui/mixed_reality_tab.gd:119 ui/object_section.gd:757
-#: ui/quick_tab.gd:39 ui/system_tab.gd:715 ui/ui_layer.gd:270 ui/ui_layer.gd:552
-#: ui/ui_layer.gd:1316 ui/ui_layer.gd:1320 ui/ui_layer.gd:1354
+#: ui/quick_tab.gd:40 ui/system_tab.gd:715 ui/ui_layer.gd:277 ui/ui_layer.gd:563
+#: ui/ui_layer.gd:1327 ui/ui_layer.gd:1331 ui/ui_layer.gd:1365
 msgid "Undo"
 msgstr ""
 
@@ -1947,7 +1939,7 @@ msgstr ""
 msgid "Search Fab"
 msgstr ""
 
-#: ui/fab_panel.gd:98 ui/room_tab.gd:243 ui/surface_panel.gd:90
+#: ui/fab_panel.gd:98 ui/room_tab.gd:246 ui/surface_panel.gd:90
 msgid "More"
 msgstr ""
 
@@ -3011,7 +3003,7 @@ msgstr ""
 msgid "%s deleted"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1284
+#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1295
 msgid "The headset's cameras can't show here."
 msgstr ""
 
@@ -3310,7 +3302,7 @@ msgstr ""
 msgid "battery %d %%"
 msgstr ""
 
-#: ui/pane_ui.gd:700 ui/pane_ui.gd:744 ui/ui_layer.gd:621
+#: ui/pane_ui.gd:700 ui/pane_ui.gd:744 ui/ui_layer.gd:632
 msgid "Listening"
 msgstr ""
 
@@ -3343,11 +3335,11 @@ msgstr ""
 msgid "Sound"
 msgstr ""
 
-#: ui/pane_ui.gd:59 ui/quick_tab.gd:73
+#: ui/pane_ui.gd:59 ui/quick_tab.gd:77
 msgid "Subtitles"
 msgstr ""
 
-#: ui/pane_ui.gd:59 ui/quick_tab.gd:74
+#: ui/pane_ui.gd:59 ui/quick_tab.gd:78
 msgid "Room"
 msgstr ""
 
@@ -3464,7 +3456,7 @@ msgstr ""
 msgid "words to search for, such as autumn forest"
 msgstr ""
 
-#: ui/picture_tab.gd:230 ui/picture_tab.gd:39 ui/quick_tab.gd:146 ui/quick_tab.gd:181
+#: ui/picture_tab.gd:230 ui/picture_tab.gd:39 ui/quick_tab.gd:156 ui/quick_tab.gd:191
 #: ui/room_tab.gd:24 ui/sound_tab.gd:137 environments/airship_1931.env.json environments/bookshop_loft.env.json
 #: environments/cinema_coach_1935.env.json environments/cloud_temple.env.json environments/coach_trip_1988.env.json environments/dome_car_1955.env.json
 #: environments/flagship.env.json environments/ice_cinema.env.json environments/jet_1964.env.json environments/lighthouse_watchroom.env.json
@@ -3710,7 +3702,7 @@ msgstr ""
 msgid "Each picture"
 msgstr ""
 
-#: ui/picture_tab.gd:574 ui/room_tab.gd:345 ui/room_tab.gd:357
+#: ui/picture_tab.gd:574 ui/room_tab.gd:360 ui/room_tab.gd:372
 #, c-format
 msgid "%d s"
 msgstr ""
@@ -3784,7 +3776,7 @@ msgstr ""
 msgid "Bottom left"
 msgstr ""
 
-#: ui/picture_tab.gd:613 ui/quick_tab.gd:51
+#: ui/picture_tab.gd:613 ui/quick_tab.gd:55
 #, c-format
 msgid "%.1f m"
 msgstr ""
@@ -3966,53 +3958,57 @@ msgstr ""
 msgid "Edit pins"
 msgstr ""
 
-#: ui/quick_tab.gd:38
+#: ui/quick_tab.gd:39
 msgid "Playback"
 msgstr ""
 
-#: ui/quick_tab.gd:38
+#: ui/quick_tab.gd:39
 msgid "Pinned settings"
 msgstr ""
 
-#: ui/quick_tab.gd:49 ui/sound_tab.gd:70
+#: ui/quick_tab.gd:50 ui/room_tab.gd:337
+msgid "Cinema mode"
+msgstr ""
+
+#: ui/quick_tab.gd:53 ui/sound_tab.gd:70
 msgid "Volume"
 msgstr ""
 
-#: ui/quick_tab.gd:51 ui/settings_catalogue.gd:12
+#: ui/quick_tab.gd:55 ui/settings_catalogue.gd:12
 msgid "Screen size"
 msgstr ""
 
-#: ui/quick_tab.gd:53 ui/settings_search.gd:98
+#: ui/quick_tab.gd:57 ui/settings_search.gd:98
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:69 ui/sound_tab.gd:98 ui/system_tab.gd:603
+#: ui/quick_tab.gd:73 ui/sound_tab.gd:98 ui/system_tab.gd:603
 msgid "Speed"
 msgstr ""
 
-#: ui/quick_tab.gd:129 ui/sound_tab.gd:229 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
+#: ui/quick_tab.gd:133 ui/sound_tab.gd:229 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
 #, c-format
 msgid "Track %d"
 msgstr ""
 
-#: ui/quick_tab.gd:140 ui/sound_tab.gd:215
+#: ui/quick_tab.gd:150 ui/sound_tab.gd:215
 msgid "No audio tracks"
 msgstr ""
 
-#: ui/quick_tab.gd:146
+#: ui/quick_tab.gd:156
 msgid "No subtitles"
 msgstr ""
 
-#: ui/quick_tab.gd:151
+#: ui/quick_tab.gd:161
 msgid "Choose a room"
 msgstr ""
 
-#: ui/quick_tab.gd:161 ui/room_tab.gd:482 ui/room_tab.gd:498
+#: ui/quick_tab.gd:171 ui/room_tab.gd:497 ui/room_tab.gd:513
 #, c-format
 msgid "%s (photo)"
 msgstr ""
 
-#: ui/quick_tab.gd:72 ui/sound_tab.gd:65
+#: ui/quick_tab.gd:76 ui/sound_tab.gd:65
 msgid "Audio track"
 msgstr ""
 
@@ -4085,140 +4081,140 @@ msgstr ""
 msgid "No panorama for this room."
 msgstr ""
 
-#: ui/room_preview.gd:80 ui/room_tab.gd:586
+#: ui/room_preview.gd:80 ui/room_tab.gd:601
 #, c-format
 msgid "Built by %s"
 msgstr ""
 
-#: ui/room_tab.gd:134
+#: ui/room_tab.gd:137
 msgid "Environment"
 msgstr ""
 
-#: ui/room_tab.gd:145
+#: ui/room_tab.gd:148
 msgid "A journey is as long as the film: it leaves when the film starts and arrives with the credits. Pause, and it waits."
 msgstr ""
 
-#: ui/room_tab.gd:148
+#: ui/room_tab.gd:151
 msgid "Real-world roads built from open geographic data: pick where to join and which way to head, and cruise through authentic terrain, landmarks, signage and weather."
 msgstr ""
 
-#: ui/room_tab.gd:151
+#: ui/room_tab.gd:154
 msgid "Real railway lines built from open geographic data, from a window seat: tunnels, viaducts, cuttings and the stations on the way, where the train stops."
 msgstr ""
 
-#: ui/room_tab.gd:154
+#: ui/room_tab.gd:157
 msgid "Impossible sanctuaries to watch a film: crystal caverns, orbital rings, cloud temples, floating aerostats, sunken ruins and miniature worlds."
 msgstr ""
 
-#: ui/room_tab.gd:157
+#: ui/room_tab.gd:160
 msgid "Warm, intimate hideaways sheltered from the weather: snowed-in cabins, stormy lighthouses, rainy treehouses, quiet gardens, glasshouses and late-night bookshops."
 msgstr ""
 
-#: ui/room_tab.gd:161
+#: ui/room_tab.gd:164
 msgid "Time travel"
 msgstr ""
 
-#: ui/room_tab.gd:163
+#: ui/room_tab.gd:166
 msgid "Over the film"
 msgstr ""
 
-#: ui/room_tab.gd:163
+#: ui/room_tab.gd:166
 msgid "Every 5 minutes"
 msgstr ""
 
-#: ui/room_tab.gd:163
+#: ui/room_tab.gd:166
 msgid "Every 10 minutes"
 msgstr ""
 
-#: ui/room_tab.gd:163
+#: ui/room_tab.gd:166
 msgid "Every 15 minutes"
 msgstr ""
 
-#: ui/room_tab.gd:166
+#: ui/room_tab.gd:169
 msgid "One film, and the room moves forward through the history of television, an era at a time while it plays."
 msgstr ""
 
-#: ui/room_tab.gd:174
+#: ui/room_tab.gd:177
 msgid "Use this picture as the room"
 msgstr ""
 
-#: ui/room_tab.gd:180
+#: ui/room_tab.gd:183
 msgid "Gallery"
 msgstr ""
 
-#: ui/room_tab.gd:192
+#: ui/room_tab.gd:195
 msgid "Current"
 msgstr ""
 
-#: ui/room_tab.gd:200
+#: ui/room_tab.gd:203
 msgid "Back to defaults"
 msgstr ""
 
-#: ui/room_tab.gd:224
+#: ui/room_tab.gd:227
 msgid "Pick a seat"
 msgstr ""
 
-#: ui/room_tab.gd:228 ui/seat_plan.gd:183
+#: ui/room_tab.gd:231 ui/seat_plan.gd:183
 msgid "Default seat"
 msgstr ""
 
-#: ui/room_tab.gd:232
+#: ui/room_tab.gd:235
 msgid "Fine-tune position"
 msgstr ""
 
-#: ui/room_tab.gd:242
+#: ui/room_tab.gd:245
 msgid "Less"
 msgstr ""
 
-#: ui/room_tab.gd:244
+#: ui/room_tab.gd:247
 msgid "Zero"
 msgstr ""
 
-#: ui/room_tab.gd:248
+#: ui/room_tab.gd:251
 msgid "Moves you in the room 2 cm a press: forward and back, left and right, up and down. Kept per room."
 msgstr ""
 
-#: ui/room_tab.gd:254
+#: ui/room_tab.gd:257
 msgid "Reset screen"
 msgstr ""
 
-#: ui/room_tab.gd:256
+#: ui/room_tab.gd:259
 msgid "Reset room"
 msgstr ""
 
-#: ui/room_tab.gd:257
+#: ui/room_tab.gd:260
 msgid "Reset room: back to the room's own seat, facing the screen, view recentred."
 msgstr ""
 
-#: ui/room_tab.gd:263
+#: ui/room_tab.gd:266
 msgid "Floor reflection"
 msgstr ""
 
-#: ui/room_tab.gd:265
+#: ui/room_tab.gd:268
 msgid "Reflection"
 msgstr ""
 
-#: ui/room_tab.gd:271
+#: ui/room_tab.gd:274
 msgid "Effects"
 msgstr ""
 
-#: ui/room_tab.gd:273 ui/room_tab.gd:285
+#: ui/room_tab.gd:276 ui/room_tab.gd:288
 msgid "Bias light"
 msgstr ""
 
-#: ui/room_tab.gd:277
+#: ui/room_tab.gd:280
 msgid "React to the film"
 msgstr ""
 
-#: ui/room_tab.gd:281
+#: ui/room_tab.gd:284
 msgid "Projector beam"
 msgstr ""
 
-#: ui/room_tab.gd:288
+#: ui/room_tab.gd:291
 msgid "Reaction"
 msgstr ""
 
-#: ui/room_tab.gd:302 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
+#: ui/room_tab.gd:305 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
 #: environments/dawlish_sea_wall.env.json environments/durham_berwick.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json
 #: environments/garden_drive.env.json environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json
 #: environments/llanberis_pass.env.json environments/m1_grand_tour.env.json environments/new_forest.env.json environments/night_train_evermere.env.json
@@ -4226,7 +4222,7 @@ msgstr ""
 msgid "Time of day"
 msgstr ""
 
-#: ui/room_tab.gd:303 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
+#: ui/room_tab.gd:306 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
 #: environments/dawlish_sea_wall.env.json environments/durham_berwick.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
 #: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
 #: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
@@ -4234,11 +4230,11 @@ msgstr ""
 msgid "Night"
 msgstr ""
 
-#: ui/room_tab.gd:303
+#: ui/room_tab.gd:306
 msgid "Now"
 msgstr ""
 
-#: ui/room_tab.gd:303 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
+#: ui/room_tab.gd:306 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
 #: environments/dawlish_sea_wall.env.json environments/durham_berwick.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
 #: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
 #: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
@@ -4246,124 +4242,140 @@ msgstr ""
 msgid "Dusk"
 msgstr ""
 
-#: ui/room_tab.gd:303
+#: ui/room_tab.gd:306
 msgid "Day"
 msgstr ""
 
-#: ui/room_tab.gd:307
+#: ui/room_tab.gd:310
 msgid "Latitude"
 msgstr ""
 
-#: ui/room_tab.gd:310
+#: ui/room_tab.gd:313
 msgid "Room light"
 msgstr ""
 
-#: ui/room_tab.gd:314
+#: ui/room_tab.gd:317
 msgid "Dim while playing"
 msgstr ""
 
-#: ui/room_tab.gd:316
+#: ui/room_tab.gd:319
 msgid "Dimmed to"
 msgstr ""
 
-#: ui/room_tab.gd:332
+#: ui/room_tab.gd:335
 msgid "The showing"
 msgstr ""
 
-#: ui/room_tab.gd:334
-msgid "Curtains"
+#: ui/room_tab.gd:338
+msgid "Cinema light"
 msgstr ""
 
-#: ui/room_tab.gd:336
-msgid "Up next countdown"
+#: ui/room_tab.gd:340
+msgid "Play at normal speed"
 msgstr ""
 
-#: ui/room_tab.gd:338 ui/room_tab.gd:347
-msgid "Intermission"
+#: ui/room_tab.gd:341
+msgid "Mute room sounds"
 msgstr ""
 
 #: ui/room_tab.gd:344
+msgid "In Quick, press Cinema mode to start. Press it again to leave early."
+msgstr ""
+
+#: ui/room_tab.gd:349
+msgid "Curtains"
+msgstr ""
+
+#: ui/room_tab.gd:351
+msgid "Up next countdown"
+msgstr ""
+
+#: ui/room_tab.gd:353 ui/room_tab.gd:362
+msgid "Intermission"
+msgstr ""
+
+#: ui/room_tab.gd:359
 msgid "Up next in"
 msgstr ""
 
-#: ui/room_tab.gd:358
+#: ui/room_tab.gd:373
 msgid "Crossfade music"
 msgstr ""
 
-#: ui/room_tab.gd:361
+#: ui/room_tab.gd:376
 msgid "Crossfade films"
 msgstr ""
 
-#: ui/room_tab.gd:365
+#: ui/room_tab.gd:380
 msgid "Sleep timer"
 msgstr ""
 
-#: ui/room_tab.gd:380
+#: ui/room_tab.gd:395
 msgid "Then"
 msgstr ""
 
-#: ui/room_tab.gd:632
+#: ui/room_tab.gd:647
 msgid "This picture can't be a room (only local pictures)."
 msgstr ""
 
-#: ui/room_tab.gd:651
+#: ui/room_tab.gd:666
 #, c-format
 msgid "%s (moved) (%d of %d)"
 msgstr ""
 
-#: ui/room_tab.gd:651
+#: ui/room_tab.gd:666
 #, c-format
 msgid "%s (%d of %d)"
 msgstr ""
 
-#: ui/room_tab.gd:654
+#: ui/room_tab.gd:669
 #, c-format
 msgid "Where %s was (%d seat)"
 msgid_plural "Where %s was (%d seats)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/room_tab.gd:656
+#: ui/room_tab.gd:671
 #, c-format
 msgid "The room's own spot (%d seat)"
 msgid_plural "The room's own spot (%d seats)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/room_tab.gd:661
+#: ui/room_tab.gd:676
 #, c-format
 msgid "Forward %+d cm, right %+d cm, up %+d cm"
 msgstr ""
 
-#: ui/room_tab.gd:663
+#: ui/room_tab.gd:678
 #, c-format
 msgid "Go to %s"
 msgstr ""
 
-#: ui/room_tab.gd:676
+#: ui/room_tab.gd:691
 msgid "Flashes only in rooms that react, such as the drive-in; the room pulses with the bass."
 msgstr ""
 
-#: ui/room_tab.gd:695 ui/seat_plan.gd:186
+#: ui/room_tab.gd:710 ui/seat_plan.gd:186
 #, c-format
 msgid "Seat %d"
 msgstr ""
 
-#: ui/room_tab.gd:703
+#: ui/room_tab.gd:721
 msgid "Curtains: in the cinema and the home theatre, flat screen."
 msgstr ""
 
-#: ui/room_tab.gd:713
+#: ui/room_tab.gd:731
 #, c-format
 msgid "Intermission: %s left. Play ends it."
 msgstr ""
 
-#: ui/room_tab.gd:716
+#: ui/room_tab.gd:734
 #, c-format
 msgid "This film stops at %s."
 msgstr ""
 
-#: ui/room_tab.gd:717
+#: ui/room_tab.gd:735
 #, c-format
 msgid "Films over %d min with chapters stop once, near the middle."
 msgstr ""
@@ -5180,7 +5192,7 @@ msgstr ""
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:399 ui/ui_layer.gd:1114
+#: ui/system_tab.gd:399 ui/ui_layer.gd:1125
 msgid "Revoke"
 msgstr ""
 
@@ -5280,134 +5292,134 @@ msgstr ""
 msgid "LIVE"
 msgstr ""
 
-#: ui/ui_layer.gd:191 ui/ui_layer.gd:590
+#: ui/ui_layer.gd:194 ui/ui_layer.gd:601
 msgid "Menu"
 msgstr ""
 
-#: ui/ui_layer.gd:229
+#: ui/ui_layer.gd:236
 #, c-format
 msgid "Resumed at %s"
 msgstr ""
 
-#: ui/ui_layer.gd:229
+#: ui/ui_layer.gd:236
 msgid "Start over"
 msgstr ""
 
-#: ui/ui_layer.gd:270
+#: ui/ui_layer.gd:277
 #, c-format
 msgid "Remote: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:552 ui/ui_layer.gd:557
+#: ui/ui_layer.gd:563 ui/ui_layer.gd:568
 #, c-format
 msgid "Assistant: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:597
+#: ui/ui_layer.gd:608
 #, c-format
 msgid "Left controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:599
+#: ui/ui_layer.gd:610
 #, c-format
 msgid "Right controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:600
+#: ui/ui_layer.gd:611
 #, c-format
 msgid "Controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:607
+#: ui/ui_layer.gd:618
 #, c-format
 msgid "Left controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:609
+#: ui/ui_layer.gd:620
 #, c-format
 msgid "Right controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:610
+#: ui/ui_layer.gd:621
 #, c-format
 msgid "Controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:1114
+#: ui/ui_layer.gd:1125
 msgid "Remote changes allowed for an hour"
 msgstr ""
 
-#: ui/ui_layer.gd:1127
+#: ui/ui_layer.gd:1138
 msgid "Connecting..."
 msgstr ""
 
-#: ui/ui_layer.gd:1137
+#: ui/ui_layer.gd:1148
 msgid "Starting the browser..."
 msgstr ""
 
-#: ui/ui_layer.gd:1151
+#: ui/ui_layer.gd:1162
 msgid "Point at a seat and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1161
+#: ui/ui_layer.gd:1172
 msgid "Seat unchanged"
 msgstr ""
 
-#: ui/ui_layer.gd:1230
+#: ui/ui_layer.gd:1241
 msgid "That can't be applied here"
 msgstr ""
 
-#: ui/ui_layer.gd:1234
+#: ui/ui_layer.gd:1245
 msgid "Point at a part and pull the trigger. Stick: size and turn the pattern. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1235
+#: ui/ui_layer.gd:1246
 msgid "Point at a part and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1247
+#: ui/ui_layer.gd:1258
 msgid "That object can't be placed here"
 msgstr ""
 
-#: ui/ui_layer.gd:1251
+#: ui/ui_layer.gd:1262
 msgid "Point at a wall or the floor and pull the trigger. Stick: turn and size. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1285
+#: ui/ui_layer.gd:1296
 msgid "That's as many areas as there can be: delete one first."
 msgstr ""
 
-#: ui/ui_layer.gd:1302 ui/ui_layer.gd:1313
+#: ui/ui_layer.gd:1313 ui/ui_layer.gd:1324
 msgid "Nothing marked"
 msgstr ""
 
-#: ui/ui_layer.gd:1316
+#: ui/ui_layer.gd:1327
 #, c-format
 msgid "%s added: the cameras show there"
 msgstr ""
 
-#: ui/ui_layer.gd:1320
+#: ui/ui_layer.gd:1331
 #, c-format
 msgid "%s changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1338
+#: ui/ui_layer.gd:1349
 msgid "Nothing changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1338
+#: ui/ui_layer.gd:1349
 msgid "Nothing placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1357
+#: ui/ui_layer.gd:1368
 msgid "Not placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1371
+#: ui/ui_layer.gd:1382
 msgid "No seat there"
 msgstr ""
 
-#: ui/ui_layer.gd:1373
+#: ui/ui_layer.gd:1384
 msgid "Seat"
 msgstr ""
 

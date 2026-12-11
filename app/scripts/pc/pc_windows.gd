@@ -345,6 +345,30 @@ func close_pane(pane: PcPane) -> void:
 	changed.emit()
 
 
+## Keep the streams and placements. Release held input before the panes stop
+## taking hits so the PC cannot be left dragging a window or receiving keys.
+func hide_for_film() -> void:
+	for hand in _trigger_on.keys():
+		on_trigger(hand, false)
+	for button: String in _buttons_down:
+		_button(_buttons_down[button], cursor_target.get("pixel", Vector2.ZERO), button, false)
+	_buttons_down.clear()
+	_mouse_hold.clear()
+	_holds.clear()
+	_aims.clear()
+	_release_mouse()
+	if focused != null and main.pointing.selected == focused:
+		main.pointing.select(null)
+	set_focus(null)
+	visible = false
+	_update_sound()
+
+
+func show_after_film() -> void:
+	visible = true
+	_update_sound()
+
+
 func close_all() -> void:
 	for pane: PcPane in panes.duplicate():
 		close_pane(pane)
@@ -464,7 +488,7 @@ func _on_screen_released(path: String) -> void:
 func _update_sound() -> void:
 	var want: PcSession = null
 	var lead: PcPane = focused if focused != null else (panes[0] if not panes.is_empty() else null)
-	if lead != null:
+	if visible and lead != null:
 		want = _session(lead.client_id)
 	for s: PcSession in sessions():
 		s.set_sound(s == want)
@@ -541,6 +565,8 @@ func gaze_ray() -> Array:
 
 ## The nearest pane a ray meets: {pane, pixel or button, distance}, or {}.
 func pane_hit(origin: Vector3, dir: Vector3) -> Dictionary:
+	if not visible:
+		return {}
 	var best := {}
 	for pane: PcPane in panes:
 		var h := pane.hit(origin, dir)
@@ -570,7 +596,7 @@ func screen_hit(origin: Vector3, dir: Vector3) -> Dictionary:
 
 ## main.gd's _unhandled_input asks this first (after the menu's text fields). True when used.
 func on_input(event: InputEvent) -> bool:
-	if service == null or not connected():
+	if not visible or service == null or not connected():
 		return false
 	if event is InputEventMouseMotion:
 		if not (main.use_xr or test_xr):

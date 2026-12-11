@@ -144,6 +144,12 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 
 21. **One-button cinema mode.** Hide idle controllers, pointers and panes, quiet nonessential notifications,
     dim the room and apply playback preferences. Restore the previous scene when the film ends.
+    **Implemented.** [Cinema mode](ui-design.md#cinema-mode) is in Quick. Its [38 checks](../app/tests/test_cinema_mode.gd)
+    passed with an H.264 film reaching its end, a second film opening late and a simulated PC disconnect.
+    Controller input (229), tablet (128), search (42), undo (38), companion panel (105), decoder recovery
+    (9), VP9 warnings (31) and localisation (117) passed. PC windows passed 32 unit checks. This Linux
+    build lacks MediaSource.open_stream. Check live PC audio and hand tracking on the headset.
+    Worker and resource cleanup warnings remain on exit.
 22. **Useful failure screens.** Explain the specific problem and offer reconnect for a NAS, wait or browse for
     removed drives, retry at position for a decoder fault, format details or local copying for a slow link.
     Keep technical diagnostics available on request.

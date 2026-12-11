@@ -81,6 +81,7 @@ const LAUNCH_REPLACE_SECONDS := 0.6
 
 ## scripts/main.gd
 var app: Node3D
+var cinema := preload("res://ui/cinema_mode.gd").new()
 var panel: Pane
 var ui: PaneUI
 ## The controller that points at the panel (the one whose menu button opened it), and the other one.
@@ -167,6 +168,8 @@ var tablet: Tablet
 ## Called by the app once its nodes are ready.
 func setup(p_app: Node3D) -> void:
 	app = p_app
+	add_child(cinema)
+	cinema.setup(self)
 	if app.get("pointing") is Pointing:
 		app.pointing.add(self)
 	PaneStyle.use(str(app.settings.get_value("pane", "theme", PaneStyle.DEFAULT_PATH)))
@@ -222,7 +225,11 @@ func setup(p_app: Node3D) -> void:
 	app.file_opened.connect(_on_file_opened)
 	app.mode_changed.connect(func(_m: VideoMode, _t: String) -> void: ui.tick())
 	app.player.playing_changed.connect(func(_p: bool) -> void: _refresh())
-	app.playback_ended.connect(show_panel)
+	app.playback_ended.connect(func() -> void:
+		if cinema.active:
+			cinema.set_active(false)
+		else:
+			show_panel())
 	var f: Node = app.features
 	f.resume.resumed.connect(func(position_s: float) -> void:
 		var opening: int = app.player.opening_id()
@@ -250,7 +257,7 @@ func setup(p_app: Node3D) -> void:
 	controller_battery.name = "ControllerBattery"
 	add_child(controller_battery)
 	controller_battery.low.connect(func(side: String, pct: int) -> void:
-		notify(_battery_notice(side, pct)))
+		notify(_battery_notice(side, pct), 0.0, true))
 	controller_battery.changed.connect(func(levels: Dictionary) -> void:
 		_battery_levels = levels.duplicate()
 		_update_header_extra())
@@ -349,10 +356,13 @@ func reset_layout() -> void:
 ## (The caller translates `text`, tr(); it shows as given, docs/i18n.md.) `seconds` > 0 keeps it that long, for a
 ## notice with an instruction in it. A notice of several lines (each short enough for the footer, which cuts a long
 ## line) shows whole in the world; the footer shows its lines one after another, each for its share of the time.
-func notify(text: String, seconds := 0.0) -> void:
+func notify(text: String, seconds := 0.0, important := false) -> void:
+	if cinema.active and not _open and not important and not is_picking_seat() \
+			and not is_placing_object() and not is_marking_window():
+		return
 	var lines := text.split("\n", false)
 	if _open and lines.size() > 1:
-		_notify_lines(lines, (seconds if seconds > 0.0 else 5.0 * lines.size()) / lines.size())
+		_notify_lines(lines, (seconds if seconds > 0.0 else 5.0 * lines.size()) / lines.size(), important)
 	elif _open and seconds > 0.0:
 		ui.show_toast(text, "", Callable(), seconds)
 	elif _open:
@@ -365,10 +375,11 @@ func notify(text: String, seconds := 0.0) -> void:
 
 ## The footer's part of notify(): one line at a time. It stops when another notice has taken the footer, and goes on
 ## in the world when the panel closes before the last line.
-func _notify_lines(lines: PackedStringArray, each: float) -> void:
+func _notify_lines(lines: PackedStringArray, each: float, important: bool) -> void:
 	for i in lines.size():
 		if i > 0 and not _open:
-			world_toast.show_text("\n".join(lines.slice(i)), each * (lines.size() - i))
+			if not cinema.active or important:
+				world_toast.show_text("\n".join(lines.slice(i)), each * (lines.size() - i))
 			return
 		if i > 0 and ui.toast_text() != lines[i - 1]:
 			return

@@ -45,6 +45,22 @@ The card uses the same player and room controls as those tabs. When the media ch
 closes so a track number from one film cannot select a track in the next. The rail positions Quick
 second while preserving the numeric IDs that existing commands use.
 
+### Cinema mode
+
+With a film open, press **Quick → Cinema mode**. This starts or resumes the film and puts away the
+tablet, keyboard, terminal, PC panes and picture-in-picture. Connected PC windows stay open with
+their sound and input suspended. The overlay, gaze dot and idle controllers disappear. Move a hand
+or press a button to wake it. The menu still works. Routine notices and companion remarks stay quiet,
+while battery warnings, decoder faults and prompts that need an answer can still appear.
+
+Set **Room → The showing → Cinema mode** to choose the light level, whether to play at normal
+speed and whether to mute room sounds. The defaults are 15% light, normal speed and room sounds
+on. Pausing or opening the menu brings the lights up. These preferences only affect cinema mode.
+
+Open Quick and press **Cinema mode** again to leave early. Ending the film, stopping it or opening
+another film also restores the previous scene. Windows that disconnected stay closed. If you changed
+speed during the film, the new speed stays in effect.
+
 ### Undo everyday changes
 
 Choose **Undo** in the footer after an edit, or open **Quick** to see which change you can undo

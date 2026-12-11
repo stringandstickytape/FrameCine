@@ -1228,7 +1228,7 @@ func _apply_controller_look() -> void:
 
 
 func _update_overlay_visibility() -> void:
-	overlay.visible = overlay_on and not _overlay_suppressed
+	overlay.visible = overlay_on and not _overlay_suppressed and not (ui != null and ui.cinema.active)
 
 
 func set_volume(v: float) -> void:

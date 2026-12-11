@@ -2331,10 +2331,10 @@ is set up and nothing asks for a password: the patched driver and its one-time s
   Only when the decoder stopped answering in two VP9 sessions of a run (not a run of errors, which a damaged file
   gives too) does the engine decode VP9 in software until the player restarts.
   `hw_video.gd` asks the engine once a second (`V4L2Decoder.get_vp9_disabled_reason()`) and then tells
-  the viewer once, 2.5 s after the fault, for 15 s (`UILayer.notify(text, seconds)`): "A headset firmware bug made
-  the decoder fail on this VP9 video. / It now plays in software. / VP9 videos above 4K at 30 fps will not play until
-  you restart FrameCine." when the film went on, else "A headset firmware bug made the decoder fail on a VP9 video. /
-  Restart FrameCine to play VP9 videos above 4K at 30 fps. / If other videos stop too, restart the headset." The row's
+  the viewer once, 2.5 s after the fault, for 15 s. This warning stays visible in cinema mode. It explains
+  the firmware fault and asks the viewer to restart FrameCine for VP9 above 4K at 30 fps. If software
+  decoding succeeds it confirms that playback continues. Otherwise it suggests restarting the headset
+  if other videos also stop. The row's
   Details then say "VP9 in hardware: off until FrameCine restarts (the decoder failed on a VP9 video)" and
   `status()["vp9_off_reason"]` has the engine's reason. A notice of several lines shows whole in the world; the
   panel's footer, which cuts a long line, shows the lines one after another. The decoder recovery

@@ -46,6 +46,7 @@ var _open_id := 0
 var _tasks: Array[int] = []
 var _aspect := 16.0 / 9.0
 var _placed_for := Vector2.ZERO
+var _cinema_hidden := false
 
 
 func _ready() -> void:
@@ -172,7 +173,7 @@ func _on_media(id: int, p: String, result: Dictionary) -> void:
 	src.select_audio_track(-1)
 	source = src
 	_bind()
-	if main.player.is_playing():
+	if main.player.is_playing() and not _cinema_hidden:
 		source.play()
 	_set_state("playing")
 
@@ -197,7 +198,7 @@ func _bind() -> void:
 	if not source.format_changed.is_connected(_on_format_changed):
 		source.format_changed.connect(_on_format_changed)
 	_place()
-	quad.visible = true
+	quad.visible = not _cinema_hidden
 
 
 func _on_format_changed() -> void:
@@ -225,17 +226,24 @@ func _place() -> void:
 	quad.position = Vector3(x, y, LIFT)
 
 
+## Preserve the secondary film's place, including when its open finishes late.
+func set_cinema_hidden(on: bool) -> void:
+	_cinema_hidden = on
+	quad.visible = not on and source != null
+	_on_playing_changed(main.player.is_playing())
+
+
 func _on_playing_changed(playing: bool) -> void:
 	if source == null:
 		return
-	if playing:
+	if playing and not _cinema_hidden:
 		source.play()
 	else:
 		source.pause()
 
 
 func _process(delta: float) -> void:
-	if source == null or state != "playing":
+	if _cinema_hidden or source == null or state != "playing":
 		return
 	source.update(delta, -1.0)
 	if main.screen.get_flat_size() != _placed_for:

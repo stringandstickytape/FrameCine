@@ -63,6 +63,7 @@ var _mat: ShaderMaterial
 var _left := 0.0
 var _opacity := 0.0
 var _target := 0.0
+var cinema_quiet := false
 var _next_id := 1
 
 
@@ -254,7 +255,7 @@ func set_card_text(card_id: String, text: String) -> bool:
 
 
 func is_showing() -> bool:
-	return visible and _target > 0.0
+	return visible and _target > 0.0 and (not cinema_quiet or _actions.visible)
 
 
 ## Beside the screen: the card's top-left corner just right of the picture's top-right corner (on a curved screen, the
@@ -353,6 +354,7 @@ func on_hand() -> bool:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	_mesh.visible = not cinema_quiet or _actions.visible
 	_left -= delta
 	if _left <= 0.0 and _target > 0.0:
 		dismiss("timeout")

@@ -60,6 +60,10 @@ var _laser_mat: StandardMaterial3D
 var _dot_mat: StandardMaterial3D
 var _laser_on_top := false
 var _laser_on := false
+const IDLE_SECONDS := 2.0
+var _idle_time := 0.0
+var _idle_pose := Transform3D.IDENTITY
+var _idle_hidden := false
 var _laser_hit := false
 var _laser_length := STUB_LENGTH
 ## The controller and its labels (a child of this node, in aim-pose space).
@@ -235,13 +239,35 @@ func set_laser(on: bool, length := 3.0, hit := false, beam := LASER_COLOR, dot :
 	_laser_on = on
 	_laser_hit = hit
 	_laser_length = length
-	_laser.visible = on
+	_laser.visible = on and not _idle_hidden
 	_laser.scale = Vector3(1, 1, length)
 	_laser.position = Vector3(0, 0, -length * 0.5)
-	_dot.visible = hit
+	_dot.visible = hit and not _idle_hidden
 	_dot.position = Vector3(0, 0, -length + 0.003)
 	_laser_mat.albedo_color = colour
 	_dot_mat.albedo_color = dot
+
+
+## Leave tracking and input live. Compare with the last deliberate movement so
+## tracking jitter is ignored but a slow reach still wakes the hand.
+func update_idle(delta: float, allowed: bool) -> void:
+	var moved := position.distance_to(_idle_pose.origin) > 0.02 or \
+			quaternion.angle_to(_idle_pose.basis.get_rotation_quaternion()) > deg_to_rad(4.0)
+	if not allowed or moved or trigger_down or grip_down or (get_is_active() and get_stick().length() > 0.2):
+		_idle_time = 0.0
+		_idle_pose = transform
+	else:
+		_idle_time += delta
+	var hidden := _idle_time >= IDLE_SECONDS
+	if hidden == _idle_hidden:
+		return
+	_idle_hidden = hidden
+	visual.visible = not hidden
+	var models := get_node_or_null("RenderModels") as Node3D
+	if models != null:
+		models.visible = not hidden
+	_laser.visible = _laser_on and not hidden
+	_dot.visible = _laser_hit and not hidden
 
 
 func pulse() -> void:
@@ -249,6 +275,7 @@ func pulse() -> void:
 
 
 func _on_button_pressed(action: String) -> void:
+	update_idle(0.0, false)
 	_log("%s pressed" % action)
 	match action:
 		"labels":

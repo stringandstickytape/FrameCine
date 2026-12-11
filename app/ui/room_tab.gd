@@ -103,6 +103,9 @@ var _time_box: VBoxContainer
 var _time_mode: HFlowContainer
 var _latitude: VBoxContainer
 var _curtains: Button
+var _film_light: VBoxContainer
+var _normal_speed: Button
+var _mute_room: Button
 var _curtains_note: Label
 var _up_next: Button
 var _up_next_seconds: VBoxContainer
@@ -330,6 +333,18 @@ func bind(p_app: Node) -> void:
 	edits.watch_field(_latitude, time_of_day, "latitude", time_of_day.set_latitude)
 
 	box.add_child(W.section("The showing"))
+	var cinema: Node = app.ui.cinema
+	box.add_child(W.label("Cinema mode"))
+	_film_light = W.slider_row("Cinema light", 0.0, 1.0, 0.05,
+			func(v: float) -> String: return "%d %%" % roundi(v * 100.0), cinema.set_light)
+	_normal_speed = W.toggle("Play at normal speed", cinema.set_normal_speed)
+	_mute_room = W.toggle("Mute room sounds", cinema.set_mute_room)
+	box.add_child(_film_light)
+	box.add_child(W.flow([_normal_speed, _mute_room]))
+	box.add_child(W.help("In Quick, press Cinema mode to start. Press it again to leave early."))
+	edits.watch_field(_film_light, cinema, "light", cinema.set_light)
+	edits.watch_field(_normal_speed, cinema, "normal_speed", cinema.set_normal_speed)
+	edits.watch_field(_mute_room, cinema, "mute_room", cinema.set_mute_room)
 	var preshow: Node = app.features.preshow
 	_curtains = W.toggle("Curtains", func(on: bool) -> void: preshow.set_enabled(on))
 	var up_next: Node = app.features.up_next
@@ -698,6 +713,9 @@ func seat_name(names: Array, i: int) -> String:
 ## Curtains, up next and intermission (cheap: also each tick while the tab shows, for the countdowns).
 func _sync_showing() -> void:
 	var f: Node = app.features
+	W.set_slider(_film_light, app.ui.cinema.light)
+	W.set_on(_normal_speed, app.ui.cinema.normal_speed)
+	W.set_on(_mute_room, app.ui.cinema.mute_room)
 	W.set_on(_curtains, bool(f.preshow.enabled))
 	_curtains_note.text = "" if f.preshow.available() \
 			else tr("Curtains: in the cinema and the home theatre, flat screen.")

@@ -12,6 +12,7 @@ var app: Node
 var box := W.vbox()
 var pages: HFlowContainer
 var undo: Button
+var cinema: Button
 var playback := W.vbox()
 var pins := PinnedSettings.new()
 var volume: VBoxContainer
@@ -46,6 +47,9 @@ func bind(p_app: Node) -> void:
 	box.add_child(playback)
 	box.add_child(pins)
 	show_page(0)
+	cinema = W.toggle("Cinema mode", app.ui.cinema.set_active)
+	playback.add_child(W.hbox([cinema]))
+	app.ui.cinema.changed.connect(_sync_cinema)
 	volume = W.slider_row("Volume", 0.0, 100.0, 1.0, func(v: float) -> String: return "%d %%" % roundi(v),
 			func(v: float) -> void: app.set_volume(v / 100.0))
 	width_row = W.slider_row("Screen size", 0.5, 30.0, 0.1, func(v: float) -> String: return tr("%.1f m") % v,
@@ -129,7 +133,13 @@ func _track_name(t: Dictionary) -> String:
 	return " / ".join(parts) if not parts.is_empty() else tr("Track %d") % int(t["index"])
 
 
+func _sync_cinema() -> void:
+	W.set_on(cinema, app.ui.cinema.active)
+	cinema.disabled = not app.ui.cinema.active and not app.ui.cinema.available()
+
+
 func sync() -> void:
+	_sync_cinema()
 	if not visible:
 		return
 	_levels()

@@ -46,6 +46,7 @@ const LEVEL_TARGET_DB := EnvSynth.REFERENCE_DB + DEFAULT_DB
 
 var main: Node3D
 var environment_db := DEFAULT_DB
+var cinema_muted := false
 ## The share of the dip under the film that is taken (sound_bed.gd and music.gd scale their film_db by it).
 static var dip := 1.0
 var rising := false
@@ -124,6 +125,8 @@ func pause_rise_db() -> float:
 
 ## What the Environment bus is set to now (dB); -80 when off.
 func bus_volume_db() -> float:
+	if cinema_muted:
+		return -80.0
 	var r := _room_db()
 	if environment_db <= MIN_DB + 0.01 or float(r[0]) <= ROOM_OFF_DB + 0.01:
 		return -80.0

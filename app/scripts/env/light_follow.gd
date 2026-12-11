@@ -16,6 +16,8 @@ const FACTOR := "playback"
 var main: Node3D
 var enabled := true
 var play_level := 0.35
+## A cinema session uses this same fade, so two playback factors never stack.
+var cinema_level := -1.0
 var _target := -1.0
 
 
@@ -38,6 +40,8 @@ func set_play_level(v: float) -> void:
 
 ## The factor the room should head for now.
 func wanted() -> float:
+	if cinema_level >= 0.0:
+		return cinema_level if main.player.is_playing() and not main.menu_shown else 1.0
 	if not enabled:
 		return 1.0
 	# The room's own "Dim during the film" (scripts/env/room_settings.gd), and the level a room dims to (a room built

@@ -58,13 +58,13 @@ const PATH_TEXTS := {
 # i18n: begin
 const VP9_FAULT_TEXTS := {
 	"software": [
-		"A headset firmware bug made the decoder fail on this VP9 video.",
+		"A firmware bug stopped the VP9 decoder.",
 		"It now plays in software.",
-		"VP9 videos above 4K at 30 fps will not play until you restart FrameCine.",
+		"Restart FrameCine for VP9 above 4K at 30 fps.",
 	],
 	"stopped": [
-		"A headset firmware bug made the decoder fail on a VP9 video.",
-		"Restart FrameCine to play VP9 videos above 4K at 30 fps.",
+		"A firmware bug stopped the VP9 decoder.",
+		"Restart FrameCine for VP9 above 4K at 30 fps.",
 		"If other videos stop too, restart the headset.",
 	],
 }
@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 			vp9_fault_notice.replace("\n", " ")])
 	var ui: Variant = main.get("ui")
 	if ui != null and ui.has_method("notify"):
-		ui.notify(vp9_fault_notice, FAULT_NOTICE_SECONDS)
+		ui.notify(vp9_fault_notice, FAULT_NOTICE_SECONDS, true)
 
 
 ## Why VP9 no longer goes to the hardware decoder in this run: the engine's reason after a decoder fault on VP9, ""
