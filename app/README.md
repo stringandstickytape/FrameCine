@@ -43,7 +43,7 @@ a file. Over ssh, give everything as arguments after `--`:
 # The spike 03 film: hardware decode, documentary.ogg found as sidecar audio, full SBS guessed from name and size.
 ... --xr-mode on -- --file=~/spike01/streams/documentary_sbs.h264 --overlay
 
-# Every test pattern in turn (A next, B previous), with the info overlay.
+# Every test pattern in turn (Next and Previous on the panel), with the info overlay.
 ... --xr-mode on -- --dir=stub:// --overlay
 
 # A folder in order, forcing the mode, environment and screen.
@@ -109,8 +109,8 @@ has no menu button. On it:
 
 | Action | Buttons |
 |---|---|
-| next | right primary |
-| previous | right secondary |
+| play or pause | right primary |
+| keyboard or voice | right secondary |
 | menu | left primary, or right stick click |
 | overlay | left secondary, or left stick click |
 
@@ -127,27 +127,10 @@ becomes `grip`, `default_pose` becomes `default`. So the controller nodes use th
 named `aim`, `grip` or `default`: the engine drops a second action with the same tracker name and prints only
 `Action ... isn't part of an action set!`. The grip button's float action is therefore called `squeeze`.
 
-| Control (headset) | Panel closed | Panel open (the pointer controller) | Keyboard / mouse |
-|---|---|---|---|
-| trigger | play / pause | click under the laser; laser off the panel: activate the focused control | Space, K / mouse click |
-| thumbstick left / right | seek -/+10 s, repeats while held | slider under the laser: move it; laser off: move the focus | Left / Right, J / L |
-| thumbstick up / down | screen farther / nearer (flat) | scroll under the laser (a slider: move it); laser off: move the focus | Up / Down / wheel on the panel |
-| A (right) | next video in the folder | same | N |
-| B (right) | previous video, or the start of this one after 3 s | same | P |
-| Y (right), while the right hand points | an agent's terminal on or off; with none running, start the last one used | nothing | - |
-| menu (right), view (left), or right stick click | open the panel in front; this controller points | short press: close; hold 0.6 s: recentre | M, F3 (hold: recentre); Esc closes |
-| left stick click | info overlay on / off | same | Tab, F1 |
-| grip, hold and point | move the flat screen (stick: nearer / farther); in 180/360, turn the sphere | held 2 s on the panel in dev mode: allow remote changes for an hour | G held + mouse, wheel |
-| grip, tap | screen (or sphere front) to where you look | same | R (also recenters the view) |
-| - | - | - | V / O / H / X: next projection / layout / half / swap eyes; E: next environment; drag: look; F12: screenshot |
-
-While the panel is open, the other controller keeps the "panel closed" column. While a desktop window from the
-Browser place is on the screen, the right controller, the mouse and the keyboard work that window instead. See
-"Browser (desktop windows)" below.
-
-Third-party controller with A/B: A next, B previous, either stick click the menu (the overlay is in System and on
-the keyboard). Third-party controller with A/B/X/Y: A/X next, B/Y previous, the left menu button or the right stick
-click for the menu, the left stick click for the overlay.
+See the [controller and keyboard guide](../docs/USAGE.md#controls) for the full mapping. On the Frame, A plays
+or pauses, tapping B toggles the keyboard, holding B is voice with the right hand pointing, X toggles the
+interface and Y controls the agent terminal. During the introduction A advances and B goes back.
+The action names `next_file` and `prev_file` are historical. Use the panel or N and P to change videos.
 
 **Playback pauses when the session loses focus.** When the runtime's dashboard opens, the session goes from FOCUSED to
 VISIBLE. When the headset comes off, it goes on to SYNCHRONIZED. Either way, audio and video pause together.
@@ -215,7 +198,7 @@ bar, transport, tabs, footer) and one script per tab.
     (Q10C ...) / off", read-only, Details); phone remote and Share files with their QR codes; dev tools; about.
 - **Pick a seat:** the laser goes to the floor, a ring marks the seat it points at, the trigger moves you there, B
   or menu cancels.
-- **Push-to-talk:** with the dev link on, the pointer hand's bumper (labelled TALK) records while held; "Listening"
+- **Push-to-talk:** with the dev link on, hold B with the right hand pointing to record; "Listening"
   shows in the header and the footer, or in the world while the panel is closed.
 - **Keyboard:** letters, a symbols layer, Shift (twice locks), caret keys, Del, Clear, Paste, Done, and a row of whole
   strings per form (https://, .com, udp://@: for web pages and streams; smb://, .local for hosts). The same form,
@@ -530,32 +513,11 @@ NV12 planes. The crop, the eye selection and the sRGB decode are the same as for
 window's aspect, and the mode is not remembered for windows. The other modes can be picked from the pane. The pointer
 works only in flat mode.
 
-With the menu hidden, the window has the input. While you look at the screen (eye gaze, else the head), the right
-stick moves a cursor drawn into the picture. While you look away, the cursor goes and the stick scrolls. The details
-are in `docs/window-source.md`, "Controller mapping".
-
-| Control | In the window |
-|---|---|
-| right stick, looking at the screen | moves the cursor (a curve: fine near the centre, the page's width in a second at full tilt); the X pointer follows it. The cursor never follows the gaze: the gaze only chooses the mode. |
-| right trigger, looking at the screen | left button at the cursor, held as long as the trigger, so drags work |
-| right grip, tap, looking at the screen | right button at the cursor |
-| right grip held + stick, or the stick while looking away | up / down: scroll wheel, about 12 notches a second at full tilt; left / right: Left / Right arrow keys, repeated every 0.4 s while held. Web players seek with them. |
-| right laser | off on a window; [browser] laser brings it back as an alternative pointer (the cursor follows where it hits) |
-| A | Space, which plays and pauses most web players |
-| B | the browser's Back key |
-| left trigger, X, Y | nothing |
-| menu, view, bumper, left grip and stick | as for video |
-| desktop mouse over the screen | the window's mouse: move, buttons, wheel. A drag off the screen looks around. |
-| keyboard | types into the window. Only F1 (overlay), F3 (menu) and F12 (screenshot) stay with the player. |
-
-Input is sent as synthetic X events, which need no focus. A Bluetooth keyboard paired to the headset types into the
-page directly. An on-screen keyboard for the page is not done yet. With a text field selected, the pointer hand's
-bumper types what you say into it (`docs/window-source.md`, "Voice into a field"). The controller labels change to
-the window's meanings while it has the input: POINTER, CLICK, HOLD: SCROLL, SPACE and BACK while you look at it,
-SCROLL / KEYS while you look away.
+Aim the laser at the window and pull the trigger to click. See [browser controls](../docs/USAGE.md#the-browser-on-the-big-screen)
+for scrolling, typing and dictation. A paired keyboard types in the selected window.
 
 The player's play and pause do nothing to the page. Space would toggle the web player, so an automatic pause on focus
-loss could start a paused video. A to play or pause is the control for the page.
+loss could start a paused video. Use the page's own playback controls.
 
 The overlay shows the window title, the capture path (`dmabuf` is zero copy, `shm` is the copy fallback), picture
 updates a second, damage events a second, the average fetch time and the input event count.
@@ -725,6 +687,9 @@ godot --headless --xr-mode off --path app --script res://tests/test_label_print.
 godot --headless --xr-mode off --path app --script res://tests/test_network_open.gd      # unreachable host: listing, worker-thread open
 godot --headless --xr-mode off --path app --script res://tests/test_render_model_dump.gd # --dump-render-models on a stand-in model
 godot --headless --xr-mode off --path app --script res://tests/test_features.gd          # every playback feature in the real scene, test patterns
+godot --headless --xr-mode off --path app --script res://tests/test_playback_repairs.gd  # delayed seeks, history, sleep and subtitle cache
+godot --headless --xr-mode off --path app --script res://tests/test_config_store.gd      # recovery and retries, intentional write failures
+godot --headless --xr-mode off --path app --script res://tests/test_intro.gd             # controller guidance and first-run download
 godot --xr-mode off --path app --script res://tests/test_visualisers.gd                  # visualisers: manifests, analysis, parameters; the flash limit with a renderer
 godot --headless --xr-mode off --path app --script res://tests/test_media_features.gd    # features on real files through MediaSource (WSL media)
 godot --headless --xr-mode off --path app --script res://tests/test_end_time.gd          # also test_battery_forecast.gd, test_container_mode.gd
@@ -797,13 +762,7 @@ Each item below is a default I picked. All of them are easy to change.
    A `--mode=` argument wins over both.
 6. **"3D" or "SBS" alone means half SBS.** The exceptions are frames wider than 2.5:1, which are guessed as full SBS,
    and frames taller than 1.2:1, which are guessed as TB.
-7. **Button details beyond the brief:**
-   - On the headset, next and previous are A and B on the right controller. X, Y and the d-pad are not bound until a
-     device run shows what the profile really reports. Every binding is limited to paths the engine registers for the
-     profile, because one path the runtime rejects voids the whole profile.
-   - The left "view" button toggles the overlay.
-   - A grip tap (under 0.35 s, hand turned less than 4°) moves the screen to your gaze. A longer hold drags it.
-   - "Previous" restarts the current file when more than 3 s in.
+7. **Controller actions** are documented under Controls above. Previous restarts the current file after 3 s.
 8. **Raw `.h264`/`.hevc` play today** through `HWVideoTexture.open()`, with the frame rate from the name (default
    23.976) and `.ogg` sidecar audio. Seeking there is restart-only, so the seek bar and ±10 s do nothing.
 9. **The 180/360 sphere** has a 20 m radius and is centred on the head, so the picture stays at infinity.
@@ -813,18 +772,11 @@ Each item below is a default I picked. All of them are easy to change.
     other.
 12. **The pane follows docs/ui-design.md's numbers**: 740 x 600 px on 24 cm, 15 px body text. That is about 0.5° at
     0.55 m, where the doc's own angles say about 1°; `[pane] scale = 2` doubles the size if the headset says so.
-13. **SMB passwords are stored in plain text** in `user://settings.cfg` (`network/hosts`). The file is readable by
-    the device user only, but anyone with a shell on the device can read it. The OS keyring would be the fix.
-14. **The labels button is the bumper**, on either hand, and only on the headset's own profile. The labels are always
-    printed now, so holding it no longer changes them: it is the left half of the snapshot chord, and the talk hand's
-    push to talk. It keeps its legend until it has a job of its own. The `bumper/click` path is registered by the engine
-    for the profile, but no device run has confirmed the runtime accepts it. If the profile stops binding, this path is
-    the first suspect.
-15. **Labels are short printed legends** ("NEXT", "PREV", "MENU", "SEEK / DIST", "PLAY / PAUSE"), 5 to 6 mm per line,
-    printed on the controller where there is free plastic. The longer phrases ("Hold: move screen") did not fit the face
-    plate. Both hands get labels for the trigger, grip and stick, even though their meaning is the same.
-16. **The player's play and pause leave a web page alone.** Auto-pause and the start of the source don't send Space,
-    because Space toggles and would start a video the user had paused. A sends Space by hand.
+13. **SMB passwords are stored in plain text** in `user://settings.cfg` (`network/hosts`) and may be in
+    `user://settings.cfg.bak`. Both are owner-only on Linux. Anyone running as that user can read them.
+14. **The labels button is the bumper.** Labels are always printed. Left bumper + A takes a snapshot when enabled.
+15. **Controller labels** follow the current actions, including PLAY / PAUSE and HOLD FOR VOICE.
+16. **The player's play and pause leave a web page alone.** Auto-pause never sends Space to a web player.
 17. **Closing the Browser source closes the browser window the player launched**, but never a window it only captured.
     A window still starting when the source closes stays open when it arrives.
 

@@ -6,13 +6,9 @@ extends VBoxContainer
 ## (scripts/agents/local_agents.gd).
 ##
 ## Steps (STEPS), in big type, a few plain sentences each:
-##   gaze   only when the headset has eye gaze (EyeGaze.supported()): why to calibrate (the look gives the keys to a
-##          window or the agent's terminal), Calibrate (scripts/xr/eye_gaze.gd calibrate(); the menu steps aside while
-##          the dots show, and comes back after) or Skip. Skipped, cancelled or not possible: the next step says the
-##          gaze still works, less exactly.
-##   keys   the controls of the whole app: talk on the pointer hand's bumper (where it types), the menu, trigger,
-##          stick, A and B
-##   agent  the agent's terminal's own keys: X Enter while it shows, Y, and the keys while it has the input
+##   gaze   optional calibration on headsets with eye gaze
+##   keys   everyday playback, menu, voice and interface controls
+##   agent  selecting a window and operating the optional terminal
 ##   start  Start: done ([intro] done = true), the tabs come back
 ## The speech model (about 264 MB, scripts/voice/whisper_backend.gd) downloads from the moment the introduction opens,
 ## not at the first use of voice (the user, 2026-11-09: waiting for it then is a horrible experience). Every step says
@@ -50,39 +46,36 @@ const SKIP_ARGS: Array[String] = ["file", "dir", "tour", "kiosk", "shots", "ui-t
 		"screenshot", "quit-after", "benchmark"]
 
 # i18n: begin
-## Each step: its title, its lines (lines_left: the same with the left hand pointing), its buttons.
+## Each step: its title, its lines, its buttons.
 const STEPS := {
 	"gaze": {
 		"title": "Calibrate your eyes",
 		"lines": [
-			"The headset sees where you look. Look at a window or at the agent's terminal, and the controller's keys go to it.",
-			"A short calibration makes this exact. Look at each dot and pull the trigger. It takes about a minute.",
+			"Calibration helps the headset track where you look. It takes about a minute.",
+			"Look at each dot. If the marker is off, move it with the stick. Pull the trigger to confirm.",
+			"During this introduction, A continues and B goes back.",
 		],
 		"primary": "Calibrate", "secondary": "Skip",
 	},
 	"keys": {
 		"title": "The controls",
 		"lines": [
-			"Hold the right bumper and speak instead of typing. It types into a text field in the browser, a PC window or the agent's terminal, or talks to a connected assistant. Its label says TALK when it can.",
-			"Menu button: this menu. Hold it to bring the menu in front of you.",
-			"Trigger: play and pause. On the menu it clicks.",
-			"Stick: seek and screen distance. On the menu it scrolls.",
-			"A and B: the next and the previous video.",
-		],
-		"lines_left": [
-			"Hold the left bumper and speak instead of typing. It types into a text field in the browser, a PC window or the agent's terminal, or talks to a connected assistant. Its label says TALK when it can.",
+			"After this introduction, press A to play or pause.",
+			"Tap B for the keyboard. Hold B to speak with the right hand pointing.",
+			"Point and pull the trigger to click. Look at the controllers for button labels.",
+			"Move the stick left or right to skip 10 seconds. Use the menu for the next or previous video.",
+			"Press Menu to open or close the menu. Hold it to bring the menu in front of you.",
+			"Press X to show or hide the interface.",
 		],
 		"primary": "Next", "secondary": "Back",
 	},
 	"agent": {
 		"title": "In the agent's terminal",
 		"lines": [
-			"Only for Claude Code and Codex on the headset, on the pane at your controller.",
-			"X is Enter while the terminal shows.",
-			"Y shows and hides it. A quick tap of the bumper hides it too.",
-			"When it asks you something (an amber edge), when you look at it (a blue edge) or while you hold the squeeze: the trigger is Enter, the stick is the arrow keys, A is Space and B is Escape.",
-			"Squeeze held: the stick scrolls back.",
-			"A keyboard paired to the headset types into it.",
+			"Click a window to select it for typing and voice.",
+			"With the right hand pointing, press Y to open or hide the agent's terminal.",
+			"Use the buttons beside the terminal for Enter, Esc and the arrow keys.",
+			"Point at the terminal and move the stick up or down to scroll.",
 		],
 		"primary": "Next", "secondary": "Back",
 	},
@@ -333,11 +326,7 @@ func _show_step() -> void:
 		return
 	var s: Dictionary = STEPS[id]
 	_title.text = s["title"]
-	var lines: Array = s["lines"].duplicate()
-	if s.has("lines_left") and _left_pointing():
-		var left: Array = s["lines_left"]
-		for i in left.size():
-			lines[i] = left[i]
+	var lines: Array = s["lines"]
 	for c in _lines.get_children():
 		_lines.remove_child(c)
 		c.queue_free()
@@ -359,11 +348,6 @@ func _show_step() -> void:
 	_set_buttons(false)
 	_update_model()
 	_apply_sizes()
-
-
-func _left_pointing() -> bool:
-	var layer: Variant = app.get("ui") if app != null else null
-	return layer != null and layer.get("pointer_hand") != null and layer.pointer_hand == app.get("left_hand")
 
 
 func _set_buttons(on: bool) -> void:

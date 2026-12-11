@@ -7,8 +7,7 @@ are for checking the headset, the display path and the network, not the film.
 
 The cards are video sources with `lab://` paths (`app/scripts/video/lab_video_source.gd`, drawn by
 `app/scripts/video/lab_card.gd`). They are built on the test-pattern source, so each card goes through the real path:
-NV12 encode, video shader, crop and eye selection. Opening one makes the five cards the playlist, so A and B step
-through them.
+NV12 encode, video shader, crop and eye selection. Use Next and Previous on the panel to step through the cards.
 
 | Path | Frame | What to look for |
 |---|---|---|

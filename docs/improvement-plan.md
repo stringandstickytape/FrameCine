@@ -22,12 +22,28 @@ The main engineering risk is interaction between features when media opens, seek
 
 ## First repairs
 
+**Implemented on main, 11 December 2026.** Items 1–10 have headless regression coverage. Items 11–60
+remain proposals. The original failure descriptions below explain what each regression test protects.
+
+| Headless checks on the Linux playback fork (4.7.2, `3705e22cf`) | Result |
+| --- | --- |
+| [Playback repairs](../app/tests/test_playback_repairs.gd) | 37 passed using a delayed source, the real playback controller and simulated failures |
+| [Settings and resume storage](../app/tests/test_config_store.gd) | 18 passed, including deliberate parse and write failures |
+| [Introduction](../app/tests/test_intro.gd) | 27 passed |
+| Existing features, decoder recovery and video modes | 201, 9 and 81 passed respectively |
+| Localisation | 115 passed. Resource and node errors were logged during teardown. All 2,059 translation keys passed the catalogue check. |
+
+The features and decoder recovery runs also reported outstanding worker tasks on exit. These results
+cover assertions, not a clean shutdown or a worn-headset run. Still to check on the Frame with real
+media are tutorial fit and controls, failed NAS opens, repeated skips during decode, slow and fast
+end-of-file fades, long subtitles and save recovery across restarts.
+
 1. **Protect watch history on open failure.** A failed open can replace a 33-minute bookmark with the
    120-second stand-in's completed state. Exclude failed sources from resume reads and writes. Retry the real
    film and check its original position, duration and watched mark. Keep deliberate test patterns usable.
 2. **Teach today's controls.** Align the introduction, translations and user guide with the live bindings.
-   Check A for playback, tap B for keyboard, hold B for voice, X for interface visibility and the bumper for
-   labels. Check the tutorial's own navigation separately and remove obsolete gaze and terminal instructions.
+   Check A for playback, tap B for keyboard, hold B for voice, X for interface visibility and the always
+   printed labels. Check tutorial navigation separately and remove obsolete gaze and terminal instructions.
 3. **Finish short videos fairly.** Five seconds of a 45-second clip must not count as watched. Scale the end
    margin for short media, retain the long-film rule and test natural completion and accidental opens.
 4. **Accumulate rapid skips.** Use the pending target during decoder catch-up. Two +10 presses from 10 seconds

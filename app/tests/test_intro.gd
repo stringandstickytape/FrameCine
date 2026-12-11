@@ -32,6 +32,15 @@ class FakeVoice extends Node:
 
 func _initialize() -> void:
 	await process_frame
+	var keys := " ".join(Intro.STEPS["keys"]["lines"])
+	_check("A is playback", keys.contains("A to play or pause"))
+	_check("B tap and hold", keys.contains("Tap B for the keyboard") and keys.contains("Hold B to speak"))
+	_check("trigger clicks and labels are printed", keys.contains("trigger to click")
+			and keys.contains("controllers for button labels") and not keys.contains("bumper"))
+	_check("X controls visibility", keys.contains("X to show or hide the interface"))
+	var agent := " ".join(Intro.STEPS["agent"]["lines"])
+	_check("Y opens the terminal, Enter is beside it", agent.contains("press Y")
+			and agent.contains("buttons beside the terminal for Enter"))
 	await _test_download()
 	await _test_failure()
 	await _test_model_there()

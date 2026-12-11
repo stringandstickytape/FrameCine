@@ -101,7 +101,7 @@ talks on the LAN; each is off unless given (or switched on in the pane).
 | **Tests** | | |
 | `--ui-test` | The pane input test, then quit. | `app/README.md`, "Tests" |
 | `--window-test`, `--browser-command="CMD ARGS"`, `--browser-match=TEXT` | The Browser place test on an X11 desktop. | `app/README.md` |
-| `--no-save` | Do not read or write `settings.cfg`. | |
+| `--no-save` | Skip reading and writing settings and resume data, including their backups. | |
 | `--pseudo-locale` | The menus in the pseudo-locale for this run (accented, longer, in brackets): a check for text not yet translatable. Not saved. | `docs/i18n.md` |
 
 The engine's own flags go before `--`: `--path app`, `--xr-mode on|off`, `--display-driver x11`, `--headless`,
@@ -124,6 +124,11 @@ Environment variables for the engine's video decoding (for tests and A/B runs; s
 ## Settings
 
 Per feature, with what each key does: `docs/features.md` (its index links every feature).
+
+When saving settings or history, FrameCine verifies a temporary file before replacing the original. It keeps
+one previous copy in `settings.cfg.bak` or `resume.cfg.bak` and retries a failed write. On startup it can
+recover from a missing, empty or malformed primary file. The backups may contain saved logins and viewing
+history. To reset either file manually, close the app and remove both that file and its backup.
 
 `settings.cfg` is a ConfigFile (INI style). The app writes it at most once a second and at exit. A key that is at its
 default is often left out. `<env>` is an environment id (`void`, `room`, `cinema`, ...). The dev link reads any key
@@ -221,71 +226,42 @@ While a form with the keyboard is open, it has the whole main pane.
 
 | Control | Panel closed | Panel open (the pointer controller) | Keyboard and mouse |
 |---|---|---|---|
-| Trigger | Play or pause | Laser on the panel: click. Laser off the panel: the focused control | Space, K, mouse click |
-| Stick left or right | Seek 10 s back or on, repeats while held | Laser on a slider: move it. Laser off: move the focus | Left, Right, J, L |
-| Stick up or down | Screen farther or nearer (flat) | Laser on the panel: scroll, smoothly, faster the further it is pushed (on a slider: move it). Laser off: move the focus | Up, Down, wheel |
-| A (right) | Next video | Same | N |
-| B (right) | Previous video, or the start of this one after 3 s | Same | P |
-| Y (right), the sparkle on its cap, while the right hand points | An agent's terminal on or off. With none running, start the last one used. It keeps working while hidden. | Nothing | |
-| X (right) | Enter in an agent's terminal while it shows, whichever hand points (its legend says ENTER then); nothing otherwise | Same | |
+| Trigger | Click or select what the laser points at | Click a control | Mouse click |
+| Stick left or right | Seek 10 s back or forward | Adjust a slider or move focus | Left, Right, J, L |
+| Stick up or down | Change distance on a movable flat screen | Scroll or adjust a slider | Up, Down, wheel |
+| A (right) | Play or pause | Same | Space, K |
+| B (right) | Tap for the keyboard. Hold to speak while the right hand points | Same, or cancel placement | F8 held for voice |
+| X (right) | Show or hide window controls and the interface | Same | |
+| Y (right), while the right hand points | Open or hide the agent terminal | Same | |
+| Previous and Next on the panel | | Previous restarts after 3 seconds. Next opens the next file. | P, N |
 | Menu (right) or view (left); right stick click | Open the panel in front; this controller points. With the browser's cursor on an image: keep the picture (below) | Short press: close it. Hold 0.6 s: move it to the front of the head again | M, F3 (hold: recentre); Esc closes |
 | Left stick click | Info overlay on or off | Same | Tab, F1 |
 | Grip, hold, pointing at an object or in one | Pick it up (`docs/physics.md`): stick up or down nearer or farther, left or right turns it, let go to drop it or throw it, B puts it back where it was picked up; the trigger does nothing meanwhile | Same, with the laser off the panel | |
-| Grip, hold and point | Move the flat screen (stick: up / down farther or nearer, left / right bigger or smaller); in 180 and 360, turn the sphere | Held 2 s with the laser on the panel, in dev mode: allow remote changes for an hour | G held and mouse |
-| Grip, tap | Screen (or the sphere's front) to where you look | Same | R (also recenters) |
-| Pointer hand's bumper, hold | Push to talk, when the dev link is on (`docs/dev/voice.md`), an assistant is paired, or an agent runs on the headset. With the browser on the big screen and a text field selected: speak into that field | | F8 held |
-| Pointer hand's bumper, quick tap | With an agent's pane showing: hide it | | |
+| Right grip held in empty space | Turn the room with your hand, or use the enabled zoom lens in 180 or 360 | Same away from controls | |
+| Bumper | Button labels are always printed | Same | |
 | Left bumper + A | Snapshot, with `--snapshot-dir` | | F12 |
 | - | - | - | V, O, H, X: next projection, layout, half, swap eyes. E: next environment. Drag: look. |
 
-Claude Code or Codex on the headset (Files, `docs/assistant.md`, "Agents on the headset"): talk shows its terminal on
-the pointer controller and types what you say into it. X is Enter whenever the terminal shows. The stick, trigger, A
-and B stay the film's unless a prompt waits (the pane's edge turns amber), you look at the pane (its edge turns blue;
-within 3 degrees of its edge with eye calibration, 5 without) or you hold squeeze: then they are arrows, Enter, Space
-and Escape, and squeeze and stick scroll back. A terminal on the big screen
-takes the trigger as Enter, the stick as arrows, and B as Escape. Voice is dictation: what you say is typed, then
-Enter; no spoken word is a key (the side stack beside the window has Enter, Esc, Up and Down). Nothing is typed while a
-prompt waits. A
-keyboard paired to the headset types into the terminal while the pane shows. With a window on the big screen as well,
-such as the browser, it types into the terminal while you look at the pane and into the window otherwise.
+While the introduction is open, A advances and B goes back. Use the trigger for Calibrate or Skip.
+Afterwards click a window to select it for typing and dictation. Select a terminal and hold B to dictate
+and submit text. Use Enter, Esc and the arrow buttons beside the terminal to answer prompts. Point at the
+terminal and move the stick up or down to scroll. Y can start the last agent if none is running.
 
 ### The browser on the big screen
 
-With the panel closed, the right controller works the page in two modes. Look at the screen, and a cursor appears
-where you look. Look away, and the cursor goes. The legends on the controller change with the mode.
-
-| Control | Looking at the screen (a cursor shows) | Looking away (no cursor) |
-|---|---|---|
-| Stick | Move the cursor: a small push for fine aim, all the way to cross the page in a second | Up or down: scroll. Left or right: the arrow keys (most web players seek with them) |
-| Grip held + stick | Scroll and arrow keys; the cursor stays put | The same |
-| Trigger | Click at the cursor; hold it to drag | Nothing |
-| Grip, tap | Right click at the cursor | Nothing |
-| Right stick click | On an image (the legend says KEEP PICTURE): keep the picture. Elsewhere: the menu | The menu |
-| A, B | Space (play or pause), the browser's Back | The same |
-| Pointer hand's bumper, hold | With a text field selected: speak into it | The same |
-
-- **Switching modes.** The cursor appears after a tenth of a second of looking at the screen and goes after
-  0.4 s of looking away. While you push the stick or hold the trigger, it stays.
-- **Where the cursor goes.** Only the stick moves it. It starts in the middle of the page and stays where you left
-  it; looking away and back doesn't move it.
-- **Without eye tracking.** Where your head points stands in for where you look.
-- **The laser.** It is off on the browser. **Laser on the browser** in System, Controllers turns it on as well as the
-  stick.
-- **Speaking into a field.** Click into a search box or any text field, then hold the bumper and speak. The field
-  glows while you hold the button, and your words show under it as you speak. When you let go, the text is typed into
-  the field, Chinese and other scripts too.
-  - With no field selected, the bumper talks to the assistant as before.
-  - A password field is refused: type it with a keyboard.
-  - If speech to text isn't working on the headset, a notice says so and nothing is typed.
-  - A browser the player didn't open (one that was already running) can't say which field is selected, so the bumper
-    stays the assistant's there.
+- **Pointing.** Aim either laser at the page. Pull the trigger to click, hold to drag or tap the grip to
+  right-click. Move the stick up or down to scroll, left or right for arrow keys. Back is beside the screen.
+- **Playback.** Click the web player's own controls to play or pause a page. A controls FrameCine playback.
+- **Speaking into a field.** Select a text field in the browser FrameCine opened, then hold B with the right
+  hand pointing. Release to enter the text. Use the keyboard for passwords. Without a selected text field
+  voice may go to a connected assistant instead.
 - **Keeping a picture.** Put the cursor on an image and click the right stick. The cursor holds still for the click,
   and a notice says "Picture kept" with its name. The app downloads the full-size picture, or, if it can't, takes it
   from the screen. **Copy image** in the page's menu (a grip tap) and saving an image to Downloads keep it too. The
   pictures are in **Objects → Pictures**.
 
 While the panel is open, the other controller keeps the "Panel closed" functions. On the generic controller profile:
-right primary is next, right secondary is previous, left primary or right stick click is the menu, left secondary or
+right primary plays or pauses, right secondary controls keyboard and voice, left primary or right stick click is the menu, left secondary or
 left stick click is the overlay. On the two third-party profiles, a stick click (both sticks on the one with A/B; the
 right stick on the one with A/B/X/Y, whose left menu button is the menu too) opens the panel. The full detail,
 including the pause when the headset loses focus, is in `app/README.md`, "Controls".

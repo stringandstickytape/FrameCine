@@ -150,8 +150,8 @@ msgstr ""
 msgid "NEAR-FAR / TURN"
 msgstr ""
 
-#: scripts/screen_surface.gd:138 scripts/screen_surface.gd:140 ui/intro.gd:75 ui/intro.gd:87
-#: ui/intro.gd:95
+#: scripts/screen_surface.gd:138 scripts/screen_surface.gd:140 ui/intro.gd:70 ui/intro.gd:80
+#: ui/intro.gd:88
 msgid "Back"
 msgstr ""
 
@@ -163,7 +163,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: scripts/screen_surface.gd:142 ui/intro.gd:75 ui/intro.gd:87 ui/pane_ui.gd:55
+#: scripts/screen_surface.gd:142 ui/intro.gd:70 ui/intro.gd:80 ui/pane_ui.gd:55
 msgid "Next"
 msgstr ""
 
@@ -249,7 +249,7 @@ msgstr ""
 msgid "Opening the app"
 msgstr ""
 
-#: scripts/android/android_apps.gd:386 ui/intro.gd:90
+#: scripts/android/android_apps.gd:386 ui/intro.gd:83
 msgid "Ready"
 msgstr ""
 
@@ -1548,7 +1548,7 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:572
+#: ui/assistant_row.gd:57 ui/assistant_row.gd:155 ui/ui_layer.gd:575
 msgid "Assistant"
 msgstr ""
 
@@ -2705,138 +2705,134 @@ msgstr ""
 msgid "VP9 in hardware: off until FrameCine restarts (the decoder failed on a VP9 video)"
 msgstr ""
 
-#: ui/intro.gd:356
+#: ui/intro.gd:345
 #, c-format
 msgid "Step %d of %d"
 msgstr ""
 
-#: ui/intro.gd:56
+#: ui/intro.gd:52
 msgid "Calibrate your eyes"
 msgstr ""
 
-#: ui/intro.gd:58
-msgid "The headset sees where you look. Look at a window or at the agent's terminal, and the controller's keys go to it."
+#: ui/intro.gd:54
+msgid "Calibration helps the headset track where you look. It takes about a minute."
 msgstr ""
 
-#: ui/intro.gd:59
-msgid "A short calibration makes this exact. Look at each dot and pull the trigger. It takes about a minute."
+#: ui/intro.gd:55
+msgid "Look at each dot. If the marker is off, move it with the stick. Pull the trigger to confirm."
 msgstr ""
 
-#: ui/intro.gd:61 ui/sound_tab.gd:91
+#: ui/intro.gd:56
+msgid "During this introduction, A continues and B goes back."
+msgstr ""
+
+#: ui/intro.gd:58 ui/sound_tab.gd:91
 msgid "Calibrate"
 msgstr ""
 
-#: ui/intro.gd:61
+#: ui/intro.gd:58
 msgid "Skip"
 msgstr ""
 
-#: ui/intro.gd:64
+#: ui/intro.gd:61
 msgid "The controls"
 msgstr ""
 
+#: ui/intro.gd:63
+msgid "After this introduction, press A to play or pause."
+msgstr ""
+
+#: ui/intro.gd:64
+msgid "Tap B for the keyboard. Hold B to speak with the right hand pointing."
+msgstr ""
+
+#: ui/intro.gd:65
+msgid "Point and pull the trigger to click. Look at the controllers for button labels."
+msgstr ""
+
 #: ui/intro.gd:66
-msgid "Hold the right bumper and speak instead of typing. It types into a text field in the browser, a PC window or the agent's terminal, or talks to a connected assistant. Its label says TALK when it can."
+msgid "Move the stick left or right to skip 10 seconds. Use the menu for the next or previous video."
 msgstr ""
 
 #: ui/intro.gd:67
-msgid "Menu button: this menu. Hold it to bring the menu in front of you."
+msgid "Press Menu to open or close the menu. Hold it to bring the menu in front of you."
 msgstr ""
 
 #: ui/intro.gd:68
-msgid "Trigger: play and pause. On the menu it clicks."
-msgstr ""
-
-#: ui/intro.gd:69
-msgid "Stick: seek and screen distance. On the menu it scrolls."
-msgstr ""
-
-#: ui/intro.gd:70
-msgid "A and B: the next and the previous video."
+msgid "Press X to show or hide the interface."
 msgstr ""
 
 #: ui/intro.gd:73
-msgid "Hold the left bumper and speak instead of typing. It types into a text field in the browser, a PC window or the agent's terminal, or talks to a connected assistant. Its label says TALK when it can."
-msgstr ""
-
-#: ui/intro.gd:78
 msgid "In the agent's terminal"
 msgstr ""
 
-#: ui/intro.gd:80
-msgid "Only for Claude Code and Codex on the headset, on the pane at your controller."
+#: ui/intro.gd:75
+msgid "Click a window to select it for typing and voice."
 msgstr ""
 
-#: ui/intro.gd:81
-msgid "X is Enter while the terminal shows."
+#: ui/intro.gd:76
+msgid "With the right hand pointing, press Y to open or hide the agent's terminal."
 msgstr ""
 
-#: ui/intro.gd:82
-msgid "Y shows and hides it. A quick tap of the bumper hides it too."
+#: ui/intro.gd:77
+msgid "Use the buttons beside the terminal for Enter, Esc and the arrow keys."
 msgstr ""
 
-#: ui/intro.gd:83
-msgid "When it asks you something (an amber edge), when you look at it (a blue edge) or while you hold the squeeze: the trigger is Enter, the stick is the arrow keys, A is Space and B is Escape."
-msgstr ""
-
-#: ui/intro.gd:84
-msgid "Squeeze held: the stick scrolls back."
+#: ui/intro.gd:78
+msgid "Point at the terminal and move the stick up or down to scroll."
 msgstr ""
 
 #: ui/intro.gd:85
-msgid "A keyboard paired to the headset types into it."
-msgstr ""
-
-#: ui/intro.gd:92
 msgid "The print on the controllers always shows what each button does now."
 msgstr ""
 
-#: ui/intro.gd:93
+#: ui/intro.gd:86
 msgid "To see this again: System, Test and setup, Show the introduction again."
 msgstr ""
 
-#: ui/intro.gd:95
+#: ui/intro.gd:88
 msgid "Start"
 msgstr ""
 
-#: ui/intro.gd:98
+#: ui/intro.gd:91
 msgid "Eye calibration done."
 msgstr ""
 
-#: ui/intro.gd:99
+#: ui/intro.gd:92
 msgid "No calibration: the gaze still works, but less exactly."
 msgstr ""
 
-#: ui/intro.gd:101
+#: ui/intro.gd:94
 msgid "The calibration could not start: the headset gave no eye gaze. Try again later from System, Show the introduction again."
 msgstr ""
 
-#: ui/intro.gd:102
+#: ui/intro.gd:95
 #, c-format
 msgid "Downloading the speech model for voice (about 264 MB): %d %%"
 msgstr ""
 
-#: ui/intro.gd:103
+#: ui/intro.gd:96
 #, c-format
 msgid "Start comes on when the speech model is here: %d %%"
 msgstr ""
 
-#: ui/intro.gd:104
+#: ui/intro.gd:97
 msgid "The speech model for voice is here."
 msgstr ""
 
-#: ui/intro.gd:105
+#: ui/intro.gd:98
 msgid "The speech model for voice did not download."
 msgstr ""
 
-#: ui/intro.gd:106
+#: ui/intro.gd:99
 msgid "The speech model for voice did not download: no network. Connect to Wi-Fi and press Retry."
 msgstr ""
 
-#: ui/intro.gd:107
+#: ui/intro.gd:100
 msgid "Retry"
 msgstr ""
 
-#: ui/intro.gd:108
+#: ui/intro.gd:101
 msgid "Start without voice"
 msgstr ""
 
@@ -2975,12 +2971,12 @@ msgstr ""
 msgid "%s deleted"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:119 ui/object_section.gd:757 ui/system_tab.gd:695 ui/ui_layer.gd:267
-#: ui/ui_layer.gd:542 ui/ui_layer.gd:1302 ui/ui_layer.gd:1306 ui/ui_layer.gd:1340
+#: ui/mixed_reality_tab.gd:119 ui/object_section.gd:757 ui/system_tab.gd:695 ui/ui_layer.gd:270
+#: ui/ui_layer.gd:545 ui/ui_layer.gd:1305 ui/ui_layer.gd:1309 ui/ui_layer.gd:1343
 msgid "Undo"
 msgstr ""
 
-#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1270
+#: ui/mixed_reality_tab.gd:78 ui/ui_layer.gd:1273
 msgid "The headset's cameras can't show here."
 msgstr ""
 
@@ -3275,7 +3271,7 @@ msgstr ""
 msgid "battery %d %%"
 msgstr ""
 
-#: ui/pane_ui.gd:657 ui/pane_ui.gd:701 ui/ui_layer.gd:611
+#: ui/pane_ui.gd:657 ui/pane_ui.gd:701 ui/ui_layer.gd:614
 msgid "Listening"
 msgstr ""
 
@@ -4926,7 +4922,7 @@ msgstr ""
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:390 ui/ui_layer.gd:1100
+#: ui/system_tab.gd:390 ui/ui_layer.gd:1103
 msgid "Revoke"
 msgstr ""
 
@@ -5017,134 +5013,134 @@ msgstr ""
 msgid "LIVE"
 msgstr ""
 
-#: ui/ui_layer.gd:190 ui/ui_layer.gd:580
+#: ui/ui_layer.gd:190 ui/ui_layer.gd:583
 msgid "Menu"
 msgstr ""
 
-#: ui/ui_layer.gd:228
+#: ui/ui_layer.gd:229
 #, c-format
 msgid "Resumed at %s"
 msgstr ""
 
-#: ui/ui_layer.gd:228
+#: ui/ui_layer.gd:229
 msgid "Start over"
 msgstr ""
 
-#: ui/ui_layer.gd:267
+#: ui/ui_layer.gd:270
 #, c-format
 msgid "Remote: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:542 ui/ui_layer.gd:547
+#: ui/ui_layer.gd:545 ui/ui_layer.gd:550
 #, c-format
 msgid "Assistant: %s"
 msgstr ""
 
-#: ui/ui_layer.gd:587
+#: ui/ui_layer.gd:590
 #, c-format
 msgid "Left controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:589
+#: ui/ui_layer.gd:592
 #, c-format
 msgid "Right controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:590
+#: ui/ui_layer.gd:593
 #, c-format
 msgid "Controller battery %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:597
+#: ui/ui_layer.gd:600
 #, c-format
 msgid "Left controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:599
+#: ui/ui_layer.gd:602
 #, c-format
 msgid "Right controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:600
+#: ui/ui_layer.gd:603
 #, c-format
 msgid "Controller %d %%"
 msgstr ""
 
-#: ui/ui_layer.gd:1100
+#: ui/ui_layer.gd:1103
 msgid "Remote changes allowed for an hour"
 msgstr ""
 
-#: ui/ui_layer.gd:1113
+#: ui/ui_layer.gd:1116
 msgid "Connecting..."
 msgstr ""
 
-#: ui/ui_layer.gd:1123
+#: ui/ui_layer.gd:1126
 msgid "Starting the browser..."
 msgstr ""
 
-#: ui/ui_layer.gd:1137
+#: ui/ui_layer.gd:1140
 msgid "Point at a seat and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1147
+#: ui/ui_layer.gd:1150
 msgid "Seat unchanged"
 msgstr ""
 
-#: ui/ui_layer.gd:1216
+#: ui/ui_layer.gd:1219
 msgid "That can't be applied here"
 msgstr ""
 
-#: ui/ui_layer.gd:1220
+#: ui/ui_layer.gd:1223
 msgid "Point at a part and pull the trigger. Stick: size and turn the pattern. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1221
+#: ui/ui_layer.gd:1224
 msgid "Point at a part and pull the trigger. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1233
+#: ui/ui_layer.gd:1236
 msgid "That object can't be placed here"
 msgstr ""
 
-#: ui/ui_layer.gd:1237
+#: ui/ui_layer.gd:1240
 msgid "Point at a wall or the floor and pull the trigger. Stick: turn and size. B cancels."
 msgstr ""
 
-#: ui/ui_layer.gd:1271
+#: ui/ui_layer.gd:1274
 msgid "That's as many areas as there can be: delete one first."
 msgstr ""
 
-#: ui/ui_layer.gd:1288 ui/ui_layer.gd:1299
+#: ui/ui_layer.gd:1291 ui/ui_layer.gd:1302
 msgid "Nothing marked"
 msgstr ""
 
-#: ui/ui_layer.gd:1302
+#: ui/ui_layer.gd:1305
 #, c-format
 msgid "%s added: the cameras show there"
 msgstr ""
 
-#: ui/ui_layer.gd:1306
+#: ui/ui_layer.gd:1309
 #, c-format
 msgid "%s changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1324
+#: ui/ui_layer.gd:1327
 msgid "Nothing changed"
 msgstr ""
 
-#: ui/ui_layer.gd:1324
+#: ui/ui_layer.gd:1327
 msgid "Nothing placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1343
+#: ui/ui_layer.gd:1346
 msgid "Not placed"
 msgstr ""
 
-#: ui/ui_layer.gd:1357
+#: ui/ui_layer.gd:1360
 msgid "No seat there"
 msgstr ""
 
-#: ui/ui_layer.gd:1359
+#: ui/ui_layer.gd:1362
 msgid "Seat"
 msgstr ""
 

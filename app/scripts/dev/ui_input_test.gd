@@ -1411,16 +1411,17 @@ func _intro_checks(ui: PaneUI) -> void:
 	await _click(intro._secondary)
 	main.ui.on_intro_next(hand)
 	_check("nothing taps through as it shows (Skip, A)", intro.step() == "gaze" and intro._secondary.disabled)
-	_check("A is taken while it shows, the film's next stays", main.ui.on_intro_next(hand))
+	_check("A is taken while it shows, playback stays put", main.ui.on_intro_next(hand))
 	await _seconds(Intro.GUARD + 0.1)
 	await _click(intro._secondary)
 	_check("Skip: the controls, the gaze rough (%s)" % intro._note.text, intro.step() == "keys" and intro._note.visible
 			and intro._note.text.contains("less exactly"))
-	_check("talk is named on the pointer hand", intro._lines.get_child(0).text.contains("right bumper"))
+	_check("A plays and holding B speaks", intro._lines.get_child(0).text.contains("A to play or pause")
+			and intro._lines.get_child(1).text.contains("Hold B to speak"))
 	await _seconds(Intro.GUARD + 0.1)
 	main.ui.on_intro_next(hand)
-	_check("A: the agent's terminal, X Enter in it", intro.step() == "agent"
-			and intro._lines.get_children().any(func(l: Label) -> bool: return l.text.contains("X is Enter")))
+	_check("A reaches the terminal's side buttons", intro.step() == "agent"
+			and intro._lines.get_children().any(func(l: Label) -> bool: return l.text.contains("terminal for Enter")))
 	await _seconds(Intro.GUARD + 0.1)
 	main.ui.on_back(hand)
 	_check("B: back a step", intro.step() == "keys")
