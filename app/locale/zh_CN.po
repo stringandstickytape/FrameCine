@@ -2249,6 +2249,72 @@ msgstr "保存观看配置"
 msgid "Profile name"
 msgstr "配置名称"
 
+msgid "Save for folder"
+msgstr "保存到文件夹"
+
+msgid "Save for file"
+msgstr "仅为此文件保存"
+
+msgid "Clear folder setting"
+msgstr "清除文件夹设置"
+
+msgid "Clear file setting"
+msgstr "清除文件设置"
+
+msgid "Adjust the usual controls first. Save one setting here for the next open."
+msgstr "先调好常用控件，再在这里保存一项设置，下次打开时生效。"
+
+msgid "Open a local or shared file to save folder preferences."
+msgstr "打开本地文件或共享文件后，即可保存文件夹偏好。"
+
+msgid "Room unavailable"
+msgstr "房间不可用"
+
+msgid "Opened with %s"
+msgstr "打开时使用了%s"
+
+msgid "Next open · %s"
+msgstr "下次打开 · %s"
+
+msgid "Current · %s"
+msgstr "当前 · %s"
+
+msgid "Save to %s"
+msgstr "保存到 %s"
+
+msgid "Inherited from %s"
+msgstr "继承自 %s"
+
+msgid "usual settings"
+msgstr "常规设置"
+
+msgid "this file's setting"
+msgstr "此文件的设置"
+
+msgid "folder %s"
+msgstr "文件夹 %s"
+
+msgid "Stop after this file"
+msgstr "播完此文件后停止"
+
+msgid "Audio %s · Subtitles %s"
+msgstr "音频 %s · 字幕 %s"
+
+msgid "Brightness %+.2f · Contrast %.2f · HDR %d nits"
+msgstr "亮度 %+.2f · 对比度 %.2f · HDR %d 尼特"
+
+msgid "Setting saved for next open"
+msgstr "设置已保存，下次打开时生效"
+
+msgid "Clear setting?"
+msgstr "清除此设置？"
+
+msgid "Languages"
+msgstr "语言"
+
+msgid "Folder preferences"
+msgstr "文件夹偏好"
+
 msgid "Quick"
 msgstr "快捷控制"
 

@@ -127,6 +127,29 @@ take precedence. Profiles leave headset calibration, A/V sync and per-video proj
 When spatial sound needs a new audio stream, a seekable video reopens at the current position.
 On a live stream the change can wait until the next open.
 
+### Folder preferences
+
+Open a local or SMB video, set the playback controls as you like them, then open
+**Picture → Folder preferences**. Choose **Speed**, **Languages**, **Room**, **Play on** or
+**Picture**. **Save for folder** remembers just that group for this folder and its subfolders.
+**Save for file** makes an exception for this video. Repeat for any other groups you want.
+Projection has its own controls under **Picture → Mode** and keeps its existing file and sidecar rules.
+
+Each group uses the file's setting first, then the nearest folder with a setting for that group,
+then your usual settings. For example, save Japanese audio with French subtitles for a series,
+1.25× speed for its extras folder, and normal speed for one interview in that folder. The interview
+still gets the series' language choices. The player matches languages to the available tracks in
+each file. **Languages** includes the subtitles switch and forced subtitles. Always-on captions
+still take priority. **Picture** includes Steady detail, the colour controls, sharpening, banding
+and HDR tone mapping. The room loads first so its defaults cannot overwrite the picture rule.
+
+The panel shows which rule opened the video, the current value and any change due on the next
+open. **Clear file setting** reveals the inherited rule. **Clear folder setting** removes the
+displayed folder rule, which can belong to a parent folder. Both ask for confirmation. Saving
+and clearing leave the current playback alone. When a rule is active, changes to the controls it
+covers last for this open unless you save them. Stopping or opening an unrelated video restores
+your usual settings. A missing room leaves the other rules in effect.
+
 ### Cinema mode
 
 With a film open, press **Quick → Cinema mode**. This starts or resumes the film and puts away the

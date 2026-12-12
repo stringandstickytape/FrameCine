@@ -24,12 +24,25 @@ static func normalise(folder: String) -> String:
 	return f if f.ends_with("/") else f + "/"
 
 
+## Only offer new rules on files and shares. Never save a signed stream URL
+## or an address with embedded credentials as a folder name.
+static func can_save(path: String) -> bool:
+	var p := path.replace("\\", "/")
+	if p == "" or p.ends_with("/") or not p.contains("/"):
+		return false
+	if p.begins_with("smb://"):
+		var parts := p.trim_prefix("smb://").split("/")
+		return parts.size() >= 3 and parts[0] != "" and not parts[0].contains("@") and parts[1] != ""
+	return not p.contains("://") or p.begins_with("user://") or p.begins_with("res://")
+
+
 func rules() -> Dictionary:
 	var v: Variant = main.settings.get_value("folder_modes", "rules", {})
 	return (v as Dictionary).duplicate() if v is Dictionary else {}
 
 
 func rule_for(path: String) -> Dictionary:
+	path = path.replace("\\", "/")
 	if path == "" or path.begins_with("stub://"):
 		return {}
 	var r := rules()
@@ -59,6 +72,6 @@ func clear_rule(folder: String) -> void:
 
 
 func use_current_for_folder() -> void:
-	if main.current_path == "" or main.current_path.begins_with("stub://"):
+	if not can_save(main.current_path):
 		return
-	set_rule(main.current_path.get_base_dir(), main.mode.to_id())
+	set_rule(main.current_path.replace("\\", "/").get_base_dir(), main.mode.to_id())

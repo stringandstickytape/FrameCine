@@ -48,13 +48,18 @@ var _own := false
 
 
 func _ready() -> void:
-	audio_languages = _load_list("audio")
-	subtitle_languages = _load_list("subtitles")
-	forced_auto = bool(main.settings.get_value("subtitles", "forced_auto", true))
+	load_preferences()
 	main.features.subtitles.pick_override = func(tracks: Array) -> int: return pick_subtitle(tracks)
 	main.player.audio_track_selected.connect(_on_audio_selected)
 	main.features.subtitles.track_changed.connect(_on_subtitle_changed)
 	main.file_opened.connect(_on_file_opened)
+
+
+func load_preferences() -> void:
+	audio_languages = _load_list("audio")
+	subtitle_languages = _load_list("subtitles")
+	forced_auto = bool(main.settings.get_value("subtitles", "forced_auto", true))
+	changed.emit(audio_language, subtitle_language)
 
 
 ## Older settings hold one code as a String; now a list.

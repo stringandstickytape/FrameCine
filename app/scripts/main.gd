@@ -778,6 +778,15 @@ func _on_opened() -> void:
 			src.get_kind(), mode.describe(), mode_source])
 	if src.last_error != "":
 		print("  note: %s" % src.last_error)
+	_publish_file()
+
+
+## Finish temporary cinema adjustments before choosing the next speed. Rules
+## must be ready before file_opened listeners choose tracks and sync the queue.
+func _publish_file() -> void:
+	if ui != null:
+		ui.cinema.file_changed(current_path)
+	features.folder_preferences.prepare(current_path)
 	file_opened.emit(current_path)
 
 
@@ -816,7 +825,7 @@ func close_media() -> void:
 	current_path = ""
 	playlist.clear()
 	playlist_index = -1
-	file_opened.emit("")
+	_publish_file()
 
 
 ## What is on screen, for titles: the window's title, the page's URL, the file name or the test pattern.

@@ -28,7 +28,6 @@ func setup(ui: Node) -> void:
 	light = clampf(float(app.settings.get_value("cinema", "light", light)), 0.0, 1.0)
 	normal_speed = bool(app.settings.get_value("cinema", "normal_speed", normal_speed))
 	mute_room = bool(app.settings.get_value("cinema", "mute_room", mute_room))
-	app.file_opened.connect(_file_changed)
 	set_process(false)
 
 
@@ -128,7 +127,7 @@ func set_active(on: bool) -> void:
 	changed.emit()
 
 
-func _file_changed(path: String) -> void:
+func file_changed(path: String) -> void:
 	if active and (path != _path or not available()):
 		set_active(false)
 

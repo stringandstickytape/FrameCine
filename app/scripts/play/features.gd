@@ -53,6 +53,7 @@ const StillVideo := preload("res://scripts/video/hw_video_source.gd")
 ##   lens       scripts/play/fisheye_lens.gd: fisheye lens profiles, per file and default (#73)
 ##   dual_fisheye scripts/play/dual_fisheye.gd: dual fisheye 360 lens profiles (a 360 camera's, generic) and alignment
 ##   folder_modes scripts/play/folder_modes.gd: a mode per folder for files without their own (#83)
+##   folder_preferences scripts/play/folder_preferences.gd: playback settings per folder and file
 ##   deinterlace scripts/play/deinterlace.gd: GPU bob or edge deinterlace for interlaced video (#95)
 ##   speakers   scripts/play/spatial_audio.gd: spatial audio, every channel from its place in the room (#21, #47)
 ##   spatial_tune scripts/play/spatial_tune.gd: "Tune spatial sound", the HRTF fitted to the ears by A / B picks (#21)
@@ -139,6 +140,7 @@ const ViewingProfiles := preload("res://scripts/play/viewing_profiles.gd")
 const FisheyeLens := preload("res://scripts/play/fisheye_lens.gd")
 const DualFisheye := preload("res://scripts/play/dual_fisheye.gd")
 const FolderModes := preload("res://scripts/play/folder_modes.gd")
+const FolderPreferences := preload("res://scripts/play/folder_preferences.gd")
 const Deinterlace := preload("res://scripts/play/deinterlace.gd")
 const SpatialAudio := preload("res://scripts/play/spatial_audio.gd")
 const SpatialTune := preload("res://scripts/play/spatial_tune.gd")
@@ -229,6 +231,7 @@ var profiles: ViewingProfiles
 var lens: FisheyeLens
 var dual_fisheye: DualFisheye
 var folder_modes: FolderModes
+var folder_preferences: FolderPreferences
 var deinterlace: Deinterlace
 var speakers: SpatialAudio
 var spatial_tune: SpatialTune
@@ -332,6 +335,7 @@ func _ready() -> void:
 	lens = _add(FisheyeLens.new(), "FisheyeLens")
 	dual_fisheye = _add(DualFisheye.new(), "DualFisheye")
 	folder_modes = _add(FolderModes.new(), "FolderModes")
+	folder_preferences = _add(FolderPreferences.new(), "FolderPreferences")
 	deinterlace = _add(Deinterlace.new(), "Deinterlace")
 	speakers = _add(SpatialAudio.new(), "SpatialAudio")
 	spatial_tune = _add(SpatialTune.new(), "SpatialTune")

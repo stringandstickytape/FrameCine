@@ -217,6 +217,15 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Check perceived volume, seat placement and lying-down comfort in the headset.
 29. **Folder preferences.** Extend projection rules to speed, languages, room, continuous play and picture
     settings. Show which rule won and let a single file override it.
+    **Implemented.** [Picture → Folder preferences](ui-design.md#folder-preferences) resolves each
+    group independently. The [36 playback checks](../app/tests/test_folder_preferences.gd) passed
+    with [generated multilingual videos](../tools/test_folder_preferences.py) on Linux, covering
+    inheritance, per-file exceptions, disk reload, actual track selection and leaving a folder.
+    Controller (271), playback features (201), tablet (128), localisation (117), settings search (42),
+    settings storage (21), viewing profiles (30), picture (61), HDR (21) and cinema mode (34)
+    checks passed. The headless UI run reported one dummy mesh allocation at shutdown alongside
+    cache and worker warnings. SMB path matching was tested without a live share. Check the panel
+    in the headset with a long network path.
 30. **Compare refresh rates.** Measure cadence, actual presentation, power and switching interruptions at 72
     and 120 Hz. Include British 25/50 fps material alongside 24, 30, 60 and fractional rates.
 

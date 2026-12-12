@@ -35,15 +35,15 @@ msgstr ""
 msgid "the browser"
 msgstr ""
 
-#: scripts/main.gd:826 scripts/video/stub_video_source.gd:151
+#: scripts/main.gd:835 scripts/video/stub_video_source.gd:151
 msgid "Playback failed"
 msgstr ""
 
-#: scripts/main.gd:834
+#: scripts/main.gd:843
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1568
+#: scripts/main.gd:1577
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -860,8 +860,8 @@ msgstr ""
 msgid "Already in your pictures: %s"
 msgstr ""
 
-#: scripts/pictures/picture_library.gd:85 ui/object_section.gd:499 ui/pane_ui.gd:59 ui/picture_tab.gd:506
-#: environments/cinema_coach_1935.env.json
+#: scripts/pictures/picture_library.gd:85 ui/folder_preferences.gd:8 ui/object_section.gd:499 ui/pane_ui.gd:59
+#: ui/picture_tab.gd:511 environments/cinema_coach_1935.env.json
 msgid "Picture"
 msgstr ""
 
@@ -2028,7 +2028,7 @@ msgstr ""
 msgid "Unavailable: this version has no code for this provider here."
 msgstr ""
 
-#: ui/companion_row.gd:249
+#: ui/companion_row.gd:249 ui/folder_preferences.gd:99 ui/folder_preferences.gd:100
 msgid "Default"
 msgstr ""
 
@@ -2301,7 +2301,7 @@ msgstr ""
 msgid "Repeat: off"
 msgstr ""
 
-#: ui/files_tab.gd:186
+#: ui/files_tab.gd:186 ui/folder_preferences.gd:92 ui/folder_preferences.gd:8
 msgid "Play on"
 msgstr ""
 
@@ -2676,6 +2676,116 @@ msgstr ""
 
 #: ui/files_tab.gd:559
 msgid "Edit favourites"
+msgstr ""
+
+#: ui/folder_preferences.gd:13
+msgid "Save for folder"
+msgstr ""
+
+#: ui/folder_preferences.gd:14
+msgid "Save for file"
+msgstr ""
+
+#: ui/folder_preferences.gd:15 ui/folder_preferences.gd:50
+msgid "Clear folder setting"
+msgstr ""
+
+#: ui/folder_preferences.gd:16 ui/folder_preferences.gd:51
+msgid "Clear file setting"
+msgstr ""
+
+#: ui/folder_preferences.gd:33
+msgid "Adjust the usual controls first. Save one setting here for the next open."
+msgstr ""
+
+#: ui/folder_preferences.gd:61
+msgid "Open a local or shared file to save folder preferences."
+msgstr ""
+
+#: ui/folder_preferences.gd:66 ui/folder_preferences.gd:96
+msgid "Room unavailable"
+msgstr ""
+
+#: ui/folder_preferences.gd:67
+#, c-format
+msgid "Opened with %s"
+msgstr ""
+
+#: ui/folder_preferences.gd:69
+#, c-format
+msgid "Current · %s"
+msgstr ""
+
+#: ui/folder_preferences.gd:71
+#, c-format
+msgid "Next open · %s"
+msgstr ""
+
+#: ui/folder_preferences.gd:76
+#, c-format
+msgid "Save to %s"
+msgstr ""
+
+#: ui/folder_preferences.gd:78
+#, c-format
+msgid "Inherited from %s"
+msgstr ""
+
+#: ui/folder_preferences.gd:83
+msgid "usual settings"
+msgstr ""
+
+#: ui/folder_preferences.gd:84
+msgid "this file's setting"
+msgstr ""
+
+#: ui/folder_preferences.gd:84
+#, c-format
+msgid "folder %s"
+msgstr ""
+
+#: ui/folder_preferences.gd:92
+msgid "Stop after this file"
+msgstr ""
+
+#: ui/folder_preferences.gd:101
+#, c-format
+msgid "Audio %s · Subtitles %s"
+msgstr ""
+
+#: ui/folder_preferences.gd:101 ui/picture_tab.gd:235 ui/picture_tab.gd:39 ui/quick_tab.gd:167
+#: ui/quick_tab.gd:202 ui/room_tab.gd:25 ui/sound_tab.gd:137 environments/airship_1931.env.json
+#: environments/bookshop_loft.env.json environments/cinema_coach_1935.env.json environments/cloud_temple.env.json environments/coach_trip_1988.env.json
+#: environments/dome_car_1955.env.json environments/flagship.env.json environments/ice_cinema.env.json environments/jet_1964.env.json
+#: environments/lighthouse_watchroom.env.json environments/mars_train.env.json environments/moon_ferry.env.json environments/night_ferry_1994.env.json
+#: environments/night_sleeper_1929.env.json environments/orbital_ring.env.json environments/rainy_treehouse.env.json environments/salon_1870.env.json
+#: environments/sky_lift.env.json environments/venus_aerostat.env.json
+msgid "Off"
+msgstr ""
+
+#: ui/folder_preferences.gd:103
+#, c-format
+msgid "Brightness %+.2f · Contrast %.2f · HDR %d nits"
+msgstr ""
+
+#: ui/folder_preferences.gd:110
+msgid "Setting saved for next open"
+msgstr ""
+
+#: ui/folder_preferences.gd:119
+msgid "Clear setting?"
+msgstr ""
+
+#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:98 ui/system_tab.gd:636
+msgid "Speed"
+msgstr ""
+
+#: ui/folder_preferences.gd:8
+msgid "Languages"
+msgstr ""
+
+#: ui/folder_preferences.gd:8 ui/pane_ui.gd:59 ui/quick_tab.gd:87
+msgid "Room"
 msgstr ""
 
 #: ui/help_texts.gd:106
@@ -3564,10 +3674,6 @@ msgstr ""
 msgid "Subtitles"
 msgstr ""
 
-#: ui/pane_ui.gd:59 ui/quick_tab.gd:87
-msgid "Room"
-msgstr ""
-
 #: ui/pane_ui.gd:59 environments/showrooms/index.json
 msgid "Objects"
 msgstr ""
@@ -3681,361 +3787,355 @@ msgstr ""
 msgid "words to search for, such as autumn forest"
 msgstr ""
 
-#: ui/picture_tab.gd:234 ui/picture_tab.gd:39 ui/quick_tab.gd:167 ui/quick_tab.gd:202
-#: ui/room_tab.gd:25 ui/sound_tab.gd:137 environments/airship_1931.env.json environments/bookshop_loft.env.json
-#: environments/cinema_coach_1935.env.json environments/cloud_temple.env.json environments/coach_trip_1988.env.json environments/dome_car_1955.env.json
-#: environments/flagship.env.json environments/ice_cinema.env.json environments/jet_1964.env.json environments/lighthouse_watchroom.env.json
-#: environments/mars_train.env.json environments/moon_ferry.env.json environments/night_ferry_1994.env.json environments/night_sleeper_1929.env.json
-#: environments/orbital_ring.env.json environments/rainy_treehouse.env.json environments/salon_1870.env.json environments/sky_lift.env.json
-#: environments/venus_aerostat.env.json
-msgid "Off"
-msgstr ""
-
-#: ui/picture_tab.gd:259
+#: ui/picture_tab.gd:260
 msgid "Defaults"
 msgstr ""
 
-#: ui/picture_tab.gd:266
+#: ui/picture_tab.gd:267
 #, c-format
 msgid "Not loaded: %s"
 msgstr ""
 
-#: ui/picture_tab.gd:339
+#: ui/picture_tab.gd:340
 msgid "Visualisations"
 msgstr ""
 
-#: ui/picture_tab.gd:340
+#: ui/picture_tab.gd:341
 msgid "Shown on the screen while something without a picture plays, such as music."
 msgstr ""
 
-#: ui/picture_tab.gd:344
+#: ui/picture_tab.gd:345
 msgid "Show videos with a still picture as music"
 msgstr ""
 
-#: ui/picture_tab.gd:347
+#: ui/picture_tab.gd:348
 msgid "Mode"
 msgstr ""
 
-#: ui/picture_tab.gd:372 ui/picture_tab.gd:39 ui/sound_tab.gd:141
+#: ui/picture_tab.gd:373 ui/picture_tab.gd:39 ui/sound_tab.gd:141
 msgid "Auto"
 msgstr ""
 
-#: ui/picture_tab.gd:373
+#: ui/picture_tab.gd:374
 msgid "Half"
 msgstr ""
 
-#: ui/picture_tab.gd:374
+#: ui/picture_tab.gd:375
 msgid "Swap eyes"
 msgstr ""
 
-#: ui/picture_tab.gd:378
+#: ui/picture_tab.gd:379
 msgid "Clear folder rule"
 msgstr ""
 
-#: ui/picture_tab.gd:382
+#: ui/picture_tab.gd:383
 msgid "Use for this folder"
 msgstr ""
 
-#: ui/picture_tab.gd:387
+#: ui/picture_tab.gd:388
 msgid "Fisheye field"
 msgstr ""
 
-#: ui/picture_tab.gd:395
+#: ui/picture_tab.gd:396
 msgid "Lens"
 msgstr ""
 
-#: ui/picture_tab.gd:403
+#: ui/picture_tab.gd:404
 msgid "Camera"
 msgstr ""
 
-#: ui/picture_tab.gd:405
+#: ui/picture_tab.gd:406
 msgid "Lens field"
 msgstr ""
 
-#: ui/picture_tab.gd:407
+#: ui/picture_tab.gd:408
 msgid "Seam"
 msgstr ""
 
-#: ui/picture_tab.gd:411
+#: ui/picture_tab.gd:412
 msgid "Reset lens"
 msgstr ""
 
-#: ui/picture_tab.gd:415 ui/picture_tab.gd:416
+#: ui/picture_tab.gd:414
+msgid "Folder preferences"
+msgstr ""
+
+#: ui/picture_tab.gd:420 ui/picture_tab.gd:421
 msgid "3D"
 msgstr ""
 
-#: ui/picture_tab.gd:416 ui/system_tab.gd:205
+#: ui/picture_tab.gd:421 ui/system_tab.gd:205
 msgid "Left eye"
 msgstr ""
 
-#: ui/picture_tab.gd:416 ui/system_tab.gd:205
+#: ui/picture_tab.gd:421 ui/system_tab.gd:205
 msgid "Right eye"
 msgstr ""
 
-#: ui/picture_tab.gd:417
+#: ui/picture_tab.gd:422
 msgid "Show"
 msgstr ""
 
-#: ui/picture_tab.gd:419 environments/bathysphere.env.json
+#: ui/picture_tab.gd:424 environments/bathysphere.env.json
 msgid "Depth"
 msgstr ""
 
-#: ui/picture_tab.gd:423
+#: ui/picture_tab.gd:428
 msgid "This file only"
 msgstr ""
 
-#: ui/picture_tab.gd:429
+#: ui/picture_tab.gd:434
 msgid "Soft edges"
 msgstr ""
 
-#: ui/picture_tab.gd:432 ui/seat_plan.gd:128
+#: ui/picture_tab.gd:437 ui/seat_plan.gd:128
 msgid "Screen"
 msgstr ""
 
-#: ui/picture_tab.gd:436 ui/subtitles_tab.gd:68
+#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:68
 msgid "Size"
 msgstr ""
 
-#: ui/picture_tab.gd:437
+#: ui/picture_tab.gd:442
 msgid "Distance"
 msgstr ""
 
-#: ui/picture_tab.gd:438
+#: ui/picture_tab.gd:443
 msgid "Height"
 msgstr ""
 
-#: ui/picture_tab.gd:438
+#: ui/picture_tab.gd:443
 #, c-format
 msgid "%+.2f m"
 msgstr ""
 
-#: ui/picture_tab.gd:443
+#: ui/picture_tab.gd:448
 msgid "Curvature"
 msgstr ""
 
-#: ui/picture_tab.gd:444
+#: ui/picture_tab.gd:449
 msgid "flat"
 msgstr ""
 
-#: ui/picture_tab.gd:447
+#: ui/picture_tab.gd:452
 msgid "Zoom"
 msgstr ""
 
-#: ui/picture_tab.gd:451
+#: ui/picture_tab.gd:456
 msgid "Size in degrees"
 msgstr ""
 
-#: ui/picture_tab.gd:465
+#: ui/picture_tab.gd:470
 msgid "Follow my head"
 msgstr ""
 
-#: ui/picture_tab.gd:466 ui/viewing_profiles.gd:95
+#: ui/picture_tab.gd:471 ui/viewing_profiles.gd:95
 msgid "Lying down"
 msgstr ""
 
-#: ui/picture_tab.gd:470
+#: ui/picture_tab.gd:475
 msgid "Reset zoom"
 msgstr ""
 
-#: ui/picture_tab.gd:484
+#: ui/picture_tab.gd:489
 msgid "Auto crop bars"
 msgstr ""
 
-#: ui/picture_tab.gd:485
+#: ui/picture_tab.gd:490
 msgid "Grow the screen to keep its height"
 msgstr ""
 
-#: ui/picture_tab.gd:491
+#: ui/picture_tab.gd:496
 msgid "Horizon"
 msgstr ""
 
-#: ui/picture_tab.gd:496
+#: ui/picture_tab.gd:501
 msgid "Pitch"
 msgstr ""
 
-#: ui/picture_tab.gd:497
+#: ui/picture_tab.gd:502
 msgid "Roll"
 msgstr ""
 
-#: ui/picture_tab.gd:500
+#: ui/picture_tab.gd:505
 msgid "Level"
 msgstr ""
 
-#: ui/picture_tab.gd:520
+#: ui/picture_tab.gd:525
 msgid "Deinterlace"
 msgstr ""
 
-#: ui/picture_tab.gd:524
+#: ui/picture_tab.gd:529
 msgid "Refresh rate"
 msgstr ""
 
-#: ui/picture_tab.gd:529
+#: ui/picture_tab.gd:534
 msgid "VR video sharpness"
 msgstr ""
 
-#: ui/picture_tab.gd:533
+#: ui/picture_tab.gd:538
 msgid "Film grain"
 msgstr ""
 
-#: ui/picture_tab.gd:535
+#: ui/picture_tab.gd:540
 msgid "Gate weave"
 msgstr ""
 
-#: ui/picture_tab.gd:541
+#: ui/picture_tab.gd:546
 msgid "Reset picture"
 msgstr ""
 
-#: ui/picture_tab.gd:548
+#: ui/picture_tab.gd:553
 msgid "HDR"
 msgstr ""
 
-#: ui/picture_tab.gd:554
+#: ui/picture_tab.gd:559
 msgid "Tone map"
 msgstr ""
 
-#: ui/picture_tab.gd:555
+#: ui/picture_tab.gd:560
 msgid "Reset HDR"
 msgstr ""
 
-#: ui/picture_tab.gd:561
+#: ui/picture_tab.gd:566
 msgid "Exposure"
 msgstr ""
 
-#: ui/picture_tab.gd:562
+#: ui/picture_tab.gd:567
 #, c-format
 msgid "%+.1f stops"
 msgstr ""
 
-#: ui/picture_tab.gd:563
+#: ui/picture_tab.gd:568
 msgid "Knee"
 msgstr ""
 
-#: ui/picture_tab.gd:565
+#: ui/picture_tab.gd:570
 msgid "HDR brightness"
 msgstr ""
 
-#: ui/picture_tab.gd:566
+#: ui/picture_tab.gd:571
 #, c-format
 msgid "%d nits"
 msgstr ""
 
-#: ui/picture_tab.gd:577 ui/picture_tab.gd:579
+#: ui/picture_tab.gd:582 ui/picture_tab.gd:584
 msgid "Slideshow"
 msgstr ""
 
-#: ui/picture_tab.gd:581
+#: ui/picture_tab.gd:586
 msgid "Each picture"
 msgstr ""
 
-#: ui/picture_tab.gd:581 ui/room_tab.gd:366 ui/room_tab.gd:378
+#: ui/picture_tab.gd:586 ui/room_tab.gd:366 ui/room_tab.gd:378
 #, c-format
 msgid "%d s"
 msgstr ""
 
-#: ui/picture_tab.gd:584
+#: ui/picture_tab.gd:589
 msgid "Crossfade"
 msgstr ""
 
-#: ui/picture_tab.gd:585
+#: ui/picture_tab.gd:590
 msgid "cut"
 msgstr ""
 
-#: ui/picture_tab.gd:585
+#: ui/picture_tab.gd:590
 #, c-format
 msgid "%s s"
 msgstr ""
 
-#: ui/picture_tab.gd:590
+#: ui/picture_tab.gd:595
 msgid "Frame"
 msgstr ""
 
-#: ui/picture_tab.gd:592
+#: ui/picture_tab.gd:597
 msgid "Frame back"
 msgstr ""
 
-#: ui/picture_tab.gd:593
+#: ui/picture_tab.gd:598
 msgid "Frame forward"
 msgstr ""
 
-#: ui/picture_tab.gd:594
+#: ui/picture_tab.gd:599
 msgid "Mark A / B"
 msgstr ""
 
-#: ui/picture_tab.gd:595
+#: ui/picture_tab.gd:600
 msgid "Clear loop"
 msgstr ""
 
-#: ui/picture_tab.gd:596
+#: ui/picture_tab.gd:601
 msgid "Screenshot"
 msgstr ""
 
-#: ui/picture_tab.gd:600
+#: ui/picture_tab.gd:605
 msgid "Corner film"
 msgstr ""
 
-#: ui/picture_tab.gd:605
+#: ui/picture_tab.gd:610
 msgid "Swap"
 msgstr ""
 
-#: ui/picture_tab.gd:606
+#: ui/picture_tab.gd:611
 msgid "Close corner"
 msgstr ""
 
-#: ui/picture_tab.gd:607
+#: ui/picture_tab.gd:612
 msgid "Corner size"
 msgstr ""
 
-#: ui/picture_tab.gd:610
+#: ui/picture_tab.gd:615
 msgid "Top right"
 msgstr ""
 
-#: ui/picture_tab.gd:610
+#: ui/picture_tab.gd:615
 msgid "Top left"
 msgstr ""
 
-#: ui/picture_tab.gd:610
+#: ui/picture_tab.gd:615
 msgid "Bottom right"
 msgstr ""
 
-#: ui/picture_tab.gd:610
+#: ui/picture_tab.gd:615
 msgid "Bottom left"
 msgstr ""
 
-#: ui/picture_tab.gd:620 ui/quick_tab.gd:64
+#: ui/picture_tab.gd:625 ui/quick_tab.gd:64
 #, c-format
 msgid "%.1f m"
 msgstr ""
 
-#: ui/picture_tab.gd:676
+#: ui/picture_tab.gd:681
 #, c-format
 msgid "Auto: %s (%s)"
 msgstr ""
 
-#: ui/picture_tab.gd:676
+#: ui/picture_tab.gd:681
 #, c-format
 msgid "Auto: %s"
 msgstr ""
 
-#: ui/picture_tab.gd:731
+#: ui/picture_tab.gd:737
 #, c-format
 msgid "Folder rule: %s for %s"
 msgstr ""
 
-#: ui/picture_tab.gd:745
+#: ui/picture_tab.gd:751
 msgid "Hold for original"
 msgstr ""
 
-#: ui/picture_tab.gd:787
+#: ui/picture_tab.gd:793
 #, c-format
 msgid "%s  (opening...)"
 msgstr ""
 
-#: ui/picture_tab.gd:809
+#: ui/picture_tab.gd:815
 #, c-format
 msgid "Screenshot saved: %s"
 msgstr ""
 
-#: ui/picture_tab.gd:809
+#: ui/picture_tab.gd:815
 #, c-format
 msgid "No screenshot: %s"
 msgstr ""
@@ -4310,10 +4410,6 @@ msgstr ""
 
 #: ui/quick_tab.gd:66 ui/settings_search.gd:98
 msgid "This room has a fixed screen"
-msgstr ""
-
-#: ui/quick_tab.gd:82 ui/sound_tab.gd:98 ui/system_tab.gd:636
-msgid "Speed"
 msgstr ""
 
 #: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338

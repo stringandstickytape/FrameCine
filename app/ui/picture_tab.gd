@@ -76,6 +76,7 @@ var _loop_label: Label
 var _folder_label: Label
 var _clear_folder: Button
 var _use_folder: Button
+var preferences := preload("res://ui/folder_preferences.gd").new()
 var _lens_box: VBoxContainer
 var _lens: HFlowContainer
 ## Dual fisheye 360: the lens profile, its field of view and the seam nudge.
@@ -410,6 +411,10 @@ func _build() -> void:
 	_dual_box.add_child(_rows["dual_seam"])
 	_dual_box.add_child(W.flow([W.button("Reset lens", func() -> void: dual.reset())]))
 
+	box.add_child(W.section("Folder preferences"))
+	preferences.bind(app)
+	box.add_child(preferences)
+
 	_stereo_box = W.vbox()
 	box.add_child(_stereo_box)
 	_stereo_box.add_child(W.section("3D"))
@@ -727,7 +732,8 @@ func _sync_folder() -> void:
 	_clear_folder.disabled = rule.is_empty()
 	# Test patterns, windows, test lab cards and nothing open have no folder.
 	var path := str(app.current_path)
-	_use_folder.disabled = path == "" or path.begins_with("stub://") or path.begins_with("window://") 			or path.begins_with("browser://") or path.begins_with("lab://")
+	_use_folder.disabled = not app.features.folder_modes.can_save(path)
+	preferences.sync()
 	_folder_label.text = tr("Folder rule: %s for %s") % [VideoMode.from_id(str(rule["mode"])).describe(true),
 			rule["folder"]] if not rule.is_empty() else ""
 	_folder_label.visible = not rule.is_empty()
