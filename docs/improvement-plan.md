@@ -294,6 +294,11 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     media tests logged rendering-device, script cache and resource cleanup errors.
 37. **Output calibration.** Remember latency, spatial tuning, volume and EQ per headset speaker, wired,
     Bluetooth or PC output. Combine with per-refresh-rate offsets and test switching during a film.
+    **Implemented, physical listening pending.** [Sound → Level and timing](ui-design.md#output-calibration)
+    restores the output and rate together. An H.264/AAC clip passed 20 checks on the desktop playback
+    fork with simulated device changes, 72/90 Hz overrides and a loopback PC sender. The test checks
+    continuous playback, paused switching, stereo samples and restoration after disconnect. Check
+    actual device detection, spatial rendering and end-to-end delay on the headset and PC receiver.
 38. **Reduce motion and flashes.** Give journeys, lightning, reactive light, visualisers, transitions and
     screen-follow a common override. Offer stationary variants where practical.
 

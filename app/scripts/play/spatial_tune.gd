@@ -577,7 +577,8 @@ func _finish() -> void:
 	sp.set_profile_tuning({"itd_scale": t.itd_scale, "pinna_warp": t.pinna_warp, "concha_db": t.concha_db,
 			"picks": search.done, "changed": r.changed, "tuned_at": Time.get_datetime_string_from_system()})
 	_end()
-	var where := "headphones" if sp.profile() == "headphones" else "headset's speakers"
+	var where := str({"headphones": "wired headphones", "bluetooth": "Bluetooth", "pc": "PC audio"}.get(
+			sp.profile(), "headset's speakers"))
 	if r.changed:
 		_say("Spatial sound for the %s is now %s. Before: %s." % [where, _describe(r), before], 15.0)
 	else:

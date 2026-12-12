@@ -2513,6 +2513,30 @@ msgstr "动态均衡 %d%% · %s"
 msgid "Room echo reduced by 70%."
 msgstr "房间回声降低了 70%。"
 
+msgid "Output calibration · %s"
+msgstr "输出校准 · %s"
+
+msgid "Output calibration"
+msgstr "输出校准"
+
+msgid "Bluetooth"
+msgstr "蓝牙"
+
+msgid "Wired"
+msgstr "有线耳机"
+
+msgid "PC audio"
+msgstr "电脑音频"
+
+msgid "Bass"
+msgstr "低音"
+
+msgid "Treble"
+msgstr "高音"
+
+msgid "Choose settings for an output. To send sound to a PC, connect it below."
+msgstr "为输出设备选择设置。要将声音发送到电脑，请在下方连接。"
+
 msgid "Quick"
 msgstr "快捷控制"
 
@@ -3972,14 +3996,8 @@ msgstr "低音声道"
 msgid "Room echo and reverb"
 msgstr "房间回声与混响"
 
-msgid "Sound plays on"
-msgstr "声音播放于"
-
 msgid "Headset speakers"
 msgstr "头显扬声器"
-
-msgid "Headphones"
-msgstr "耳机"
 
 msgid "Head measurements (HRTF)"
 msgstr "头部测量（HRTF）"

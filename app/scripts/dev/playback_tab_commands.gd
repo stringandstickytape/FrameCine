@@ -715,14 +715,24 @@ static func _register_sound(host: Node) -> void:
 				+ "has it): the volume, the A/V offset, the live delay, night mode and dialogue boost (available: "
 				+ "whether this player has them), the speakers in the room, and the sound on a PC.",
 		"level": "read", "assistant": "read",
-		"returns": "{volume, av_offset_ms, live, live_delay, night: {available, on, strength, dialogue_boost, "
+		"returns": "{volume, bass_db, treble_db, av_offset_ms, live, live_delay, night: {available, on, strength, dialogue_boost, "
 				+ "boost_applies, dialogue_mode, effective_strength, effective_boost}, speakers: {on, bass_channel, active, channels}, pc_audio}"})
 	var night_ok := func(m: Node) -> String:
 		return "" if bool(m.features.night.available()) else "this player has no night mode"
 	_register_setter(host, "set_sound", "The Sound tab's settings: A/V offset, live delay, night mode and dialogue "
 			+ "boost, and the speakers in the room. The volume is the volume command, the speed the speed command.", [
-		_field("av_offset_ms", "float", "delays the picture (+) or the sound (-) to line them up, -300 to 300 ms",
-				func(m: Node) -> float: return roundf(float(m.player.av_offset) * 1000.0),
+		_field("output_profile", "string", "calibration for auto, speakers, headphones (wired), bluetooth or pc",
+				func(m: Node) -> String: return str(m.features.speakers.output),
+				func(m: Node, v: String) -> void: m.features.speakers.set_output(v),
+				{"enum": ["auto", "speakers", "headphones", "bluetooth", "pc"]}),
+		_field("bass_db", "float", "output bass gain, -6 to +6 dB",
+				func(m: Node) -> float: return m.features.latency.bass,
+				func(m: Node, v: float) -> void: m.features.latency.set_bass(v), {"min": -6.0, "max": 6.0}),
+		_field("treble_db", "float", "output treble gain, -6 to +6 dB",
+				func(m: Node) -> float: return m.features.latency.treble,
+				func(m: Node, v: float) -> void: m.features.latency.set_treble(v), {"min": -6.0, "max": 6.0}),
+		_field("av_offset_ms", "float", "advances the picture (+) or delays it (-) to line them up, -300 to 300 ms",
+				func(m: Node) -> float: return roundf(float(m.features.latency.base_offset) * 1000.0),
 				func(m: Node, v: float) -> void: m.set_av_offset(v / 1000.0), {"min": -300.0, "max": 300.0}),
 		_field("environment_sound_db", "float", "the room's own sound (rain, birds, the projector) on its own bus, "
 				+ "always ducked under the film: -60 (off) to 0 dB; -18 is the default",
@@ -753,11 +763,6 @@ static func _register_sound(host: Node) -> void:
 		_field("bass_channel", "bool", "with spatial sound on: the bass (LFE) channel plays too",
 				func(m: Node) -> bool: return bool(m.features.speakers.lfe),
 				func(m: Node, v: bool) -> void: m.features.speakers.set_lfe(v)),
-		_field("output_profile", "string", "what the sound plays on: auto (the sound device decides), speakers (the "
-				+ "headset's own) or headphones; each has its own HRTF set and tuning",
-				func(m: Node) -> String: return str(m.features.speakers.output),
-				func(m: Node, v: String) -> void: m.features.speakers.set_output(v),
-				{"enum": ["auto", "speakers", "headphones"]}),
 		_field("hrtf", "string", "the set of head measurements spatial sound uses for the output profile in use (sound "
 				+ "lists them as speakers.hrtf_sets; sets not downloaded yet need download_hrtf first)",
 				func(m: Node) -> String: return str(m.features.speakers.hrtf),
@@ -770,8 +775,8 @@ static func _register_sound(host: Node) -> void:
 		var sp: Node = host.main.features.speakers
 		if args.has("hrtf") and sp.hrtf_file(str(args["hrtf"])) == "":
 			return "no HRTF set %s here (sound lists them as speakers.hrtf_sets; download_hrtf fetches one)" % args["hrtf"]
-		if args.has("output_profile") and not str(args["output_profile"]) in ["auto", "speakers", "headphones"]:
-			return "output_profile is auto, speakers or headphones"
+		if args.has("output_profile") and not str(args["output_profile"]) in ["auto", "speakers", "headphones", "bluetooth", "pc"]:
+			return "output_profile is auto, speakers, headphones, bluetooth or pc"
 		return ""})
 	DevCommands.register("download_hrtf", func(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 		var sp: Node = host.main.features.speakers
@@ -827,8 +832,8 @@ static func _sound_state(m: Node) -> Dictionary:
 	var sp: Node = f.speakers
 	var pc := PCAudio.instance()
 	return {
-		"volume": m.volume,
-		"av_offset_ms": roundf(float(m.player.av_offset) * 1000.0),
+		"volume": m.volume, "bass_db": f.latency.bass, "treble_db": f.latency.treble,
+		"av_offset_ms": roundf(float(m.features.latency.base_offset) * 1000.0),
 		"environment_sound_db": float(f.env_audio.environment_db),
 		"live": bool(f.live.live),
 		"live_delay": float(f.live.latency),

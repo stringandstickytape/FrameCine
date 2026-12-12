@@ -71,6 +71,8 @@ var _rtt := 0.0
 var _ping_at := 0.0
 var _delay := -1.0          # smoothed seconds
 var _base_offset := 0.0
+var _low := Vector2.ZERO
+var _mid := Vector2.ZERO
 var _applied := 0.0
 var _reconnect_at := 0.0
 var _error := ""
@@ -170,6 +172,8 @@ func _ready() -> void:
 		_player = main.player.audio
 		_old_bus = _player.bus
 		_player.bus = BUS
+		main.features.speakers.set_pc_active(true)
+		main.features.latency.applied.connect(_calibrated)
 		main.player.opened.connect(_choose_mode)
 		main.player.seeked.connect(_on_seeked)
 		_choose_mode()
@@ -183,7 +187,9 @@ func _exit_tree() -> void:
 		_player.bus = _old_bus
 	var m := main
 	if m != null and is_instance_valid(m) and not test_tone:
+		m.features.latency.applied.disconnect(_calibrated)
 		m.player.av_offset = _base_offset
+		m.features.speakers.set_pc_active(false)
 		if m.player.opened.is_connected(_choose_mode):
 			m.player.opened.disconnect(_choose_mode)
 			m.player.seeked.disconnect(_on_seeked)
@@ -226,7 +232,16 @@ func _choose_mode() -> void:
 	_restart_sync()
 
 
+func _calibrated(_hz: int, seconds: float) -> void:
+	_base_offset = seconds
+	_sync_n = 0
+	if not _pulling and _delay >= 0.0:
+		main.player.av_offset = seconds - _delay
+
+
 func _restart_sync() -> void:
+	_low = Vector2.ZERO
+	_mid = Vector2.ZERO
 	_pull_clock = -1.0
 	_next_t = -1.0
 	_sync = 0.0
@@ -359,14 +374,30 @@ func _send_pulled() -> void:
 	_send_frames(frames, first)
 
 
-## Sends frames as one "A" message: [u32 bytes][f64 media time of the first][f64 headset clock][s16le stereo].
-func _send_frames(frames: PackedVector2Array, first: float) -> void:
+## Capture and direct pull both bypass Master. Apply the PC level and two shelving filters before quantising.
+func _encode_frames(frames: PackedVector2Array) -> PackedByteArray:
+	var gain := 1.0 if test_tone else float(main.volume)
+	var bass := 0.0 if test_tone else db_to_linear(float(main.features.latency.bass)) - 1.0
+	var treble := 0.0 if test_tone else db_to_linear(float(main.features.latency.treble)) - 1.0
+	var a := 1.0 - exp(-TAU * 250.0 / _rate)
+	var b := 1.0 - exp(-TAU * 4000.0 / _rate)
 	var pcm := PackedByteArray()
 	pcm.resize(frames.size() * 4)
 	for i in frames.size():
 		var v := frames[i]
+		if bass != 0.0 or treble != 0.0:
+			_low += (v - _low) * a
+			_mid += (v - _mid) * b
+			v += _low * bass + (v - _mid) * treble
+		v *= gain
 		pcm.encode_s16(i * 4, clampi(int(v.x * 32767.0), -32768, 32767))
 		pcm.encode_s16(i * 4 + 2, clampi(int(v.y * 32767.0), -32768, 32767))
+	return pcm
+
+
+## Sends frames as one "A" message: [u32 bytes][f64 media time of the first][f64 headset clock][s16le stereo].
+func _send_frames(frames: PackedVector2Array, first: float) -> void:
+	var pcm := _encode_frames(frames)
 	var head := PackedByteArray()
 	head.resize(21)
 	head[0] = 0x41  # "A": a frame (JSON lines start with "{")
@@ -451,7 +482,7 @@ func _follow_pulled() -> void:
 	var pc := pc_media_time()
 	if pc < 0.0:
 		return
-	var e := pc - float(p.get_position())
+	var e := pc + _base_offset - float(p.get_position())
 	if absf(e) > 5.0:
 		return  # A seek on its way through the sink.
 	_sync = e if _sync_n == 0 else lerpf(_sync, e, SMOOTH)

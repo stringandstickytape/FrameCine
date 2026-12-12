@@ -151,7 +151,7 @@ func _run() -> void:
 	main.open_path("stub://flat_sbs")
 	check("new file clears stack and local toast", quick.undo.disabled and pane.toast_text() != "Room light")
 	var end := Time.get_ticks_msec() + 3000
-	while main.features.speakers._detecting and Time.get_ticks_msec() < end:
+	while main.features.speakers._detect_task >= 0 and Time.get_ticks_msec() < end:
 		await process_frame
 	print("test_edit_history: %d checks, %s" % [checks, "all passed" if failures == 0 else "%d FAILED" % failures])
 	quit(failures)

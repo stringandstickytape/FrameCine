@@ -21,8 +21,8 @@ extends Node
 ##   lfe, set_lfe(on)            [speakers] lfe (default off)
 ##   hrtf, set_hrtf(id)          the current output profile's HRTF set (hrtf_sets())
 ##   reverb, set_reverb(x)       [spatial] reverb: the room's reflections and reverb times x (0-2, default 1)
-##   output, set_output(mode)    [spatial] output: "auto" (the sound device decides), "speakers", "headphones"
-##   profile() -> String         the output profile in use: "speakers" (the headset's own) or "headphones"
+##   output, set_output(mode)    [spatial] output: "auto" or one of PROFILES
+##   profile() -> String         the output profile in use: includes the PC stream override
 ##   active                      the binaural mix plays now
 ##   channels() -> Array[String] the placed channels, e.g. ["FL", "FR", "FC", "SL", "SR"]
 ##   speaker_position(name)      where a channel stands (world; 180 / 360 and ambisonics: a direction), or null
@@ -46,7 +46,8 @@ signal download_finished(id: String, error: String)
 const DEFAULT_ON := true
 ## Listener H5 by default (the user's pick on the headset, 2026-11-09).
 const DEFAULT_HRTF := "sadie2_h5"
-const PROFILES := ["speakers", "headphones"]
+const PROFILES := ["speakers", "headphones", "bluetooth", "pc"]
+const MODES := ["auto"] + PROFILES
 ## The binaural mix against the stereo downmix: about the same loudness (tests/test_spatial_audio.gd measures it).
 const GAIN := 0.7
 ## The standard layout's room (no room, an assistant's room): late reverb only, a small neutral room.
@@ -101,7 +102,8 @@ var hrtf := DEFAULT_HRTF
 var reverb := 1.0
 var _dialogue_mode := false
 var output := "auto"
-var detected := "" # What the sound device looks like: "speakers", "headphones", "" (unknown).
+var detected := ""
+var pc_active := false
 var active := false
 var renderer: Object = null
 var downloading := ""
@@ -119,7 +121,7 @@ var _loaded_hrtf := ""
 var _tuning_given := {}
 var _eq_given: Array = []
 var _detect_at := 0.0
-var _detecting := false
+var _detect_task := -1
 var _http: HTTPRequest
 
 
@@ -128,7 +130,7 @@ func _ready() -> void:
 	lfe = bool(main.settings.get_value("speakers", "lfe", false))
 	reverb = clampf(float(main.settings.get_value("spatial", "reverb", 1.0)), 0.0, 2.0)
 	output = str(main.settings.get_value("spatial", "output", "auto"))
-	if not output in ["auto", "speakers", "headphones"]:
+	if not output in MODES:
 		output = "auto"
 	HWVideoSource.discrete_channels = enabled
 	if ClassDB.class_exists("BinauralRenderer"):
@@ -189,7 +191,7 @@ func set_reverb(amount: float) -> void:
 
 
 func set_output(mode: String) -> void:
-	output = mode if mode in ["auto", "speakers", "headphones"] else "auto"
+	output = mode if mode in MODES else "auto"
 	main.settings.set_value("spatial", "output", output if output != "auto" else null)
 	_detect_at = 0.0
 	hrtf = _profile_hrtf()
@@ -197,8 +199,17 @@ func set_output(mode: String) -> void:
 	changed.emit(active)
 
 
-## The output profile in use.
+## The PC stream takes precedence only while it owns the audio bus.
+func set_pc_active(on: bool) -> void:
+	pc_active = on
+	hrtf = _profile_hrtf()
+	_apply_profile()
+	changed.emit(active)
+
+
 func profile() -> String:
+	if pc_active:
+		return "pc"
 	if output != "auto":
 		return output
 	return detected if detected in PROFILES else "speakers"
@@ -326,7 +337,10 @@ func _process(_delta: float) -> void:
 	if src != _source or want != active:
 		_attach()
 		return
-	if output == "auto" and enabled:
+	if _detect_task >= 0 and WorkerThreadPool.is_task_completed(_detect_task):
+		WorkerThreadPool.wait_for_task_completion(_detect_task)
+		_detect_task = -1
+	if output == "auto":
 		_detect_output()
 	if not active:
 		return
@@ -480,14 +494,13 @@ func _apply_profile() -> void:
 ## Every DETECT_SECONDS: asks PulseAudio / PipeWire (pactl) what the default output is, on a worker thread.
 func _detect_output() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
-	if _detecting or now < _detect_at:
+	if _detect_task >= 0 or now < _detect_at:
 		return
 	_detect_at = now + DETECT_SECONDS
 	if OS.get_name() != "Linux":
 		return
-	_detecting = true
 	var report := _detected
-	WorkerThreadPool.add_task(func() -> void:
+	_detect_task = WorkerThreadPool.add_task(func() -> void:
 		var out: Array = []
 		var kind := ""
 		if OS.execute("pactl", ["get-default-sink"], out, false) == 0 and not out.is_empty():
@@ -499,9 +512,14 @@ func _detect_output() -> void:
 			report.call_deferred(kind))
 
 
+func _exit_tree() -> void:
+	if _detect_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_detect_task)
+		_detect_task = -1
+
+
 func _detected(kind: String) -> void:
-	_detecting = false
-	if kind == detected:
+	if kind == "" or kind == detected:
 		return
 	var before := profile()
 	detected = kind
@@ -512,13 +530,15 @@ func _detected(kind: String) -> void:
 		changed.emit(active)
 
 
-## "headphones" for a Bluetooth, USB or headphone-jack output, "speakers" otherwise, "" when pactl gave nothing.
+## "bluetooth" for wireless, "headphones" for USB or headphone-jack output, "speakers" otherwise, "" when pactl gave nothing.
 ## sink: the default sink's name; listing: `pactl list sinks`.
 static func classify_sink(sink: String, listing: String) -> String:
 	if sink == "":
 		return ""
 	var s := sink.to_lower()
-	if s.contains("bluez") or s.contains("usb") or s.contains("headset") or s.contains("headphone"):
+	if s.contains("bluez") or s.contains("bluetooth") or s.contains("a2dp"):
+		return "bluetooth"
+	if s.contains("usb") or s.contains("headset") or s.contains("headphone"):
 		return "headphones"
 	# The default sink's active port: analog-output-headphones and the like.
 	var block := ""

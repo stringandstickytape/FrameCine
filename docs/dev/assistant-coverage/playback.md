@@ -114,6 +114,8 @@ Read: `sound` (read); `pc_audio_status` (read).
 | Volume | `volume` (control, core) |
 | Environment sound | `set_sound` `environment_sound_db` (settings) |
 | A/V offset | `set_sound` `av_offset_ms` (settings) |
+| Output calibration | `set_sound` `output_profile` selects auto, speakers, headphones (wired), bluetooth or pc. Read `sound.speakers.profile_in_use` for the active output. |
+| Bass and treble | `set_sound` `bass_db` and `treble_db` from −6 to +6 dB for that output |
 | Calibrate | `av_calibrate` (control) |
 | Live delay | `set_sound` `live_delay` (settings) |
 | Speed: 0.5x to 2x | `speed` (control) |

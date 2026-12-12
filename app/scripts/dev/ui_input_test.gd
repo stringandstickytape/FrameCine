@@ -1004,6 +1004,12 @@ func _places_checks(ui: PaneUI) -> void:
 	_check("search finds the favourite (%s)" % ", ".join(files.row_texts()), files.row_button("stub://flat_mono") != null)
 	main.features.library.remove_favourite(main.current_path)
 	await _rail(ui, PaneUI.Tab.SOUND)
+	var previous_output: String = main.features.speakers.output
+	await _click(_find_button(ui, "Bluetooth"))
+	_check("Bluetooth selects its own calibration", main.features.speakers.profile() == "bluetooth")
+	await _click(_find_button(ui, "Wired"))
+	_check("Wired uses the headphone profile", main.features.speakers.profile() == "headphones")
+	main.features.speakers.set_output(previous_output)
 	if main.features.night.available():
 		await _click(_find_button(ui, "Dialogue mode"))
 		_check("dialogue switch shows the effective mix", main.features.night.dialogue_mode and ui.sound._dialogue_status.visible)

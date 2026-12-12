@@ -110,7 +110,7 @@ func _run() -> void:
 	await _pins()
 	# Let the Linux output detection callback finish before the scene is freed.
 	var end := Time.get_ticks_msec() + 3000
-	while main.features.speakers._detecting and Time.get_ticks_msec() < end:
+	while main.features.speakers._detect_task >= 0 and Time.get_ticks_msec() < end:
 		await process_frame
 	print("test_settings_search: %d checks, %s" % [checks, "all passed" if failures == 0 else "%d FAILED" % failures])
 	quit(failures)

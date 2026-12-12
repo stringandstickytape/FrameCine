@@ -233,7 +233,7 @@ func _sink_checks() -> void:
 	_check("sink: the built-in speaker", SpatialAudio.classify_sink("alsa_output.platform-sound.HiFi__hw_0__sink",
 			listing) == "speakers")
 	_check("sink: the headphone jack", SpatialAudio.classify_sink("alsa_output.jack", listing) == "headphones")
-	_check("sink: Bluetooth earbuds", SpatialAudio.classify_sink("bluez_output.AA_BB.1", "") == "headphones")
+	_check("sink: Bluetooth earbuds", SpatialAudio.classify_sink("bluez_output.AA_BB.1", "") == "bluetooth")
 	_check("sink: USB headset", SpatialAudio.classify_sink("alsa_output.usb-headset", "") == "headphones")
 	_check("sink: unknown", SpatialAudio.classify_sink("", "") == "")
 

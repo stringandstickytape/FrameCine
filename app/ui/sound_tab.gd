@@ -42,6 +42,9 @@ var _speakers_status: Label
 var _spatial_box: VBoxContainer
 var _reverb: VBoxContainer
 var _output: HFlowContainer
+var _profile_label: Label
+var _bass: VBoxContainer
+var _treble: VBoxContainer
 var _hrtf_list: VBoxContainer
 var _hrtf_get: Button
 var _hrtf_offer := "" # A set not downloaded yet, its licence shown: _hrtf_get fetches it.
@@ -69,9 +72,23 @@ func bind(p_app: Node) -> void:
 	_tracks.add_theme_constant_override("separation", 0)
 	box.add_child(_tracks)
 	box.add_child(W.section("Level and timing"))
+	var speakers: Node = app.features.speakers
+	var calibration: Node = app.features.latency
+	_profile_label = W.label("", &"MutedLabel")
+	W.content(_profile_label)
+	box.add_child(_profile_label)
+	_output = W.choices(["Auto", "Headset speakers", "Wired", "Bluetooth", "PC audio"], func(i: int) -> void:
+		speakers.set_output(speakers.MODES[i]))
+	box.add_child(_output)
+	box.add_child(W.help("Choose settings for an output. To send sound to a PC, connect it below."))
 	_volume = W.slider_row("Volume", 0.0, 100.0, 1.0, func(v: float) -> String: return "%d %%" % roundi(v),
 			func(v: float) -> void: app.set_volume(v / 100.0))
 	box.add_child(_volume)
+	var db := func(v: float) -> String: return tr("%+d dB") % roundi(v)
+	_bass = W.slider_row("Bass", -6.0, 6.0, 1.0, db, calibration.set_bass)
+	_treble = W.slider_row("Treble", -6.0, 6.0, 1.0, db, calibration.set_treble)
+	box.add_child(_bass)
+	box.add_child(_treble)
 	# The room's own sound (scripts/env/env_audio.gd): off to full, 18 dB under the film by default, and always ducked
 	# under it.
 	var env_audio: Node = app.features.env_audio
@@ -130,7 +147,6 @@ func bind(p_app: Node) -> void:
 
 	# Spatial sound (#21, #47; docs/features.md #21): turning it on reopens the file at its place.
 	box.add_child(W.section("Spatial sound"))
-	var speakers: Node = app.features.speakers
 	_speakers = W.toggle("Spatial sound", func(on: bool) -> void:
 		speakers.set_enabled(on)
 		_sync_speakers())
@@ -145,11 +161,6 @@ func bind(p_app: Node) -> void:
 			func(v: float) -> String: return tr("Off") if roundi(v) == 0 else "%d %%" % roundi(v),
 			func(v: float) -> void: speakers.set_reverb(v / 100.0))
 	_spatial_box.add_child(_reverb)
-	_spatial_box.add_child(W.label("Sound plays on", &"MutedLabel"))
-	_output = W.choices(["Auto", "Headset speakers", "Headphones"], func(i: int) -> void:
-		speakers.set_output(["auto", "speakers", "headphones"][i])
-		_sync_speakers())
-	_spatial_box.add_child(_output)
 	_spatial_box.add_child(W.label("Head measurements (HRTF)", &"MutedLabel"))
 	_hrtf_list = VBoxContainer.new()
 	_hrtf_list.add_theme_constant_override("separation", 0)
@@ -180,7 +191,9 @@ func bind(p_app: Node) -> void:
 	edits.watch_field(_volume, app, "volume", app.set_volume)
 	edits.watch_field(_env_sound, env_audio, "environment_db", env_audio.set_environment_db)
 	edits.watch_field(_env_dip, env_audio, "dip", env_audio.set_dip)
-	edits.watch_field(_offset, app.player, "av_offset", app.set_av_offset)
+	edits.watch_field(_offset, calibration, "base_offset", app.set_av_offset)
+	edits.watch_field(_bass, calibration, "bass", calibration.set_bass)
+	edits.watch_field(_treble, calibration, "treble", calibration.set_treble)
 	edits.watch_field(_speed, speed, "speed", speed.set_speed, "Speed")
 	edits.watch_field(_night, night, "night", night.set_night)
 	edits.watch_field(_dialogue, night, "dialogue_mode", night.set_dialogue_mode)
@@ -188,7 +201,7 @@ func bind(p_app: Node) -> void:
 	edits.watch_field(_boost, night, "boost_db", night.set_dialogue_boost)
 	edits.watch_field(_lfe, speakers, "lfe", speakers.set_lfe)
 	edits.watch_field(_reverb, speakers, "reverb", speakers.set_reverb)
-	edits.watch_field(_output, speakers, "output", speakers.set_output, "Sound plays on")
+	edits.watch_field(_output, speakers, "output", speakers.set_output, tr("Output calibration"))
 	app.audio_settings_changed.connect(sync)
 	app.file_opened.connect(func(_p: String) -> void:
 		sync_tracks()
@@ -204,7 +217,9 @@ func sync() -> void:
 	W.set_slider(_volume, app.volume * 100.0)
 	W.set_slider(_env_sound, float(app.features.env_audio.environment_db))
 	W.set_slider(_env_dip, float(app.features.env_audio.dip) * 100.0)
-	W.set_slider(_offset, app.player.av_offset * 1000.0)
+	W.set_slider(_offset, app.features.latency.base_offset * 1000.0)
+	W.set_slider(_bass, app.features.latency.bass)
+	W.set_slider(_treble, app.features.latency.treble)
 	var speed: Node = app.features.speed
 	W.set_choice(_speed, (speed.STEPS as Array).find(speed.speed))
 	W.set_slider(_live_delay, float(app.features.live.latency))
@@ -297,7 +312,11 @@ func _sync_speakers() -> void:
 	_lfe.visible = on
 	_spatial_box.visible = on
 	W.set_slider(_reverb, float(speakers.reverb) * 100.0)
-	W.set_choice(_output, ["auto", "speakers", "headphones"].find(str(speakers.output)))
+	_output.visible = not speakers.pc_active
+	W.set_choice(_output, speakers.MODES.find(str(speakers.output)))
+	var names_by_id := {"speakers": tr("Headset speakers"), "headphones": tr("Wired"),
+			"bluetooth": tr("Bluetooth"), "pc": tr("PC audio")}
+	_profile_label.text = tr("Output calibration · %s") % names_by_id[speakers.profile()]
 	_sync_hrtf_list()
 	var speed_one := is_equal_approx(float(app.features.speed.speed), 1.0)
 	var lines: Array[String] = []
@@ -310,7 +329,7 @@ func _sync_speakers() -> void:
 		# The channels' short names (FL, FR, C...) as the engine gives them.
 		var names: Array[String] = speakers.channels()
 		var what := tr("the 360 sound field") if int(speakers.sound_field()) > 0 else ", ".join(names)
-		lines.append((tr("From the room: %s. Headphones.") if speakers.profile() == "headphones"
+		lines.append((tr("From the room: %s. Headphones.") if speakers.profile() in ["headphones", "bluetooth"]
 				else tr("From the room: %s. The headset's speakers.")) % what)
 		if not speed_one:
 			lines.append(tr("At this speed the stereo mix plays."))

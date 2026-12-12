@@ -78,7 +78,7 @@ const SOUND := {
 	"Room echo and reverb": "The room's echoes and reverb. Off: dry sound, the film only. 100 %: the room as it is built; more: the speakers seem farther.",
 	"Auto": "The headset sees what the sound plays on: its own speakers or headphones.",
 	"Headset speakers": "Settings for the headset's own speakers.",
-	"Headphones": "Settings for earbuds or headphones.",
+	"Wired": "Settings for earbuds or headphones.",
 	"Tune spatial sound": "Hear a sound two ways, pick the better; it then fits your ears.",
 	"Play sound on a PC": "The sound plays on a PC, in time with the picture.",
 }

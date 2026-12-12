@@ -296,6 +296,12 @@ func _sound() -> void:
 	_check("set_sound: undo", is_equal_approx(main.player.av_offset, 0.0) and not f.speakers.lfe
 			and is_equal_approx(f.live.latency, f.live.DEFAULT_LATENCY))
 	_check("set_sound av_offset_ms 900 refused", not (await _run_cmd("set_sound", {"av_offset_ms": 900.0}))["ok"])
+	r = await _run_cmd("set_sound", {"output_profile": "bluetooth", "bass_db": -3.0, "treble_db": 2.0, "av_offset_ms": -135.0})
+	_check("wireless calibration", r["ok"] and f.speakers.profile() == "bluetooth"
+			and is_equal_approx(r["result"]["bass_db"], -3.0) and is_equal_approx(r["result"]["treble_db"], 2.0)
+			and is_equal_approx(f.latency.base_offset, -0.135))
+	r["call"].undo.call()
+	_check("return to previous calibration", is_zero_approx(f.latency.bass) and is_zero_approx(f.latency.base_offset))
 	r = await _run_cmd("set_sound", {"night_mode": true, "dialogue_mode": true})
 	if f.night.available():
 		_check("set_sound night_mode", r["ok"] and f.night.night)

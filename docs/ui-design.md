@@ -103,6 +103,24 @@ bypasses exposure, target brightness and tone mapping. Brighter highlights can c
 Projection, stereo alignment and room presentation stay in place. Changing files, closing the
 tablet or losing focus ends the comparison.
 
+### Output calibration
+
+In **Sound → Level and timing**, pick **Auto**, **Headset speakers**, **Wired**,
+**Bluetooth** or **PC audio**. The heading shows which calibration is active.
+Auto follows the default Linux sound output, including USB headphones and the
+headphone jack. If detection is unavailable, select the output yourself.
+Choosing a calibration keeps the current audio route. Connecting PC audio
+temporarily selects its calibration and disconnecting restores the local one.
+
+Set volume, bass and treble per output. **Calibrate** plays the flash and beep
+card. Adjust **A/V offset** at each refresh rate you use. Negative values delay
+the picture for slow headphones. Previously saved per-rate corrections still
+work until replaced for that output. Live PC delay stays separate.
+
+Head measurements, spatial tuning and measured EQ also follow the output.
+These require the spatial renderer. The PC stream carries stereo with volume
+and tone adjustments. All Bluetooth devices share one calibration.
+
 ### Dialogue mode
 
 Choose **Sound → Night mode → Dialogue mode** for speech that is hard to follow.

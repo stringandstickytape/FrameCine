@@ -1261,16 +1261,12 @@ func _update_overlay_visibility() -> void:
 func set_volume(v: float) -> void:
 	volume = clampf(v, 0.0, 1.0)
 	_apply_volume()
-	settings.set_value("audio", "volume", volume)
+	settings.set_value("audio", "volume_" + features.speakers.profile(), volume)
 	audio_settings_changed.emit()
 
 
 func set_av_offset(seconds: float) -> void:
-	player.av_offset = seconds
-	settings.set_value("audio", "av_offset", seconds)
-	# Also for the display's refresh rate now (scripts/play/av_latency.gd, ideas #24).
-	if features != null:
-		features.latency.remember(seconds)
+	features.latency.remember(seconds)
 	audio_settings_changed.emit()
 
 
