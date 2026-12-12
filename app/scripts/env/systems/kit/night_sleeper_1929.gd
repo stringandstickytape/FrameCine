@@ -62,6 +62,39 @@ const TEA_AMBER := Color(0.38, 0.18, 0.07)
 const WARM_LAMP := Color(1.0, 0.82, 0.54)
 
 
+class Corridor:
+	const Evening := preload("res://scripts/env/systems/kit/film_evening.gd")
+	var evening := Evening.new()
+	var centre: Vector3
+	var pane: MeshInstance3D
+	var mat: ShaderMaterial
+	var host: Node
+
+	func finish(k: Node) -> void:
+		host = k.host
+		evening.setup(host, false)
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.62, 0.66)
+		mat = ShaderMaterial.new()
+		mat.shader = preload("res://scripts/env/systems/kit/corridor.gdshader")
+		quad.material = mat
+		pane = k._add_mesh("CorridorShadow", quad)
+		pane.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		pane.position = centre
+		pane.rotation.y = -PI / 2.0
+		pane.add_to_group("env_see_through")
+		pane.visible = false
+
+	func tick(_delta: float) -> void:
+		evening.update(host)
+		var x := -2.0
+		if evening.enabled and float(host.setting("motion")) > 0.0:
+			x = Evening.passenger(float(host.channel("film.progress")), float(host.channel("film.minutes")) * 60.0)
+		pane.visible = x > -1.0
+		if pane.visible:
+			mat.set_shader_parameter("centre", x)
+
+
 static func build(piece: String, c: Object, _xf: Transform3D, _size: Vector3, _e: Dictionary) -> void:
 	match piece:
 		"sleeper_1929_cabin":
@@ -98,6 +131,9 @@ static func _corridor_wall(c: Object, q: Dictionary) -> void:
 
 	# Door spans z = -1.18..-0.32 (centred at z = -0.75, width 0.86 m), height 1.70 m, transom 1.74..1.86 m.
 	var dz := -0.75
+	var corridor := Corridor.new()
+	corridor.centre = Vector3(rx - 0.014, 1.29, dz)
+	c.halls.append(corridor)
 	var dw := 0.86
 	var d_lo := dz - dw * 0.5
 	var d_hi := dz + dw * 0.5

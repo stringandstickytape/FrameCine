@@ -312,6 +312,25 @@ back up over 4 s. With the common "Pre-show" setting off there are no curtains a
 3 s instead. A change to the House lights setting during the film moves the lamps at once (a cue held at a setting's
 value follows it).
 
+## Rooms that change over time
+
+Turn on **Room → Current → Follow the film** in Snowed-in Cabin or Night Sleeper 1929.
+It starts off so saved rooms keep their existing lighting. Try a two-hour film and seek to
+48 minutes, then the credits.
+
+* In the cabin twilight deepens into night and the village windows light up. Moisture beads on
+  the glass. Snowfall builds and eases, leaving deeper snow on the sills. Clear weather prevents
+  extra accumulation. The fire, lamp glow and crackle diminish together.
+* On the sleeper, snowfall eases as the existing night journey gives way to dawn. Look at the
+  frosted door at 5.5%, 44% or 93.7% of a film to see a passenger walk past. They take about
+  three seconds each and stay out of view when motion is off or the film lasts under a minute.
+
+Pausing holds these long changes and the passenger in place. Local loops such as individual
+flakes, flames and audio continue. A seek samples the new position directly, including when
+paused. No missed events play in a burst. A new film starts its own sequence. Unknown lengths
+use the room's normal estimated film progress. Turning the option off restores the room's
+authored weather intensity and lighting. Desktop checks live in `test_film_evening.gd`.
+
 ## Journey planner
 
 Open **Room → Journey planner**. The first trip is St. Moritz to Tirano on the Bernina Line.

@@ -367,6 +367,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     current routes mostly support connections on the same line. Headset comfort remains untested.
 48. **Rooms that change over time.** Coordinate fires burning down, condensation, weather, sunset, town lights,
     passengers and snow accumulation over a feature-length film. Define pause and seek behaviour.
+    **Implemented.** [Follow the film](environments.md#rooms-that-change-over-time) is optional in
+    Snowed-in Cabin and Night Sleeper 1929. Desktop checks cover a simulated two-hour timeline,
+    pause, seeking backwards, clear weather, motion controls and restoring the original room.
 49. **Period screenings.** Use programme dates to suggest a period television, living room or picture palace.
     Offer adjustable authenticity so the viewer can retain a clean modern picture.
 50. **Optional local audience.** Prototype low-cost original figures settling in, moving occasionally and

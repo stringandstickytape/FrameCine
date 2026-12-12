@@ -2951,6 +2951,15 @@ msgstr "点按选项循环切换。添加下一段可从目的地继续。"
 msgid "Journey planner"
 msgstr "行程规划"
 
+msgid "Follow the film"
+msgstr "跟随影片"
+
+msgid "Let the snow ease and see occasional passengers through the frosted corridor door."
+msgstr "降雪逐渐减弱，偶尔可透过磨砂玻璃门看到乘客经过。"
+
+msgid "Watch sunset, windows misting, snow piling up and the fire burning down as the film plays."
+msgstr "随着影片播放，日落、窗上起雾、积雪渐厚，炉火渐弱。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

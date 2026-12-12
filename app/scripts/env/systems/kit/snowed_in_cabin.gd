@@ -126,6 +126,10 @@ const OUT_CABIN_WIN := Color(1.0, 0.60, 0.22)
 class Hall:
 	var kit: Node
 	var outside := RoomMesh.new()
+	var ledges := RoomMesh.new()
+	var ledge_mi: MeshInstance3D
+	var glass: ShaderMaterial
+	var evening := preload("res://scripts/env/systems/kit/film_evening.gd").new()
 	var glow := Verts.new()
 	var shaft := Verts.new()
 
@@ -151,6 +155,10 @@ class Hall:
 	var shaft_level := 0.24
 
 	func finish(k: Node) -> void:
+		evening.setup(k.host, true)
+		ledge_mi = k._add_unbaked("SillSnow", ledges)
+		if ledge_mi != null:
+			ledge_mi.visible = false
 		var noise := SkySys.noise_texture()
 		var caustics := Procedural.caustic_map()
 
@@ -189,6 +197,7 @@ class Hall:
 			if n is MeshInstance3D and str(n.name).begins_with("PieceGlass"):
 				var gm := (n as MeshInstance3D).material_override as ShaderMaterial
 				if gm != null:
+					glass = gm
 					gm.set_shader_parameter("alpha", 0.09)
 					gm.set_shader_parameter("rim", 0.30)
 
@@ -201,6 +210,17 @@ class Hall:
 
 	func tick(delta: float) -> void:
 		var host: Node = kit.host
+		if evening.update(host):
+			if glass != null:
+				glass.set_shader_parameter("condensation", evening.mist)
+			if ledge_mi != null:
+				ledge_mi.visible = evening.snow > 0.005
+				ledge_mi.position.y = 0.065 * evening.snow
+			if outside_m != null:
+				outside_m.set_shader_parameter("glow", 1.35 * evening.village)
+			var hearth: Node = host.system("hearth")
+			if hearth != null:
+				hearth.external_gain = evening.fire
 		var motion := float(kit.params.get("water_motion", 1.0))
 		flame_clock += delta * (0.25 + 0.75 * motion)
 		shaft_clock += delta * motion
@@ -236,7 +256,7 @@ class Hall:
 		var hearth_mode := str(host.setting("hearth")) if (host != null and host.has_method("setting")) else "roaring"
 		var accent: float = kit._group_level("accent")
 		var flk := float(kit.params.get("flicker", 0.0))
-		fire_level = maxf(0.0, accent * (1.0 + 0.11 * flk * w))
+		fire_level = maxf(0.0, evening.fire * accent * (1.0 + 0.11 * flk * w))
 		if glow_m != null:
 			glow_m.set_shader_parameter("flame_clock", flame_clock)
 			glow_m.set_shader_parameter("fire_level", fire_level)
@@ -919,6 +939,11 @@ static func _snow_ledge(c: Object, centre: Vector3, size: Vector3) -> void:
 	var u: RoomMesh = c.u
 	u.surface(c.soft("stone"))
 	u.colour = _lin(SNOW_SILL)
+	var top := _hall(c).ledges
+	top.surface(c.soft("stone"))
+	top.colour = u.colour
+	top.rounded_box(Vector3.ZERO, size - Vector3(0.012, 0.0, 0.012), minf(size.y * 0.44, 0.06),
+			Transform3D(Basis(), centre), 1, Vector3i(2, 0, 0), 0.0, [RoomMesh.DOWN])
 	u.rounded_box(Vector3.ZERO, size, minf(size.y * 0.44, 0.06), Transform3D(Basis(), centre), 1,
 			Vector3i(2, 0, 0), 0.0, [RoomMesh.DOWN])
 

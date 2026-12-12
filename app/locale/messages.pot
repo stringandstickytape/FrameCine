@@ -749,7 +749,7 @@ msgstr ""
 msgid "An open geodesic dome on a wide plain at dusk, the first stars coming out overhead."
 msgstr ""
 
-#: scripts/env/journey_planner.gd:86 scripts/env/journey_planner.gd:122
+#: scripts/env/journey_planner.gd:86 scripts/env/journey_planner.gd:122 scripts/env/journey_planner.gd:133
 msgid "Check your stations and available trains."
 msgstr ""
 
@@ -8123,6 +8123,10 @@ msgstr ""
 msgid "Glasshouse mist"
 msgstr ""
 
+#: environments/night_sleeper_1929.env.json environments/snowed_in_cabin.env.json
+msgid "Follow the film"
+msgstr ""
+
 #: environments/night_sleeper_1929.env.json
 msgid "Night lamp"
 msgstr ""
@@ -8829,6 +8833,10 @@ msgid "Warm conservatory humidity mist drifting low over the terracotta tiles."
 msgstr ""
 
 #: environments/night_sleeper_1929.env.json
+msgid "Let the snow ease and see occasional passengers through the frosted corridor door."
+msgstr ""
+
+#: environments/night_sleeper_1929.env.json
 msgid "The sleeper compartment's ceiling night lamp. Keeps a soft glow once the reading sconces dim."
 msgstr ""
 
@@ -8966,6 +8974,10 @@ msgstr ""
 
 #: environments/sky_whale_canyon.env.json
 msgid "Golden evening: a low gold sun, then violet twilight beyond the long tunnel. Misty dawn: grey-green mist, then a clear morning beyond it."
+msgstr ""
+
+#: environments/snowed_in_cabin.env.json
+msgid "Watch sunset, windows misting, snow piling up and the fire burning down as the film plays."
 msgstr ""
 
 #: environments/snowed_in_cabin.env.json

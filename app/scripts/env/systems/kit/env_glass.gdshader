@@ -17,6 +17,7 @@ uniform float sky_mix = 0.0;
 // dust_floor) and gone two metres up: since 2026-11-08, the Crater's dome on the Moon. Both 0 (the default) leave the
 // glass as it was.
 uniform float screen_reflect = 0.0;
+uniform float condensation = 0.0;
 uniform float dust = 0.0;
 uniform float dust_floor = 0.0;
 uniform vec3 dust_colour : source_color = vec3(0.32, 0.31, 0.3);
@@ -44,6 +45,17 @@ void fragment() {
 		float k = pow(max(dot(r, normalize(screen_center - world_pos)), 0.0), 60.0) * screen_reflect * screen_glow;
 		ALBEDO = mix(ALBEDO, spill_tint(screen_center) * 0.3, clamp(k * 2.0, 0.0, 1.0));
 		ALPHA = clamp(ALPHA + k * 0.07, 0.0, 0.5);
+	}
+	if (condensation > 0.0) {
+		// Condensation builds from cooler lower panes. Keep droplets pinned to the glass in stereo.
+		vec2 pane = vec2(world_pos.x + world_pos.z, world_pos.y);
+		vec2 cells = pane * vec2(72.0, 49.0);
+		vec2 cell = floor(cells);
+		float seed = fract(52.982 * fract(dot(cell, vec2(0.06711, 0.00584))));
+		float bead = 1.0 - smoothstep(0.04, 0.24, length(fract(cells) - vec2(0.3 + seed * 0.4, 0.5)));
+		float cloud = condensation * (1.0 - 0.8 * smoothstep(0.85, 3.3, world_pos.y));
+		ALBEDO = mix(ALBEDO, vec3(0.19, 0.26, 0.32) * (0.22 + light), cloud);
+		ALPHA = min(0.58, ALPHA + cloud * (0.29 + bead * seed * 0.28));
 	}
 	if (dust > 0.0) {
 		float d = dust * (1.0 - smoothstep(0.0, 2.2, world_pos.y - dust_floor));
