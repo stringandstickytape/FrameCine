@@ -377,6 +377,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     during playback. Tests cover a 1966 broadcast and a 1928 cinema on the desktop player.
 50. **Optional local audience.** Prototype low-cost original figures settling in, moving occasionally and
     leaving during credits. Compare cinema and concert behaviour and measure distraction and frame cost.
+    **Prototype implemented.** [Owl audience](environments.md#optional-owl-audience) is local and
+    off by default. Desktop measurements cover frame cost and motion frequency in both modes.
+    Subjective distraction and headset frame cost need a worn test.
 51. **Room sound mixer.** Mix weather, machinery, distant activity, animals, music, reverberation and occasional
     events. Save mixes independently and allow listening with the screen off.
 52. **Room creation and sharing.** Build a visual editor on the existing environment documents, trusted systems,

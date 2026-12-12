@@ -137,6 +137,7 @@ const Intermission := preload("res://scripts/play/intermission.gd")
 const JogWheel := preload("res://scripts/play/jog_wheel.gd")
 const StereoScreenshot := preload("res://scripts/play/stereo_screenshot.gd")
 const SceneBookmarks := preload("res://scripts/play/scene_bookmarks.gd")
+const LocalAudience := preload("res://scripts/env/local_audience.gd")
 const Journeys := preload("res://scripts/env/journey_planner.gd")
 const PersonalRooms := preload("res://scripts/env/personal_rooms.gd")
 const ViewingProfiles := preload("res://scripts/play/viewing_profiles.gd")
@@ -232,6 +233,7 @@ var jog: JogWheel
 var screenshot: StereoScreenshot
 var bookmarks: SceneBookmarks
 var profiles: ViewingProfiles
+var audience: LocalAudience
 var journeys: Journeys
 var personal_rooms: PersonalRooms
 var lens: FisheyeLens
@@ -388,6 +390,7 @@ func _ready() -> void:
 	profiles = _add(ViewingProfiles.new(), "ViewingProfiles")
 	personal_rooms = _add(PersonalRooms.new(), "PersonalRooms")
 	journeys = _add(Journeys.new(), "Journeys")
+	audience = _add(LocalAudience.new(), "LocalAudience")
 	update = _add(Updater.new(), "Update")
 	companion = _add(Companion.new(), "Companion")
 

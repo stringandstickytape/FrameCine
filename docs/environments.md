@@ -312,6 +312,32 @@ back up over 4 s. With the common "Pre-show" setting off there are no curtains a
 3 s instead. A change to the House lights setting during the film moves the lamps at once (a cue held at a setting's
 value follows it).
 
+## Optional owl audience
+
+Under **Room → The showing**, choose **Cinema** or **Concert** for an audience of little
+wooden owls. The option starts off each time the app starts. It only works in cinema rooms built
+with the auditorium system, including Cinema. Up to 16 owls take the aisle seats. They avoid the
+picture and nearby seats when you move. They are local to the player and do not change the room
+document or share any data. **Off** removes them immediately.
+
+In Cinema they settle at the start and occasionally turn their heads. Concert adds short bouts of
+swaying. Their positions follow playback time. During credits they hop into the aisles and leave
+in turn. Reduced motion holds poses still and lets spectators disappear without walking.
+The prototype batches heads and bodies separately, with 976 triangles per owl, baked vertex
+shading and no additional light or shadow passes.
+
+Desktop sample from `test_local_audience.gd`, Godot 4.7.2 custom build 3705e22cf, Linux
+Vulkan llvmpipe, 640×360, Cinema without video decoding. Twenty frames per mode after four warmup
+frames. Motion is the fraction of simulated spectator time with a head turn or sway over two minutes
+at 24 updates per second. It measures opportunities for distraction. Actual viewer distraction,
+stereo comfort and GPU cost on the Frame remain untested.
+
+| Mode | Moving | CPU per pose | Median frame | p95 frame |
+|---|---:|---:|---:|---:|
+| Off | 0% | — | 18.91 ms | 20.19 ms |
+| Cinema | 7.4% | 17.91 µs | 19.26 ms | 20.69 ms |
+| Concert | 50.0% | 19.28 µs | 19.62 ms | 20.19 ms |
+
 ## Period screenings
 
 Open **Room → Period screenings**. The player looks for a local metadata correction, an NFO date

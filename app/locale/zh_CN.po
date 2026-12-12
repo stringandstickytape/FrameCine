@@ -2984,6 +2984,18 @@ msgstr "日期未知 · 请选择年份"
 msgid "Period screenings"
 msgstr "年代放映"
 
+msgid "Owl audience"
+msgstr "猫头鹰观众"
+
+msgid "Concert"
+msgstr "音乐会"
+
+msgid "Choose an auditorium such as Cinema to see the owls."
+msgstr "选择电影院等影厅即可看到猫头鹰。"
+
+msgid "Local only. Cinema is quiet. Concert adds swaying. The owls leave during credits."
+msgstr "仅本地可见。影院模式下观众安静就座，音乐会模式下会摇摆。片尾字幕时离场。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

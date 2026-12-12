@@ -192,7 +192,7 @@ Before filming, note:
 ## Rooms
 
 - Change rooms mid-film
-- No people, ever
+- Optional local owl audience for auditoriums, with quiet cinema and livelier concert modes
 - No real brands, ever
 - Void — black, mirror floor
 - A ripple where your head moves

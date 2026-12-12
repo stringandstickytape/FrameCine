@@ -122,6 +122,8 @@ var _crossfade_video: VBoxContainer
 var _light: VBoxContainer
 var _follow: Button
 var _play_level: VBoxContainer
+var audience: HFlowContainer
+var _audience_note: Label
 var _sleep: HFlowContainer
 var _sleep_then: HFlowContainer
 var _sleep_then_help: Label
@@ -351,6 +353,13 @@ func bind(p_app: Node) -> void:
 	edits.watch_field(_latitude, time_of_day, "latitude", time_of_day.set_latitude)
 
 	box.add_child(W.section("The showing"))
+	box.add_child(W.label("Owl audience"))
+	audience = W.choices(["Off", "Cinema", "Concert"], app.features.audience.select)
+	box.add_child(audience)
+	_audience_note = W.label("Choose an auditorium such as Cinema to see the owls.", &"MutedLabel")
+	_audience_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_audience_note)
+	box.add_child(W.help("Local only. Cinema is quiet. Concert adds swaying. The owls leave during credits."))
 	var cinema: Node = app.ui.cinema
 	box.add_child(W.label("Cinema mode"))
 	_film_light = W.slider_row("Cinema light", 0.0, 1.0, 0.05,
@@ -732,6 +741,8 @@ func seat_name(names: Array, i: int) -> String:
 ## Curtains, up next and intermission (cheap: also each tick while the tab shows, for the countdowns).
 func _sync_showing() -> void:
 	var f: Node = app.features
+	W.set_choice(audience, f.audience.mode)
+	_audience_note.visible = not f.audience.available()
 	W.set_slider(_film_light, app.ui.cinema.light)
 	W.set_on(_normal_speed, app.ui.cinema.normal_speed)
 	W.set_on(_mute_room, app.ui.cinema.mute_room)

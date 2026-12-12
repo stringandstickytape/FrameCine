@@ -850,6 +850,12 @@ func _profile_checks(ui: PaneUI) -> void:
 	_check("period effect strength", period.rooms.mode == 1)
 	await _click(_find_button(period, "Clean picture"))
 	_check("clean screening", period.rooms.mode == 0 and period.options.get_child_count() >= 2)
+	ui.show_section("The showing")
+	await _frames(3)
+	await _click(_find_button(ui.room.audience, "Concert"))
+	_check("local audience", main.features.audience.mode == 2)
+	await _click(_find_button(ui.room.audience, "Off"))
+	_check("clear local audience", main.features.audience.mode == 0)
 	ui.show_section("Environment")
 	await _frames(3)
 
