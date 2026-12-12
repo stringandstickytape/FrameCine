@@ -53,9 +53,23 @@ lists like any other.
 | An album | A row per track, by its number |
 | A track | A row per version, named by what it adds to the track's name ("Live at the Pier") |
 
-Watched comes from the resume data (`user://resume.cfg`): "Watched", the position with a thin bar, or for a show or
-season "2 of 6". The resume data keeps its 500 newest files, so very old ones lose the mark. `<playcount>` and `<watched>`
-in an NFO are not read.
+### Watch status
+
+In **Source**, choose **Watch status**, then select a film or episode on Home, in the Library or in a
+folder. This selects the title without opening it. **Cancel** returns to normal browsing.
+
+- **Mark watched** clears the saved position and counts the title as completed.
+- **Mark unwatched** removes the completion. A partially watched replay keeps its place.
+- **Remove from Continue watching** hides the suggestion and clears its Last episode shortcut.
+  Opening the title again still resumes it. Saving fresh progress on that new visit brings it back.
+
+A manual mark takes priority over automatic saves until you reopen the title or start over.
+The player stores completed titles in `user://watched.cfg` and keeps up to 500 positions in
+`user://resume.cfg`. It migrates existing completions on startup. Marks that older versions
+already evicted cannot be recovered. NFO play counts and watched flags are ignored.
+
+A season or show displays the number of completed episodes. A replay can show its own progress
+bar while the season still counts the original completion.
 
 Opening an episode or film from the Library, by any route, shows the NFO's title on the overlay and in `/state`:
 "Show S01E02: Title", "Title (2019)". `/state` also has `library`, with what the NFO says. Without an NFO the name of the
@@ -73,7 +87,7 @@ versions of that track, and files that do not are an album without numbers. One 
 
 The overlay and `/state` say "Artist: Track" and, for one of several versions, "Artist: Track (Live at the Pier)".
 Next and previous: an album plays in its order; from any other track the artist's tracks follow by title, each by
-one version (the one playing, or its first). Watched marks are the same resume data. Read from NFOs when they are
+one version (the one playing, or its first). The same watch history applies. Read from NFOs when they are
 there: `artist.nfo` (`name`, `genre`, `biography`), `album.nfo` (`title`, `year`), a file's own (`title`, `track`,
 `runtime`, `plot`).
 

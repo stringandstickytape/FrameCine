@@ -44,6 +44,15 @@ func _run() -> void:
 	# Files: the "Test patterns" place, then a pattern from the list.
 	await _click(_find_button(ui, "Test patterns"))
 	_check("places button opens the test patterns", ui.files.current == "stub://")
+	for action in ["Mark watched", "Mark unwatched"]:
+		await _click(_find_button(ui, "Watch status"))
+		await _click(ui.files.row_button("180° mono"))
+		_check(action + " selects without starting playback", ui.files._history_path == "stub://180_mono"
+				and main.current_path != "stub://180_mono")
+		await _click(_find_button(ui, action))
+		var entry: Dictionary = main.features.resume.entry_for("stub://180_mono")
+		_check(action + " applies and closes the menu", entry.get("watched", false) == (action == "Mark watched")
+				and not ui.files._history_panel.visible)
 	await _click(ui.files.row_button("180° mono"))
 	await _frames(5)
 	_check("row click opens stub://180_mono", main.current_path == "stub://180_mono")

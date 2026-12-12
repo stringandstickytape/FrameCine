@@ -130,6 +130,13 @@ var _gapless: Button
 ## Picture in picture (#87): armed, the next video picked plays in the screen's corner instead.
 var _in_corner: Button
 var _favourite_folder: Button
+var _history_button: Button
+var _history_panel: VBoxContainer
+var _history_title: Label
+var _mark_watched: Button
+var _mark_unwatched: Button
+var _remove_continue: Button
+var _history_path := ""
 
 
 func _ready() -> void:
@@ -178,6 +185,24 @@ func _ready() -> void:
 	bar.add_child(_favourite_folder)
 	_in_corner = W.toggle("In corner", func(_on: bool) -> void: pass)
 	bar.add_child(_in_corner)
+	_history_button = W.toggle("Watch status", _history_mode)
+	_history_button.visible = false
+	bar.add_child(_history_button)
+	_history_panel = VBoxContainer.new()
+	_history_panel.visible = false
+	right.add_child(_history_panel)
+	_history_title = W.ellipsis(W.label("", &"AccentLabel"))
+	W.content(_history_title)
+	_history_panel.add_child(_history_title)
+	_mark_watched = W.button("Mark watched", func() -> void: _change_history("watched"))
+	_mark_unwatched = W.button("Mark unwatched", func() -> void: _change_history("unwatched"))
+	_remove_continue = W.button("Remove from Continue watching", func() -> void: _change_history("hide"))
+	_history_panel.add_child(W.flow([_mark_watched, _mark_unwatched, _remove_continue,
+			W.button("Cancel", func() -> void: _history_mode(false))]))
+	listing_changed.connect(func() -> void:
+		_history_button.visible = resume_data() != null and _rows.any(_can_mark)
+		if not _history_button.visible:
+			_history_mode(false))
 	_queue_bar = W.hbox()
 	_shuffle = W.toggle("Shuffle", func(on: bool) -> void: _queue().set_shuffle(on))
 	_repeat = W.button("Repeat: off", func() -> void:
@@ -496,6 +521,7 @@ func open_folder(p: String) -> void:
 			if not _is_virtual(place["path"]) and place["path"] != LibraryIndex.root():
 				p = place["path"]
 				break
+	_history_mode(false)
 	current = p
 	if not _is_virtual(p) and not NetworkHosts.is_smb(p) and not MediaServers.is_upnp(p):
 		_last_local = p
@@ -658,7 +684,7 @@ func _list_home() -> void:
 			if path == "" or path.begins_with(PATTERNS_FOLDER) or shown.has(path):
 				continue
 			shown[path] = true
-			if e["finished"] or float(e["position"]) <= 0.0 or _missing_local(path):
+			if e["finished"] or e.get("hidden", false) or float(e["position"]) <= 0.0 or _missing_local(path):
 				continue
 			if _rows.is_empty():
 				_list.add_child(W.section("Continue watching"))
@@ -670,7 +696,7 @@ func _list_home() -> void:
 		var episode := str(app.settings.get_value("resume", "last_episode", ""))
 		if episode.is_absolute_path() and not episode.contains("://") and not shown.has(episode) \
 				and not _missing_local(episode) and not history.any(func(e: Dictionary) -> bool:
-					return e["path"] == episode and e["finished"]):
+					return e["path"] == episode and (e["finished"] or e.get("hidden", false))):
 			_add_row(tr("Last episode: %s") % episode.get_file().get_basename(),
 					{"kind": "watch", "path": episode, "resume": true})
 		var prefix := LibraryIndex.root().path_join(LibraryIndex.TV_SHOWS) + "/"
@@ -1111,7 +1137,9 @@ func _row_extras(row: Dictionary) -> Array[Control]:
 	if app != null and app.get("features") != null and app.features.resume != null:
 		var entry: Dictionary = app.features.resume.entry_for(path)
 		duration = float(entry.get("duration", 0.0))
-		var pos: float = app.features.resume.position_for(path)
+		var pos := float(entry.get("position", 0.0))
+		if pos <= 0.0 and entry.get("watched", false):
+			out.append(W.label(tr("Watched"), &"AccentLabel"))
 		if pos > 0.0:
 			out.append(W.label("%s ▶" % W.short_clock(pos), &"AccentLabel"))
 	if duration <= 0.0:
@@ -1161,6 +1189,43 @@ static func _size_text(n: int) -> String:
 	return "%.0f MB" % (n / 1e6)
 
 
+func _can_mark(row: Dictionary) -> bool:
+	return row["kind"] in ["file", "watch"] and row.get("path", "") != ""
+
+
+func _history_mode(on: bool) -> void:
+	_history_button.set_pressed_no_signal(on)
+	_history_path = ""
+	_history_panel.visible = on
+	if on:
+		_in_corner.set_pressed_no_signal(false)
+		_history_title.text = tr("Select a title to change its watch status")
+		_mark_watched.visible = false
+		_mark_unwatched.visible = false
+		_remove_continue.visible = false
+
+
+func _select_history(row: Dictionary) -> void:
+	_history_path = row["path"]
+	_history_title.text = row["text"]
+	var entry: Dictionary = resume_data().entry_for(_history_path)
+	_mark_unwatched.visible = bool(entry.get("watched", false))
+	_mark_watched.visible = not _mark_unwatched.visible
+	_remove_continue.visible = bool(row.get("resume", false)) or (float(entry.get("position", 0.0)) > 0.0
+			and not entry.get("hidden", false))
+
+
+func _change_history(action: String) -> void:
+	var path := _history_path
+	_history_mode(false)
+	if path == "":
+		return
+	if action == "hide":
+		resume_data().remove_from_continue(path)
+	else:
+		resume_data().mark_watched(path, action == "watched")
+
+
 func _on_row_pressed(index: int) -> void:
 	if index < 0 or index >= _rows.size() or _busy:
 		return
@@ -1168,6 +1233,9 @@ func _on_row_pressed(index: int) -> void:
 	var b: Button = row.get("button")
 	if b != null:
 		b.set_pressed_no_signal(row["kind"] == "file" and row["path"] == active_path)
+	if _history_button.button_pressed and _can_mark(row):
+		_select_history(row)
+		return
 	match row["kind"]:
 		"watch":
 			file_selected.emit(row["path"])

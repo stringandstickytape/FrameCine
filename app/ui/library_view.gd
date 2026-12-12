@@ -414,7 +414,7 @@ func update_marks() -> void:
 		var position := 0.0
 		for k: String in keys:
 			var e: Dictionary = resume.entry_by_key(k)
-			if bool(e.get("finished", false)):
+			if bool(e.get("watched", e.get("finished", false))) and (m.get("show", false) or float(e.get("position", 0.0)) <= 0.0):
 				seen += 1
 			elif float(e.get("position", 0.0)) > 0.0:
 				progress = float(e.get("progress", 0.0))

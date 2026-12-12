@@ -98,7 +98,24 @@ static func _episode(root: String, stem: String, season: int, episode: int, titl
 	_art(root, stem + "-thumb.jpg", Vector2i(640, 360), [tint, tint.darkened(0.6)], "")
 
 
+static var _clip := PackedByteArray()
+
+
 static func _video(root: String, stem: String) -> void:
+	# The playback fork rejects text placeholders before it can show the episode's title.
+	if ClassDB.class_exists("MediaSource") and FileAccess.file_exists("/usr/bin/ffmpeg"):
+		var path := root.path_join(stem + ".mkv")
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		if _clip.is_empty():
+			if OS.execute("/usr/bin/ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i",
+					"color=navy:size=128x72:rate=10", "-t", "60", "-c:v", "libx264", "-preset", "ultrafast", path]) == 0:
+				_clip = FileAccess.get_file_as_bytes(path)
+				return
+		else:
+			var f := FileAccess.open(path, FileAccess.WRITE)
+			f.store_buffer(_clip)
+			f.close()
+			return
 	_text(root, stem + ".mkv", "stand-in for a video")
 
 

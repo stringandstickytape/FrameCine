@@ -2543,6 +2543,21 @@ msgstr "减少运动和闪烁"
 msgid "Stops journeys, screen follow and visualisers. Reduces room flashes and transitions. The film itself can still flash."
 msgstr "暂停旅程、屏幕跟随和可视化效果。减少房间闪烁和过渡效果。影片本身仍可能闪烁。"
 
+msgid "Watch status"
+msgstr "观看状态"
+
+msgid "Mark watched"
+msgstr "标为已观看"
+
+msgid "Mark unwatched"
+msgstr "标为未观看"
+
+msgid "Remove from Continue watching"
+msgstr "从继续观看中移除"
+
+msgid "Select a title to change its watch status"
+msgstr "选择影片以更改观看状态"
+
 msgid "Quick"
 msgstr "快捷控制"
 

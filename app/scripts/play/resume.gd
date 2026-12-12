@@ -9,8 +9,8 @@ extends Node
 ## A position is saved every SAVE_SECONDS while playing, on pause, when another file opens, and on exit. Positions
 ## under MIN_POSITION are not saved and don't replace a saved one, so opening a file by mistake keeps its place.
 ## Within the last 5% or the last minute (whichever is longer, capped at 10% for short clips), the
-## file counts as finished: its position is cleared and `finished` set, so a row can show it as watched. At most
-## MAX_ENTRIES are kept (the oldest go first).
+## file counts as finished. Its position is cleared and the completion lives in user://watched.cfg.
+## Only the resume cache is capped at MAX_ENTRIES. A rewatch can have both a completion and a position.
 ##
 ## Behaviour on open, setting [resume] mode:
 ##   "auto" (default)  seek to the saved position, then emit resumed(position). The pane can show "Resumed at 0:42:17,
@@ -31,6 +31,7 @@ signal resume_offered(position: float)
 signal entries_changed
 
 const PATH := "user://resume.cfg"
+const WATCHED_PATH := "user://watched.cfg"
 const SAVE_SECONDS := 5.0
 const MIN_POSITION := 30.0
 const FINISHED_FRACTION := 0.05
@@ -48,6 +49,12 @@ var _continue_opening := -1
 var read_only := false
 var _cfg := ConfigFile.new()
 var _store := ConfigStore.new(PATH)
+var _watched := ConfigFile.new()
+var _watched_store := ConfigStore.new(WATCHED_PATH)
+var _watched_dirty := false
+var _manual := false
+var _hidden := false
+var _completed := false
 var _dirty := false
 var _path := ""
 var _key := ""
@@ -61,12 +68,31 @@ func _ready() -> void:
 	mode = str(main.settings.get_value("resume", "mode", "auto"))
 	read_only = main.settings.read_only
 	if not read_only:
-		_dirty = _store.load_into(_cfg)
+		_load_history()
 	main.file_opened.connect(_on_file_opened)
 	main.player.playing_changed.connect(func(playing: bool) -> void:
 		if not playing:
 			_record())
 	main.player.ended.connect(_on_ended)
+
+
+func _load_history() -> void:
+	_dirty = _store.load_into(_cfg)
+	_watched_dirty = _watched_store.load_into(_watched)
+	# Older versions put completed records in the position cache. Write the history first
+	# so an interruption during migration leaves at least one copy of every completion.
+	for key in _cfg.get_sections():
+		if bool(_cfg.get_value(key, "finished", false)):
+			if not _watched.has_section(key):
+				_watched.set_value(key, "entry", _read_position(key))
+				_watched_dirty = true
+			_clear_position(key)
+
+
+func _clear_position(key: String) -> void:
+	if _cfg.has_section(key):
+		_cfg.erase_section(key)
+		_dirty = true
 
 
 func _process(delta: float) -> void:
@@ -89,6 +115,9 @@ func _on_file_opened(path: String) -> void:
 	# The file before: its last known position.
 	_record()
 	_path = path
+	_manual = false
+	_hidden = false
+	_completed = false
 	_key = ""
 	_last_pos = 0.0
 	_last_duration = 0.0
@@ -113,7 +142,7 @@ func _on_file_opened(path: String) -> void:
 
 
 func _seek_and_announce(pos: float, opening: int) -> void:
-	if opening != main.player.opening_id() or not main.player.can_seek():
+	if _manual or opening != main.player.opening_id() or not main.player.can_seek():
 		return
 	if main.player.get_position() > 0.5:
 		return  # Already playing on from elsewhere (picture in picture swapped in, #87): keep its place.
@@ -144,13 +173,15 @@ func resume() -> void:
 
 
 func start_over() -> void:
+	_manual = false
+	_completed = false
+	_hidden = false
 	pending_position = -1.0
 	if main.player.has_source():
 		main.player.seek(0.0)
 		_last_pos = 0.0
 	if _key != "" and _cfg.has_section(_key):
-		_cfg.set_value(_key, "position", 0.0)
-		_dirty = true
+		_clear_position(_key)
 		entries_changed.emit()
 
 
@@ -163,7 +194,7 @@ func _on_ended() -> void:
 
 ## Saves the current file's position (or marks it finished).
 func _record() -> void:
-	if _key == "" or mode == "off" or not main.player.has_source():
+	if _key == "" or _manual or mode == "off" or not main.player.has_source():
 		return
 	var pos := _last_pos
 	var duration := _last_duration
@@ -174,19 +205,72 @@ func _record() -> void:
 	if not finished and pos < MIN_POSITION:
 		# A short visit doesn't wipe a saved place (start_over() does).
 		return
-	# Listeners (the Files tab's markers rebuild every row) hear only of a new entry or a change of finished, not of
-	# every position update: seen on the headset, a rebuild every SAVE_SECONDS dropped a video frame each time.
-	var notable := not _cfg.has_section(_key) or bool(_cfg.get_value(_key, "finished", false)) != finished
+	var title: String = main.display_title() if main.current_path == _path else _path.get_file()
+	if finished:
+		if not _completed:
+			_completed = true
+			_complete(_key, _path, title, duration)
+			entries_changed.emit()
+		return
+	_completed = false
+	# Rebuild the rows only for new or newly visible positions.
+	var notable := not _cfg.has_section(_key) or bool(_cfg.get_value(_key, "hidden", false)) != _hidden
 	_cfg.set_value(_key, "path", _path)
-	_cfg.set_value(_key, "title", main.display_title() if main.current_path == _path else _path.get_file())
-	_cfg.set_value(_key, "position", 0.0 if finished else snappedf(pos, 0.1))
+	_cfg.set_value(_key, "title", title)
+	_cfg.set_value(_key, "position", snappedf(pos, 0.1))
 	_cfg.set_value(_key, "duration", snappedf(duration, 0.1))
 	_cfg.set_value(_key, "updated", int(Time.get_unix_time_from_system()))
-	_cfg.set_value(_key, "finished", finished)
+	_cfg.set_value(_key, "hidden", _hidden)
 	_dirty = true
 	_prune()
 	if notable:
 		entries_changed.emit()
+
+
+func _complete(key: String, path: String, title: String, duration: float) -> void:
+	_watched.set_value(key, "entry", {"path": path, "title": title, "duration": snappedf(duration, 0.1),
+			"position": 0.0, "progress": 0.0, "finished": true, "watched": true,
+			"updated": int(Time.get_unix_time_from_system())})
+	_watched_dirty = true
+	_clear_position(key)
+
+
+## An explicit mark wins over pause, periodic saves and shutdown for this opening.
+func mark_watched(path: String, watched := true) -> void:
+	if path == "" or not _tracked(path):
+		return
+	var key := FileKey.key(path)
+	if key == _key:
+		_manual = true
+		pending_position = -1.0
+	if watched:
+		var old := _entry(key)
+		_complete(key, path, str(old.get("title", path.get_file())), float(old.get("duration", 0.0)))
+	else:
+		if _watched.has_section(key):
+			_watched.erase_section(key)
+			_watched_dirty = true
+		if _cfg.has_section(key) and bool(_cfg.get_value(key, "finished", false)):
+			_clear_position(key)
+	_clear_last_episode(path)
+	entries_changed.emit()
+
+
+## Hide the suggestion only. Browsing to the same file still resumes from the saved position.
+func remove_from_continue(path: String) -> void:
+	var key := FileKey.key(path)
+	if key == _key:
+		_hidden = true
+	if _cfg.has_section(key):
+		_cfg.set_value(key, "hidden", true)
+		_dirty = true
+	_clear_last_episode(path)
+	entries_changed.emit()
+
+
+func _clear_last_episode(path: String) -> void:
+	if main.settings.get_value("resume", "last_episode", "") == path:
+		main.settings.set_value("resume", "last_episode", null)
 
 
 ## Saved position for a file (0 when none, or finished).
@@ -213,9 +297,15 @@ func continue_watching(limit := 10) -> Array[Dictionary]:
 ## Snapshot for Home. The worker reading season folders never touches the live ConfigFile.
 func recent_entries(unfinished_only := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if not unfinished_only:
+		for k in _watched.get_sections():
+			if not _cfg.has_section(k):
+				var completed := _entry(k)
+				completed["key"] = k
+				out.append(completed)
 	for k in _cfg.get_sections():
 		var e := _entry(k)
-		if not unfinished_only or (not e["finished"] and float(e["position"]) > 0.0):
+		if not unfinished_only or (not e["finished"] and not e.hidden and float(e["position"]) > 0.0):
 			e["key"] = k
 			out.append(e)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["updated"]) > int(b["updated"]))
@@ -223,23 +313,32 @@ func recent_entries(unfinished_only := false) -> Array[Dictionary]:
 
 
 func forget(path: String) -> void:
-	if main.settings.get_value("resume", "last_episode", "") == path:
-		main.settings.set_value("resume", "last_episode", null)
+	_clear_last_episode(path)
 	var k := FileKey.key(path)
-	if _cfg.has_section(k):
-		_cfg.erase_section(k)
-		_dirty = true
-		entries_changed.emit()
+	if k == _key:
+		_manual = true
+		pending_position = -1.0
+	if _watched.has_section(k):
+		_watched.erase_section(k)
+		_watched_dirty = true
+	_clear_position(k)
+	entries_changed.emit()
 
 
 func _entry(k: String) -> Dictionary:
-	if not _cfg.has_section(k):
-		return {}
+	if _cfg.has_section(k):
+		return _read_position(k)
+	return _watched.get_value(k, "entry", {}).duplicate()
+
+
+func _read_position(k: String) -> Dictionary:
 	var d := float(_cfg.get_value(k, "duration", 0.0))
 	var p := float(_cfg.get_value(k, "position", 0.0))
 	return {"path": str(_cfg.get_value(k, "path", "")), "title": str(_cfg.get_value(k, "title", "")), "position": p,
 			"duration": d, "updated": int(_cfg.get_value(k, "updated", 0)),
-			"finished": bool(_cfg.get_value(k, "finished", false)), "progress": p / d if d > 0.0 else 0.0}
+			"finished": bool(_cfg.get_value(k, "finished", false)), "progress": p / d if d > 0.0 else 0.0,
+			"hidden": bool(_cfg.get_value(k, "hidden", false)),
+			"watched": _watched.has_section(k) or bool(_cfg.get_value(k, "finished", false))}
 
 
 func _prune() -> void:
@@ -247,6 +346,7 @@ func _prune() -> void:
 	if sections.size() <= MAX_ENTRIES:
 		return
 	var by_age := Array(sections)
+	by_age.erase(_key) # Timestamp ties should never evict the current file.
 	by_age.sort_custom(func(a: String, b: String) -> bool:
 		return int(_cfg.get_value(a, "updated", 0)) < int(_cfg.get_value(b, "updated", 0)))
 	for i in sections.size() - MAX_ENTRIES:
@@ -269,7 +369,15 @@ func save_now() -> void:
 
 
 func save_if_dirty() -> void:
-	if not _dirty or read_only:
+	if read_only:
+		return
+	if _watched_dirty:
+		var result := _watched_store.save(_watched)
+		if result != OK:
+			push_warning("Can't write %s: %s" % [_watched_store.path, error_string(result)])
+			return
+		_watched_dirty = false
+	if not _dirty:
 		return
 	var err := _store.save(_cfg)
 	if err != OK:

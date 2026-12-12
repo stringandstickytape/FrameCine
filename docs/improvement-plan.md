@@ -310,6 +310,11 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 
 39. **Durable watched history.** Separate completed titles from the 500-entry resume cache. Offer Mark watched,
     Mark unwatched and Remove from Continue watching. Check an old series after 501 other files.
+    **Implemented.** [Watch status](library.md#watch-status) in Source changes a title without opening
+    it. A restart test migrates a legacy completion, records 501 other files and finds episode two of
+    the original series. Removing a suggestion preserves its saved position. Older completions that
+    were already evicted are unavailable. The Library test uses a generated MKV on the Linux playback
+    fork so title and episode checks exercise media that can actually open.
 40. **Recognise moved media.** Explore optional lightweight fingerprints that preserve progress and preferences
     after renaming or moving a file. Reject ambiguous matches and avoid automatic network scans.
 41. **Manage the Library in VR.** Add films and episodes, copy from a NAS, include nearby art and subtitles,

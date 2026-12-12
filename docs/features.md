@@ -175,15 +175,14 @@ finished titles and duplicates of Continue watching. A new session waits for you
 Choose a favourite folder or a recent room directly. **Browse everything** lists all the places, including
 the filesystem's **Home folder**. Returning to Home keeps the last local folder available for search.
 
-- **Stored** in `user://resume.cfg`, not `settings.cfg`, because it changes every few seconds. One section per file
-  key (hash of path and size; path only on a share) with `path`, `title`, `position`, `duration`, `updated` (Unix
-  time) and `finished`. At most 500 files; the oldest go first.
+- **Storage** uses a hash of path and size for local files and the path for shares. The 500 most recent
+  playback positions live in `user://resume.cfg`. Completed titles live separately in `user://watched.cfg`.
+  [Watch status](library.md#watch-status) lets you change a mark or hide a suggestion.
 - **When saved:** every 5 s while playing, on pause, when another file opens, and on exit.
 - **Rules:** a position under 30 s is never saved and never replaces a saved one, so opening a file by mistake keeps
   its place. A failed open leaves the bookmark alone. Within the last 5 % or the last minute, whichever is longer
   (capped at 10 % for short videos), the file counts as finished. Its position
-  is cleared and `finished` is set, so a row can show it as watched. Captured windows are not tracked; test patterns
-  are.
+  is cleared and its watched mark is saved. The player tracks test patterns and skips captured windows.
 - **Modes** (`[resume] mode`): `auto` (default) seeks and emits `resumed(position)`, so the pane can show "Resumed at
   0:42:17" with a "Start over" button. `ask` emits `resume_offered(position)` and waits for `resume()` or
   `start_over()`. `off` neither saves nor resumes.
@@ -2543,7 +2542,7 @@ in `docs/library.md`; D19 records why this replaced "no library" in D11.
   seasons, and episodes as rows with thumbnail, number, title, short plot and what was watched. A folder with no NFO is a
   plain folder. The overlay and `/state` use the NFO's title, and next and previous follow the season. Agents and
   assistants fill it, from a share with `copy_to_library`.
-- **Settings:** none. Watched comes from `user://resume.cfg`; pictures are cached in `user://library_cache/`.
+- **Settings:** none. Watched marks live in `user://watched.cfg`. Pictures are cached in `user://library_cache/`.
 - **API:** `scripts/library/`: `LibraryIndex.read(path)`, `title_for(path)`, `details_for(path)`, `playlist_for(path)`,
   `LibraryNfo.read(path)`, `LibraryImages.request(path, size, callback)`, `LibraryCopy.start(from, to)`. Drawn by
   `ui/library_view.gd` in `ui/files_tab.gd`.
