@@ -23,6 +23,7 @@ const Pointing := preload("res://scripts/pointing/pointing.gd")
 ##   grip (hold)         pointing at an object (or in one): picks it up; stick near-far / turn, let go to drop or
 ##                       throw, B back (scripts/play/object_grab.gd, docs/physics.md)                   -
 ##   -                   recenter                                                           R
+##   -                   hold to compare the original picture (menu hidden)                   Backslash
 ##   -                   next projection / layout / half / swap eyes / environment          V / O / H / X / E
 ## While a captured window (Browser place) is on the screen and the menu is hidden, the right controller, the mouse
 ## and the keyboard work the window instead: see scripts/window_pointer.gd.
@@ -642,6 +643,8 @@ func on_session_state(state: String) -> void:
 		get_tree().create_timer(RoomParticles.SAFE_AFTER).timeout.connect(RoomParticles.allow)
 	var was_focused := session_focused
 	session_focused = state == "session_focussed"
+	if not session_focused and features != null and features.picture != null:
+		features.picture.set_comparing(false)
 	if session_focused:
 		for hand: XRHand in [left_hand, right_hand]:
 			hand.focused_msec = Time.get_ticks_msec()
@@ -1193,6 +1196,8 @@ func set_menu_shown(shown: bool) -> void:
 	if shown == menu_shown:
 		return
 	menu_shown = shown
+	if features != null and features.picture != null:
+		features.picture.set_comparing(false)
 	if features != null and features.bookmarks != null:
 		features.bookmarks.menu_changed(shown)
 	update_controller_labels()
@@ -1282,6 +1287,9 @@ func set_ui_shown(on: bool) -> void:
 # --- Controllers -------------------------------------------------------------------------------------------------
 
 func _on_trigger(hand: XRController3D, pressed: bool) -> void:
+	# A comparison keeps its release even over the floating keyboard or a grabbed object.
+	if not pressed and ui != null and ui.release_comparison(hand):
+		return
 	# A press is answered for where the hand is now, not where it was when this frame's first question was asked.
 	pointing.refresh()
 	# A keyboard stroke keeps its release even when the hand leaves the keys.
@@ -1589,6 +1597,11 @@ static func _profile_bindings(profile: String, side: String) -> Array:
 # --- Desktop input -----------------------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# The comparison owns its release even if a remote window gained focus.
+	if event is InputEventKey and event.keycode == KEY_BACKSLASH and not event.pressed \
+			and not menu_shown and features != null and features.picture.comparing:
+		features.picture.set_comparing(false)
+		return
 	# Typing into a text field of the menu (desktop keyboard) goes to the menu, not to the shortcuts.
 	if event is InputEventKey and ui != null and ui.on_key(event as InputEventKey):
 		return
@@ -1643,6 +1656,9 @@ func _apply_look() -> void:
 
 func _on_key(event: InputEventKey) -> void:
 	match event.keycode:
+		KEY_BACKSLASH:
+			if not menu_shown and not event.is_command_or_control_pressed() and not event.alt_pressed:
+				features.picture.set_comparing(true)
 		KEY_SPACE, KEY_K:
 			player.toggle()
 		KEY_LEFT, KEY_J:

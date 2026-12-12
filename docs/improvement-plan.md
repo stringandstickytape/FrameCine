@@ -197,6 +197,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Verify viewing comfort and the direction remembered before opening the tablet on the Frame.
 27. **Hold to compare picture settings.** Hold to see the original, release to restore the adjusted picture.
     Include HDR, sharpening, gamma, debanding, black levels and colour without changing saved values.
+    **Implemented.** [Hold for original](ui-design.md#compare-picture-settings) in Picture and HDR
+    temporarily bypasses adjustments. Backslash does the same with the tablet closed. Rendered desktop
+    tests passed for picture controls (74), HDR (47), debanding (16), film layers (44), room presentation
+    (177) and 8K filtering (4). Controller (259), keyboard (317), tablet (128) and localisation (117)
+    checks passed.
+    Linux still logs script cache and cleanup warnings. Verify composition, trigger release and highlight
+    clipping in the headset.
 28. **Viewing profiles.** Save a room, screen geometry, subtitle, audio and picture preferences as a set.
     Try Film night, TV, Bedtime, Music, Documentary and VR180 with different screen and audio needs.
 29. **Folder preferences.** Extend projection rules to speed, languages, room, continuous play and picture

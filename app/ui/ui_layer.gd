@@ -313,8 +313,10 @@ func set_pointer_hand(hand: XRHand) -> void:
 		return
 	if pointer_hand != null and not app.window_pointer_owns(pointer_hand):
 		pointer_hand.set_laser(false)
-	if pointer_hand != null and panel.is_pressed():
-		panel.pointer_exit()
+	if pointer_hand != null:
+		release_comparison(pointer_hand)
+		if panel.is_pressed():
+			panel.pointer_exit()
 	pointer_hand = hand
 	other_hand = app.right_hand if hand == app.left_hand else app.left_hand
 	_scroll_acc.clear()
@@ -701,6 +703,7 @@ func show_panel(hand: XRHand = null) -> void:
 func hide_panel() -> void:
 	if not _open:
 		return
+	release_comparison(pointer_hand)
 	_open = false
 	if ui.finder != null and ui.finder.visible:
 		ui.finder.close()
@@ -808,8 +811,10 @@ func _process(delta: float) -> void:
 func _take_over_pointer() -> void:
 	if not app.use_xr or pointer_hand == null or other_hand == null:
 		return
-	if not pointer_hand.get_is_active() and other_hand.get_is_active():
-		set_pointer_hand(other_hand)
+	if not pointer_hand.get_is_active():
+		release_comparison(pointer_hand)
+		if other_hand.get_is_active():
+			set_pointer_hand(other_hand)
 
 
 ## The pointer hand's ray against the panel: laser, hover, haptic tick.
@@ -1447,9 +1452,23 @@ func seat_ring_shown() -> bool:
 	return _seat_ring != null and _seat_ring.visible
 
 
+## Pair the press with a release even when the ray has left the tablet.
+func release_comparison(hand: XRHand) -> bool:
+	if not _open or hand != pointer_hand or not app.features.picture.comparing:
+		return false
+	if panel.is_pressed():
+		panel.pointer_exit()
+	else:
+		panel.push_action_state(&"ui_accept", false)
+	app.features.picture.set_comparing(false)
+	return true
+
+
 ## Trigger of the pointer controller: with the laser on the panel, a click there; open and not aimed: activates the
 ## focused control. Closed: not used (the app's play / pause).
 func on_trigger(hand: XRHand, pressed: bool) -> bool:
+	if not pressed and release_comparison(hand):
+		return true
 	if keyboard != null and keyboard.on_trigger(hand, pressed):
 		return true
 	if hand != pointer_hand:
@@ -1518,7 +1537,11 @@ func on_trigger(hand: XRHand, pressed: bool) -> bool:
 		return true
 	if _open:
 		if pressed:
-			panel.push_action(&"ui_accept")
+			var focus := panel.focus_owner()
+			if focus != null and focus.has_meta("hold_compare"):
+				panel.push_action_state(&"ui_accept", true)
+			else:
+				panel.push_action(&"ui_accept")
 			hand.pulse()
 		return true
 	return false

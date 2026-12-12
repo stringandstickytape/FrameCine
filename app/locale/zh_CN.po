@@ -2162,6 +2162,9 @@ msgstr "备注（可选）"
 msgid "Bookmarks"
 msgstr "书签"
 
+msgid "Hold for original"
+msgstr "按住查看原画"
+
 msgid "Quick"
 msgstr "快捷控制"
 

@@ -92,6 +92,9 @@ var _vr_sharpness: HFlowContainer
 var _vr_sharpness_row: Control
 var _hdr_box: VBoxContainer
 var _hdr_label: Label
+var compare: Button
+var compare_hdr: Button
+var _held_compare: Button
 var _tone_map: Button
 var _auto_crop: Button
 ## Picture in picture (#87): shown while a film plays in the corner (Files, "In corner").
@@ -146,6 +149,7 @@ func bind(p_app: Node) -> void:
 	# A still picture's card is made when the decoder has its first frame, after the file opened.
 	app.mode_changed.connect(func(_m: VideoMode, _t: String) -> void: _sync_visualisers())
 	app.file_opened.connect(func(_p: String) -> void:
+		_sync_picture()
 		_sync_folder.call_deferred()
 		_sync_hdr.call_deferred()
 		_sync_visualisers.call_deferred())
@@ -500,6 +504,8 @@ func _build() -> void:
 				func(state: Array) -> void: horizon.set_trim(state[0], state[1]), "Horizon")
 
 	box.add_child(W.section("Picture"))
+	compare = _compare_button()
+	box.add_child(compare)
 	var picture: Node = app.features.picture
 	for key: String in picture.RANGES:
 		var r: Array = picture.RANGES[key]
@@ -547,7 +553,8 @@ func _build() -> void:
 	_hdr_box.add_child(_hdr_label)
 	_tone_map = W.toggle("Tone map", func(on: bool) -> void: hdr.set_enabled(on))
 	var reset_hdr := W.button("Reset HDR", hdr.reset)
-	_hdr_box.add_child(W.hbox([_tone_map, reset_hdr]))
+	compare_hdr = _compare_button()
+	_hdr_box.add_child(W.flow([_tone_map, reset_hdr, compare_hdr]))
 	edits.watch_reset(reset_hdr, hdr)
 	edits.watch_field(_tone_map, hdr, "enabled", hdr.set_enabled)
 	var r: Dictionary = hdr.RANGES
@@ -734,6 +741,29 @@ func _sync_lens() -> void:
 	W.set_slider(_rows["dual_seam"], float(dual.seam()))
 
 
+func _compare_button() -> Button:
+	var button := W.button("Hold for original", Callable())
+	button.set_meta("hold_compare", true)
+	button.keep_pressed_outside = true
+	button.button_down.connect(func() -> void:
+		_held_compare = button
+		app.features.picture.set_comparing(true))
+	button.button_up.connect(_release_compare.bind(button))
+	button.focus_exited.connect(_release_compare.bind(button))
+	# Sections can be removed from the tree before a release arrives.
+	button.tree_exiting.connect(_release_compare.bind(button))
+	button.visibility_changed.connect(func() -> void:
+		if not button.is_visible_in_tree():
+			_release_compare(button))
+	return button
+
+
+func _release_compare(button: Button) -> void:
+	if _held_compare == button:
+		_held_compare = null
+		app.features.picture.set_comparing(false)
+
+
 func _sync_hdr() -> void:
 	var hdr: Node = app.features.hdr
 	_hdr_box.visible = bool(hdr.is_hdr())
@@ -780,6 +810,8 @@ func _screenshot() -> void:
 
 
 func _sync_picture() -> void:
+	compare.disabled = not app.player.has_source() or app.player.source.is_placeholder
+	compare_hdr.disabled = compare.disabled
 	var values: Dictionary = app.features.picture.values
 	for key: String in app.features.picture.RANGES:
 		W.set_slider(_rows["pc_" + key], float(values.get(key, app.features.picture.RANGES[key][2])))

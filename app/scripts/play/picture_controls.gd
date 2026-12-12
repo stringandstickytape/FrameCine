@@ -13,6 +13,7 @@ extends Node
 ## that differ from the default are stored); [picture] steady_detail (false: the footprint filter off; on by default).
 ##   steady, set_steady(on)    the footprint filter (video_common.gdshaderinc footprint_taps 3, or 1 off)
 ##   set_banding(on)           Smooth banding on (back to its value before, or the default) or off (0)
+##   set_comparing(on)         bypass picture processing until release, without editing any setting
 
 signal changed(values: Dictionary)
 
@@ -35,13 +36,30 @@ var values := {}
 var _env := ""
 ## The footprint filter on (Steady detail); the deband's value before it was turned off.
 var steady := true
+var comparing := false
 var _banding_was := -1.0
 
 
 func _ready() -> void:
 	main.environment_changed.connect(func(id: String, _l: float) -> void: load_for(id))
+	main.file_opened.connect(func(_path: String) -> void: set_comparing(false))
+	main.player.connecting.connect(func(_path: String) -> void: set_comparing(false))
 	steady = bool(main.settings.get_value("picture", "steady_detail", true))
 	load_for(main.env_id)
+
+
+## The screen and the film layer share this switch. Leave every live uniform
+## alone so changes made during a hold are visible as soon as it ends.
+func set_comparing(on: bool) -> void:
+	if on == comparing or (on and (not main.player.has_source() or main.player.source.is_placeholder)):
+		return
+	comparing = on
+	main.screen.material.set_shader_parameter("show_original", on)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		set_comparing(false)
 
 
 func set_steady(on: bool) -> void:

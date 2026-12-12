@@ -110,6 +110,7 @@ func _run() -> void:
 	await _bookmark_checks(ui)
 	main.player.play()
 	await _rail(ui, PaneUI.Tab.PICTURE)
+	await _compare_checks(ui)
 	var width_slider: HSlider = W.slider_of(ui.picture._rows["width"])
 	await _reveal(ui, width_slider)
 	await _bring_on_pane(width_slider)
@@ -655,6 +656,44 @@ func _focus_checks() -> void:
 	await _seconds(0.5)
 	_check("user action while auto-paused cancels the resume", not player.is_playing())
 	player.play()
+
+
+func _compare_checks(ui: PaneUI) -> void:
+	var button: Button = ui.picture.compare
+	var picture: Node = main.features.picture
+	var panel: Node = main.ui.panel
+	var hand = main.ui.pointer_hand
+	await _reveal(ui, button)
+	await _bring_on_pane(button)
+	await _frames(3)
+	var count: int = ui.edits._stack.size()
+	var pixel: Vector2 = _hit_for_pixel(button.get_global_rect().get_center()).pixel
+	panel.pointer_move(pixel)
+	panel.pointer_button(pixel, true)
+	await _frames(4)
+	_check("holding the picture button compares without pausing", picture.comparing and main.player.is_playing()
+			and main.screen.material.get_shader_parameter("show_original") == true)
+	panel.pointer_button(pixel, false)
+	await _frames(2)
+	_check("release restores the adjusted picture", not picture.comparing
+			and main.screen.material.get_shader_parameter("show_original") == false)
+	panel.pointer_exit()
+	button.grab_focus()
+	main.ui.on_trigger(hand, true)
+	await _frames(4)
+	_check("stick focus keeps comparing while the trigger is down", picture.comparing)
+	main.ui.on_trigger(main.ui.other_hand, false)
+	_check("a different hand cannot release the comparison", picture.comparing)
+	main._on_trigger(hand, false)
+	_check("trigger release ends comparison", not picture.comparing)
+	main.ui.on_trigger(hand, true)
+	_check("a second hold starts", picture.comparing)
+	main.ui.hide_panel()
+	_check("closing the tablet cancels a hold", not picture.comparing)
+	main.ui.on_trigger(hand, false)
+	main.ui.show_panel()
+	await _seconds(0.3)
+	_check("comparison leaves Undo unchanged", ui.edits._stack.size() == count)
 
 
 func _bookmark_checks(ui: PaneUI) -> void:

@@ -128,6 +128,16 @@ func _shader_checks() -> void:
 	_near("PQ about 100 nits, below the knee: unchanged (%.3f)" % mid.r, mid.r, _srgb(lin_mid), 0.01)
 	var brighter := await _draw(127, 128, 128, {"transfer": 1, "yuv_matrix": 2, "tm_exposure": 2.0})
 	_check("exposure +1 stop brightens (%.3f -> %.3f)" % [mid.r, brighter.r], brighter.r > mid.r + 0.1)
+	var original := await _draw(127, 128, 128, {"transfer": 1, "yuv_matrix": 2,
+			"tm_exposure": 2.0, "tm_knee": 0.5, "show_original": true})
+	_near("comparison retains PQ decoding without exposure or knee", original.r, mid.r, 0.01)
+	var colour := await _draw(81, 128, 180, {"yuv_matrix": 2, "pc_enabled": true, "pc_saturation": 0.0,
+			"pc_gamma": 1.6, "pc_lift": 0.25, "pc_brightness": 0.3, "pc_contrast": 1.5, "show_original": true})
+	_near("comparison restores source colour and limited range", colour.r, r2020.r, 0.01)
+	_near("comparison keeps black at black", (await _draw(16, 128, 128, {"pc_enabled": true,
+			"pc_brightness": 0.3, "pc_contrast": 0.5, "show_original": true})).r, 0.0, 0.01)
+	_near("comparison honours full-range shadows", (await _draw(16, 128, 128, {"full_range": true,
+			"show_original": true})).r, 16.0 / 255.0, 0.015)
 	# HLG reference white (signal 0.75 -> code 180): close to PQ's reference white.
 	var hlg := await _draw(180, 128, 128, {"transfer": 2, "yuv_matrix": 2, "primaries_bt2020": true})
 	_check("HLG reference white near PQ's (%.3f vs %.3f)" % [hlg.r, on.r], absf(hlg.r - on.r) < 0.05)
@@ -200,6 +210,11 @@ func _engine_curve_checks() -> void:
 		_near("BT.2390 grey, code %d: shader vs engine" % code, got.r, _srgb(want.r), 0.012)
 	var top := await _draw(181, 128, 128, params)
 	_check("the 1000 nit source peak reaches display white (%.3f)" % top.r, top.r > 0.98)
+	params.tm_target_nits = 80.0
+	params.show_original = true
+	var original := await _draw(127, 128, 128, params)
+	_near("comparison bypasses BT.2390 and target nits", original.r,
+			_srgb(_pq_nits((127.0 - 16.0) / 219.0) / 203.0), 0.012)
 
 
 ## PQ signal for a luminance in nits.

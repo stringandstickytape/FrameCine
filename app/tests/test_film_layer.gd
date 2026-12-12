@@ -116,6 +116,16 @@ func _run() -> void:
 			and film.viewports[0].render_target_update_mode == SubViewport.UPDATE_ALWAYS
 			and is_equal_approx(float(film._materials[0].get_shader_parameter("pc_brightness")), 0.1))
 	main.screen.material.set_shader_parameter("pc_brightness", 0.0)
+	film._update()
+	var paused_updates: int = film.updates
+	main.features.picture.set_comparing(true)
+	film._update()
+	_check("comparison redraws the paused layer", film.updates == paused_updates + 1
+			and film._materials[0].get_shader_parameter("show_original") == true)
+	main.features.picture.set_comparing(false)
+	film._update()
+	_check("release restores paused layer", film.updates == paused_updates + 2
+			and film._materials[0].get_shader_parameter("show_original") == false)
 	main.player.play()
 	var frames0: int = Engine.get_process_frames()
 	var updates0: int = film.updates

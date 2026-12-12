@@ -61,7 +61,7 @@ void fragment() {
 	vec3 az = normalize(MODEL_MATRIX[2].xyz);
 	rgb = pr_display_of(rgb, UV, q, normalize(CAMERA_POSITION_WORLD - world_pos), ax, ay, az, world_pos,
 			CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz);
-	if (pc_deband > 0.0 && !p010) {
+	if (smooth_banding()) {
 		rgb += dither(FRAGCOORD.xy, TIME);
 	}
 	ALBEDO = srgb_to_linear(clamp(rgb, 0.0, 1.0)) * brightness;

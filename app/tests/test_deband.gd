@@ -84,6 +84,13 @@ func _run() -> void:
 			100.0 * out[1]["step"] / maxf(out[0]["step"], 1e-6)], out[1]["step"] < out[0]["step"] * 0.5)
 	_check("on: the picture's level is the same (%.4f, %.4f)" % [out[0]["mean"], out[1]["mean"]],
 			absf(out[0]["mean"] - out[1]["mean"]) < 0.5 / 255.0)
+	pc.set_comparing(true)
+	var original := await _measure(0.5)
+	pc.set_comparing(false)
+	var restored := await _measure(0.5)
+	_check("comparison restores unfiltered ramp without dither", is_equal_approx(original.step, out[0].step)
+			and is_equal_approx(original.mean, out[0].mean))
+	_check("release smooths the ramp again", restored.step < original.step * 0.5)
 	_done()
 
 

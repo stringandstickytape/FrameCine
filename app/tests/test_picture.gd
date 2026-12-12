@@ -29,6 +29,7 @@ func _run() -> void:
 	await _lens_mesh()
 	await _folder_rules()
 	await _deinterlace_script()
+	await _compare_checks()
 	if DisplayServer.get_name() == "headless":
 		print("SKIP shader checks (headless)")
 	else:
@@ -185,6 +186,86 @@ func _deinterlace_script() -> void:
 	main.features.picture.set_value("sharpen", 0.0)
 
 
+func _compare_checks() -> void:
+	var pc: Node = main.features.picture
+	var hdr: Node = main.features.hdr
+	var material: ShaderMaterial = main.screen.material
+	main.open_path("stub://flat_mono")
+	await _frames(4)
+	main.player.pause()
+	for k: String in pc.RANGES:
+		pc.set_value(k, pc.RANGES[k][1])
+	hdr._info = {"color_transfer": "smpte2084", "color_primaries": "bt2020", "max_cll": 1000}
+	hdr.current = hdr.describe(hdr._info)
+	hdr.set_value("target_nits", 150.0)
+	hdr.set_value("exposure", 1.0)
+	var pane: Node = main.ui.ui
+	main.ui.show_panel()
+	pane.show_tab(pane.Tab.PICTURE)
+	pane.show_section("HDR")
+	await _frames(5)
+	var button: Button = pane.picture.compare_hdr
+	_check("HDR has a comparison button", button.is_visible_in_tree() and not button.disabled)
+	var saved: String = main.settings._cfg.encode_to_text()
+	var settings: Array = [pc.values.duplicate(), hdr.values.duplicate(), hdr.enabled, pc.steady]
+	var undo: int = pane.edits._stack.size()
+	button.button_down.emit()
+	_check("hold leaves the latest HDR curve and adjustments in place", pc.comparing and
+			material.get_shader_parameter("show_original") == true and material.get_shader_parameter("transfer") == 1
+			and material.get_shader_parameter("tm_enabled") and material.get_shader_parameter("pc_enabled"))
+	_check("nothing persisted on press", main.settings._cfg.encode_to_text() == saved)
+	button.button_up.emit()
+	_check("release restores every setting and stays paused", not pc.comparing and not main.player.is_playing()
+			and [pc.values, hdr.values, hdr.enabled, pc.steady] == settings
+			and main.settings._cfg.encode_to_text() == saved and pane.edits._stack.size() == undo)
+	# A floating keyboard normally consumes trigger events over it, including
+	# releases. Moving the pointer there while holding must end the preview.
+	var hand: Node3D = main.ui.pointer_hand
+	var kb: Node3D = main.ui.keyboard
+	button.grab_focus()
+	main.ui.on_trigger(hand, true)
+	_check("HDR comparison started with stick focus", pc.comparing)
+	kb.set_shown(true)
+	kb.aims[hand] = {"part": "bar", "distance": 1.0}
+	main._on_trigger(hand, false)
+	_check("release over floating keyboard restores picture", not pc.comparing)
+	kb.set_shown(false)
+	button.button_down.emit()
+	pc.set_value("gamma", 1.1)
+	hdr.set_enabled(false)
+	_check("settings arriving during comparison keep it active", pc.comparing)
+	button.button_up.emit()
+	_check("release respects recent edits", is_equal_approx(material.get_shader_parameter("pc_gamma"), 1.1)
+			and not material.get_shader_parameter("tm_enabled"))
+	button.button_down.emit()
+	pane.show_section("Picture")
+	_check("switching section cancels a hold", not pc.comparing)
+	main.ui.hide_panel()
+	var key := InputEventKey.new()
+	key.keycode = KEY_BACKSLASH
+	key.pressed = true
+	main._unhandled_input(key)
+	_check("keyboard down without the tablet", pc.comparing)
+	key.pressed = false
+	main._unhandled_input(key)
+	_check("keyboard release restores", not pc.comparing)
+	pc.set_comparing(true)
+	pc.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check("losing application focus restores", not pc.comparing)
+	pc.set_comparing(true)
+	main.on_session_state("session_visible")
+	_check("losing XR focus restores", not pc.comparing)
+	pc.set_comparing(true)
+	main.open_path("stub://360_mono")
+	_check("changing files restores", not pc.comparing and main.mode.is_spherical())
+	pc.set_comparing(true)
+	_check("spherical video uses the same bypass", pc.comparing and
+			main.screen.get_node("Sphere").material_override.get_shader_parameter("show_original") == true)
+	main.close_media()
+	pc.set_comparing(true)
+	_check("closing cancels and blocks a new hold", not pc.comparing and pane.picture.compare.disabled)
+
+
 ## Draws an 8x8 luma picture (8-bit limited-range codes, one per pixel, rows top first) through the video shader;
 ## returns the displayed luma per pixel (0..1 of the limited range).
 func _draw(codes: Callable, params: Dictionary) -> Array:
@@ -260,6 +341,15 @@ func _shader_checks() -> void:
 	_near("sharpen on: bright side of the step", sharp[4][4], hi + over, 0.015)
 	_near("sharpen on: dark side of the step", sharp[4][3], lo - over, 0.015)
 	_near("sharpen on: flat area unchanged", sharp[4][6], hi, 0.01)
+	var effects := {"pc_sharpen": 1.0, "pc_enabled": true, "pc_contrast": 0.6, "pc_brightness": 0.2,
+			"pc_lift": 0.23, "pc_gamma": 1.5, "film_grain": 1.0, "film_weave": Vector2(0.2, 0.0),
+			"pc_deband": 1.0, "show_original": true}
+	var original: Array = await _draw(step, effects)
+	_near("comparison removes sharpening and weave on dark side", original[4][3], lo, 0.01)
+	_near("comparison removes sharpening and gamma on bright side", original[4][4], hi, 0.01)
+	effects.show_original = false
+	var adjusted: Array = await _draw(step, effects)
+	_check("release restores visible adjustments", absf(adjusted[4][3] - original[4][3]) > 0.2)
 
 
 func _until(cond: Callable, seconds: float) -> void:

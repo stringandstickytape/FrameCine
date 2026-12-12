@@ -56,6 +56,9 @@ uniform int mono_eye = -1;
 uniform float edge_fade = 0.0;
 // Picture controls (scripts/play/picture_controls.gd), on the gamma-encoded RGB, in this order: dark-scene lift,
 // gamma, contrast around mid grey, brightness, saturation. pc_enabled skips them all at the defaults.
+// A momentary comparison. Keep source decoding, projection and stereo geometry
+// intact, including the file's black/white range and colour space.
+uniform bool show_original = false;
 uniform bool pc_enabled = false;
 // Raises the shadows, most at a third of full scale, by up to this much; black and white stay put.
 uniform float pc_lift = 0.0;
@@ -210,6 +213,10 @@ uniform int footprint_taps = 3;
 // Luma and chroma apart. The step that remains is broken up by a dither at the output (dither(), video.gdshader and
 // video_layer.gdshader), which is what hides the bands; the mean only spreads them.
 uniform float pc_deband = 0.5;
+
+bool smooth_banding() {
+	return !show_original && pc_deband > 0.0 && !p010;
+}
 const float DEBAND_RADIUS = 16.0;
 const float DEBAND_THRESHOLD = 3.0 / 255.0;
 
@@ -343,7 +350,7 @@ vec3 video_pixel_filtered(vec2 mesh_uv, vec2 mesh_dx, vec2 mesh_dy, int view_ind
 	if (stereo_layout != 0 && mono_eye < 0) {
 		p.x += (view == 0 ? 0.5 : -0.5) * stereo_shift;
 	}
-	p = (p - 0.5) / zoom + 0.5 + pan + film_weave;
+	p = (p - 0.5) / zoom + 0.5 + pan + (show_original ? vec2(0.0) : film_weave);
 	bool outside = false;
 	if (wrap_x) {
 		p.x = fract(p.x);
@@ -368,12 +375,12 @@ vec3 video_pixel_filtered(vec2 mesh_uv, vec2 mesh_dx, vec2 mesh_dy, int view_ind
 	// 360 frame is taken after, so its seam doesn't look like a huge footprint).
 	vec2 duv_dx = mesh_dx / zoom * rect.zw;
 	vec2 duv_dy = mesh_dy / zoom * rect.zw;
-	bool filtered = footprint_taps > 1 && deinterlace == 0 && (mesh_dx != vec2(0.0) || mesh_dy != vec2(0.0));
+	bool filtered = !show_original && footprint_taps > 1 && deinterlace == 0 && (mesh_dx != vec2(0.0) || mesh_dy != vec2(0.0));
 
 	vec3 rgb;
 	if (rgb_source) {
 		rgb = filtered ? footprint_mean(2, uv, duv_dx, duv_dy, lo, hi).rgb : textureLod(rgb_tex, uv, 0.0).rgb;
-		if (pc_sharpen > 0.0) {
+		if (!show_original && pc_sharpen > 0.0) {
 			vec2 t = 1.0 / vec2(textureSize(rgb_tex, 0));
 			vec3 n = textureLod(rgb_tex, uv + vec2(t.x, 0.0), 0.0).rgb + textureLod(rgb_tex, uv - vec2(t.x, 0.0), 0.0).rgb
 					+ textureLod(rgb_tex, uv + vec2(0.0, t.y), 0.0).rgb + textureLod(rgb_tex, uv - vec2(0.0, t.y), 0.0).rgb;
@@ -392,7 +399,7 @@ vec3 video_pixel_filtered(vec2 mesh_uv, vec2 mesh_dx, vec2 mesh_dy, int view_ind
 			y = read_y(uv);
 			cbcr = read_cbcr(uv);
 		}
-		if (pc_deband > 0.0 && !p010 && deinterlace == 0) {
+		if (smooth_banding() && deinterlace == 0) {
 			vec2 o = deband_offset(uv, vec2(textureSize(y_tex, 0)));
 			vec2 o2 = vec2(-o.y, o.x);
 			vec4 s = vec4(read_y(clamp(uv + o, lo, hi)), read_y(clamp(uv - o, lo, hi)),
@@ -409,7 +416,7 @@ vec3 video_pixel_filtered(vec2 mesh_uv, vec2 mesh_dx, vec2 mesh_dy, int view_ind
 			vec2 dc = max(max(abs(c0 - cbcr), abs(c1 - cbcr)), max(abs(c2 - cbcr), abs(c3 - cbcr)));
 			cbcr = mix(cbcr, 0.25 * (c0 + c1 + c2 + c3), deband_weight(max(dc.x, dc.y)));
 		}
-		if (pc_sharpen > 0.0) {
+		if (!show_original && pc_sharpen > 0.0) {
 			vec2 t = 1.0 / vec2(textureSize(y_tex, 0));
 			float n = read_y(uv + vec2(t.x, 0.0)) + read_y(uv - vec2(t.x, 0.0))
 					+ read_y(uv + vec2(0.0, t.y)) + read_y(uv - vec2(0.0, t.y));
@@ -459,13 +466,15 @@ vec3 video_pixel_filtered(vec2 mesh_uv, vec2 mesh_dx, vec2 mesh_dy, int view_ind
 			if (primaries_bt2020) {
 				lin = max(BT2020_TO_BT709 * lin, vec3(0.0));
 			}
-			if (transfer != 0) {
+			// Before either curve, HDR is linear in units of 203-nit reference
+			// white. Bypass exposure and display target as well as compression.
+			if (transfer != 0 && !show_original) {
 				lin = tm_curve == 1 ? eetf(lin) : tone_map(lin);
 			}
 			rgb = linear_to_srgb(clamp(lin, 0.0, 1.0));
 		}
 	}
-	if (pc_enabled) {
+	if (pc_enabled && !show_original) {
 		rgb = clamp(rgb, 0.0, 1.0);
 		rgb += pc_lift * 6.75 * rgb * (1.0 - rgb) * (1.0 - rgb);
 		rgb = pow(rgb, vec3(1.0 / pc_gamma));
@@ -473,7 +482,7 @@ vec3 video_pixel_filtered(vec2 mesh_uv, vec2 mesh_dx, vec2 mesh_dy, int view_ind
 		float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
 		rgb = mix(vec3(luma), rgb, pc_saturation);
 	}
-	if (film_grain > 0.0) {
+	if (!show_original && film_grain > 0.0) {
 		// About two picture pixels per grain, so it reads as film rather than per-pixel noise.
 		vec2 cell = floor(p * vec2(rgb_source ? textureSize(rgb_tex, 0) : textureSize(y_tex, 0)) * 0.5);
 		float n = fract(sin(dot(cell + grain_seed, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;

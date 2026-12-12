@@ -345,11 +345,15 @@ func pointer_exit() -> void:
 
 ## Stick focus: ui_up / ui_down / ui_left / ui_right / ui_accept, pressed then released.
 func push_action(action: StringName) -> void:
-	for pressed in [true, false]:
-		var ev := InputEventAction.new()
-		ev.action = action
-		ev.pressed = pressed
-		viewport.push_input(ev, true)
+	push_action_state(action, true)
+	push_action_state(action, false)
+
+
+func push_action_state(action: StringName, pressed: bool) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = pressed
+	viewport.push_input(ev, true)
 
 
 # --- Dragging a list -----------------------------------------------------------------------------------------------

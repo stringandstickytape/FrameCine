@@ -89,6 +89,20 @@ Each video's timestamps, small JPEG previews, notes and viewing directions stay 
 `user://bookmarks/`, keyed like resume positions. The local recovery backup can contain the previous
 version after an edit or deletion. Test runs with `--no-save` keep changes in memory.
 
+### Compare picture settings
+
+In the **Picture** tab, open **Picture** or **HDR** and hold **Hold for original**. Use the laser,
+touch or mouse, or focus the button with the stick and hold the trigger. With the tablet closed,
+hold the backslash key on a desktop. Release to see the current adjustments again. The comparison
+works while playing or paused. It leaves saved values and Undo history untouched.
+
+The original view skips brightness, contrast, saturation, gamma, dark-scene lift, sharpening, Smooth
+banding, Steady detail, film grain and gate weave. It still decodes the source's black and white
+levels, colour space and HDR transfer function. For HDR, it uses 203 nits as reference white and
+bypasses exposure, target brightness and tone mapping. Brighter highlights can clip during the hold.
+Projection, stereo alignment and room presentation stay in place. Changing files, closing the
+tablet or losing focus ends the comparison.
+
 ### Cinema mode
 
 With a film open, press **Quick → Cinema mode**. This starts or resumes the film and puts away the
