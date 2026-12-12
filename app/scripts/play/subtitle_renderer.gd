@@ -16,7 +16,7 @@ extends Node3D
 ##              position "below": the band's top edge is GAP under the picture, and it grows down; "inside": its bottom
 ##              edge is INSIDE_MARGIN above the picture's bottom edge, and it grows up. `offset` moves it up (+) or
 ##              down (-) in picture heights.
-##   180 / 360  low in front at SPHERE_DISTANCE, facing the screen's yaw; grows up from SPHERE_DROP below the eyes.
+##   180 / 360  low in front at SPHERE_DISTANCE, anchored or following the head. Never follows roll.
 ##   depth      metres toward the viewer (3D films: in front of what comes out of the screen). The quad moves along
 ##              the line from the eyes and shrinks with the distance, so it looks the same size in the same place.
 ## Canvas pixels follow the band's angular width (PX_PER_DEGREE, MIN_CANVAS..MAX_CANVAS): sharp without wasting fill.
@@ -28,8 +28,11 @@ extends Node3D
 ##   set_depth(m) 0..MAX_DEPTH, set_background(a) 0..1 (a dark box behind each line)
 ##   scale_factor, position_mode, offset, depth, background
 ##   is_showing() -> bool, get_canvas_size() -> Vector2i, get_band_size() -> Vector2 (metres), place()
-## Settings: [subtitles] size, position, offset, depth, background.
+## Settings: [subtitles] size, position, spherical_mode, offset, depth, background.
 
+signal spherical_mode_changed
+
+const Heading := preload("res://scripts/play/subtitle_heading.gd")
 const Style := preload("res://scripts/play/subtitle_style.gd")
 const VideoMode := preload("res://scripts/video_mode.gd")
 
@@ -55,6 +58,8 @@ const POSITIONS := ["below", "inside"]
 var main: Node3D
 var scale_factor := 1.0
 var position_mode := "below"
+var spherical_mode := "original"
+var _heading := Heading.new()
 var offset := 0.0
 var depth := 0.0
 var background := 0.0
@@ -77,6 +82,9 @@ func _ready() -> void:
 	position_mode = str(main.settings.get_value("subtitles", "position", "below"))
 	if not position_mode in POSITIONS:
 		position_mode = "below"
+	spherical_mode = str(main.settings.get_value("subtitles", "spherical_mode", "original"))
+	if spherical_mode not in Heading.MODES:
+		spherical_mode = "original"
 	offset = clampf(float(main.settings.get_value("subtitles", "offset", 0.0)), -0.5, 0.5)
 	depth = clampf(float(main.settings.get_value("subtitles", "depth", 0.0)), 0.0, MAX_DEPTH)
 	background = clampf(float(main.settings.get_value("subtitles", "background", 0.0)), 0.0, 1.0)
@@ -113,6 +121,7 @@ func _ready() -> void:
 	_make_fonts()
 	main.screen_changed.connect(func(_w: float, _d: float, _h: float) -> void: _rebuild())
 	main.mode_changed.connect(func(_m: Variant, _a: String) -> void: _rebuild())
+	main.file_opened.connect(func(_path: String) -> void: _heading.reset())
 
 
 func show_events(primary: Array, secondary: Array = []) -> void:
@@ -149,6 +158,14 @@ func set_position_mode(m: String) -> void:
 	_rebuild()
 
 
+func set_spherical_mode(mode: String) -> void:
+	spherical_mode = mode if mode in Heading.MODES else "original"
+	main.settings.set_value("subtitles", "spherical_mode", null if spherical_mode == "original" else spherical_mode)
+	_heading.reset()
+	place()
+	spherical_mode_changed.emit()
+
+
 func set_offset(v: float) -> void:
 	offset = clampf(v, -0.5, 0.5)
 	main.settings.set_value("subtitles", "offset", offset)
@@ -178,6 +195,8 @@ func _geometry() -> Dictionary:
 func _rebuild() -> void:
 	if _canvas == null:
 		return
+	if not _quad.visible or not main.mode.is_spherical():
+		_heading.reset()
 	for c in _canvas.get_children():
 		_canvas.remove_child(c)
 		c.queue_free()
@@ -185,6 +204,12 @@ func _rebuild() -> void:
 		_quad.visible = false
 		return
 	var g := _geometry()
+	if main.mode.is_spherical():
+		# Leave room for the outer edge of a full line and another seven
+		# degrees during the dwell. A square window needs an earlier start.
+		var half_view := deg_to_rad(main.camera.get_camera_projection().get_fov() * 0.5)
+		var half_text := atan(SPHERE_WIDTH * WRAP * 0.5 / SPHERE_DISTANCE)
+		_heading.turn_zone = clampf(half_view - half_text - deg_to_rad(7.0), deg_to_rad(10.0), Heading.TURN_ZONE)
 	var width: float = g["width"]
 	# Depth keeps the angular size, so it doesn't change the pixels needed.
 	var angle := rad_to_deg(2.0 * atan(width * 0.5 / maxf(float(g["distance"]), 0.3)))
@@ -339,8 +364,13 @@ func _add_bitmap(e: Dictionary, y: int) -> int:
 	return ceili((bottom - top) * k)
 
 
-func _process(_delta: float) -> void:
-	if _quad != null and _quad.visible and main.screen.global_transform != _placed_for:
+func _process(delta: float) -> void:
+	if _quad == null or not _quad.visible:
+		return
+	var moved := false
+	if main.mode.is_spherical() and spherical_mode != "original":
+		moved = _heading.update(spherical_mode, -main.camera.global_basis.z, delta)
+	if moved or main.screen.global_transform != _placed_for:
 		place()
 
 
@@ -351,10 +381,12 @@ func place() -> void:
 	_placed_for = main.screen.global_transform
 	var t: Transform3D
 	if main.mode.is_spherical():
-		var yaw: float = main.screen_yaw
-		var bottom: float = main.eye_height - SPHERE_DROP
-		t = Transform3D(Basis(Vector3.UP, -yaw), Vector3(sin(yaw) * SPHERE_DISTANCE, bottom + _band.y * 0.5,
-				-cos(yaw) * SPHERE_DISTANCE))
+		var facing := Basis(Vector3.UP, -main.screen_yaw)
+		if spherical_mode != "original":
+			facing = _heading.basis(-main.camera.global_basis.z)
+		var centre := Vector3(0.0, main.eye_height, 0.0)
+		var local := Vector3(0.0, -SPHERE_DROP + _band.y * 0.5, -SPHERE_DISTANCE)
+		t = Transform3D(facing, centre + facing * local)
 	else:
 		var size: Vector2 = main.screen.get_flat_size()
 		var edge := -size.y * 0.5 + offset * size.y

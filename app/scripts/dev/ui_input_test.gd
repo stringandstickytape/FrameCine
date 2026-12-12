@@ -974,11 +974,26 @@ func _places_checks(ui: PaneUI) -> void:
 	_check("Sound: the speed choice sets 1.5x", is_equal_approx(main.features.speed.speed, 1.5))
 	main.features.speed.reset()
 	# Director mode (#8) in the Subtitles tab: the find form, the keyboard, an answer.
+	# A projection remembered earlier in this test can override the pattern.
+	var prior_mode: VideoMode = main.mode.copy()
+	main.set_video_mode(VideoMode.from_id("flat_mono"), false)
 	await _rail(ui, PaneUI.Tab.SUBTITLES)
 	await _click(_find_button(ui, "Inside the picture"))
 	_check("Subtitles: Inside the picture moves the band (%s)" % main.features.subtitles.display.position_mode,
 			str(main.features.subtitles.display.position_mode) == "inside")
 	await _click(_find_button(ui, "Below the picture"))
+	main.set_video_mode(VideoMode.from_id("360_mono"), false)
+	await _frames(3)
+	await _click(_find_button(ui, "Gentle follow"))
+	_check("spherical captions can follow", main.features.subtitles.display.spherical_mode == "follow"
+			and not ui.subtitles._place.visible and not ui.subtitles._offset.visible)
+	await _click(_find_button(ui, "After a large turn"))
+	_check("spherical captions wait for a turn", main.features.subtitles.display.spherical_mode == "turn")
+	await _click(_find_button(ui, "Original heading"))
+	_check("original subtitle heading", main.features.subtitles.display.spherical_mode == "original")
+	main.set_video_mode(VideoMode.from_id("flat_mono"), false)
+	_check("flat subtitle controls return", ui.subtitles._place.visible and not ui.subtitles._spherical.visible)
+	main.set_video_mode(prior_mode, false)
 	await _click(_find_button(ui, "Find a line"))
 	var find = ui.subtitles._find_form
 	_check("Subtitles: Find a line opens the form with the keyboard", find.is_visible_in_tree() and not ui._rail_scroll.visible)

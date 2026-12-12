@@ -1359,23 +1359,23 @@ msgstr ""
 msgid "CIPIC subject 003"
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:127
+#: scripts/play/viewing_profiles.gd:133
 msgid "Enter a profile name."
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:131
+#: scripts/play/viewing_profiles.gd:137
 msgid "That profile name is already in use."
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:143
+#: scripts/play/viewing_profiles.gd:149
 msgid "Save the room before saving a profile."
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:177 ui/viewing_profiles.gd:83
+#: scripts/play/viewing_profiles.gd:183 ui/viewing_profiles.gd:83
 msgid "This profile is incomplete."
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:180 scripts/play/viewing_profiles.gd:188 ui/viewing_profiles.gd:88
+#: scripts/play/viewing_profiles.gd:186 scripts/play/viewing_profiles.gd:194 ui/viewing_profiles.gd:88
 msgid "This profile's room is unavailable."
 msgstr ""
 
@@ -3912,7 +3912,7 @@ msgstr ""
 msgid "Screen"
 msgstr ""
 
-#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:68
+#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:71
 msgid "Size"
 msgstr ""
 
@@ -4432,7 +4432,7 @@ msgstr ""
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
+#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:181 ui/subtitles_tab.gd:359
 #, c-format
 msgid "Track %d"
 msgstr ""
@@ -5280,150 +5280,166 @@ msgstr ""
 msgid "The PC running tools/audio_sink.py: its address, or address:port"
 msgstr ""
 
-#: ui/subtitles_tab.gd:57
+#: ui/subtitles_tab.gd:60
 msgid "Replay 10 s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:58
+#: ui/subtitles_tab.gd:61
 msgid "Track"
 msgstr ""
 
-#: ui/subtitles_tab.gd:62
+#: ui/subtitles_tab.gd:65
 msgid "Second track"
 msgstr ""
 
-#: ui/subtitles_tab.gd:66
+#: ui/subtitles_tab.gd:69
 msgid "Look and timing"
 msgstr ""
 
-#: ui/subtitles_tab.gd:71
+#: ui/subtitles_tab.gd:74
 msgid "Below the picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:71
+#: ui/subtitles_tab.gd:74
 msgid "Inside the picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:74
+#: ui/subtitles_tab.gd:77
+msgid "Original heading"
+msgstr ""
+
+#: ui/subtitles_tab.gd:77
+msgid "Gentle follow"
+msgstr ""
+
+#: ui/subtitles_tab.gd:77
+msgid "After a large turn"
+msgstr ""
+
+#: ui/subtitles_tab.gd:80
+msgid "Keep subtitles in place, follow your head or wait for a large turn."
+msgstr ""
+
+#: ui/subtitles_tab.gd:82
 msgid "Offset"
 msgstr ""
 
-#: ui/subtitles_tab.gd:77
+#: ui/subtitles_tab.gd:85
 msgid "Nearer"
 msgstr ""
 
-#: ui/subtitles_tab.gd:77
+#: ui/subtitles_tab.gd:85
 #, c-format
 msgid "%.2f m"
 msgstr ""
 
-#: ui/subtitles_tab.gd:80
+#: ui/subtitles_tab.gd:88
 msgid "Background"
 msgstr ""
 
-#: ui/subtitles_tab.gd:84
+#: ui/subtitles_tab.gd:92
 msgid "Delay"
 msgstr ""
 
-#: ui/subtitles_tab.gd:84
+#: ui/subtitles_tab.gd:92
 #, c-format
 msgid "%+.1f s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:87
+#: ui/subtitles_tab.gd:95
 msgid "Reset delay"
 msgstr ""
 
-#: ui/subtitles_tab.gd:88
+#: ui/subtitles_tab.gd:96
 msgid "Subtitle files"
 msgstr ""
 
-#: ui/subtitles_tab.gd:90
+#: ui/subtitles_tab.gd:98
 msgid "Find files next to the video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:100
+#: ui/subtitles_tab.gd:108
 msgid "Script"
 msgstr ""
 
-#: ui/subtitles_tab.gd:101
+#: ui/subtitles_tab.gd:109
 msgid "Find a line"
 msgstr ""
 
-#: ui/subtitles_tab.gd:101
+#: ui/subtitles_tab.gd:109
 msgid "Lines around now"
 msgstr ""
 
-#: ui/subtitles_tab.gd:146
+#: ui/subtitles_tab.gd:167
 msgid "This file has no subtitle tracks"
 msgstr ""
 
-#: ui/subtitles_tab.gd:156
+#: ui/subtitles_tab.gd:177
 msgid "file"
 msgstr ""
 
-#: ui/subtitles_tab.gd:158
+#: ui/subtitles_tab.gd:179
 msgid "picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:178
+#: ui/subtitles_tab.gd:199
 #, c-format
 msgid "Loaded: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:179
+#: ui/subtitles_tab.gd:200
 msgid "No subtitle files found for this video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:208 ui/surface_panel.gd:150
+#: ui/subtitles_tab.gd:229 ui/surface_panel.gd:150
 msgid "Searching..."
 msgstr ""
 
-#: ui/subtitles_tab.gd:215
+#: ui/subtitles_tab.gd:236
 #, c-format
 msgid "%d line with \"%s\""
 msgid_plural "%d lines with \"%s\""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/subtitles_tab.gd:221
+#: ui/subtitles_tab.gd:242
 #, c-format
 msgid "No script for this file: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:221
+#: ui/subtitles_tab.gd:242
 msgid "no subtitle text"
 msgstr ""
 
-#: ui/subtitles_tab.gd:226
+#: ui/subtitles_tab.gd:247
 msgid "Reading the script..."
 msgstr ""
 
-#: ui/subtitles_tab.gd:232
+#: ui/subtitles_tab.gd:253
 #, c-format
 msgid "Lines around %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:257
+#: ui/subtitles_tab.gd:278
 #, c-format
 msgid "Reading the film for its subtitles: %d s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:258
+#: ui/subtitles_tab.gd:279
 #, c-format
 msgid "%s %d s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:272
+#: ui/subtitles_tab.gd:293
 #, c-format
 msgid "Script from: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:325
+#: ui/subtitles_tab.gd:346
 msgid "A second track needs a subtitle file next to the video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:113
+#: ui/subtitles_tab.gd:121
 msgid "Find a line by its words (\"quoted phrases\" too)"
 msgstr ""
 

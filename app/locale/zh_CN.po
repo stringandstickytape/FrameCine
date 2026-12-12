@@ -2330,6 +2330,18 @@ msgstr "抖动 50 fps"
 msgid "Judder 59.94 fps"
 msgstr "抖动 59.94 fps"
 
+msgid "Original heading"
+msgstr "原始方向"
+
+msgid "Gentle follow"
+msgstr "缓慢跟随"
+
+msgid "After a large turn"
+msgstr "大幅转头后移动"
+
+msgid "Keep subtitles in place, follow your head or wait for a large turn."
+msgstr "让字幕固定在视频正前方、缓慢跟随视线，或等大幅转头后再移动。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

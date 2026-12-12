@@ -312,16 +312,19 @@ func _subtitles() -> void:
 	_check("subtitle_settings: reads the tab", r["ok"] and (r["result"] as Dictionary).has_all(["on", "second",
 			"size", "position", "offset", "nearer", "background", "delay", "find_files"]))
 	var size: float = d.scale_factor
-	r = await _run_cmd("set_subtitle_options", {"size": 2.0, "position": "inside", "nearer": 0.5, "delay": 1.5})
+	r = await _run_cmd("set_subtitle_options", {"size": 2.0, "position": "inside", "nearer": 0.5, "delay": 1.5,
+			"spherical_mode": "turn"})
 	_check("set_subtitle_options", r["ok"] and is_equal_approx(d.scale_factor, 2.0) and d.position_mode == "inside"
 			and is_equal_approx(d.depth, 0.5) and is_equal_approx(f.sub_delay.delay, 1.5))
 	_check("set_subtitle_options: read back", is_equal_approx(r["result"]["size"], 2.0)
-			and r["result"]["position"] == "inside")
+			and r["result"]["position"] == "inside" and r["result"]["spherical_mode"] == "turn")
 	_check("set_subtitle_options: the Subtitles tab's size slider", _pane() == null
 			or is_equal_approx(W.slider_of(_pane().subtitles._size).value, 2.0))
 	r["call"].undo.call()
 	_check("set_subtitle_options: undo", is_equal_approx(d.scale_factor, size) and d.position_mode == "below"
-			and is_equal_approx(f.sub_delay.delay, 0.0))
+			and d.spherical_mode == "original" and is_equal_approx(f.sub_delay.delay, 0.0))
+	_check("unknown spherical mode refused",
+			not (await _run_cmd("set_subtitle_options", {"spherical_mode": "spin"}))["ok"])
 	_check("set_subtitle_options position top refused",
 			not (await _run_cmd("set_subtitle_options", {"position": "top"}))["ok"])
 	r = await _run_cmd("second_subtitles", {"index": 3})

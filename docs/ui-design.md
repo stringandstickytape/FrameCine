@@ -103,6 +103,20 @@ bypasses exposure, target brightness and tone mapping. Brighter highlights can c
 Projection, stereo alignment and room presentation stay in place. Changing files, closing the
 tablet or losing focus ends the comparison.
 
+### Spherical subtitle placement
+
+While watching a 180°, 360° or fisheye video, open **Subtitles → Look and timing**.
+
+- **Original heading** is the default. Captions stay at the original screen heading as you turn.
+  Recentring the screen also moves the captions.
+- **Gentle follow** moves captions smoothly with your head and ignores small movements.
+- **After a large turn** keeps the text still through brief glances. Once you turn far enough
+  and stay there for 0.15 seconds, it catches up smoothly and settles again.
+
+Both moving modes keep the text level when you tilt your head sideways. After a gap, the next
+line appears in your current view. A second track moves with the first. The choice is remembered
+and saved with viewing profiles. Flat video keeps its separate placement and offset settings.
+
 ### Viewing profiles
 
 Open **Room → Profiles**, select a name to preview its settings and press **Use profile** to

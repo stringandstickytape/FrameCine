@@ -12,6 +12,7 @@ extends ScrollContainer
 ## with tr(); the track rows again in sync(), which the pane calls on a language switch.
 
 const W := preload("res://ui/pane_widgets.gd")
+const Heading := preload("res://scripts/play/subtitle_heading.gd")
 const SoundTab := preload("res://ui/sound_tab.gd")
 const SearchForm := preload("res://ui/search_form.gd")
 const Director := preload("res://scripts/director/director.gd")
@@ -23,6 +24,8 @@ var _size: VBoxContainer
 var _delay: VBoxContainer
 var _second: VBoxContainer
 var _place: HFlowContainer
+var _spherical: HFlowContainer
+var _spherical_help: Label
 var _offset: VBoxContainer
 var _depth: VBoxContainer
 var _background: VBoxContainer
@@ -71,6 +74,11 @@ func bind(p_app: Node) -> void:
 	_place = W.choices(["Below the picture", "Inside the picture"], func(i: int) -> void:
 		display.set_position_mode("below" if i == 0 else "inside"))
 	box.add_child(_place)
+	_spherical = W.choices(["Original heading", "Gentle follow", "After a large turn"], func(i: int) -> void:
+		display.set_spherical_mode(Heading.MODES[i]))
+	box.add_child(_spherical)
+	_spherical_help = W.help("Keep subtitles in place, follow your head or wait for a large turn.")
+	box.add_child(_spherical_help)
 	_offset = W.slider_row("Offset", -0.5, 0.5, 0.01, func(v: float) -> String: return "%+d %%" % roundi(v * 100.0),
 			func(v: float) -> void: display.set_offset(v))
 	box.add_child(_offset)
@@ -129,8 +137,21 @@ func bind(p_app: Node) -> void:
 	subs.tracks_changed.connect(func(_t: Array) -> void: sync())
 	subs.secondary_changed.connect(func(_i: int) -> void: sync())
 	subs.track_changed.connect(func(_i: int, _e: bool) -> void: sync())
+	app.mode_changed.connect(func(_m: Variant, _auto: String) -> void: _sync_placement())
+	display.spherical_mode_changed.connect(_sync_placement)
 	sub_delay.changed.connect(func(_d: float) -> void: sync())
 	sync()
+
+
+func _sync_placement() -> void:
+	var display: Node = app.features.subtitles.display
+	var sphere: bool = app.mode.is_spherical()
+	_place.visible = not sphere
+	_offset.visible = not sphere
+	_spherical.visible = sphere
+	_spherical_help.visible = sphere
+	W.set_choice(_place, 1 if str(display.position_mode) == "inside" else 0)
+	W.set_choice(_spherical, Heading.MODES.find(display.spherical_mode))
 
 
 func sync() -> void:
@@ -164,7 +185,7 @@ func sync() -> void:
 		b.set_pressed_no_signal(subs.enabled and int(subs.track) == index)
 	var display: Node = subs.display
 	W.set_slider(_size, float(display.scale_factor))
-	W.set_choice(_place, 1 if str(display.position_mode) == "inside" else 0)
+	_sync_placement()
 	W.set_slider(_offset, float(display.offset))
 	W.set_slider(_depth, float(display.depth))
 	W.set_slider(_background, float(display.background))

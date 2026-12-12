@@ -849,7 +849,7 @@ static func _register_subtitles(host: Node) -> void:
 				+ "track and its choices, the look (size, position, offset, nearer, background), the delay, and the "
 				+ "subtitle files found next to the video.",
 		"level": "read", "assistant": "read",
-		"returns": "{on, track, second: {index, options: [{index, title, language}]}, size, position, offset, "
+		"returns": "{on, track, second: {index, options: [{index, title, language}]}, size, position, spherical_mode, offset, "
 				+ "nearer, background, delay, find_files, files, replaying}"})
 	var display := func(m: Node) -> Node: return m.features.subtitles.display
 	_register_setter(host, "set_subtitle_options", "The Subtitles tab's look and timing: size, below or inside the "
@@ -860,6 +860,10 @@ static func _register_subtitles(host: Node) -> void:
 		_field("position", "string", "below the picture, or inside it at the bottom",
 				func(m: Node) -> String: return str(display.call(m).position_mode),
 				func(m: Node, v: String) -> void: display.call(m).set_position_mode(v), {"enum": ["below", "inside"]}),
+		_field("spherical_mode", "string", "180/360 subtitles: original heading, gentle follow or after a large turn",
+				func(m: Node) -> String: return str(display.call(m).spherical_mode),
+				func(m: Node, v: String) -> void: display.call(m).set_spherical_mode(v),
+				{"enum": ["original", "follow", "turn"]}),
 		_field("offset", "float", "moves the text up (+) or down (-), -0.5 to 0.5 of the picture's height",
 				func(m: Node) -> float: return float(display.call(m).offset),
 				func(m: Node, v: float) -> void: display.call(m).set_offset(v), {"min": -0.5, "max": 0.5}),
@@ -911,6 +915,7 @@ static func _subtitle_state(m: Node) -> Dictionary:
 		"on": bool(subs.enabled), "track": int(subs.track),
 		"second": {"index": int(subs.secondary), "options": options},
 		"size": _r(float(d.scale_factor)), "position": str(d.position_mode), "offset": _r(float(d.offset)),
+		"spherical_mode": str(d.spherical_mode),
 		"nearer": _r(float(d.depth)), "background": _r(float(d.background)), "delay": _r(float(f.sub_delay.delay)),
 		"find_files": bool(f.sub_files.enabled), "files": files, "replaying": bool(f.catch_up.active),
 	}

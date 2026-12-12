@@ -722,6 +722,11 @@ SubViewport, which renders again only when the lines change. The quad is hidden 
   - "Inside": the band sits in the bottom of the picture and grows up.
   - Offset moves the band up or down, in picture heights.
   - 180, 360 and fisheye: the band is 2.5 m ahead and grows up from 0.45 m below eye level. It is about 48° wide.
+    [Spherical placement](ui-design.md#spherical-subtitle-placement) keeps the original screen heading
+    by default. Gentle follow starts at 6°. After a large turn waits 150 ms beyond a threshold
+    of 10° to 21° depending on horizontal field of view. Both use the shortest yaw change,
+    ease toward the head's pitch and yaw at up to 120°/s and stop within 1°. Only the quad
+    moves, so the text and bitmap canvas is reused throughout a turn.
   - Depth: the quad moves toward the eyes by that many metres and shrinks with the distance. It looks the same size
     in the same place but sits in front of what comes out of a 3D picture.
   - Canvas pixels follow the band's angular width: 30 per degree, 512 to 2048.
@@ -739,13 +744,14 @@ SubViewport, which renders again only when the lines change. The quad is hidden 
   - `main.features.subtitles`: `secondary`, `secondary_tracks()`, `select_secondary(index)`, `cycle_secondary()`,
     `events_at(t)`, `add_event(start, end, text, event)`, signal `secondary_changed(index)`.
   - `main.features.subtitles.display` (`scripts/play/subtitle_renderer.gd`): `set_scale_factor()`,
-    `set_position_mode("below" | "inside")`, `set_offset()`, `set_depth()`, `set_background()`, the matching
+    `set_position_mode("below" | "inside")`, `set_spherical_mode("original" | "follow" | "turn")`,
+    `set_offset()`, `set_depth()`, `set_background()`, the matching
     properties, `is_showing()`, `get_canvas_size()` and `get_band_size()`. `scale_factor` and `set_scale_factor()`
     are unchanged, so the pane's size slider still works.
   - `scripts/play/subtitle_style.gd`: `from_event(event)` and `to_bbcode(lines, font_px)`.
 - **Desktop keys** (menu hidden): `S` cycles the main track; `Shift+S` cycles the second track.
 - **Settings:** `[subtitles] size` (0.5 to 3), `position` (below, inside), `offset` (-0.5 to 0.5), `depth` (metres,
-  0 to 2), `background` (0 to 1), `secondary_language`.
+  0 to 2), `background` (0 to 1), `secondary_language`, `spherical_mode`.
 - **Tested:**
   - `tests/test_subtitle_style.gd`: ASS tags, the engine's styled lines, SubRip, WebVTT and ASS files, and the three
     text encodings.

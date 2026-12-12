@@ -65,6 +65,7 @@ func capture() -> Dictionary:
 		"captions": bool(main.settings.get_value("subtitles", "enabled", false)),
 		"forced": f.languages.forced_auto, "subtitle_languages": f.languages.subtitle_languages.duplicate(),
 		"size": sub.scale_factor, "position": sub.position_mode, "offset": sub.offset,
+		"spherical_mode": sub.spherical_mode,
 		"depth": sub.depth, "background": sub.background,
 		"audio_languages": f.languages.audio_languages.duplicate(), "volume": main.volume,
 		"night": f.night.night, "strength": f.night.strength, "boost": f.night.boost_db,
@@ -116,8 +117,13 @@ func read(id: String) -> Dictionary:
 	if STARTERS.has(id) and not customised(id):
 		return _starter(id)
 	var record: Variant = main.settings.get_value(SECTION, id, {})
-	if record is Dictionary and record.get("values") is Dictionary and _matches(record.values, capture()):
-		return record.values.duplicate(true)
+	if record is Dictionary and record.get("values") is Dictionary:
+		var values: Dictionary = record.values.duplicate(true)
+		# Old profiles predate the spherical placement choice.
+		if not values.has("spherical_mode"):
+			values.spherical_mode = "original"
+		if _matches(values, capture()):
+			return values
 	return {}
 
 
@@ -205,6 +211,7 @@ func _apply(p: Dictionary) -> bool:
 	var sub: Node = f.subtitles.display
 	sub.set_scale_factor(p.size)
 	sub.set_position_mode(p.position)
+	sub.set_spherical_mode(p.spherical_mode)
 	sub.set_offset(p.offset)
 	sub.set_depth(p.depth)
 	sub.set_background(p.background)

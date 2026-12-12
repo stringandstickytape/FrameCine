@@ -239,6 +239,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 
 31. **Spherical subtitle placement.** Offer original heading, gentle follow and reposition after a large turn.
     Check readability during a full turn without distracting movement.
+    **Implemented, headset comfort pending.** [Look and timing](ui-design.md#spherical-subtitle-placement)
+    offers all three choices. The [65 rendered checks](../app/tests/test_subtitle_heading.gd) included
+    both directions at simulated 72 and 120 Hz, a full turn at 45°/s, and pixels from two tracks at
+    each quarter turn in both moving modes. A narrower headless view passed 57 checks. Controller
+    (275), playback (201), command (284), comfort (26), profile (30), localisation (117) and settings search (42)
+    checks passed. Linux still reports cache and worker cleanup warnings. Check movement and reading
+    comfort while wearing the Frame.
 32. **Original subtitle positions.** Preserve bitmap signs and captions in their intended screen positions as an
     option alongside the existing band. Check stereo placement, cropping and two simultaneous tracks.
 33. **Subtitle sync wizard.** Mark when several displayed lines are spoken, estimate offset and optionally use
