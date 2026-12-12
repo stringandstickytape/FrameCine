@@ -361,6 +361,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 47. **Journey planner.** Combine maps, directions, stops, departure time, seat, weather and film duration.
     Try St. Moritz to Tirano from a left-hand window, arriving at sunset. Support connections and continuing
     tomorrow from the same location.
+    **Implemented.** [Journey planner](environments.md#journey-planner) uses the installed lines,
+    shared-station connections and a saved timetable. The desktop and rendered suites cover the
+    Bernina sunset, return service, map jumps, film seeks and continuing between stations. The
+    current routes mostly support connections on the same line. Headset comfort remains untested.
 48. **Rooms that change over time.** Coordinate fires burning down, condensation, weather, sunset, town lights,
     passengers and snow accumulation over a feature-length film. Define pause and seek behaviour.
 49. **Period screenings.** Use programme dates to suggest a period television, living room or picture palace.

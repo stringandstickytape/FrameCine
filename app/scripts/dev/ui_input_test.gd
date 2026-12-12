@@ -830,6 +830,19 @@ func _profile_checks(ui: PaneUI) -> void:
 		_check("delete copy after confirmation", not main.features.personal_rooms.names().has("b"))
 	else:
 		_check("room name form opens", false)
+	ui.show_section("Journey planner")
+	await _frames(3)
+	var planner := ui.room.planner
+	if not planner.legs.is_empty():
+		await _click(_find_button(planner, "Reverse"))
+		_check("reverse journey", planner.legs[0].origin == "Tirano")
+		await _click(_find_button(planner, "Add connection"))
+		_check("connect at destination", planner.legs.size() == 2 and planner.legs[1].origin == "St. Moritz")
+		await _click(_find_button(planner, "Remove leg"))
+		_check("remove return", planner.legs.size() == 1)
+		await _click(_find_button(planner, "Reverse"))
+	else:
+		_check("train lines available", false)
 	ui.show_section("Environment")
 	await _frames(3)
 

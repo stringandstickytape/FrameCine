@@ -2450,7 +2450,7 @@ func _queue_knock(speed: float, loud: float, rear_chance := 1.0) -> void:
 
 ## Runs the stops (the film playing, or the pre-show). Returns 1 when the train, having stood at an end of the
 ## line, turns back.
-func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
+func step(dt: float, s: float, dir: float, speed: float, running: bool, schedule := {}) -> int:
 	_last_s = s
 	_last_dir = dir
 	_last_speed = speed
@@ -2506,6 +2506,16 @@ func step(dt: float, s: float, dir: float, speed: float, running: bool) -> int:
 			_bell_rung.erase(cx_i)
 	_update_own_train(s, dir)
 	_update_signals(s, dir)
+	if not schedule.is_empty():
+		calls = schedule.calls
+		if at_station != schedule.station:
+			_doors_done = false
+		at_station = schedule.station
+		dwell = schedule.dwell
+		_left = -1
+		if dwell <= 0.0:
+			return 0
+		running = false
 	if dwell > 0.0:
 		if running:
 			dwell -= dt

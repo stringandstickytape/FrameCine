@@ -902,8 +902,15 @@ func _param_changed(param: String, _value: Variant) -> void:
 			_body_reset = true
 
 
+signal map_selected(metres: float)
+var timetable := {}
+
+
 func act(action: String, args: Dictionary) -> void:
 	if action == "jump_km" and _n > 0:
+		if not timetable.is_empty():
+			map_selected.emit(float(args.get("km", 0.0)) * 1000.0)
+			return
 		_s = clampf(float(args.get("km", 0.0)) * 1000.0, _from, _to)
 		_body_reset = true
 		if _rail != null:
@@ -3403,64 +3410,78 @@ func tick(delta: float) -> void:
 	if host != null and host.get("timeline") != null:
 		state = str(host.timeline.state)
 	var cruise := float(params.get("cruise_mph", 30.0)) * MPH
-	if _rail != null and str(params.get("pace", "line")) == "film" and host != null and host.signals != null:
-		# The film's time left, from its place and how far through it is.
-		var fv: Dictionary = host.signals.values
-		var through := float(fv.get("film.progress", 0.0))
-		var gone := float(fv.get("film.minutes", 0.0)) * 60.0
-		if through > 0.0005 and through < 1.0 and gone > 0.5:
-			var left := gone / through - gone
-			_pace_wait -= dt
-			if _pace_wait <= 0.0:
-				_pace_wait = 0.5
-				_pace_cruise = _rail.pace_speed(cruise, _s, _dir, left - 60.0, cruise * 0.4,
-						minf(cruise * 1.5, 90.0 * MPH), float(params.get("bend_g", 2.0)))
-			cruise = _pace_cruise
-			paced_mph = cruise / MPH
-			# In at a terminus with the film nearly over: the train stands there to the end.
-			pace_hold = left < 180.0 and _rail.at_end()
+	var turned := false
+	if not timetable.is_empty() and _rail != null:
+		var jump: bool = absf(_s - timetable.metres) > 12.0 or _dir != timetable.dir
+		_s = timetable.metres
+		_dir = timetable.dir
+		_speed = timetable.speed if motion > 0.0 and state != "paused" else 0.0
+		if jump:
+			_body_reset = true
+			_look_due = true
+			_rail.stand_at(_s, 0.0)
+			_want_strips()
+			if _fx != null:
+				_fx.jumped()
+		_rail.step(dt, _s, _dir, _speed, false, timetable)
+	else:
+		if _rail != null and str(params.get("pace", "line")) == "film" and host != null and host.signals != null:
+			# The film's time left, from its place and how far through it is.
+			var fv: Dictionary = host.signals.values
+			var through := float(fv.get("film.progress", 0.0))
+			var gone := float(fv.get("film.minutes", 0.0)) * 60.0
+			if through > 0.0005 and through < 1.0 and gone > 0.5:
+				var left := gone / through - gone
+				_pace_wait -= dt
+				if _pace_wait <= 0.0:
+					_pace_wait = 0.5
+					_pace_cruise = _rail.pace_speed(cruise, _s, _dir, left - 60.0, cruise * 0.4,
+							minf(cruise * 1.5, 90.0 * MPH), float(params.get("bend_g", 2.0)))
+				cruise = _pace_cruise
+				paced_mph = cruise / MPH
+				# In at a terminus with the film nearly over: the train stands there to the end.
+				pace_hold = left < 180.0 and _rail.at_end()
+			else:
+				pace_hold = false
 		else:
 			pace_hold = false
-	else:
-		pace_hold = false
-		_pace_wait = 0.0
-	var want := 0.0 if state == "paused" else cruise * motion
-	# Slow for the bends ahead, each in time: the speed a bend allows, and what the brakes take off on the way to
-	# it (so a tight bend after a fast straight is met at its own speed, not a little over).
-	var bend := float(params.get("bend_g", 2.0))
-	var ahead := int(ceilf((_speed * _speed / (2.0 * _brake) + _speed * 1.0 + 12.0) / _step))
-	var i0 := clampi(int(_s / _step), 0, _n - 1)
-	for k in ahead + 1:
-		var kap := absf(_kappa[clampi(i0 + int(_dir) * k, 0, _n - 1)])
-		if kap > 0.0005:
-			var room := maxf(k * _step - 8.0, 0.0)
-			want = minf(want, sqrt(bend / kap + 2.0 * _brake * 0.8 * room))
-	# A train slows to stand at each station.
-	if _rail != null:
-		want = _rail.want_speed(want, _s, _dir)
-	if not _started:
-		_speed = want
-		_started = true
-	else:
-		_speed = move_toward(_speed, want, (_brake if want < _speed else _accel) * dt)
-	_s += _dir * _speed * dt
-	# At an end the car is turned round (a cut, not a manoeuvre) and drives back.
-	var turned := false
-	if _s > _to:
-		_s = _to
-		_dir = -1.0
-		_body_reset = true
-		turned = true
-	elif _s < _from:
-		_s = _from
-		_dir = 1.0
-		_body_reset = true
-		turned = true
-	# A train stands at its stations; having stood at the line's end it goes back the way it came.
-	if _rail != null and _rail.step(dt, _s, _dir, _speed, state != "paused" and motion > 0.0 and not pace_hold) == 1:
-		_dir = -_dir
-		_body_reset = true
-		turned = true
+			_pace_wait = 0.0
+		var want := 0.0 if state == "paused" else cruise * motion
+		# Slow for the bends ahead, each in time: the speed a bend allows, and what the brakes take off on the way to
+		# it (so a tight bend after a fast straight is met at its own speed, not a little over).
+		var bend := float(params.get("bend_g", 2.0))
+		var ahead := int(ceilf((_speed * _speed / (2.0 * _brake) + _speed * 1.0 + 12.0) / _step))
+		var i0 := clampi(int(_s / _step), 0, _n - 1)
+		for k in ahead + 1:
+			var kap := absf(_kappa[clampi(i0 + int(_dir) * k, 0, _n - 1)])
+			if kap > 0.0005:
+				var room := maxf(k * _step - 8.0, 0.0)
+				want = minf(want, sqrt(bend / kap + 2.0 * _brake * 0.8 * room))
+		# A train slows to stand at each station.
+		if _rail != null:
+			want = _rail.want_speed(want, _s, _dir)
+		if not _started:
+			_speed = want
+			_started = true
+		else:
+			_speed = move_toward(_speed, want, (_brake if want < _speed else _accel) * dt)
+		_s += _dir * _speed * dt
+		# At an end the car is turned round (a cut, not a manoeuvre) and drives back.
+		if _s > _to:
+			_s = _to
+			_dir = -1.0
+			_body_reset = true
+			turned = true
+		elif _s < _from:
+			_s = _from
+			_dir = 1.0
+			_body_reset = true
+			turned = true
+		# A train stands at its stations; having stood at the line's end it goes back the way it came.
+		if _rail != null and _rail.step(dt, _s, _dir, _speed, state != "paused" and motion > 0.0 and not pace_hold) == 1:
+			_dir = -_dir
+			_body_reset = true
+			turned = true
 	if _rail != null:
 		_rail.step_passer(dt, _s, _dir, state != "paused" and motion > 0.0)
 		if _rail.has_method("passing_pos_room"):
@@ -3705,6 +3726,11 @@ func _step_weather(dt: float) -> void:
 	hour = float(lk.get("hour", hour))
 	dusk = float(lk.get("dusk", dusk))
 	sun_hour = float(lk.get("sun_hour", sun_hour))
+	if not timetable.is_empty():
+		hour = timetable.hour
+		dusk = smoothstep(16.5, 19.5, hour)
+		# The sky shader uses a midsummer sun. Put its disc on the horizon at the scheduled sunset.
+		sun_hour = hour + 2.15 * smoothstep(15.0, 18.0, hour)
 	var wm := str(params.get("weather_mode", "clear"))
 	if _fx != null and _fx.stage_now().has("weather"):
 		wm = str(_fx.stage_now()["weather"])

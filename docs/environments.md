@@ -312,6 +312,32 @@ back up over 4 s. With the common "Pre-show" setting off there are no curtains a
 3 s instead. A change to the House lights setting during the film moves the lamps at once (a cue held at a setting's
 value follows it).
 
+## Journey planner
+
+Open **Room → Journey planner**. The first trip is St. Moritz to Tirano on the Bernina Line.
+Press a station to cycle through the line, or reverse the trip. The dots show relative distances
+and stopping points. Choose all stops or nonstop, one of four departure hours, sunset or night,
+weather and either the left window in the saloon or the right-hand sleeper. Sunset is staged
+at 18:00 on the room clock. Mountains, cloud or tunnels can hide the sun.
+
+**Add connection** continues at the previous destination. Only trains serving that named station
+are offered. The current lines mostly have distinct stations, so try a local service partway down a
+line followed by an express, or a return journey. Remove the last leg to edit the preceding one.
+Up to eight legs share one duration. The planner reserves 18 seconds per stop and 45 seconds per
+transfer and checks the total against a speed and acceleration limit. This is a scenic timetable,
+independent of the line's usual speed and curve simulation.
+
+Pick 60–180 minutes or **Fit remaining film**. Fixed trips pause with a paused film. Fitted trips
+follow the current film's position, including speed changes and seeks. A different source leaves
+the journey waiting. Tap the carriage map to move along the current leg without seeking the film.
+Reduced motion holds the train. At the destination it stays at the platform.
+
+**Save for tomorrow** stores one itinerary and position locally. Changing rooms also saves progress.
+**Continue journey** boards at that point. For a film trip, open the film at the desired position
+first. The timetable continues from the saved point against the new playback position. **End journey**
+clears the checkpoint and reopens the ordinary room. Starting another trip replaces the checkpoint.
+See `test_journey_planner.gd` for coverage.
+
 ## Personal rooms
 
 Choose a base room, then **Room → Personal rooms → Save room as**. Enter a name

@@ -2870,6 +2870,87 @@ msgstr "房间名称"
 msgid "Personal rooms"
 msgstr "个人房间"
 
+msgid "Check your stations and available trains."
+msgstr "请检查车站和可用列车。"
+
+msgid "Allow at least %d minutes or shorten the journey."
+msgstr "请至少预留 %d 分钟或缩短行程。"
+
+msgid "Open a film first or choose a fixed duration."
+msgstr "请先打开影片或选择固定时长。"
+
+msgid "Arrived at %s"
+msgstr "已到达%s"
+
+msgid "%s → %s · %.1f km · %d min left"
+msgstr "%s → %s · %.1f 公里 · 剩余 %d 分钟"
+
+msgid "Save for tomorrow"
+msgstr "保存行程"
+
+msgid "End journey"
+msgstr "结束行程"
+
+msgid "Tap the carriage map to move along this leg. The film keeps its place."
+msgstr "点按车厢地图跳转到本段的其他位置。影片进度保持不变。"
+
+msgid "Install train rooms to plan a journey."
+msgstr "安装列车房间即可规划行程。"
+
+msgid "Reverse"
+msgstr "反向"
+
+msgid "All stops"
+msgstr "每站停靠"
+
+msgid "Nonstop"
+msgstr "直达"
+
+msgid "From %s"
+msgstr "从%s出发"
+
+msgid "To %s"
+msgstr "前往%s"
+
+msgid "Add connection"
+msgstr "添加换乘"
+
+msgid "Remove leg"
+msgstr "移除本段"
+
+msgid "Storm"
+msgstr "暴风雨"
+
+msgid "Depart %02d:00"
+msgstr "%02d:00 出发"
+
+msgid "Arrive at sunset"
+msgstr "日落时到达"
+
+msgid "Arrive at night"
+msgstr "夜间到达"
+
+msgid "Sleeper · right"
+msgstr "右侧卧铺"
+
+msgid "Window · left"
+msgstr "左侧靠窗"
+
+msgid "Fit remaining film"
+msgstr "匹配影片剩余时间"
+
+msgid "Start journey"
+msgstr "开始行程"
+
+msgid "Continue journey"
+msgstr "继续行程"
+
+msgid "Tap any option to cycle. Add a leg to continue from your destination."
+msgstr "点按选项循环切换。添加下一段可从目的地继续。"
+
+msgid "Journey planner"
+msgstr "行程规划"
+
 msgid "Quick"
 msgstr "快捷控制"
 
