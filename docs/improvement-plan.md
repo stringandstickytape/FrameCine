@@ -317,6 +317,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     fork so title and episode checks exercise media that can actually open.
 40. **Recognise moved media.** Explore optional lightweight fingerprints that preserve progress and preferences
     after renaming or moving a file. Reject ambiguous matches and avoid automatic network scans.
+    **Implemented as an opt-in check.** [Watch status → Check for moves](library.md#recognise-a-moved-file)
+    reads at most 320 KiB per probe on a worker. Confirmation rechecks the selected local file. Tests
+    cover renames across folders, matching copies, ambiguity, changed samples, cancellation, conflicts
+    and the restored settings. The user must remember the file before the move.
 41. **Manage the Library in VR.** Add films and episodes, copy from a NAS, include nearby art and subtitles,
     rename and correct metadata without requiring an agent.
 42. **Offline downloads.** Extend the library copy worker with progress, space estimates, interruption recovery,

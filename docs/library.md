@@ -71,6 +71,26 @@ already evicted cannot be recovered. NFO play counts and watched flags are ignor
 A season or show displays the number of completed episodes. A replay can show its own progress
 bar while the season still counts the original completion.
 
+### Recognise a moved file
+
+1. Before moving or renaming a local file, go to **Source → Watch status**, select the file,
+   then choose **Check for moves → Remember file**.
+2. After the move, select the new file the same way and choose **Check for moves** again.
+3. Check the original filename and folder. Stop playback of either file before choosing
+   **Restore history**. The player checks the match again before applying it.
+
+The player restores progress, completions, file-specific playback preferences, picture geometry,
+subtitle timing, skip markers and scene bookmarks. Folder and series rules follow the new location.
+The original bookmark snapshot stays available for recovery. Existing history, settings or different
+bookmarks at the destination block the restore. So do multiple remembered matches or an original
+that still exists. **Forget fingerprint** removes the selected file's index entry and keeps its history.
+
+Each check reads only the selected file and checks whether a matching old path still exists.
+There is no directory scan. URLs and network share paths are excluded. A network drive mounted
+as a local folder can still perform I/O when selected. The index in `settings.cfg` stores the
+path, byte count and a SHA-256 digest of up to five 64 KiB samples. Files up to 320 KiB are hashed
+in full. Two larger files can differ outside the sampled regions, so confirm the title carefully.
+
 Opening an episode or film from the Library, by any route, shows the NFO's title on the overlay and in `/state`:
 "Show S01E02: Title", "Title (2019)". `/state` also has `library`, with what the NFO says. Without an NFO the name of the
 file gives the numbers and title. Next and previous follow the season by episode number. Posters and thumbnails sit

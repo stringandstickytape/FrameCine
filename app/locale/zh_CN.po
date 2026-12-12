@@ -2558,6 +2558,63 @@ msgstr "从继续观看中移除"
 msgid "Select a title to change its watch status"
 msgstr "选择影片以更改观看状态"
 
+msgid "Check for moves"
+msgstr "检查文件移动"
+
+msgid "Fingerprint forgotten. Watch history is unchanged."
+msgstr "已忘记指纹，观看记录保持不变。"
+
+msgid "Checking the selected file…"
+msgstr "正在检查所选文件…"
+
+msgid "This path already has a fingerprint."
+msgstr "此路径已有指纹。"
+
+msgid "The file has changed. Forget its old fingerprint before saving another."
+msgstr "文件已更改。请先忘记旧指纹，再保存新指纹。"
+
+msgid "Forget fingerprint"
+msgstr "忘记指纹"
+
+msgid "Save a fingerprint before moving this file. Check again at the new path."
+msgstr "移动文件前请先保存指纹，在新路径再次检查。"
+
+msgid "The original still exists. Saving this copy too will make future matches ambiguous."
+msgstr "原文件仍然存在。若也保存此副本，将无法唯一匹配。"
+
+msgid "Remember file"
+msgstr "记住文件"
+
+msgid "Restore history and file settings from %s?"
+msgstr "要从 %s 恢复观看记录和文件设置吗？"
+
+msgid "Restore history"
+msgstr "恢复观看记录"
+
+msgid "Several files match. Nothing was changed."
+msgstr "多个文件匹配，未做任何更改。"
+
+msgid "This file already has history or settings. Nothing was changed."
+msgstr "该文件已有观看记录或设置，未做任何更改。"
+
+msgid "Stop playback before restoring this file."
+msgstr "请先停止播放再恢复此文件。"
+
+msgid "Could not copy bookmarks without risking existing marks."
+msgstr "无法在保留原有书签的情况下复制书签。"
+
+msgid "The match changed. Select the file again."
+msgstr "匹配结果有变，请重新选择文件。"
+
+msgid "Fingerprint saved. Check for moves after renaming or moving the file."
+msgstr "指纹已保存。重命名或移动文件后，请再次检查。"
+
+msgid "History and file settings restored."
+msgstr "已恢复观看记录和文件设置。"
+
+msgid "Could not read the selected file."
+msgstr "无法读取所选文件。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

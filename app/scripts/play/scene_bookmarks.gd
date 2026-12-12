@@ -100,6 +100,30 @@ func entries() -> Array:
 	return _marks.filter(func(m: Dictionary) -> bool: return m.time < main.player.get_duration())
 
 
+## Keep the original snapshot for recovery. Never replace marks at the new path.
+func copy_for_move(old: String, key: String) -> bool:
+	if main.settings.read_only:
+		if _memory.has(key):
+			return _memory.has(old) and _memory[old] == _memory[key]
+		if _memory.has(old):
+			_memory[key] = _memory[old].duplicate(true)
+		return true
+	var dest := ConfigStore.new(FOLDER.path_join(key + ".cfg"))
+	var exists := FileAccess.file_exists(dest.path) or FileAccess.file_exists(dest.path + ".bak")
+	var source := ConfigStore.new(FOLDER.path_join(old + ".cfg"))
+	if not FileAccess.file_exists(source.path) and not FileAccess.file_exists(source.path + ".bak"):
+		return not exists
+	var cfg := ConfigFile.new()
+	source.load_into(cfg)
+	if not cfg.has_section_key("scenes", "marks"):
+		return false
+	if exists:
+		var other := ConfigFile.new()
+		dest.load_into(other)
+		return cfg.encode_to_text() == other.encode_to_text()
+	return dest.save(cfg) == OK
+
+
 func _commit(next: Array) -> bool:
 	if main.settings.read_only:
 		_memory[_key] = next

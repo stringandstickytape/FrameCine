@@ -18,6 +18,7 @@ const StubVideoSource := preload("res://scripts/video/stub_video_source.gd")
 const VideoSourceFactory := preload("res://scripts/video/video_source_factory.gd")
 const MediaServers := preload("res://scripts/net/media_servers.gd")
 const LiveStream := preload("res://scripts/play/live_stream.gd")
+const MovedMedia := preload("res://scripts/play/moved_media.gd")
 const DirectoryLister := preload("res://scripts/net/directory_lister.gd")
 const NetworkHosts := preload("res://scripts/net/network_hosts.gd")
 const HostForm := preload("res://ui/host_form.gd")
@@ -137,6 +138,10 @@ var _mark_watched: Button
 var _mark_unwatched: Button
 var _remove_continue: Button
 var _history_path := ""
+var _move_button: Button
+var _move_note: Label
+var _proposal := {}
+var _probe_id := 0
 
 
 func _ready() -> void:
@@ -197,7 +202,14 @@ func _ready() -> void:
 	_mark_watched = W.button("Mark watched", func() -> void: _change_history("watched"))
 	_mark_unwatched = W.button("Mark unwatched", func() -> void: _change_history("unwatched"))
 	_remove_continue = W.button("Remove from Continue watching", func() -> void: _change_history("hide"))
-	_history_panel.add_child(W.flow([_mark_watched, _mark_unwatched, _remove_continue,
+	_move_note = W.label("", &"MutedLabel")
+	W.content(_move_note)
+	_move_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_move_note.max_lines_visible = 3
+	_move_note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_history_panel.add_child(_move_note)
+	_move_button = W.button("Check for moves", _check_move)
+	_history_panel.add_child(W.flow([_mark_watched, _mark_unwatched, _remove_continue, _move_button,
 			W.button("Cancel", func() -> void: _history_mode(false))]))
 	listing_changed.connect(func() -> void:
 		_history_button.visible = resume_data() != null and _rows.any(_can_mark)
@@ -1196,6 +1208,7 @@ func _can_mark(row: Dictionary) -> bool:
 func _history_mode(on: bool) -> void:
 	_history_button.set_pressed_no_signal(on)
 	_history_path = ""
+	_reset_probe()
 	_history_panel.visible = on
 	if on:
 		_in_corner.set_pressed_no_signal(false)
@@ -1207,12 +1220,90 @@ func _history_mode(on: bool) -> void:
 
 func _select_history(row: Dictionary) -> void:
 	_history_path = row["path"]
+	_reset_probe()
 	_history_title.text = row["text"]
 	var entry: Dictionary = resume_data().entry_for(_history_path)
 	_mark_unwatched.visible = bool(entry.get("watched", false))
 	_mark_watched.visible = not _mark_unwatched.visible
 	_remove_continue.visible = bool(row.get("resume", false)) or (float(entry.get("position", 0.0)) > 0.0
 			and not entry.get("hidden", false))
+
+
+func _reset_probe() -> void:
+	_probe_id += 1
+	_proposal = {}
+	_move_button.visible = MovedMedia.local(_history_path)
+	_move_button.disabled = false
+	_move_button.text = tr("Check for moves")
+	_move_note.visible = false
+
+
+func _check_move() -> void:
+	var path := _history_path
+	if not MovedMedia.local(path) or _move_button.disabled:
+		return
+	if _proposal.get("state") in ["known", "changed"]:
+		app.settings.set_value(MovedMedia.INDEX, _proposal.key, null)
+		_reset_probe()
+		_move_note.text = tr("Fingerprint forgotten. Watch history is unchanged.")
+		_move_note.visible = true
+		return
+	_probe_id += 1
+	var id := _probe_id
+	var records := MovedMedia.snapshot(app.settings)
+	_move_note.visible = true
+	_move_note.text = tr("Checking the selected file…")
+	_move_button.disabled = true
+	var me: WeakRef = weakref(self)
+	_tasks.append(WorkerThreadPool.add_task(func() -> void:
+		var result := MovedMedia.probe(path, records)
+		var tab: Object = me.get_ref()
+		if tab != null:
+			tab.call_deferred("_move_checked", id, result), false, "check selected media"))
+
+
+func _move_checked(id: int, result: Dictionary) -> void:
+	_reap_tasks()
+	if id != _probe_id or not is_inside_tree():
+		return
+	_move_button.disabled = false
+	_move_note.visible = true
+	var state: String = result.state
+	if not _proposal.is_empty():
+		if result != _proposal:
+			state = "retry"
+		elif state == "match":
+			state = MovedMedia.apply(app, result)
+		elif state in ["new", "copy"]:
+			app.settings.set_value(MovedMedia.INDEX, result.key, result.record)
+			state = "saved"
+	_proposal = result
+	match state:
+		"known", "changed":
+			_move_note.text = tr("This path already has a fingerprint.") if state == "known" else tr("The file has changed. Forget its old fingerprint before saving another.")
+			_move_button.text = tr("Forget fingerprint")
+		"new", "copy":
+			_move_note.text = tr("Save a fingerprint before moving this file. Check again at the new path.") if state == "new" else tr("The original still exists. Saving this copy too will make future matches ambiguous.")
+			_move_button.text = tr("Remember file")
+		"match":
+			var previous := str(result.previous)
+			_move_note.text = tr("Restore history and file settings from %s?") % previous.get_file() \
+					+ "\n" + previous.get_base_dir()
+			_move_button.text = tr("Restore history")
+		_:
+			_move_button.visible = false
+			_move_note.text = str({
+				"ambiguous": tr("Several files match. Nothing was changed."),
+				"conflict": tr("This file already has history or settings. Nothing was changed."),
+				"playing": tr("Stop playback before restoring this file."),
+				"bookmarks": tr("Could not copy bookmarks without risking existing marks."),
+				"retry": tr("The match changed. Select the file again."),
+				"saved": tr("Fingerprint saved. Check for moves after renaming or moving the file."),
+				"restored": tr("History and file settings restored."),
+			}.get(state, tr("Could not read the selected file.")))
+			if state == "restored":
+				_history_mode(false)
+				app.ui.notify(tr("History and file settings restored."))
 
 
 func _change_history(action: String) -> void:

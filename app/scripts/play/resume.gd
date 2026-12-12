@@ -312,6 +312,22 @@ func recent_entries(unfinished_only := false) -> Array[Dictionary]:
 	return out
 
 
+## Called after matching a missing original to a destination with no existing history.
+func relocate(old: String, key: String, path: String) -> void:
+	if _cfg.has_section(old):
+		for field in _cfg.get_section_keys(old):
+			_cfg.set_value(key, field, _cfg.get_value(old, field))
+		_cfg.set_value(key, "path", path)
+		_clear_position(old)
+	if _watched.has_section(old):
+		var entry: Dictionary = _watched.get_value(old, "entry", {}).duplicate()
+		entry["path"] = path
+		_watched.set_value(key, "entry", entry)
+		_watched.erase_section(old)
+		_watched_dirty = true
+	entries_changed.emit()
+
+
 func forget(path: String) -> void:
 	_clear_last_episode(path)
 	var k := FileKey.key(path)
