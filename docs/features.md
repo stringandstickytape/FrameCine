@@ -2203,6 +2203,9 @@ themselves (#22, `[images] crossfade`).
 
 ## Refresh rate that fits the video
 
+For the new motion cards, exact cadence cycles and a repeatable way to compare the two rates,
+see [Refresh comparison](refresh-comparison.md). Automatic selection still follows D35.
+
 The Frame runs a program at 72 Hz unless the program asks for more. 24 fps film is even at 72 Hz: each picture stays
 for three refreshes. 30 fps video is not (2.4 refreshes, so pictures stay for two or three in turn) and 60 fps is not
 (1.2). The player now asks SteamVR for 120 Hz when a 30 or 60 fps video opens, and goes back to 72 Hz when that
@@ -2238,8 +2241,8 @@ video closes or another kind of video opens (`docs/decisions.md` D35).
   | 72 | 72.0 | 0 of about 580 |
 
   The viewer saw a short black picture and SteamVR's notice at each change, and no other difference.
-- **Tested:** `tests/test_display_rate.gd` (46 checks, `vrcmd` replaced): the rate for each frame rate, the modes,
-  the judder cards at 24, 30 and 60 fps opened in turn, nothing asked twice, a pause, a stop, an end, and a close
+- **Tested:** `tests/test_display_rate.gd` (61 checks, `vrcmd` replaced) covers the rates, the modes,
+  the eight judder cards, duplicate requests, a pause, a stop, an end, and a close
   with another video opened at once. In the headset: a 30 fps episode went to 120 Hz and a 25 fps one to 72 Hz, and
   the Picture tab's row changed the rate at each press.
 - **Untested:** why the player drew every

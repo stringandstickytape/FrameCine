@@ -2,8 +2,8 @@ extends "res://scripts/video/stub_video_source.gd"
 
 ## The test lab's calibration cards as video (idea #48; docs/test-lab.md): "lab://<card>" paths. Built on the test
 ## pattern source, so each card goes through the same NV12 encode, video shader, crop and eye selection as real video.
-## The judder cards present one picture per content frame at 24, 30 or 60 fps, timed from the playback position like
-## a decoder's frames, so the display's own cadence shows.
+## The judder cards redraw once per content frame, timed from playback like a decoder's frames. They include
+## 25/50 fps and the exact 1000/1001 rates.
 
 const LabCard := preload("res://scripts/video/lab_card.gd")
 const LAB_SCHEME := "lab://"
@@ -30,6 +30,21 @@ const CARDS: Array = [
 	["judder_60",
 			"Judder 60 fps", # i18n
 			"judder", "flat_mono", 1280, 720, 60.0, "Motion at 60 fps."],
+	["judder_23976",
+			"Judder 23.976 fps", # i18n
+			"judder", "flat_mono", 1280, 720, 24000.0 / 1001.0, "Motion at 23.976 fps."],
+	["judder_25",
+			"Judder 25 fps", # i18n
+			"judder", "flat_mono", 1280, 720, 25.0, "Motion at 25 fps."],
+	["judder_2997",
+			"Judder 29.97 fps", # i18n
+			"judder", "flat_mono", 1280, 720, 30000.0 / 1001.0, "Motion at 29.97 fps."],
+	["judder_50",
+			"Judder 50 fps", # i18n
+			"judder", "flat_mono", 1280, 720, 50.0, "Motion at 50 fps."],
+	["judder_5994",
+			"Judder 59.94 fps", # i18n
+			"judder", "flat_mono", 1280, 720, 60000.0 / 1001.0, "Motion at 59.94 fps."],
 	["av_sync",
 			"A/V sync", # i18n
 			"av_sync", "flat_mono", 1280, 720, 60.0,
@@ -180,6 +195,11 @@ func get_audio_stream() -> AudioStream:
 	if _beep == null:
 		_beep = beep_stream(_duration)
 	return _beep
+
+
+## Index requested for drawing, independent of the two NV12 encode passes.
+func content_frame() -> int:
+	return _frame_index
 
 
 func get_video_info() -> Dictionary:

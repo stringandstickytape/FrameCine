@@ -35,15 +35,15 @@ msgstr ""
 msgid "the browser"
 msgstr ""
 
-#: scripts/main.gd:835 scripts/video/stub_video_source.gd:151
+#: scripts/main.gd:840 scripts/video/stub_video_source.gd:151
 msgid "Playback failed"
 msgstr ""
 
-#: scripts/main.gd:843
+#: scripts/main.gd:848
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1577
+#: scripts/main.gd:1582
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -1555,22 +1555,42 @@ msgid "Judder 60 fps"
 msgstr ""
 
 #: scripts/video/lab_video_source.gd:34
-msgid "A/V sync"
+msgid "Judder 23.976 fps"
 msgstr ""
 
-#: scripts/video/lab_video_source.gd:38
-msgid "Zone plate, flat 4K"
+#: scripts/video/lab_video_source.gd:37
+msgid "Judder 25 fps"
 msgstr ""
 
-#: scripts/video/lab_video_source.gd:42
-msgid "Zone plate, 360° 8K"
+#: scripts/video/lab_video_source.gd:40
+msgid "Judder 29.97 fps"
+msgstr ""
+
+#: scripts/video/lab_video_source.gd:43
+msgid "Judder 50 fps"
 msgstr ""
 
 #: scripts/video/lab_video_source.gd:46
+msgid "Judder 59.94 fps"
+msgstr ""
+
+#: scripts/video/lab_video_source.gd:49
+msgid "A/V sync"
+msgstr ""
+
+#: scripts/video/lab_video_source.gd:53
+msgid "Zone plate, flat 4K"
+msgstr ""
+
+#: scripts/video/lab_video_source.gd:57
+msgid "Zone plate, 360° 8K"
+msgstr ""
+
+#: scripts/video/lab_video_source.gd:61
 msgid "Starfield, 360° 8K"
 msgstr ""
 
-#: scripts/video/lab_video_source.gd:50
+#: scripts/video/lab_video_source.gd:65
 msgid "Dark gradient, flat 4K"
 msgstr ""
 

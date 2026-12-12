@@ -2315,6 +2315,21 @@ msgstr "语言"
 msgid "Folder preferences"
 msgstr "文件夹偏好"
 
+msgid "Judder 23.976 fps"
+msgstr "抖动 23.976 fps"
+
+msgid "Judder 25 fps"
+msgstr "抖动 25 fps"
+
+msgid "Judder 29.97 fps"
+msgstr "抖动 29.97 fps"
+
+msgid "Judder 50 fps"
+msgstr "抖动 50 fps"
+
+msgid "Judder 59.94 fps"
+msgstr "抖动 59.94 fps"
+
 msgid "Quick"
 msgstr "快捷控制"
 

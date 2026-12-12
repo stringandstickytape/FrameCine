@@ -6,7 +6,7 @@ extends "res://scripts/video/test_card.gd"
 ##                 pictures line up; a step shows the misalignment in pixels against the tick scale.
 ##   convergence   rings at crossed and uncrossed disparities from near to far: each should fuse into one ring. Far
 ##                 rings that stay double mean the eyes are asked to diverge (the screen or IPD is off).
-##   judder        a bar and a frame counter moving at the content rate (24, 30 or 60 fps): the bar should glide
+##   judder        a bar and a frame counter moving at the content rate: the bar should glide
 ##                 evenly; the row of cells lights one per content frame, so a repeated or dropped frame shows as a
 ##                 cell held twice or skipped.
 ##   av_sync       A/V latency (idea #24): the whole card flashes white for two content frames at each whole second,
@@ -166,8 +166,8 @@ func _draw_judder(r: Rect2) -> void:
 	var a := fposmod(t / 2.0, 1.0) * TAU
 	draw_circle(Vector2(d.x * 0.5, d.y * 0.38) + Vector2(cos(a), sin(a)) * d.y * 0.16, d.y * 0.03,
 			Color(1, 0.85, 0.3))
-	# One cell per content frame of the current second: a held or skipped cell is a repeated or dropped frame.
-	var cells := int(fps)
+	# One cell per frame in a nominal second. A 23.976 fps clip has a 24-cell cycle.
+	var cells := roundi(fps)
 	var cw := d.x * 0.9 / cells
 	var lit := frame_index % cells
 	for i in cells:
@@ -175,7 +175,8 @@ func _draw_judder(r: Rect2) -> void:
 		draw_rect(Rect2(Vector2(d.x * 0.05 + i * cw + 1, d.y * 0.68), Vector2(cw - 2, d.y * 0.06)),
 				Color(1, 1, 1) if on else Color(0.3, 0.3, 0.32))
 	var fs := int(d.y * 0.05)
-	_text(Vector2(d.x * 0.5, d.y * 0.08), "JUDDER  %d fps" % int(fps), fs, Color(1, 0.95, 0.6))
+	var label := str(cells) if is_equal_approx(fps, float(cells)) else ("%.3f" % fps).trim_suffix("0")
+	_text(Vector2(d.x * 0.5, d.y * 0.08), "JUDDER  %s fps" % label, fs, Color(1, 0.95, 0.6))
 	_text(Vector2(d.x * 0.5, d.y * 0.84), "frame %d" % frame_index, fs)
 	_text(Vector2(d.x * 0.5, d.y * 0.93), "The bar should glide evenly; one cell lights per frame.", int(fs * 0.6),
 			Color(0.85, 0.85, 0.85))

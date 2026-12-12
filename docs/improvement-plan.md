@@ -228,6 +228,12 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     in the headset with a long network path.
 30. **Compare refresh rates.** Measure cadence, actual presentation, power and switching interruptions at 72
     and 120 Hz. Include British 25/50 fps material alongside 24, 30, 60 and fractional rates.
+    **Desktop measured, headset pending.** [Results and procedure](refresh-comparison.md) cover
+    16 rendered samples. The Frame was charging with another VR app running. Still needed are
+    live compositor, switch interruption and battery measurements. Automatic selection is unchanged.
+    Linux passed 61 display-rate checks, 12 simulated SteamVR checks, 9 lab pattern checks,
+    9 A/V checks, 117 localisation checks and 5 Python report tests. The renderer logged
+    resource cleanup errors on exit.
 
 ## Subtitles, sound and accessibility
 

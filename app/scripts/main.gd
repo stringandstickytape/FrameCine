@@ -361,6 +361,9 @@ var features: Features
 
 func _ready() -> void:
 	_args = _parse_args()
+	if _args.has("compare-refresh"):
+		_args["no-save"] = true
+		_args["no-ui"] = true
 	if _args.has("no-save") or _args.has("shots") or _args.has("ui-test") or _args.has("window-test"):
 		settings.read_only = true
 	settings.load_file()
@@ -503,6 +506,8 @@ func _ready() -> void:
 			update_controller_labels())
 	if ui != null:
 		ui.setup(self)
+	if _args.has("compare-refresh"):
+		load("res://scripts/dev/refresh_comparison.gd").attach(self, _args)
 	set_environment(_env_from_arg(str(_args.get("env", settings.get_value("view", "environment", DEFAULT_ENVIRONMENT)))))
 	if _args.has("screen-width") or _args.has("distance") or _args.has("height"):
 		set_screen(float(_args.get("screen-width", screen_width)), float(_args.get("distance", screen_distance)),

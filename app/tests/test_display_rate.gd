@@ -24,6 +24,7 @@ func _run() -> void:
 	await _frames(5)
 	_rates()
 	await _modes()
+	await _cards()
 	print("test_display_rate: %d checks, %s" % [_checks, "all passed" if _failures == 0 else "%d FAILED" % _failures])
 	quit(_failures)
 
@@ -119,6 +120,19 @@ func _modes() -> void:
 	main.open_path("lab://judder_30")
 	await _frames(10)
 	_check("match again with a 30 fps video (%s)" % str(_asked), _asked == [120, 72, 120])
+
+
+func _cards() -> void:
+	var d: Node = main.features.display_rate
+	for sample: Array in [["23976", 24000.0 / 1001.0, 72], ["25", 25.0, 72], ["50", 50.0, 72],
+			["2997", 30000.0 / 1001.0, 120], ["5994", 60000.0 / 1001.0, 120]]:
+		var path := "lab://judder_" + str(sample[0])
+		main.open_path(path)
+		await _frames(5)
+		var src: Object = main.player.source
+		_check(path + " exact fps", absf(src.get_video_info().fps - sample[1]) < 0.000001)
+		_check(path + " content frame", src.content_frame() == floori(src.get_position() * sample[1]))
+		_check(path + " match", d.wanted() == sample[2])
 
 
 func _frames(n: int) -> void:
