@@ -868,6 +868,7 @@ func _play_sound(sound: String) -> void:
 	p.stream = w
 	p.volume_db = db
 	own(p)
+	EnvAudio.RoomMix.track_event(p, sound, db)
 	p.finished.connect(func() -> void:
 		_owned.erase(p)
 		p.queue_free())

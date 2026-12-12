@@ -23,6 +23,7 @@ const TRACK_FLAG_WORDS := {"default": "default", "commentary": "commentary", "vi
 
 var app: Node
 var box: VBoxContainer
+var mixer := preload("res://ui/room_mix.gd").new()
 var _tracks: VBoxContainer
 var _volume: VBoxContainer
 var _env_sound: VBoxContainer
@@ -114,6 +115,9 @@ func bind(p_app: Node) -> void:
 			func(v: float) -> void: live.set_latency(v))
 	box.add_child(_live_delay)
 	var speed: Node = app.features.speed
+	box.add_child(W.section("Room mixer"))
+	mixer.bind(app)
+	box.add_child(mixer)
 	box.add_child(W.section("Speed"))
 	var words: Array = []
 	for st: float in speed.STEPS:

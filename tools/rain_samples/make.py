@@ -6,7 +6,7 @@ Cuts, filters and loops three lengths of two CC0 recordings by Joseph Sardin (Bi
 Get each as https://bigsoundbank.com/UPLOAD/flac/<number>.flac into a folder, then:
   python tools/rain_samples/make.py <folder with 1293.flac and 1019.flac> app/environments/sounds
 Needs ffmpeg, numpy and scipy. Each loop: mono 16-bit PCM with a plain header (env_synth.gd _recorded() reads no
-other), its level held even over its length, its end faded into its start, its peak at -1 dBFS.
+other), its level held even over its length, its end faded into its start, its peak at most -1 dBFS and RMS at most -20 dBFS.
 """
 import subprocess, sys, wave
 import numpy as np
@@ -39,7 +39,8 @@ for name, (rec, start, seconds, rate, hp, lp) in LOOPS.items():
     t = np.linspace(0.0, np.pi / 2.0, f)
     loop = x[:n].copy()
     loop[:f] = x[:f] * np.sin(t) + x[n:n + f] * np.cos(t)
-    loop *= 10.0 ** (-1.0 / 20.0) / np.abs(loop).max()
+    # Keep both the peak ceiling and EnvSynth.REFERENCE_DB for direct cue playback.
+    loop *= min(10.0 ** (-1.0 / 20.0) / np.abs(loop).max(), 0.1 / np.sqrt((loop ** 2).mean()))
     with wave.open(f"{OUT}/{name}.wav", "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)

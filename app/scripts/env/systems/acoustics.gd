@@ -153,6 +153,10 @@ func _param_changed(_param: String, _value: Variant) -> void:
 	_apply()
 
 
+func refresh_mix() -> void:
+	_apply()
+
+
 func _apply() -> void:
 	var r := _bus_reverb()
 	if r == null:
@@ -160,7 +164,7 @@ func _apply() -> void:
 	var v := values()
 	r.damping = clampf(float(v["damping"]), 0.0, 1.0)
 	r.room_size = room_size_for(float(v["rt60"]), r.damping)
-	r.wet = clampf(float(v["wet"]), 0.0, 1.0)
+	r.wet = clampf(float(v["wet"]) * EnvAudio.RoomMix.gain("reverb"), 0.0, 1.0)
 	r.dry = 1.0
 	r.spread = 1.0
 	r.hipass = 0.1

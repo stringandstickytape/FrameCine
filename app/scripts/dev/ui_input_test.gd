@@ -1292,6 +1292,15 @@ func _stream_checks(ui: PaneUI) -> void:
 	await _rail(ui, PaneUI.Tab.SOUND)
 	await _reveal(ui, ui.sound._live_delay)
 	_check("Sound: a Live delay slider", ui.sound._live_delay.is_visible_in_tree())
+	ui.show_section("Room mixer")
+	await _frames(3)
+	var mixer := ui.sound.mixer
+	await _click(mixer.listen)
+	_check("listen with screen off", main.screen.listen_only and not main.screen.is_shown())
+	await _click(mixer.listen)
+	_check("leave listening mode", not main.screen.listen_only)
+	await _click(mixer.store)
+	_check("save room mix", main.features.env_audio.mix.exists("A") and not mixer.load_mix.disabled)
 
 
 ## app-features' batch 3: auto crop and its footer line (#42), HDR brightness (#85), film grain (#92), Calibrate and

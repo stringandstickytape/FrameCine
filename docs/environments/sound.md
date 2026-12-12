@@ -41,6 +41,32 @@ The engine's compressor reduces by about 2.08 x (the sidechain's peak over the t
 more than its ratio suggests; the settings were chosen from these tones. The test holds the reference duck between 5
 and 12 dB. The cinema's sounds (its chime) measure -46.2 dBFS RMS at the slider's default, under the -38 dBFS target.
 
+## Room mixer
+
+Open **Sound → Room mixer**. The active mix follows you between rooms and survives a restart.
+Select A, B or C and press **Save mix** to store a separate copy. Confirm before replacing one.
+**Load mix** recalls the selected slot. **Reset mix** restores all seven sliders to 100% and
+leaves the three saved mixes alone. The slots are independent of personal room copies.
+
+The percentages multiply the levels that the room already sets. At 50% a sound is about 6 dB
+quieter. Zero mutes that part of the room. A room only plays the sounds it has.
+
+* Weather includes rain, wind, thunder and rustling leaves. Machinery covers engines, wheels,
+  equipment and projectors. Distant activity and fire includes streets, surf, water and hearths.
+* Animals covers both loops and calls. Occasional events also affects one-off sounds across
+  categories. At 50% on both sliders a bird call plays at 25%, while a continuous chorus plays
+  at 50%.
+* Room music controls the room's own instruments. Reverberation scales the wet signal on the
+  room bus. Film audio and its speaker simulation retain their own controls.
+
+**Screen off** hides the main picture for this session. Playback, room audio and the menu remain
+available. Press it again to restore the picture. It does not power down the headset or suspend
+the decoder.
+
+The mixer lives in `scripts/env/room_mix.gd`. Recorded rain loops have an RMS ceiling of
+−20 dBFS and a peak ceiling of −1 dBFS. Sound beds compensate for each stream's measured level
+before applying the room mix.
+
 ## Sound and music
 
 Three systems: `sound_bed` and `acoustics` (kind `sound`) and `music`. Every sound is our own, made by

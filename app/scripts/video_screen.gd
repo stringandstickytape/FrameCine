@@ -52,6 +52,7 @@ var _sphere: MeshInstance3D
 var _sphere_key := ""
 var _curve_key := ""
 var _shown := false
+var listen_only := false
 
 
 func _ready() -> void:
@@ -133,8 +134,13 @@ func set_shown(shown: bool) -> void:
 	_apply()
 
 
+func set_listen_only(on: bool) -> void:
+	listen_only = on
+	_apply()
+
+
 func is_shown() -> bool:
-	return _shown
+	return _shown and not listen_only
 
 
 ## -1: per view (VIEW_INDEX); 0 / 1: force an eye (desktop screenshots).
@@ -181,8 +187,8 @@ func _apply() -> void:
 	material.set_shader_parameter("dual_fisheye", dual)
 	material.set_shader_parameter("wrap_x", mode.projection == VideoMode.Proj.EQUIRECT_360)
 	var flat := mode.projection == VideoMode.Proj.FLAT
-	_flat.visible = _shown and flat and flat_drawn
-	_sphere.visible = _shown and not flat
+	_flat.visible = is_shown() and flat and flat_drawn
+	_sphere.visible = is_shown() and not flat
 	if flat:
 		var size := get_flat_size()
 		if curve_radius > 0.0:

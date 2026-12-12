@@ -37,7 +37,7 @@ const SOUNDS: Array[String] = ["silence", "projector", "wall_rumble", "cicadas",
 		"leaves_rustle", "wind_chimes", "leaf_gust", "sea_wall_waves", "harbour_lap", "halt_bell", "night_crickets", "mountain_wind", "valley_brook",
 		"spring_birds", "nightingale", "bamboo_wind", "lake_ice", "owl_hoots", "undersea", "deep_sea",
 		"whale_song", "clock_tick", "tower_chime",
-		"rail_bridge", "crossing_bell", "desert_wind", "hawk_cry", "sleigh_bells", "lavender_bees", "turbine_hum", "habitat_air", "lava_bubble", "fire_crackle", "buoy_surf", "cicadas", "jungle_morning", "harbour_gulls", "city_night", "neon_buzz", "meadow_ground", "bumblebee_pass"]
+		"rail_bridge", "crossing_bell", "desert_wind", "hawk_cry", "sleigh_bells", "lavender_bees", "turbine_hum", "habitat_air", "lava_bubble", "fire_crackle", "buoy_surf", "jungle_morning", "harbour_gulls", "city_night", "neon_buzz", "meadow_ground", "bumblebee_pass"]
 ## Each sound's designed level: dBFS RMS on Environment at the slider's default (-18 dB), full level, no film; a
 ## one-shot's loudest second. The level check's target is -38 dBFS; every bed is 12 dB or more under it.
 const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "moped": -52.0, "train": -52.0,
@@ -60,8 +60,18 @@ const LEVELS := {"projector": -51.0, "wall_rumble": -50.0, "cicadas": -54.0, "mo
 		"gt_w12": -54.0, "rain_roof": -53.0, "rain_windscreen": -54.0, "wiper_swish": -58.0,
 		"bridge_whoosh": -53.0, "thunder_roll": -52.0,
 		"rain_panel": -52.0, "rain_hard": -53.0, "rain_soft": -56.0,
-		"train_running": -51.0, "train_wheels": -51.0, "train_tunnel": -49.0, "train_idle": -58.0, "train_horn": -52.0, "train_doors": -55.0, "train_knock": -50.0,
-		"rail_bridge": -53.0, "crossing_bell": -58.0}
+		"train_running": -51.0, "train_wheels": -51.0, "train_tunnel": -50.0, "train_idle": -58.0, "train_horn": -52.0, "train_doors": -55.0, "train_knock": -50.0,
+		"rail_bridge": -53.0, "crossing_bell": -58.0,
+		# Keep the later journey sounds at their original fallback mix explicitly.
+		"leaves_rustle": -60.0, "wind_chimes": -60.0, "leaf_gust": -60.0, "sea_wall_waves": -60.0,
+		"harbour_lap": -60.0, "halt_bell": -60.0, "night_crickets": -60.0, "mountain_wind": -60.0,
+		"valley_brook": -60.0, "spring_birds": -60.0, "nightingale": -60.0, "bamboo_wind": -60.0,
+		"lake_ice": -60.0, "owl_hoots": -60.0, "undersea": -60.0, "deep_sea": -60.0, "whale_song": -60.0,
+		"clock_tick": -60.0, "tower_chime": -60.0, "desert_wind": -60.0, "hawk_cry": -60.0,
+		"sleigh_bells": -60.0, "lavender_bees": -60.0, "turbine_hum": -60.0, "habitat_air": -60.0,
+		"lava_bubble": -60.0, "fire_crackle": -60.0, "buoy_surf": -60.0, "jungle_morning": -60.0,
+		"harbour_gulls": -60.0, "city_night": -60.0, "neon_buzz": -60.0, "meadow_ground": -60.0,
+		"bumblebee_pass": -60.0}
 ## The states in which the film plays: the bed sits film_db lower.
 const FILM_STATES: Array[String] = ["starting", "playing", "credits"]
 ## Under this linear gain a bed stops its players.
@@ -214,7 +224,7 @@ func designed_db() -> float:
 
 
 func _gain() -> float:
-	return float(params["level"]) * _on * clampf(external_gain, 0.0, 1.0)
+	return float(params["level"]) * _on * clampf(external_gain, 0.0, 1.0) * EnvAudio.RoomMix.sound_gain(_sound())
 
 
 func _voices() -> int:

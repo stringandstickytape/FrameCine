@@ -382,6 +382,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Subjective distraction and headset frame cost need a worn test.
 51. **Room sound mixer.** Mix weather, machinery, distant activity, animals, music, reverberation and occasional
     events. Save mixes independently and allow listening with the screen off.
+    **Implemented.** The [room mixer](environments/sound.md#room-mixer) has seven controls, three
+    independent slots and a session-only switch to hide the main picture during playback.
+    The mixer and audio-bus tests use the desktop player. Headset listening remains outstanding.
 52. **Room creation and sharing.** Build a visual editor on the existing environment documents, trusted systems,
     validation and material library. Export portable data packages with previews, credits, dependencies and
     performance information. Verify import on a clean installation.

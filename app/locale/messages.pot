@@ -794,16 +794,16 @@ msgstr ""
 msgid "Full detail. During video playback, reduce room effects first if rendering falls behind."
 msgstr ""
 
-#: scripts/env/room_settings.gd:204 ui/room_tab.gd:399 ui/sound_tab.gd:96
+#: scripts/env/room_settings.gd:204 ui/room_tab.gd:399 ui/sound_tab.gd:97
 msgid "off"
 msgstr ""
 
-#: scripts/env/room_settings.gd:209 ui/sound_tab.gd:87 ui/sound_tab.gd:96
+#: scripts/env/room_settings.gd:209 ui/sound_tab.gd:88 ui/sound_tab.gd:97
 #, c-format
 msgid "%+d dB"
 msgstr ""
 
-#: scripts/env/room_settings.gd:211 ui/sound_tab.gd:113
+#: scripts/env/room_settings.gd:211 ui/sound_tab.gd:114
 #, c-format
 msgid "%.1f s"
 msgstr ""
@@ -1964,7 +1964,7 @@ msgid "Delete"
 msgstr ""
 
 #: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/personal_rooms.gd:66 ui/skip_controls.gd:36
-#: ui/sound_tab.gd:402 ui/viewing_profiles.gd:111
+#: ui/sound_tab.gd:406 ui/viewing_profiles.gd:111
 msgid "Save"
 msgstr ""
 
@@ -3098,7 +3098,7 @@ msgid "Audio %s · Subtitles %s"
 msgstr ""
 
 #: ui/folder_preferences.gd:103 ui/picture_tab.gd:235 ui/picture_tab.gd:39 ui/quick_tab.gd:167
-#: ui/quick_tab.gd:202 ui/room_tab.gd:357 ui/room_tab.gd:25 ui/sound_tab.gd:161
+#: ui/quick_tab.gd:202 ui/room_tab.gd:357 ui/room_tab.gd:25 ui/sound_tab.gd:165
 #: environments/airship_1931.env.json environments/bookshop_loft.env.json environments/cinema_coach_1935.env.json environments/cloud_temple.env.json
 #: environments/coach_trip_1988.env.json environments/dome_car_1955.env.json environments/flagship.env.json environments/ice_cinema.env.json
 #: environments/jet_1964.env.json environments/lighthouse_watchroom.env.json environments/mars_train.env.json environments/moon_ferry.env.json
@@ -3120,7 +3120,7 @@ msgstr ""
 msgid "Clear setting?"
 msgstr ""
 
-#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:117 ui/system_tab.gd:643
+#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:121 ui/system_tab.gd:643
 msgid "Speed"
 msgstr ""
 
@@ -3461,7 +3461,7 @@ msgstr ""
 msgid "During this introduction, A continues and B goes back."
 msgstr ""
 
-#: ui/intro.gd:57 ui/sound_tab.gd:110
+#: ui/intro.gd:57 ui/sound_tab.gd:111
 msgid "Calibrate"
 msgstr ""
 
@@ -4452,7 +4452,7 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
-#: ui/picture_tab.gd:373 ui/picture_tab.gd:39 ui/sound_tab.gd:80
+#: ui/picture_tab.gd:373 ui/picture_tab.gd:39 ui/sound_tab.gd:81
 msgid "Auto"
 msgstr ""
 
@@ -5082,7 +5082,7 @@ msgstr ""
 msgid "Cinema mode"
 msgstr ""
 
-#: ui/quick_tab.gd:62 ui/sound_tab.gd:84
+#: ui/quick_tab.gd:62 ui/sound_tab.gd:85
 msgid "Volume"
 msgstr ""
 
@@ -5094,12 +5094,12 @@ msgstr ""
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:143 ui/sound_tab.gd:253 ui/subtitles_tab.gd:241 ui/subtitles_tab.gd:424
+#: ui/quick_tab.gd:143 ui/sound_tab.gd:257 ui/subtitles_tab.gd:241 ui/subtitles_tab.gd:424
 #, c-format
 msgid "Track %d"
 msgstr ""
 
-#: ui/quick_tab.gd:161 ui/sound_tab.gd:239
+#: ui/quick_tab.gd:161 ui/sound_tab.gd:243
 msgid "No audio tracks"
 msgstr ""
 
@@ -5116,7 +5116,7 @@ msgstr ""
 msgid "%s (photo)"
 msgstr ""
 
-#: ui/quick_tab.gd:85 ui/sound_tab.gd:70
+#: ui/quick_tab.gd:85 ui/sound_tab.gd:71
 msgid "Audio track"
 msgstr ""
 
@@ -5171,6 +5171,91 @@ msgstr ""
 
 #: ui/room_gallery.gd:66
 msgid "Measured power"
+msgstr ""
+
+#: ui/room_mix.gd:19
+msgid "Screen off"
+msgstr ""
+
+#: ui/room_mix.gd:20
+msgid "Reset mix"
+msgstr ""
+
+#: ui/room_mix.gd:21
+msgid "Playback continues while the main picture is hidden. Tap again to bring it back."
+msgstr ""
+
+#: ui/room_mix.gd:22
+msgid "A"
+msgstr ""
+
+#: ui/room_mix.gd:22
+msgid "B"
+msgstr ""
+
+#: ui/room_mix.gd:22
+msgid "C"
+msgstr ""
+
+#: ui/room_mix.gd:23 ui/room_mix.gd:58
+msgid "Save mix"
+msgstr ""
+
+#: ui/room_mix.gd:24
+msgid "Load mix"
+msgstr ""
+
+#: ui/room_mix.gd:26
+msgid "Save three mixes to use across rooms. Each slider scales the sound already in the room."
+msgstr ""
+
+#: ui/room_mix.gd:31
+msgid "Calls and bells follow both their category and the events slider."
+msgstr ""
+
+#: ui/room_mix.gd:51
+msgid "Replace mix?"
+msgstr ""
+
+#: ui/room_mix.gd:27 environments/airship_1931.env.json environments/amber_autumn.env.json environments/aqueduct_road.env.json
+#: environments/back_seat_2004.env.json environments/bernina_line.env.json environments/cambrian_coast.env.json environments/cinema_coach_1935.env.json
+#: environments/clockwork_express.env.json environments/cloud_sea.env.json environments/conwy_valley.env.json environments/dawlish_sea_wall.env.json
+#: environments/dome_car_1955.env.json environments/durham_berwick.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json
+#: environments/garden_drive.env.json environments/giants_meadow.env.json environments/glass_fjord.env.json environments/hartside_winter.env.json
+#: environments/hope_valley.env.json environments/jet_1964.env.json environments/kirkstone_pass.env.json environments/lantern_pass.env.json
+#: environments/lantern_sea.env.json environments/liner_1936.env.json environments/llanberis_pass.env.json environments/lumen_drive.env.json
+#: environments/lunar_mare.env.json environments/m1_grand_tour.env.json environments/mars_train.env.json environments/martian_canyon.env.json
+#: environments/mushroom_hollow.env.json environments/narrowboat.env.json environments/neon_rain_express.env.json environments/new_forest.env.json
+#: environments/night_sleeper_1929.env.json environments/night_train_evermere.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
+#: environments/obsidian_caldera.env.json environments/petrified_jungle.env.json environments/reclaimed.env.json environments/red_canyon.env.json
+#: environments/rim_road.env.json environments/sakura_line.env.json environments/salt_flats.env.json environments/settle_carlisle.env.json
+#: environments/showboat_1927.env.json environments/sky_whale_canyon.env.json environments/snake_pass.env.json environments/solarpunk_valley.env.json
+#: environments/starlight_archipelago.env.json environments/winter_glass.env.json
+msgid "Weather"
+msgstr ""
+
+#: ui/room_mix.gd:27
+msgid "Machinery"
+msgstr ""
+
+#: ui/room_mix.gd:27
+msgid "Distant activity and fire"
+msgstr ""
+
+#: ui/room_mix.gd:27
+msgid "Animals"
+msgstr ""
+
+#: ui/room_mix.gd:28
+msgid "Room music"
+msgstr ""
+
+#: ui/room_mix.gd:28
+msgid "Reverberation"
+msgstr ""
+
+#: ui/room_mix.gd:28
+msgid "Occasional events"
 msgstr ""
 
 #: ui/room_preview.gd:32
@@ -5775,240 +5860,244 @@ msgstr ""
 msgid "No repeated lines found in matching SRT or VTT files."
 msgstr ""
 
-#: ui/sound_tab.gd:74
+#: ui/sound_tab.gd:75
 msgid "Level and timing"
 msgstr ""
 
-#: ui/sound_tab.gd:80 ui/sound_tab.gd:317
+#: ui/sound_tab.gd:81 ui/sound_tab.gd:321
 msgid "Headset speakers"
 msgstr ""
 
-#: ui/sound_tab.gd:80 ui/sound_tab.gd:317
+#: ui/sound_tab.gd:81 ui/sound_tab.gd:321
 msgid "Wired"
 msgstr ""
 
-#: ui/sound_tab.gd:80 ui/sound_tab.gd:318
+#: ui/sound_tab.gd:81 ui/sound_tab.gd:322
 msgid "Bluetooth"
 msgstr ""
 
-#: ui/sound_tab.gd:80 ui/sound_tab.gd:318
+#: ui/sound_tab.gd:81 ui/sound_tab.gd:322
 msgid "PC audio"
 msgstr ""
 
-#: ui/sound_tab.gd:83
+#: ui/sound_tab.gd:84
 msgid "Choose settings for an output. To send sound to a PC, connect it below."
 msgstr ""
 
-#: ui/sound_tab.gd:88
+#: ui/sound_tab.gd:89
 msgid "Bass"
 msgstr ""
 
-#: ui/sound_tab.gd:89
+#: ui/sound_tab.gd:90
 msgid "Treble"
 msgstr ""
 
-#: ui/sound_tab.gd:95
+#: ui/sound_tab.gd:96
 msgid "Environment sound"
 msgstr ""
 
-#: ui/sound_tab.gd:99
+#: ui/sound_tab.gd:100
 msgid "The room's own sound: rain, birds, the projector, a train's wheels."
 msgstr ""
 
-#: ui/sound_tab.gd:101
+#: ui/sound_tab.gd:102
 msgid "Dip under the film"
 msgstr ""
 
-#: ui/sound_tab.gd:102
+#: ui/sound_tab.gd:103
 msgid "none"
 msgstr ""
 
-#: ui/sound_tab.gd:105
+#: ui/sound_tab.gd:106
 msgid "The room's sound goes down while the film plays, further in loud scenes. Lower this to hear more of the room during the film."
 msgstr ""
 
-#: ui/sound_tab.gd:107
+#: ui/sound_tab.gd:108
 msgid "A/V offset"
 msgstr ""
 
-#: ui/sound_tab.gd:107
+#: ui/sound_tab.gd:108
 #, c-format
 msgid "%+d ms"
 msgstr ""
 
-#: ui/sound_tab.gd:113
+#: ui/sound_tab.gd:114
 msgid "Live delay"
 msgstr ""
 
-#: ui/sound_tab.gd:131 ui/sound_tab.gd:138 ui/viewing_profiles.gd:99
+#: ui/sound_tab.gd:118
+msgid "Room mixer"
+msgstr ""
+
+#: ui/sound_tab.gd:135 ui/sound_tab.gd:142 ui/viewing_profiles.gd:99
 msgid "Night mode"
 msgstr ""
 
-#: ui/sound_tab.gd:132
+#: ui/sound_tab.gd:136
 msgid "Dialogue mode"
 msgstr ""
 
-#: ui/sound_tab.gd:140
+#: ui/sound_tab.gd:144
 msgid "Evening out"
 msgstr ""
 
-#: ui/sound_tab.gd:143
+#: ui/sound_tab.gd:147
 msgid "Dialogue boost"
 msgstr ""
 
-#: ui/sound_tab.gd:143
+#: ui/sound_tab.gd:147
 #, c-format
 msgid "+%.1f dB"
 msgstr ""
 
-#: ui/sound_tab.gd:149 ui/sound_tab.gd:150 ui/viewing_profiles.gd:101
+#: ui/sound_tab.gd:153 ui/sound_tab.gd:154 ui/viewing_profiles.gd:101
 msgid "Spatial sound"
 msgstr ""
 
-#: ui/sound_tab.gd:153
+#: ui/sound_tab.gd:157
 msgid "Bass channel"
 msgstr ""
 
-#: ui/sound_tab.gd:160
+#: ui/sound_tab.gd:164
 msgid "Room echo and reverb"
 msgstr ""
 
-#: ui/sound_tab.gd:164
+#: ui/sound_tab.gd:168
 msgid "Head measurements (HRTF)"
 msgstr ""
 
-#: ui/sound_tab.gd:171
+#: ui/sound_tab.gd:175
 msgid "Fetching..."
 msgstr ""
 
-#: ui/sound_tab.gd:177
+#: ui/sound_tab.gd:181
 msgid "Tune spatial sound"
 msgstr ""
 
-#: ui/sound_tab.gd:186
+#: ui/sound_tab.gd:190
 msgid "Fetched; choose it above."
 msgstr ""
 
-#: ui/sound_tab.gd:186
+#: ui/sound_tab.gd:190
 #, c-format
 msgid "Could not fetch %s: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:204
+#: ui/sound_tab.gd:208
 msgid "Output calibration"
 msgstr ""
 
-#: ui/sound_tab.gd:249
+#: ui/sound_tab.gd:253
 #, c-format
 msgid "%d ch"
 msgstr ""
 
-#: ui/sound_tab.gd:298
+#: ui/sound_tab.gd:302
 #, c-format
 msgid "Centre +%.1f dB"
 msgstr ""
 
-#: ui/sound_tab.gd:298
+#: ui/sound_tab.gd:302
 msgid "No centre channel"
 msgstr ""
 
-#: ui/sound_tab.gd:299
+#: ui/sound_tab.gd:303
 #, c-format
 msgid "Evening out %d%% · %s"
 msgstr ""
 
-#: ui/sound_tab.gd:301
+#: ui/sound_tab.gd:305
 #, c-format
 msgid "Room echo reduced by 70%."
 msgstr ""
 
-#: ui/sound_tab.gd:319
+#: ui/sound_tab.gd:323
 #, c-format
 msgid "Output calibration · %s"
 msgstr ""
 
-#: ui/sound_tab.gd:324
+#: ui/sound_tab.gd:328
 msgid "Sound from speakers in the room, in front, behind and above you, outside your head; dialogue from the screen. It stays put when you turn your head."
 msgstr ""
 
-#: ui/sound_tab.gd:327
+#: ui/sound_tab.gd:331
 msgid "This player has no spatial sound (an older engine): the stereo mix plays."
 msgstr ""
 
-#: ui/sound_tab.gd:331
+#: ui/sound_tab.gd:335
 msgid "the 360 sound field"
 msgstr ""
 
-#: ui/sound_tab.gd:332
+#: ui/sound_tab.gd:336
 #, c-format
 msgid "From the room: %s. Headphones."
 msgstr ""
 
-#: ui/sound_tab.gd:333
+#: ui/sound_tab.gd:337
 #, c-format
 msgid "From the room: %s. The headset's speakers."
 msgstr ""
 
-#: ui/sound_tab.gd:335
+#: ui/sound_tab.gd:339
 msgid "At this speed the stereo mix plays."
 msgstr ""
 
-#: ui/sound_tab.gd:337
+#: ui/sound_tab.gd:341
 msgid "The stereo mix plays for now (PC sound on, or no file open)."
 msgstr ""
 
-#: ui/sound_tab.gd:340
+#: ui/sound_tab.gd:344
 #, c-format
 msgid "Tuned to your ears: head size %d %%."
 msgstr ""
 
-#: ui/sound_tab.gd:358
+#: ui/sound_tab.gd:362
 #, c-format
 msgid "Fetch: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:366
+#: ui/sound_tab.gd:370
 #, c-format
 msgid "Licence: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:378
+#: ui/sound_tab.gd:382
 #, c-format
 msgid "Download %s"
 msgstr ""
 
-#: ui/sound_tab.gd:384
+#: ui/sound_tab.gd:388
 msgid "Play on a PC"
 msgstr ""
 
-#: ui/sound_tab.gd:385
+#: ui/sound_tab.gd:389
 msgid "Play sound on a PC"
 msgstr ""
 
-#: ui/sound_tab.gd:437
+#: ui/sound_tab.gd:441
 #, c-format
 msgid "PC: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:437
+#: ui/sound_tab.gd:441
 msgid "none set"
 msgstr ""
 
-#: ui/sound_tab.gd:439
+#: ui/sound_tab.gd:443
 msgid "The headset goes silent and holds its picture back to match the PC's speakers."
 msgstr ""
 
-#: ui/sound_tab.gd:443
+#: ui/sound_tab.gd:447
 #, c-format
 msgid "Playing on %s; the picture is held back %d ms."
 msgstr ""
 
-#: ui/sound_tab.gd:448
+#: ui/sound_tab.gd:452
 #, c-format
 msgid "Connecting to %s... (%s)"
 msgstr ""
 
-#: ui/sound_tab.gd:449
+#: ui/sound_tab.gd:453
 #, c-format
 msgid "Connecting to %s..."
 msgstr ""
@@ -6033,7 +6122,7 @@ msgstr ""
 msgid "original"
 msgstr ""
 
-#: ui/sound_tab.gd:402
+#: ui/sound_tab.gd:406
 msgid "The PC running tools/audio_sink.py: its address, or address:port"
 msgstr ""
 
@@ -7856,23 +7945,6 @@ msgstr ""
 
 #: environments/airship_1931.env.json environments/salon_1870.env.json
 msgid "Cove glow"
-msgstr ""
-
-#: environments/airship_1931.env.json environments/amber_autumn.env.json environments/aqueduct_road.env.json environments/back_seat_2004.env.json
-#: environments/bernina_line.env.json environments/cambrian_coast.env.json environments/cinema_coach_1935.env.json environments/clockwork_express.env.json
-#: environments/cloud_sea.env.json environments/conwy_valley.env.json environments/dawlish_sea_wall.env.json environments/dome_car_1955.env.json
-#: environments/durham_berwick.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
-#: environments/giants_meadow.env.json environments/glass_fjord.env.json environments/hartside_winter.env.json environments/hope_valley.env.json
-#: environments/jet_1964.env.json environments/kirkstone_pass.env.json environments/lantern_pass.env.json environments/lantern_sea.env.json
-#: environments/liner_1936.env.json environments/llanberis_pass.env.json environments/lumen_drive.env.json environments/lunar_mare.env.json
-#: environments/m1_grand_tour.env.json environments/mars_train.env.json environments/martian_canyon.env.json environments/mushroom_hollow.env.json
-#: environments/narrowboat.env.json environments/neon_rain_express.env.json environments/new_forest.env.json environments/night_sleeper_1929.env.json
-#: environments/night_train_evermere.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json environments/obsidian_caldera.env.json
-#: environments/petrified_jungle.env.json environments/reclaimed.env.json environments/red_canyon.env.json environments/rim_road.env.json
-#: environments/sakura_line.env.json environments/salt_flats.env.json environments/settle_carlisle.env.json environments/showboat_1927.env.json
-#: environments/sky_whale_canyon.env.json environments/snake_pass.env.json environments/solarpunk_valley.env.json environments/starlight_archipelago.env.json
-#: environments/winter_glass.env.json
-msgid "Weather"
 msgstr ""
 
 #: environments/amber_autumn.env.json environments/aqueduct_road.env.json environments/bernina_line.env.json environments/cambrian_coast.env.json

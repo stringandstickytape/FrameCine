@@ -19,6 +19,8 @@ extends Node
 ##   measure_level(streams, seconds) -> float   the level check: the bus's RMS (dBFS) while these play
 ##   rising                               the pause rise is on (paused, the pre-show, the intermission, ended)
 
+const RoomMix := preload("res://scripts/env/room_mix.gd")
+var mix := RoomMix.new()
 const EnvSynth := preload("res://scripts/env/env_synth.gd")
 
 const FILM := "Film"
@@ -81,9 +83,21 @@ static func environment_bus() -> int:
 
 func _ready() -> void:
 	ensure_buses()
+	mix.changed.connect(_mix_changed)
+	mix.load_active(main.settings)
 	environment_db = clampf(float(main.settings.get_value("audio", "environment_db", DEFAULT_DB)), MIN_DB, MAX_DB)
 	set_dip(float(main.settings.get_value("audio", "film_dip", 1.0)), false)
 	_apply()
+
+
+func _mix_changed() -> void:
+	if main.env != null and main.env.get("host") != null:
+		for system: Node in main.env.host.order:
+			if system.has_method("refresh_mix"):
+				system.refresh_mix()
+	if is_inside_tree():
+		for voice: Node in get_tree().get_nodes_in_group("room_mix_events"):
+			RoomMix.update_event(voice)
 
 
 func set_environment_db(v: float) -> void:
@@ -176,7 +190,6 @@ func play(sound: String, gain_db := 0.0, at: Variant = null) -> Node:
 		p3.stream = w
 		main.env.add_child(p3)
 		p3.position = at
-		p3.play()
 		p = p3
 	else:
 		var p2 := AudioStreamPlayer.new()
@@ -184,8 +197,9 @@ func play(sound: String, gain_db := 0.0, at: Variant = null) -> Node:
 		p2.bus = ENVIRONMENT
 		p2.stream = w
 		add_child(p2)
-		p2.play()
 		p = p2
+	RoomMix.track_event(p, sound, gain_db)
+	p.call("play")
 	if not (w.loop_mode == AudioStreamWAV.LOOP_FORWARD):
 		p.connect("finished", p.queue_free)
 	return p

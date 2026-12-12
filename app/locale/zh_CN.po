@@ -2996,6 +2996,60 @@ msgstr "选择电影院等影厅即可看到猫头鹰。"
 msgid "Local only. Cinema is quiet. Concert adds swaying. The owls leave during credits."
 msgstr "仅本地可见。影院模式下观众安静就座，音乐会模式下会摇摆。片尾字幕时离场。"
 
+msgid "Screen off"
+msgstr "关闭画面"
+
+msgid "Reset mix"
+msgstr "重置混音"
+
+msgid "Playback continues while the main picture is hidden. Tap again to bring it back."
+msgstr "隐藏主画面后播放将继续。再次点按即可恢复。"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "C"
+msgstr "C"
+
+msgid "Save mix"
+msgstr "保存混音"
+
+msgid "Load mix"
+msgstr "载入混音"
+
+msgid "Save three mixes to use across rooms. Each slider scales the sound already in the room."
+msgstr "可保存三组混音，跨房间使用。滑块调节房间已有的声音。"
+
+msgid "Calls and bells follow both their category and the events slider."
+msgstr "鸣叫和铃声同时受所属类别和偶发事件滑块的控制。"
+
+msgid "Replace mix?"
+msgstr "替换混音？"
+
+msgid "Machinery"
+msgstr "机械"
+
+msgid "Distant activity and fire"
+msgstr "远处声响和炉火"
+
+msgid "Animals"
+msgstr "动物"
+
+msgid "Room music"
+msgstr "房间音乐"
+
+msgid "Reverberation"
+msgstr "混响"
+
+msgid "Occasional events"
+msgstr "偶发事件"
+
+msgid "Room mixer"
+msgstr "房间混音器"
+
 msgid "Quick"
 msgstr "快捷控制"
 
