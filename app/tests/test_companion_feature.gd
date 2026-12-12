@@ -138,6 +138,7 @@ func _run() -> void:
 	await _test_switched_off()
 	await _test_auth()
 	await _test_whole_programme()
+	await _test_handover()
 
 	Jobs.test_factory = Callable()
 	Transcriber.backend = null
@@ -152,12 +153,54 @@ func _run() -> void:
 
 
 func _open_programme() -> void:
-	# A failed decoder placeholder cannot play or resume after a voice question.
-	var source := preload("res://scripts/video/stub_video_source.gd").new()
-	source.attach(main.player)
-	source.open("stub://flat_mono")
-	source.path = video
-	main.adopt_next(video, source)
+	preload("res://tests/companion_fixture.gd").adopt(main, video)
+
+
+func _test_handover() -> void:
+	Jobs.test_factory = func(job: String) -> Object:
+		return companion_fake if job == "companion" else notes_fake if job == "notes" else null
+	comp.set_setting("whole_programme", true)
+	comp.set_setting("prepare", true)
+	comp.set_setting("seen_only", true)
+	pos = 0.0
+	_open_programme()
+	for i in 200:
+		await process_frame
+		if comp.session != null:
+			break
+	_check("seen only skips preparation", comp.session != null and not comp.prepare_wanted() and comp.gate.is_empty())
+	if comp.session == null:
+		return
+	var prompt := str(comp.session.system_blocks)
+	_check("no programme metadata, full script or memory", "The Pargeters" not in prompt
+			and "Who has been at my marrow" not in prompt and "Viewer grows marrows" not in prompt)
+	var previous: Object = comp.session
+	var row: Node = main.ui.ui.system.companion_row
+	row.refresh()
+	_check("whole script and audio controls locked", row._whole.disabled and row._prepare.disabled)
+	row._dismiss.pressed.emit()
+	_check("one click stops this programme only", comp.enabled and comp.session == null and not previous.active)
+	_open_programme()
+	await _frames(8)
+	_check("dismissal survives a retry", comp.session == null)
+	var original := video
+	video = video.get_base_dir().path_join("Next episode.mkv")
+	DirAccess.copy_absolute(original, video)
+	DirAccess.copy_absolute(original.get_basename() + ".en.srt", video.get_basename() + ".en.srt")
+	_open_programme()
+	for i in 200:
+		await process_frame
+		if comp.session != null:
+			break
+	_check("gapless adoption starts a new conversation", comp.session != null and comp.session != previous
+			and comp.dismissed_path == "" and comp._path == video)
+	var second: Object = comp.session
+	video = original
+	_open_programme()
+	await _frames(30)
+	_check("handover retires previous session", second != null and not second.active and comp.session != second)
+	main.close_media()
+	await _frames(3)
 
 
 func _test_off() -> void:

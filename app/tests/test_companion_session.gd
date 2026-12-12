@@ -79,6 +79,7 @@ func _run() -> void:
 	_spoiler_and_quiet()
 	_question_waits()
 	_failures_and_off()
+	_considerate()
 	_full_episode()
 	_clean(ROOT)
 	print("test_companion_session: %d checks, %s" % [_checks, "all passed" if _failures == 0
@@ -252,6 +253,38 @@ func _failures_and_off() -> void:
 	_play(s, 0.0, 5.0)
 	_check("credit used up: off before any call", offs == ["credits"] and fake.requests.is_empty())
 	s.stop()
+
+
+func _considerate() -> void:
+	_ms = 0
+	var fake := Fake.new(_clock)
+	fake.queue_response({"lines": [], "first_ms": 0, "tail_ms": 0, "usage": USAGE_COMPANION})
+	var s := _session(fake, {"settings": {"seen_only": true, "strict_silence": true}})
+	_play(s, 0.0, 5.0)
+	_check("strict silence in first line", s.scheduler.blocked and fake.requests.is_empty())
+	s.scheduler.add_reply("Wait")
+	_check("no interruption", s.scheduler.current().is_empty())
+	_play(s, 5.0, 7.0)
+	_check("reply waits for gap", s.scheduler.current().get("text", "") == "Wait")
+	_play(s, 7.0, 9.0)
+	_check("next line hides reply", s.scheduler.current().is_empty())
+	var first := str(fake.requests)
+	_check("only completed lines", "Who has been" in first and "Nobody touches" not in first)
+	_check("per-programme cost", is_equal_approx(s.estimate().cost, COST_COMPANION))
+	s.seek(30.0)
+	_play(s, 30.0, 38.0)
+	var turn := str(fake.requests.back())
+	_check("no skipped or unfinished lines", "racing pages" in turn and "marrow" not in turn and "gardening" not in turn)
+	s.seek(0.0)
+	_check("rewind clears conversation and cancels pending reply", s.thread().is_empty() and not fake.cancelled.is_empty())
+	s.stop()
+	var normal := _session(Fake.new(_clock))
+	normal.tick(0.0, true, 2.0)
+	_check("2x advances the request horizon", is_equal_approx(normal.planner.sent_to, normal.planner.lookahead * 2.0))
+	_check("2x spacing in playback seconds", is_equal_approx(normal.scheduler.spacing(), 16.0))
+	normal.tick(1.0, true, 0.5)
+	_check("half speed spacing", is_equal_approx(normal.scheduler.spacing(), 4.0))
+	normal.stop()
 
 
 func _full_episode() -> void:

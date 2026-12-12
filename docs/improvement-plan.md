@@ -420,6 +420,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 57. **Considerate companion.** Account for playback speed, offer strict silence during dialogue and a spoiler
     mode limited to information already seen. Check gapless handover, show estimated cost per programme and
     provide one-button dismissal for the remainder.
+    **Implemented.** System → Companion includes speed-aware scheduling, subtitle-based silence,
+    seen-only context, estimated USD spent so far and dismissal through retries. Fake-provider tests
+    inspect outgoing context, rewind cancellation, costs and gapless handover. See [Companion](companion.md)
+    for limits on subtitle coverage and model knowledge.
 
 ## Engineering and evidence
 

@@ -75,14 +75,14 @@ func routes(comp: Node) -> String:
 	for job: String in Jobs.JOBS:
 		var provider := str(comp.jobs.job(job).provider)
 		var state := tr("Off")
-		if comp.enabled and (job != "prepare" or comp.prepare_wanted()):
+		if comp.enabled and (job == "companion" or not comp.setting("seen_only")) and (job != "prepare" or comp.prepare_wanted()):
 			match comp.jobs.why_not(job):
 				"no_key": state = tr("No API key")
 				"no_implementation": state = tr("Unavailable")
 				_: state = tr("On")
 		rows.append("%s  ·  %s  ·  %s" % [tr(CompanionRow.JOB_WORDS[job]), Jobs.provider_label(provider), state])
 	if comp.enabled:
-		rows.append(tr("Library titles for suggestions") + "  ·  " + _state(bool(comp.setting("after_programme"))
+		rows.append(tr("Library titles for suggestions") + "  ·  " + _state(not comp.setting("seen_only") and bool(comp.setting("after_programme"))
 				and bool(comp.setting("share_library_titles"))))
 	return "\n".join(rows)
 

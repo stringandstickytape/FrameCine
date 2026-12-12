@@ -115,6 +115,7 @@ var active := true
 var provider: RefCounted
 var subtitles: RefCounted
 var planner: RefCounted
+var speed := 1.0
 var scheduler: RefCounted
 var ledger: RefCounted
 var settings := {"model": "", "effort": "low", "chattiness": "talkative", "english": "British", "credit": 0.0,
@@ -191,7 +192,9 @@ func _init(opts: Dictionary) -> void:
 		session_id = Time.get_datetime_string_from_unix_time(int(u)).replace("-", "").replace(":", "").replace(
 				"T", "-") + "-%04d" % (randi() % 10000)
 	planner = Planner.new(subtitles)
+	planner.seen_only = bool(settings.get("seen_only", false))
 	scheduler = Scheduler.new(subtitles)
+	scheduler.strict = bool(settings.get("strict_silence", false))
 	scheduler.set_chattiness(settings["chattiness"])
 	scheduler.show.connect(_on_show)
 	scheduler.hide.connect(func(id: String) -> void: toast_hide.emit(id))
@@ -206,6 +209,8 @@ func _init(opts: Dictionary) -> void:
 	for k: String in info:
 		_log[k] = info[k]
 	_log["position"] = 0.0
+	if planner.seen_only:
+		_log["wrapped_up"] = true
 	_log["provider"] = provider.provider_name()
 	_log["model"] = str(settings["model"])
 	_log["effort"] = str(settings["effort"])
@@ -220,14 +225,17 @@ func _init(opts: Dictionary) -> void:
 				else _last_line["end"] + CREDITS_AFTER_LAST
 
 
-func tick(position_s: float, playing: bool) -> void:
+func tick(position_s: float, playing: bool, rate := 1.0) -> void:
 	var now := int(clock.call())
 	var jumped := false
 	if _last_tick_ms >= 0:
-		var expected := _position + ((now - _last_tick_ms) / 1000.0 if _playing else 0.0)
+		var expected := _position + ((now - _last_tick_ms) / 1000.0 * speed if _playing else 0.0)
 		if absf(position_s - expected) > SEEK_DETECT:
 			seek(position_s)
 			jumped = true
+	speed = clampf(rate, 0.1, 8.0)
+	planner.speed = speed
+	scheduler.speed = speed
 	# The last spoken line is heard when the film plays through it (not when a seek lands beyond it).
 	if not _heard_last and not _last_line.is_empty() and playing and not jumped and _last_tick_ms >= 0 \
 			and position_s >= float(_last_line["start"]) and _position <= float(_last_line["end"]):
@@ -249,6 +257,23 @@ func tick(position_s: float, playing: bool) -> void:
 
 
 func seek(position_s: float) -> void:
+	if planner.seen_only:
+		# Clear the conversation as well as the cue cursor. A late reply after a rewind
+		# must not reveal material from the old timeline.
+		if not _inflight.is_empty():
+			var old := _inflight
+			_inflight = {}
+			provider.cancel(old.id)
+			_records[old.call].finished = true
+			_records[old.call].error = "seek"
+			_write_record(old.call)
+		scheduler.discard(_queued.keys())
+		scheduler.clear_for_seek()
+		_thread.clear()
+		_questions.clear()
+		_app_blocks.clear()
+		_app_blocks.append(_settings_block())
+		_last_cue_end = -1.0
 	_position = position_s
 	planner.seek(position_s)
 	scheduler.seek(position_s)
@@ -519,7 +544,7 @@ func _on_line(id: int, text: String) -> void:
 				_event({"type": "play_next", "at": _position})
 				play_next_wanted.emit()
 		"lookup":
-			if not _inflight["gate"]:
+			if planner.seen_only or not _inflight["gate"]:
 				_gate_drop(item, text)
 			elif int(_inflight["lookups"]) < MAX_LOOKUPS_PER_TURN:
 				_inflight["lookups"] = int(_inflight["lookups"]) + 1
@@ -528,7 +553,7 @@ func _on_line(id: int, text: String) -> void:
 				scheduler.add_toast("lookup_pending", tr("Looking that up…"))
 				lookup_wanted.emit(item["question"])
 		"memory":
-			if not _inflight["gate"]:
+			if planner.seen_only or not _inflight["gate"]:
 				_gate_drop(item, text)
 			else:
 				var op := item.duplicate()
@@ -544,7 +569,11 @@ func _take_remark(item: Dictionary) -> void:
 	var rec: Dictionary = _records[_inflight["call"]]
 	rec["returned"] += 1
 	var at := float(item["at"])
-	if at <= float(_inflight["now_s"]) or at > float(_inflight["limit"]):
+	if planner.seen_only:
+		# No future cues were supplied. React to the completed scene at delivery.
+		at = _position
+		item["at"] = at
+	elif at <= float(_inflight["now_s"]) or at > float(_inflight["limit"]):
 		_stats["spoiler"] += 1
 		rec["dropped"] += 1
 		_remark_event(item["id"], at, item["text"], false, "spoiler")
@@ -709,9 +738,20 @@ func _programme_name() -> String:
 
 func _session_cost() -> float:
 	var c := 0.0
+	for record: Dictionary in _records.values():
+		c += float(record.get("cost", 0.0))
 	for r: Dictionary in _session_records:
 		c += float(r.get("cost", 0.0))
 	return c
+
+
+func estimate() -> Dictionary:
+	var partial := false
+	for r: Dictionary in _session_records:
+		partial = partial or not r.get("priced", true)
+	for r: Dictionary in _records.values():
+		partial = partial or (r.finished and not Ledger.is_priced(r.model))
+	return {"cost": _session_cost(), "partial": partial}
 
 
 func _switch_off(reason: String) -> void:

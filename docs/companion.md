@@ -144,6 +144,21 @@ offer. There is no retry inside a provider. To add a vendor, extend `companion_p
 
 ## In the player
 
+Under System → Companion, spacing and reading time follow the playback speed. **Silent during dialogue**
+holds remarks while subtitle cues are active. This depends on accurate subtitles and cannot detect
+unsubtitled speech. **Dismiss for this programme** stops the companion through retries of that path.
+Opening a different film or advancing gaplessly clears dismissal.
+
+**Seen scenes only** starts a fresh conversation when changed. It feeds completed cues from watched
+intervals, skips over jumps and clears the conversation on rewind. It omits programme metadata,
+preparation, lookups, memory notes, suggestions and the whole-programme discussion. It cannot erase a
+model's prior knowledge or prevent a viewer from revealing a detail. Existing logs and usage records
+remain on disk.
+
+The programme estimate displays USD spent so far using the ledger prices, including attributable
+preparation, lookups and notes. Missing model prices make it partial. It resets on changing paths
+and can differ from the provider's bill.
+
 `companion.gd` is the feature node (`main.features.companion`, made by `scripts/play/features.gd`). Its settings are
 the `[companion]` section: `enabled` (false), `chattiness` ("talkative"), `whole_programme` (false), `display` ("panel": the chat panel, below; or "toasts"), `companion_provider`, `_model`, `_effort`,
 the same for `notes_` and `lookup_` ("anthropic", "anthropic" and "openai"; model "" is the provider's default;

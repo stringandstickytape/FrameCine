@@ -51,6 +51,8 @@ var subtitles: RefCounted
 var lookahead := START_LOOKAHEAD
 var chunk_seconds := BASELINE_SECONDS
 var sent_to := -1.0
+var speed := 1.0
+var seen_only := false
 var calls := 0
 var _force := false
 var _skip_from := -1.0
@@ -68,14 +70,16 @@ func _init(subs: RefCounted) -> void:
 func tick(position_s: float, playing: bool, busy: bool, now_ms: int) -> Dictionary:
 	if not playing or busy or now_ms < _hold_until_ms or position_s < _retry_position:
 		return {}
+	if seen_only:
+		return _seen(position_s)
 	if sent_to < 0.0:
 		if position_s > START_SKIP_SECONDS:
 			_skip_from = 0.0
 			_skip_to = position_s
 		sent_to = position_s if position_s > START_SKIP_SECONDS else 0.0
 		_force = true
-	var to := position_s + lookahead
-	if not _force and to - sent_to < chunk_seconds:
+	var to := position_s + lookahead * speed
+	if not _force and to - sent_to < chunk_seconds * speed:
 		return {}
 	var t := {"from": sent_to, "to": maxf(to, sent_to), "skipped_from": _skip_from, "skipped_to": _skip_to,
 		"now": position_s}
@@ -95,6 +99,28 @@ func tick(position_s: float, playing: bool, busy: bool, now_ms: int) -> Dictiona
 	return t
 
 
+## Stop before the first unfinished line, even if shorter lines overlap it.
+func _seen(position: float) -> Dictionary:
+	# Start at the first observed frame. Never backfill the part before a resume or seek.
+	if sent_to < 0.0:
+		sent_to = position
+	if position - sent_to < 8.0 * speed:
+		return {}
+	var start := sent_to
+	var end := position
+	var found := false
+	for cue: Dictionary in subtitles.cues_between(start, position):
+		if cue.end > position:
+			end = cue.start
+			break
+		found = true
+	sent_to = end
+	if not found or end <= start:
+		return {}
+	calls += 1
+	return {"from": start, "to": end, "skipped_from": -1.0, "skipped_to": -1.0, "now": position}
+
+
 ## A call failed: its cues go again with the next one, at the next trigger (or after retry_after_s).
 func failed(trigger: Dictionary, retry_after_s: float, now_ms: int) -> void:
 	sent_to = minf(sent_to, trigger["from"])
@@ -102,7 +128,7 @@ func failed(trigger: Dictionary, retry_after_s: float, now_ms: int) -> void:
 		_skip_from = trigger["skipped_from"] if _skip_from < 0.0 else minf(_skip_from, trigger["skipped_from"])
 		_skip_to = maxf(_skip_to, trigger["skipped_to"])
 		sent_to = minf(sent_to, _skip_to)
-	_retry_position = float(trigger["now"]) + chunk_seconds
+	_retry_position = float(trigger["now"]) + chunk_seconds * speed
 	if retry_after_s > 0.0:
 		_hold_until_ms = now_ms + int(retry_after_s * 1000.0)
 	_force = true
@@ -110,6 +136,9 @@ func failed(trigger: Dictionary, retry_after_s: float, now_ms: int) -> void:
 
 func seek(position_s: float) -> void:
 	_retry_position = -INF
+	if seen_only:
+		sent_to = position_s
+		return
 	if sent_to < 0.0:
 		return
 	if position_s > sent_to:
@@ -143,6 +172,6 @@ func state() -> Dictionary:
 
 
 func _update_chunk(position_s: float) -> void:
-	var f: float = subtitles.speech_fraction(position_s, position_s + lookahead + BASELINE_SECONDS)
+	var f: float = subtitles.speech_fraction(position_s, position_s + (lookahead + BASELINE_SECONDS) * speed)
 	var k := clampf((f - QUIET_FRACTION) / (DENSE_FRACTION - QUIET_FRACTION), 0.0, 1.0)
 	chunk_seconds = lerpf(MAX_CHUNK, MIN_CHUNK, k)

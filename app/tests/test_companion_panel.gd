@@ -135,7 +135,7 @@ func _run() -> void:
 
 func _start() -> void:
 	pos = 5.0
-	main.open_path(video)
+	preload("res://tests/companion_fixture.gd").adopt(main, video)
 	for i in 120:
 		await process_frame
 		if comp.status == "running":

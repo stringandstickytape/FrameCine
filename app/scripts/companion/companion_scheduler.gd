@@ -76,6 +76,9 @@ var _max_num := 0
 var _last_remark_pos := -INF
 var _shush_until := -INF
 var _position := 0.0
+var speed := 1.0
+var strict := false
+var blocked := false
 var _wall := 0.0
 var _seq := 0
 static var _id_re: RegEx
@@ -91,7 +94,7 @@ static func display_seconds(text: String) -> float:
 
 
 func spacing() -> float:
-	var s: float = SPACING * float(SPACING_SCALE.get(chattiness, 1.0))
+	var s: float = speed * SPACING * float(SPACING_SCALE.get(chattiness, 1.0))
 	return s * SHUSH_SCALE if _position < _shush_until else s
 
 
@@ -156,9 +159,27 @@ func add_toast(kind: String, text: String, extra := {}) -> String:
 	return t["id"]
 
 
-func tick(position_s: float, _playing: bool, wall_s: float) -> void:
+func _in_gap(at: float, duration: float) -> bool:
+	# This runs every frame. Find the first silence ending after the playhead.
+	var low := 0
+	var high := _gaps.size()
+	while low < high:
+		var mid := (low + high) >> 1
+		if _gaps[mid].end <= at:
+			low = mid + 1
+		else:
+			high = mid
+	return low < _gaps.size() and _gaps[low].start <= at and _gaps[low].end >= at + duration
+
+
+func tick(position_s: float, playing: bool, wall_s: float) -> void:
 	_position = position_s
 	_wall = wall_s
+	blocked = strict and playing and not _in_gap(position_s, 0.0)
+	if blocked:
+		if not _current.is_empty():
+			_hide_current()
+		return
 	if not _current.is_empty() and wall_s >= float(_current["ends"]):
 		_hide_current()
 	_show_urgent()
@@ -168,7 +189,7 @@ func tick(position_s: float, _playing: bool, wall_s: float) -> void:
 			break
 		var free := _current.is_empty() and _urgent.is_empty()
 		var spaced := position_s >= _last_remark_pos + spacing() - 0.001 or _last_remark_pos > position_s
-		if free and spaced:
+		if free and spaced and (not strict or _in_gap(position_s, float(p.seconds) * speed)):
 			_pending.pop_front()
 			_show_remark(p)
 			break
@@ -190,6 +211,12 @@ func seek(position_s: float) -> void:
 	if not _current.is_empty() and _current["kind"] == "remark":
 		_hide_current()
 	_last_remark_pos = -INF
+
+
+func clear_for_seek() -> void:
+	_urgent.clear()
+	if not _current.is_empty():
+		_hide_current()
 
 
 func dismiss(id: String) -> void:
@@ -216,6 +243,15 @@ func discard(ids: Array) -> void:
 
 ## Where a remark goes: its own time, or a nearby silence (see the header).
 func _place(at: float, seconds: float) -> float:
+	seconds *= speed
+	if strict:
+		for gap in _gaps:
+			var start := maxf(at, float(gap.start) + GAP_LEAD)
+			if start > at + LONG_WAIT * speed:
+				break
+			if gap.end >= start + seconds:
+				return start
+		return at
 	if seconds > LONG_SECONDS:
 		for g in _gaps:
 			if float(g["end"]) <= at:
@@ -281,7 +317,7 @@ func _conflicts(item: Dictionary) -> Array[Dictionary]:
 
 
 func _occupy(item: Dictionary) -> float:
-	return maxf(float(item["seconds"]), spacing())
+	return maxf(float(item["seconds"]) * speed, spacing())
 
 
 func _insert(item: Dictionary) -> void:
@@ -308,7 +344,7 @@ func _show_remark(p: Dictionary) -> void:
 
 ## Shows the next immediate toast unless a reply is up (a reply is replaced only by its end or a dismissal).
 func _show_urgent() -> void:
-	if _urgent.is_empty():
+	if blocked or _urgent.is_empty():
 		return
 	if not _current.is_empty() and _current["kind"] == "reply":
 		return

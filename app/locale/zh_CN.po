@@ -3206,6 +3206,21 @@ msgstr "自动更新"
 msgid "Speech recognition runs here. Companion requests can include subtitle text, transcripts, notes and selected library titles. Listening first also sends programme sound to Google Gemini."
 msgstr "语音识别在本机运行。观看伙伴请求可包含字幕、转写文字、笔记和选定的媒体库标题。先听节目还会将节目声音发送给 Google Gemini。"
 
+msgid "This programme so far · about $%.4f"
+msgstr "本节目目前费用约 $%.4f"
+
+msgid "Dismiss for this programme"
+msgstr "本节目不再显示"
+
+msgid "Silent during dialogue"
+msgstr "对白期间静默"
+
+msgid "Seen scenes only"
+msgstr "仅限已看场景"
+
+msgid "Silence follows subtitle timing. Seen scenes only restarts the conversation and excludes future and skipped lines, programme details, notes, preparation and lookups. Models can still guess."
+msgstr "静默以字幕时间为准。“仅限已看场景”会重启对话，不包含未看和跳过的台词、节目详情和笔记，也不进行准备和查询。模型仍可能猜测。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

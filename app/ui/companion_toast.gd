@@ -158,6 +158,16 @@ func show_toast(toast: Dictionary) -> void:
 	place()
 
 
+func clear_now() -> void:
+	visible = false
+	current = {}
+	_left = 0.0
+	_target = 0.0
+	_opacity = 0.0
+	_mat.set_shader_parameter("opacity", 0.0)
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
 func hide_toast(id: String) -> void:
 	if is_showing() and str(current.get("id", "")) == id and str(current.get("kind", "")) != "reply":
 		_target = 0.0

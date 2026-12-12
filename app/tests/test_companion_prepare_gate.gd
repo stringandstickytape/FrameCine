@@ -165,7 +165,7 @@ func _run() -> void:
 
 
 func _open_and_wait(state: String, frames := 200) -> void:
-	main.open_path(video)
+	preload("res://tests/companion_fixture.gd").adopt(main, video)
 	for i in frames:
 		await process_frame
 		if (state == "running" and comp.session != null and comp.gate.is_empty()) \
@@ -246,7 +246,7 @@ func _open_wait_state(state: String) -> void:
 
 func _test_cache_instant() -> void:
 	var before := prep.requests.size()
-	main.open_path(video)
+	preload("res://tests/companion_fixture.gd").adopt(main, video)
 	var frames := 0
 	for i in 120:
 		await process_frame

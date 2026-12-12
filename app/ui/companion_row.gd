@@ -30,6 +30,10 @@ const JOB_WORDS := {"companion": JOB_COMPANION, "notes": JOB_NOTES, "lookup": JO
 var app: Node
 var companion: Node
 var _recipients: Label
+var _strict: Button
+var _seen: Button
+var _dismiss: Button
+var _programme: Label
 var _toggle: Button
 var _body: VBoxContainer
 var _status: Label
@@ -78,6 +82,16 @@ func bind(p_app: Node) -> void:
 	W.content(_status)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_child(_status)
+	_programme = W.label("", &"MutedLabel")
+	W.content(_programme)
+	_programme.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.add_child(_programme)
+	_dismiss = W.button("Dismiss for this programme", func() -> void: companion.dismiss_programme())
+	_body.add_child(W.hbox([_dismiss]))
+	_strict = W.toggle("Silent during dialogue", func(on: bool) -> void: companion.set_setting("strict_silence", on))
+	_seen = W.toggle("Seen scenes only", func(on: bool) -> void: companion.set_setting("seen_only", on))
+	_body.add_child(W.flow([_strict, _seen]))
+	_body.add_child(W.notice("Silence follows subtitle timing. Seen scenes only restarts the conversation and excludes future and skipped lines, programme details, notes, preparation and lookups. Models can still guess."))
 	_chattiness = W.choices(CHATTINESS_WORDS, func(i: int) -> void:
 		if companion != null:
 			companion.set_chattiness(companion.CHATTINESS[i]))
@@ -165,9 +179,19 @@ func bind(p_app: Node) -> void:
 
 ## Called by the System tab a few times a second while it shows: the keys when they changed.
 func tick() -> void:
+	if companion != null and companion.enabled and is_visible_in_tree():
+		_update_estimate()
 	if companion != null and companion.enabled and Keys.revision != _keys_revision:
 		_draw_keys()
 		_draw_status()
+
+
+func _update_estimate() -> void:
+	var data: Dictionary = companion.programme_estimate()
+	_programme.text = tr("This programme so far · about $%.4f") % data.cost
+	if data.partial:
+		_programme.text += "  ·  " + tr("estimate incomplete (a model without prices)")
+	_dismiss.disabled = app.current_path == "" or companion.dismissed_path != ""
 
 
 func refresh() -> void:
@@ -175,7 +199,7 @@ func refresh() -> void:
 	if companion != null:
 		var names := PackedStringArray()
 		for job: String in Jobs.JOBS:
-			if job == "prepare" and not companion.setting("prepare"):
+			if job == "prepare" and not companion.setting("prepare") or job != "companion" and companion.setting("seen_only"):
 				continue
 			var label := Jobs.provider_label(companion.jobs.job(job).provider)
 			if label not in names:
@@ -187,16 +211,22 @@ func refresh() -> void:
 	if not on:
 		return
 	W.set_choice(_chattiness, companion.CHATTINESS.find(companion.chattiness))
-	W.set_on(_whole, bool(companion.setting("whole_programme")))
-	W.set_on(_prepare, bool(companion.setting("prepare")))
+	_update_estimate()
+	var seen := bool(companion.setting("seen_only"))
+	W.set_on(_seen, seen)
+	W.set_on(_strict, bool(companion.setting("strict_silence")))
+	for toggle: Button in [_whole, _prepare, _after]:
+		toggle.disabled = seen
+	W.set_on(_whole, not seen and bool(companion.setting("whole_programme")))
+	W.set_on(_prepare, not seen and bool(companion.setting("prepare")))
 	W.set_on(_ask_start, bool(companion.setting("ask_before_start")))
-	_ask_start.visible = bool(companion.setting("prepare"))
+	_ask_start.visible = not seen and bool(companion.setting("prepare"))
 	W.set_on(_sidecars, bool(companion.setting("script_sidecars")))
-	_sidecars.visible = bool(companion.setting("prepare"))
+	_sidecars.visible = _ask_start.visible
 	_sidecars_help.visible = _sidecars.visible
-	W.set_on(_after, bool(companion.setting("after_programme")))
+	W.set_on(_after, not seen and bool(companion.setting("after_programme")))
 	W.set_on(_library_titles, bool(companion.setting("share_library_titles")))
-	_library_titles.visible = bool(companion.setting("after_programme"))
+	_library_titles.visible = not seen and bool(companion.setting("after_programme"))
 	W.set_choice(_display, companion.DISPLAYS.find(companion.display()))
 	_show_panel.visible = companion.display() == "panel" and bool(companion.panel_hidden)
 	_draw_status()

@@ -88,6 +88,7 @@ const DISPLAYS: Array[String] = ["panel", "toasts"]
 ## prepare: the preparation pass before a programme (docs/companion-prepare.md); off by default until the owner has
 ## read its prompt (2026-11-28). ask_before_start: when ready, wait for Start (off: the film starts by itself).
 const DEFAULTS := {"enabled": false, "chattiness": "talkative", "display": "panel", "whole_programme": false,
+	"strict_silence": false, "seen_only": false,
 	"companion_provider": "anthropic", "companion_model": "", "companion_effort": "low",
 	"notes_provider": "anthropic", "notes_model": "", "notes_effort": "low",
 	"lookup_provider": "openai", "lookup_model": "", "lookup_effort": "low",
@@ -95,7 +96,7 @@ const DEFAULTS := {"enabled": false, "chattiness": "talkative", "display": "pane
 	"ask_before_start": true, "script_sidecars": true, "after_programme": true, "share_library_titles": true,
 	"credit_anthropic": 0.0, "credit_openai": 0.0, "credit_google": 0.0}
 ## The [companion] settings that are on or off.
-const BOOL_SETTINGS: Array[String] = ["whole_programme", "prepare", "ask_before_start", "script_sidecars",
+const BOOL_SETTINGS: Array[String] = ["whole_programme", "strict_silence", "seen_only", "prepare", "ask_before_start", "script_sidecars",
 	"after_programme", "share_library_titles"]
 ## After the programme, the session closes after this long without the viewer speaking.
 const AFTER_MINUTES := 20
@@ -173,6 +174,11 @@ var _info := {}
 var _path := ""
 ## Whether the running session was given the whole programme (the setting applies from the next programme).
 var _session_whole := false
+var dismissed_path := ""
+var _cost_path := ""
+var _cost_session := ""
+var _programme_cost := 0.0
+var _unpriced := false
 var _caught_up := false
 var _notes: Object = null
 var _notes_key := ""
@@ -205,6 +211,11 @@ func _ready() -> void:
 		main.player.ended.connect(_on_player_ended)
 		main.player.seeked.connect(func(s: float) -> void:
 			if session != null:
+				if session.planner.seen_only:
+					if panel != null:
+						panel.clear()
+					if toast != null:
+						toast.clear_now()
 				session.seek(s))
 		main.player.playing_changed.connect(_on_playing_changed)
 	_register_commands()
@@ -240,6 +251,13 @@ func set_setting(key: String, value: Variant) -> void:
 	if key in BOOL_SETTINGS:
 		value = bool(value)
 	main.settings.set_value("companion", key, null if value == DEFAULTS[key] else value)
+	if key == "strict_silence" and session != null:
+		session.scheduler.strict = value
+	if key == "seen_only" and enabled and main.current_path != "" and dismissed_path == "":
+		if value:
+			_cancel_notes_calls()
+		gate_skip()
+		_on_file_opened(main.current_path)
 	if key.begins_with("notes_"):
 		_notes = null
 	if key.begins_with("lookup_"):
@@ -298,7 +316,7 @@ func set_chattiness(c: String) -> void:
 
 ## The whole-programme setting differs from what the running session was given: it applies from the next programme.
 func whole_programme_pending() -> bool:
-	return session != null and bool(setting("whole_programme")) != _session_whole
+	return session != null and not bool(setting("seen_only")) and bool(setting("whole_programme")) != _session_whole
 
 
 func credit(provider: String) -> float:
@@ -349,13 +367,49 @@ func usage() -> Dictionary:
 
 # --- A programme ----------------------------------------------------------------------------------------------------
 
+func dismiss_programme() -> void:
+	if main.current_path == "":
+		return
+	dismissed_path = main.current_path
+	gate_skip()
+	_finish()
+	if panel != null:
+		panel.clear()
+		panel.active = false
+		panel.visible = false
+	if toast != null:
+		toast.clear_now()
+	status = "stopped"
+	changed.emit()
+
+
+func _add_cost(record: Dictionary) -> void:
+	_programme_cost += float(record.get("cost", 0.0))
+	_unpriced = _unpriced or not bool(record.get("priced", true))
+
+
+func programme_estimate() -> Dictionary:
+	var current: Dictionary = session.estimate() if session != null else {}
+	return {"cost": _programme_cost + float(current.get("cost", 0.0)),
+			"partial": _unpriced or bool(current.get("partial", false))}
+
+
 func _on_file_opened(path: String) -> void:
 	_finish()
+	if toast != null:
+		toast.clear_now()
+	if path != _cost_path:
+		_cost_path = path
+		_programme_cost = 0.0
+		_unpriced = false
+		_cost_session = ""
+	if dismissed_path != "" and path != dismissed_path:
+		dismissed_path = ""
 	# A new programme: a new list, and the panel back after a Hide.
 	if panel != null:
 		panel.clear()
 	panel_hidden = false
-	if not enabled or path == "" or path.begins_with("stub://") or path.begins_with("lab://") \
+	if not enabled or path == "" or path == dismissed_path or path.begins_with("stub://") or path.begins_with("lab://") \
 			or path.begins_with("pcwindow://"):
 		return
 	var src: Object = main.player.source
@@ -369,7 +423,7 @@ func _on_file_opened(path: String) -> void:
 
 ## The preparation pass runs for this programme: the companion and its prepare setting on. Off, nothing below runs.
 func prepare_wanted() -> bool:
-	return enabled and bool(setting("prepare"))
+	return enabled and not bool(setting("seen_only")) and bool(setting("prepare"))
 
 
 func script_store() -> Store:
@@ -529,12 +583,14 @@ func _on_prep_called(id: int, call: Dictionary) -> void:
 	if id != _prep_id and _prep_id >= 0:
 		return
 	var u: Dictionary = call.get("usage", {})
-	ledger().append({"session": "", "programme": str(_prep_meta.get("store_meta", {}).get("show_title", "")),
+	var record := ledger().append({"session": "", "programme": str(_prep_meta.get("store_meta", {}).get("show_title", "")),
 		"provider": "google", "model": str(call.get("model", "")), "effort": str(call.get("effort", "")),
 		"call_type": "prepare", "input": int(u.get("input", 0)), "cache_read": int(u.get("cache_read", 0)),
 		"output": int(u.get("output", 0)), "audio": int(u.get("audio", 0)), "thinking": int(u.get("thinking", 0)),
 		"latency_ms": -1, "total_ms": int(call.get("total_ms", 0)), "ok": bool(call.get("ok", false)),
 		"error": str(call.get("error", ""))})
+	if _prep_path == _cost_path and id == _prep_id:
+		_add_cost(record)
 
 
 func _on_prep_finished(id: int, result: Dictionary) -> void:
@@ -740,6 +796,7 @@ func _start(path: String, id: int) -> void:
 	status = "starting"
 	changed.emit()
 	var preparing := prepare_wanted()
+	var seen := bool(setting("seen_only"))
 	if preparing:
 		_hold()
 	await _wait_for_subtitle_files(path, id)
@@ -767,8 +824,8 @@ func _start(path: String, id: int) -> void:
 	var r: Dictionary = await WorkerTask.run(get_tree(), func() -> Variant:
 		var info := Programme.describe(path)
 		info["episode_key"] = Memory.episode_key(path)
-		var parts := mem.prompt_parts(str(info["show_key"]), str(info["episode_key"]), int(info["series"]),
-				int(info["episode"]))
+		var parts := {} if seen else mem.prompt_parts(str(info["show_key"]), str(info["episode_key"]),
+				int(info["series"]), int(info["episode"]))
 		var spent := 0.0
 		for rec: Dictionary in led.read_month(month):
 			if str(LEDGER_PROVIDER.get(str(rec.get("provider", "")), "")) == str(job["provider"]):
@@ -805,18 +862,23 @@ func _start(path: String, id: int) -> void:
 	_info = info
 	_path = path
 	mem.set_show(str(info["show_key"]), str(info["show_title"]))
-	_session_whole = bool(setting("whole_programme"))
+	_session_whole = not seen and bool(setting("whole_programme"))
 	var whole := whole_programme_text(_whole_intro(), subs) if _session_whole else WHOLE_PROGRAMME_OFF
+	var prompt := fill_prompt(_template(), parts, {} if seen else info, whole)
+	if seen:
+		prompt += "\nOnly discuss the completed lines supplied so far. Never infer later events, identify the programme, use outside knowledge or request lookups. React to past lines at the current time."
 	session = Session.new({
-		"provider": provider, "subtitles": subs, "system_text": fill_prompt(_template(), parts, info, whole),
+		"provider": provider, "subtitles": subs, "system_text": prompt,
 		"settings": {"model": job["model"], "effort": job["effort"], "chattiness": chattiness,
 			"english": "British", "credit": credit(str(job["provider"])), "month_spent": r["result"]["spent"],
-			"after_programme": bool(setting("after_programme"))},
+			"strict_silence": bool(setting("strict_silence")), "seen_only": seen,
+			"after_programme": not seen and bool(setting("after_programme"))},
 		"ledger": led, "log_dir": sessions_dir,
 		"programme_info": {"show_key": info["show_key"], "show_title": info["show_title"], "title": info["title"],
 			"episode_key": info["episode_key"], "series": info["series"], "episode": info["episode"],
 			"programme": info["programme"], "duration": info["duration"], "whole_programme": _session_whole,
 			"prepared_script": session_prepared}})
+	_cost_session = session.session_id
 	session.toast_show.connect(_on_toast_show)
 	# The panel keeps everything: a hide reaches only a toast (the toasts display, or one standing in).
 	session.toast_hide.connect(func(tid: String) -> void:
@@ -908,13 +970,18 @@ func _process(_delta: float) -> void:
 		panel.active = enabled and display() == "panel" and not panel_hidden and (not cinema_quiet or not gate.is_empty()) \
 				and (session != null or not panel.items.is_empty() or not gate.is_empty())
 	if session != null and str(main.current_path) != _path:
-		# Another file is opening (file_opened follows and starts the next session), or a gapless change took over
-		# (gapless.gd adopt_next, no file_opened: that file plays without the companion).
+		# A pending network open can change the path before file_opened starts its session.
 		_finish()
 	if session != null:
 		var at: Array = position_source.call() if position_source.is_valid() \
 				else [main.player.get_position(), main.player.is_playing()]
-		session.tick(float(at[0]), bool(at[1]))
+		session.tick(float(at[0]), bool(at[1]), main.player.speed)
+		if session != null and session.scheduler.blocked:
+			if panel != null:
+				panel.active = false
+				panel.visible = false
+			if toast != null and toast.current.get("kind", "") in ["remark", "reply"]:
+				toast.clear_now()
 		if session != null and bool(session.is_over()) and _talk.is_empty() \
 				and int(session.after_idle_ms()) > after_limit_ms:
 			# After the programme, AFTER_MINUTES without a word from the viewer: the talk is over.
@@ -958,9 +1025,13 @@ func _finish() -> void:
 	var s: RefCounted = session
 	session = null
 	var log: Dictionary = s.stop()
+	var estimate: Dictionary = s.estimate()
+	_programme_cost += estimate.cost
+	_unpriced = _unpriced or estimate.partial
 	status = "stopped" if enabled else "off"
 	changed.emit()
-	_wrap_up(log)
+	if not s.planner.seen_only and dismissed_path == "":
+		_wrap_up(log)
 
 
 func _wrap_up(log: Dictionary) -> void:
@@ -986,7 +1057,7 @@ func _tidy_next(kinds: Array, show: String, log: Dictionary) -> void:
 
 
 func _catch_up() -> void:
-	if _caught_up or not enabled:
+	if _caught_up or not enabled or bool(setting("seen_only")):
 		return
 	_caught_up = true
 	# Temporary audio left by a preparation that never finished (a crash, a quit mid-upload).
@@ -1005,7 +1076,7 @@ func _complete_for(call_type: String, log: Dictionary) -> Callable:
 	return func(system_text: String, user_text: String, done_call: Callable) -> void:
 		# Off is off: no call of any kind goes out (a session stopped by the switch leaves its log for the catch-up
 		# the next time it is on; the viewing itself is recorded without a model).
-		if not enabled:
+		if not enabled or bool(setting("seen_only")):
 			done_call.call({"ok": false, "text": "", "error": "off"})
 			return
 		var p := _notes_provider()
@@ -1054,13 +1125,15 @@ func _on_notes_finished(id: int, result: Dictionary, p: Object) -> void:
 	var c: Dictionary = _notes_calls[id]
 	_notes_calls.erase(id)
 	var usage: Dictionary = result.get("usage", {})
-	ledger().append({"session": c["session"], "programme": c["programme"], "provider": p.provider_name(),
+	var record := ledger().append({"session": c["session"], "programme": c["programme"], "provider": p.provider_name(),
 		"model": str(result.get("model", c["job"]["model"])), "effort": c["job"]["effort"], "call_type": c["type"],
 		"input": int(usage.get("input", 0)), "cache_write": int(usage.get("cache_write", 0)),
 		"cache_write_1h": int(usage.get("cache_write_1h", 0)), "cache_read": int(usage.get("cache_read", 0)),
 		"output": int(usage.get("output", 0)), "latency_ms": int(result.get("latency_first_line_ms", -1)),
 		"total_ms": int(result.get("total_ms", 0)), "ok": bool(result.get("ok", false)),
 		"error": str(result.get("error", ""))})
+	if _cost_session != "" and c.session == _cost_session:
+		_add_cost(record)
 	(c["done"] as Callable).call({"ok": bool(result.get("ok", false)), "text": "\n".join(PackedStringArray(c["lines"])),
 		"error": str(result.get("error", ""))})
 
@@ -1158,8 +1231,10 @@ func _on_answered(id: int, result: Dictionary) -> void:
 ## One lookup in the ledger (its tokens and searches costed there).
 func _record_lookup(s: RefCounted, _seconds: float, result: Dictionary) -> void:
 	var provider := str(_lookup.provider_name()) if _lookup != null else str(jobs.job("lookup")["provider"])
-	ledger().record_lookup_result(str(s.session_id) if s != null else "", str(_info.get("show_title", "")), provider,
+	var record := ledger().record_lookup_result(str(s.session_id) if s != null else "", str(_info.get("show_title", "")), provider,
 			str(jobs.job("lookup")["effort"]), result)
+	if s == session:
+		_add_cost(record)
 
 
 func _on_off(reason: String) -> void:
