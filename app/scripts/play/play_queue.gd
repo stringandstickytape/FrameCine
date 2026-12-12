@@ -27,6 +27,20 @@ var continuous := false
 ## The playlist's order before shuffling (to restore), or [].
 var _unshuffled: Array[String] = []
 var _rng := RandomNumberGenerator.new()
+var _before_series := {}
+
+
+## Episode selections have their own order. Leave saved preferences alone unless explicitly changed.
+func begin_playlist(ordered: bool) -> void:
+	if not _before_series.is_empty():
+		shuffle = _before_series.get("shuffle", shuffle)
+		repeat = _before_series.get("repeat", repeat)
+		_before_series.clear()
+	if ordered:
+		_before_series = {"shuffle": shuffle, "repeat": repeat}
+		shuffle = false
+		repeat = "off"
+		_unshuffled.clear()
 
 
 func _ready() -> void:
@@ -58,6 +72,7 @@ func items() -> Array[Dictionary]:
 func set_repeat(r: String) -> void:
 	if r not in REPEATS:
 		return
+	_before_series.erase("repeat")
 	repeat = r
 	main.settings.set_value("queue", "repeat", r)
 	changed.emit()
@@ -76,6 +91,7 @@ func set_continuous(on: bool) -> void:
 func set_shuffle(on: bool) -> void:
 	if on == shuffle:
 		return
+	_before_series.erase("shuffle")
 	shuffle = on
 	main.settings.set_value("queue", "shuffle", on)
 	if on:

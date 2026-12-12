@@ -266,6 +266,7 @@ static func _episode(f: String, show := "") -> Dictionary:
 		if last > episode:
 			label += "-E%02d" % last
 	return {"path": f, "season": season, "episode": episode, "label": label, "title": title, "show": show,
+			"display_season": LibraryNfo.number(nfo, "displayseason"), "display_episode": LibraryNfo.number(nfo, "displayepisode"),
 			"plot": LibraryNfo.summary(nfo), "aired": str(nfo.get("aired", nfo.get("premiered", ""))),
 			"runtime": maxi(LibraryNfo.number(nfo, "runtime"), 0), "thumb": _image_named(f.get_basename() + "-thumb"),
 			"key": _key(f)}
@@ -558,9 +559,40 @@ static func title_for(path: String) -> String:
 	return ""
 
 
+## A single show's order, read on a worker. Keep each physical file once even for double bills.
+## Unplaced specials sort last. Display numbers can put a special between regular episodes.
+static func series(show: String, options: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if show.get_base_dir() != root().path_join(TV_SHOWS) or show.simplify_path() != show:
+		return result
+	var dirs := _folders(show)
+	dirs.push_front(show)
+	for dir in dirs:
+		var folder := _season_number(dir.get_file()) if dir != show else -1
+		for e: Dictionary in _episodes(dir):
+			var season := int(e.season) if e.season >= 0 else folder
+			e.special = season == 0 or folder == 0
+			var number := int(e.episode)
+			if options.get("display", false):
+				if e.display_season >= 0:
+					season = e.display_season
+				if e.display_episode >= 0:
+					number = e.display_episode
+			e.sort_season = season if season > 0 else (100001 if e.special else 100000)
+			e.sort_episode = number if number >= 0 else 100000
+			result.append(e)
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.sort_season != b.sort_season:
+			return a.sort_season < b.sort_season
+		if a.sort_episode != b.sort_episode:
+			return a.sort_episode < b.sort_episode
+		return str(a.path).naturalnocasecmp_to(b.path) < 0)
+	return result
+
+
 ## Only look in shows the viewer has watched. Skip through watched episodes, including over season
 ## boundaries. A partially watched episode already has a place in Continue watching.
-static func next_episodes(history: Array[Dictionary], limit := 3) -> Array[Dictionary]:
+static func next_episodes(history: Array[Dictionary], limit := 3, options := {}) -> Array[Dictionary]:
 	var prefix := root().path_join(TV_SHOWS) + "/"
 	var entries := {}
 	for entry in history:
@@ -580,30 +612,22 @@ static func next_episodes(history: Array[Dictionary], limit := 3) -> Array[Dicti
 		seen[show] = true
 		if not entry["finished"]:
 			continue
-		var dirs: Array[String] = [show]
-		for dir in _folders(show):
-			if _season_number(dir.get_file()) > 0:
-				dirs.append(dir)
-		dirs.sort_custom(func(a: String, b: String) -> bool:
-			return _season_number(a.get_file()) < _season_number(b.get_file()))
+		var sequence := series(show, options)
 		var after := false
-		for dir in dirs:
-			if not after and dir != path.get_base_dir():
+		for e in sequence:
+			if e.special and not options.get("specials", false):
 				continue
-			for candidate in _ordered_videos(dir):
-				if not after:
-					after = candidate == path
-					continue
-				var mark: Dictionary = entries.get(_key(candidate), {})
-				if mark.get("finished", false):
-					continue
-				if float(mark.get("position", 0.0)) == 0.0:
-					var title := title_for(candidate)
-					out.append({"path": candidate, "title": title if title != "" else candidate.get_file()})
-				after = false
-				break
 			if not after:
-				break
+				after = e.path == path
+				continue
+			var mark: Dictionary = entries.get(e.key, {})
+			if mark.get("finished", false):
+				continue
+			if float(mark.get("position", 0.0)) == 0.0:
+				var title := title_for(e.path)
+				out.append({"path": e.path, "title": title if title != "" else str(e.path).get_file(),
+						"sequence": sequence})
+			break
 		if out.size() >= limit:
 			break
 	return out

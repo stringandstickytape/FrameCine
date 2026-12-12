@@ -286,7 +286,10 @@ func retry_at(path: String, position: float, playing: bool) -> void:
 
 func _on_file_selected(p: String) -> void:
 	# The folder on show is the playlist (no second listing, which matters on network shares).
-	app.open_path(p, true, ui.files.get_video_paths())
+	if not ui.files.episode_queue.is_empty():
+		app.open_path(p, true, ui.files.episode_queue, true)
+	else:
+		app.open_path(p, true, ui.files.get_video_paths())
 	# A network file connects first: the panel stays (saying "Connecting...") until it is open. The same for a
 	# browser window ("Starting the browser...").
 	var src = app.player.source

@@ -2753,6 +2753,36 @@ msgstr "已移除本地副本。"
 msgid "File changed or in use. Nothing removed."
 msgstr "文件已更改或正在使用中。未移除任何文件。"
 
+msgid "Hide spoilers"
+msgstr "隐藏剧透"
+
+msgid "Include specials"
+msgstr "包含特别篇"
+
+msgid "NFO display order"
+msgstr "NFO 显示顺序"
+
+msgid "%d min remaining"
+msgstr "剩余 %d 分钟"
+
+msgid "%d with unknown length"
+msgstr "%d 个时长未知"
+
+msgid "Continue %s"
+msgstr "继续观看 %s"
+
+msgid "Play %d then sleep"
+msgstr "播放 %d 个文件后睡眠"
+
+msgid "Series options"
+msgstr "剧集选项"
+
+msgid "Play %d then power off"
+msgstr "播放 %d 个文件后关机"
+
+msgid "Play %d then close"
+msgstr "播放 %d 个文件后关闭应用"
+
 msgid "Quick"
 msgstr "快捷控制"
 

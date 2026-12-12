@@ -51,6 +51,27 @@ lists like any other.
 | An album | A row per track, by its number |
 | A track | A row per version, named by what it adds to the track's name ("Live at the Pier") |
 
+### Television viewing
+
+Open a show or season and choose **Continue** for its first unfinished file. The estimate
+uses saved durations or NFO runtimes, subtracts saved progress and lists how many runtimes
+are unknown. Choosing an episode yourself starts the queue there. Home's episode shortcuts
+and Library playback skip later finished files and can cross into the next season. **Play on**
+still controls automatic advance. The series starts in order with repeat off. Opening a new
+playlist restores your prior shuffle and repeat choices unless you changed them.
+
+**Series options** remembers these preferences across shows.
+
+- **Hide spoilers** hides unwatched episode pictures and plots. Titles stay visible.
+- **Include specials** includes season zero. Otherwise, selecting a special directly plays
+  only specials. Specials come last unless placed in a season by the display order.
+- **NFO display order** uses `displayseason` and `displayepisode` for ordering where supplied.
+  The original episode numbers and physical folders stay visible.
+
+Choose **Play 2 then sleep**, for example, to start at Continue and stop after two files.
+A double episode in one file counts once. The action follows the Room sleep timer setting.
+If it closes the app or powers off the headset, the button says so.
+
 ### Manage films and episodes
 
 In **Source**, browse a local folder or a saved SMB share. Choose **Manage**, select a video
@@ -135,7 +156,7 @@ in full. Two larger files can differ outside the sampled regions, so confirm the
 
 Opening an episode or film from the Library, by any route, shows the NFO's title on the overlay and in `/state`:
 "Show S01E02: Title", "Title (2019)". `/state` also has `library`, with what the NFO says. Without an NFO the name of the
-file gives the numbers and title. Next and previous follow the season by episode number. Posters and thumbnails sit
+file gives the numbers and title. Direct opens outside the series controls use the folder's order. Posters and thumbnails sit
 beside the videos, so the playlist of a Library file takes videos only.
 
 ## Music videos

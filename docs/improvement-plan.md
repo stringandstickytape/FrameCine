@@ -335,6 +335,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     source, shutdown and replacement of a watched video. Streaming support depends on the engine.
 43. **Television viewing.** Continue the next unwatched episode across seasons, hide spoiler art and plots,
     show season time remaining and integrate the episode sleep timer. Handle specials and alternative orders.
+    **Implemented.** [Series options](library.md#television-viewing) covers spoiler hiding, specials,
+    alternative NFO numbering and timed playback. Home and Library use the same sequence across
+    seasons. The tablet reports missing runtimes separately and counts double bills as one file.
 44. **Queue editing.** Expose Play next, append, drag to reorder, saved queues and restoration. Verify the
     current item stays selected through shuffle, edits and restart.
 45. **Broader search.** Search titles, metadata, episode names, artists, folders and history. Respect the

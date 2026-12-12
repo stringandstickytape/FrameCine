@@ -34,6 +34,15 @@ var images: Node
 var last_draw_usec := 0
 ## [{keys: [...], label: Label, bar: Control or null}]: what update_marks() goes through.
 var _marks: Array[Dictionary] = []
+var _series: Array = []
+var _season := false
+var _episode_actions: HFlowContainer
+var _remaining: Label
+var _more: Button
+var _expanded := false
+var _next_path := ""
+var _hidden := {}
+var _sleep_buttons: Array[Button] = []
 
 
 func _init(p_tab: Control, p_images: Node) -> void:
@@ -44,6 +53,9 @@ func _init(p_tab: Control, p_images: Node) -> void:
 func draw(data: Dictionary) -> void:
 	var begun := Time.get_ticks_usec()
 	_marks.clear()
+	_series = data.get("sequence", [])
+	_season = data.view == "season"
+	_hidden.clear()
 	images.forget_waiting()
 	match str(data["view"]):
 		"home":
@@ -205,6 +217,8 @@ func _draw_show(data: Dictionary) -> void:
 		facts.append(g)
 	if tab.view != "list":
 		_hero(str(c["title"]), "  ".join(facts).to_upper(), str(c["plot"]), str(c["poster"]), str(c["fanart"]))
+	if not _series.is_empty():
+		_series_options()
 	for s: Dictionary in seasons:
 		var b := _row(SEASON_ROW)
 		var line := W.hbox()
@@ -221,7 +235,92 @@ func _draw_show(data: Dictionary) -> void:
 
 func _draw_season(data: Dictionary) -> void:
 	tab.set_library_title("%s, %s" % [data["show"], season_name(str(data["title"]), int(data.get("number", -1)))])
+	if not _series.is_empty():
+		_series_options()
 	_files(data["episodes"])
+
+
+func _set_series_option(on: bool, key: String) -> void:
+	tab.app.settings.set_value("television", key, on)
+	tab.refresh_library()
+
+
+func _series_options() -> void:
+	var options: Dictionary = tab.series_options()
+	var choices := W.flow()
+	var names := {"spoilers": tr("Hide spoilers"), "specials": tr("Include specials"), "display": tr("NFO display order")}
+	for key: String in names:
+		var b := W.toggle(names[key], _set_series_option.bind(key))
+		W.set_on(b, options[key])
+		choices.add_child(b)
+	_remaining = W.ellipsis(W.label("", &"MutedLabel"))
+	W.content(_remaining)
+	tab.add_library_control(_remaining)
+	var action_row := W.flow()
+	_episode_actions = W.flow()
+	_sleep_buttons.clear()
+	for n in 4:
+		var action := W.button("", _start_series.bind(n))
+		W.content(action)
+		(action_row if n == 0 else _episode_actions).add_child(action)
+		_sleep_buttons.append(action)
+	_more = W.toggle("Series options", func(on: bool) -> void:
+		_expanded = on
+		choices.visible = on
+		_episode_actions.visible = on and _next_path != "")
+	W.set_on(_more, _expanded)
+	action_row.add_child(_more)
+	tab.add_library_control(action_row)
+	choices.visible = _expanded
+	tab.add_library_control(choices)
+	tab.add_library_control(_episode_actions)
+
+
+func _start_series(count: int) -> void:
+	if _next_path != "":
+		tab.play_episode(_next_path, _series, count)
+
+
+func _update_series(resume: Object) -> void:
+	var options: Dictionary = tab.series_options()
+	var unknown := 0
+	var minutes := 0.0
+	var available := 0
+	var label := ""
+	_next_path = ""
+	var selected_specials := false
+	for e: Dictionary in _series:
+		var mark: Dictionary = resume.entry_by_key(e.key)
+		if mark.get("finished", false):
+			continue
+		var in_scope: bool = str(e.path).get_base_dir() == tab.current if _season else (options.specials or not e.special)
+		if in_scope:
+			var duration := float(mark.get("duration", 0))
+			if duration <= 0:
+				duration = e.runtime * 60.0
+			if duration <= 0:
+				unknown += 1
+			else:
+				minutes += maxf(0.0, duration - float(mark.get("position", 0))) / 60.0
+			if _next_path == "":
+				_next_path = e.path
+				label = e.label if e.label != "" else e.title
+				selected_specials = e.special
+		if _next_path != "" and (options.specials or e.special == selected_specials):
+			available += 1
+	_remaining.text = tr("%d min remaining") % ceili(minutes)
+	if unknown > 0:
+		_remaining.text += " · " + tr("%d with unknown length") % unknown
+	_episode_actions.visible = _expanded and available > 0
+	_sleep_buttons[0].visible = available > 0
+	_sleep_buttons[0].text = tr("Continue %s") % str(label).left(26)
+	for n in range(1, 4):
+		_sleep_buttons[n].visible = n <= available
+		_sleep_buttons[n].text = tr("Play %d then sleep") % n
+		if tab.app.features.sleep.then == "off":
+			_sleep_buttons[n].text = tr("Play %d then power off") % n
+		elif tab.app.features.sleep.then == "close":
+			_sleep_buttons[n].text = tr("Play %d then close") % n
 
 
 ## A season's name: the index's own "Season 3" and "Specials" in the menus' language; a name from the NFO as it is.
@@ -257,6 +356,13 @@ func _draw_film(f: Dictionary) -> void:
 ## Thumbnail, S01E01, title and on the right how far it was watched; the short plot under them. The list view: the
 ## number, the title and the mark on one short row. The grid view: a tile in `flow`, the thumbnail over the title.
 func _episode_row(e: Dictionary, flow: Control = null) -> void:
+	if not _series.is_empty() and tab.series_options().spoilers:
+		var watched := bool(tab.resume_data().entry_by_key(e.key).get("watched", false))
+		_hidden[e.key] = not watched
+		if not watched:
+			e = e.duplicate()
+			e.thumb = ""
+			e.plot = ""
 	var title := str(e["title"]) if str(e["title"]) != "" else str(e["path"]).get_file()
 	if tab.view == "list":
 		var short := _row(SEASON_ROW)
@@ -404,6 +510,12 @@ func update_marks() -> void:
 	var resume: Object = tab.resume_data()
 	if resume == null:
 		return
+	if not _series.is_empty() and is_instance_valid(_remaining):
+		_update_series(resume)
+		for key: String in _hidden:
+			if _hidden[key] == bool(resume.entry_by_key(key).get("watched", false)):
+				tab.refresh_library()
+				return
 	for m: Dictionary in _marks:
 		var label: Label = m["label"]
 		if not is_instance_valid(label):

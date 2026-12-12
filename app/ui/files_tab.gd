@@ -119,6 +119,8 @@ var _library_view: LibraryView
 var _library_images: Node
 ## The list shows the library's view (else a plain folder).
 var _library_shown := false
+var _series: Array = []
+var episode_queue: Array[String] = []
 var _search_results: Array = []
 var _search_folder_results: Array = []
 ## The last real (local) folder shown: the Search place walks it.
@@ -587,6 +589,55 @@ func get_video_paths() -> Array[String]:
 	return out
 
 
+func series_options() -> Dictionary:
+	var options := {}
+	for key in ["display", "specials", "spoilers"]:
+		options[key] = app != null and bool(app.settings.get_value("television", key, false))
+	return options
+
+
+func _resume_series(path: String) -> void:
+	var prefix := LibraryIndex.root().path_join(LibraryIndex.TV_SHOWS) + "/"
+	var show := prefix + path.trim_prefix(prefix).get_slice("/", 0)
+	var id := _request
+	var me: WeakRef = weakref(self)
+	var options := series_options()
+	_busy = true
+	_tasks.append(WorkerThreadPool.add_task(func() -> void:
+		var sequence := LibraryIndex.series(show, options)
+		var tab: Object = me.get_ref()
+		if tab != null:
+			tab.call_deferred("_resume_ready", id, path, sequence), false, "continue show"))
+
+
+func _resume_ready(id: int, path: String, sequence: Array) -> void:
+	_reap_tasks()
+	if id == _request:
+		_busy = false
+		play_episode(path, sequence)
+
+
+func play_episode(path: String, sequence: Array, sleep_count := 0, resume := true) -> void:
+	var specials: bool = series_options().specials
+	var only_specials := false
+	var paths: Array[String] = []
+	for e: Dictionary in sequence:
+		if e.path == path:
+			only_specials = e.special and not specials
+			paths.append(path)
+		elif not paths.is_empty() and (specials or e.special == only_specials):
+			if not resume_data().entry_by_key(e.key).get("finished", false):
+				paths.append(e.path)
+	episode_queue = paths
+	file_selected.emit(path)
+	episode_queue = []
+	if app.current_path == path and app.player.has_source():
+		if resume:
+			app.features.resume.accept_current_opening()
+		if sleep_count > 0 and paths.size() > 0:
+			app.features.sleep.start_end_of_file(mini(sleep_count, paths.size()))
+
+
 func is_busy() -> bool:
 	return _busy
 
@@ -744,9 +795,10 @@ func _list_home() -> void:
 		if history.any(func(e: Dictionary) -> bool: return e["finished"] and str(e["path"]).begins_with(prefix)):
 			var id := _request
 			var at := _list.get_child_count()
+			var options := series_options()
 			var me: WeakRef = weakref(self)
 			_tasks.append(WorkerThreadPool.add_task(func() -> void:
-				var episodes := LibraryIndex.next_episodes(history)
+				var episodes := LibraryIndex.next_episodes(history, 3, options)
 				var tab: Object = me.get_ref()
 				if tab != null:
 					tab.call_deferred("_home_episodes", id, at, episodes), false, "next episodes"))
@@ -794,7 +846,7 @@ func _home_episodes(id: int, at: int, episodes: Array[Dictionary]) -> void:
 	_list.add_child(heading)
 	_list.move_child(heading, at)
 	for e in episodes:
-		_add_row(e["title"], {"kind": "watch", "path": e["path"]})
+		_add_row(e["title"], {"kind": "watch", "path": e["path"], "sequence": e.sequence})
 		at += 1
 		_list.move_child(_rows.back()["button"], at)
 	listing_changed.emit()
@@ -839,6 +891,7 @@ func _clear(title: String) -> void:
 	_rows.clear()
 	_tiles = null
 	_library_shown = false
+	_series = []
 	_path_label.text = title
 	_busy = false
 	_list_scroll.scroll_vertical = 0
@@ -874,8 +927,13 @@ func _start_library(p: String) -> void:
 	_busy = true
 	listing_changed.emit()
 	var me: WeakRef = weakref(self)
+	var options := series_options()
 	_tasks.append(WorkerThreadPool.add_task(func() -> void:
 		var data := LibraryIndex.read(p)
+		if data.view in ["show", "season"] and p.begins_with(LibraryIndex.root().path_join(LibraryIndex.TV_SHOWS) + "/"):
+			var show := p if data.view == "show" else p.get_base_dir()
+			data.sequence = LibraryIndex.series(show, options)
+			data.episodes = data.sequence.filter(func(e: Dictionary) -> bool: return str(e.path).get_base_dir() == p)
 		var tab: Object = me.get_ref()
 		if tab != null:
 			tab.call_deferred("_on_library_read", id, p, data), false, "library " + p))
@@ -896,6 +954,7 @@ func _on_library_read(id: int, p: String, data: Dictionary) -> void:
 		_library_images.name = "LibraryImages"
 		add_child(_library_images)
 		_library_view = LibraryView.new(self, _library_images)
+	_series = data.get("sequence", [])
 	_library_view.draw(data)
 	_recall_folder(p)
 	listing_changed.emit()
@@ -1362,6 +1421,12 @@ func _on_row_pressed(index: int) -> void:
 		return
 	match row["kind"]:
 		"watch":
+			if row.has("sequence"):
+				play_episode(row.path, row.sequence)
+				return
+			if row.path.begins_with(LibraryIndex.root().path_join(LibraryIndex.TV_SHOWS) + "/"):
+				_resume_series(row.path)
+				return
 			file_selected.emit(row["path"])
 			if row.get("resume", false) and app.current_path == row["path"]:
 				app.features.resume.accept_current_opening()
@@ -1378,6 +1443,9 @@ func _on_row_pressed(index: int) -> void:
 			_show_form(-1, {})
 		"file", "window":
 			if _open_in_corner(row["path"]):
+				return
+			if not _series.is_empty():
+				play_episode(row.path, _series, 0, false)
 				return
 			file_selected.emit(row["path"])
 		"url":

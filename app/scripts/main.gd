@@ -683,9 +683,11 @@ func _update_auto_resume() -> void:
 ## Opens a file (or stub:// pattern). With update_playlist, the playlist becomes `siblings` when given (the browser
 ## passes the video files it lists, so network folders aren't listed again on the main thread), else the file's
 ## folder (the test patterns for stub://; just the file for smb://).
-func open_path(path: String, update_playlist := true, siblings: Array[String] = []) -> void:
+func open_path(path: String, update_playlist := true, siblings: Array[String] = [], ordered_series := false) -> void:
 	current_path = path
 	if update_playlist or playlist.find(path) < 0:
+		if features != null and features.queue != null:
+			features.queue.begin_playlist(ordered_series)
 		if not siblings.is_empty():
 			playlist = siblings.duplicate()
 		elif path.begins_with("stub://"):
