@@ -11,6 +11,7 @@ const ObjectSection := preload("res://ui/object_section.gd")
 var app: Node
 var box: VBoxContainer
 var section: ObjectSection
+var studio := preload("res://ui/room_studio.gd").new()
 
 
 func _init() -> void:
@@ -26,6 +27,9 @@ func _init() -> void:
 func bind(p_app: Node) -> void:
 	app = p_app
 	section.bind(app)
+	box.add_child(W.section("Room studio"))
+	studio.bind(app)
+	box.add_child(studio)
 	app.environment_changed.connect(func(_id: String, _l: float) -> void: sync())
 	sync()
 

@@ -778,6 +778,30 @@ msgstr ""
 msgid "This personal room is unavailable. Check its base room and objects."
 msgstr ""
 
+#: scripts/env/room_package.gd:81
+msgid "Select an installed base room."
+msgstr ""
+
+#: scripts/env/room_package.gd:84
+msgid "Only built-in objects, bundled materials and studio sounds can travel."
+msgstr ""
+
+#: scripts/env/room_package.gd:107 scripts/env/room_package.gd:192
+msgid "Room validation failed."
+msgstr ""
+
+#: scripts/env/room_package.gd:131
+msgid "Could not write the room package."
+msgstr ""
+
+#: scripts/env/room_package.gd:152 scripts/env/room_package.gd:169 scripts/env/room_package.gd:176
+msgid "Invalid room package."
+msgstr ""
+
+#: scripts/env/room_package.gd:196 ui/room_studio.gd:139
+msgid "Choose another room name."
+msgstr ""
+
 #: scripts/env/room_quality.gd:156
 msgid "Room detail stays fixed."
 msgstr ""
@@ -1963,8 +1987,8 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/personal_rooms.gd:66 ui/skip_controls.gd:36
-#: ui/sound_tab.gd:406 ui/viewing_profiles.gd:111
+#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/personal_rooms.gd:66 ui/room_studio.gd:76
+#: ui/skip_controls.gd:36 ui/sound_tab.gd:406 ui/viewing_profiles.gd:111
 msgid "Save"
 msgstr ""
 
@@ -3611,16 +3635,16 @@ msgstr ""
 msgid "Overcast"
 msgstr ""
 
-#: ui/journey_planner.gd:150 ui/settings_catalogue.gd:96 ui/settings_search.gd:105 environments/bookshop_loft.env.json
-#: environments/giants_study.env.json environments/airship_1931.env.json environments/amber_autumn.env.json environments/aqueduct_road.env.json
-#: environments/cinema_coach_1935.env.json environments/clockwork_express.env.json environments/cloud_sea.env.json environments/dome_car_1955.env.json
-#: environments/enchanted_forest.env.json environments/giants_meadow.env.json environments/glass_fjord.env.json environments/jet_1964.env.json
-#: environments/lantern_pass.env.json environments/lantern_sea.env.json environments/liner_1936.env.json environments/lumen_drive.env.json
-#: environments/lunar_mare.env.json environments/mars_train.env.json environments/martian_canyon.env.json environments/mushroom_hollow.env.json
-#: environments/narrowboat.env.json environments/neon_rain_express.env.json environments/night_train_evermere.env.json environments/obsidian_caldera.env.json
-#: environments/petrified_jungle.env.json environments/pillow_fort_1993.env.json environments/reclaimed.env.json environments/red_canyon.env.json
-#: environments/rim_road.env.json environments/sakura_line.env.json environments/salt_flats.env.json environments/showboat_1927.env.json
-#: environments/sky_whale_canyon.env.json environments/solarpunk_valley.env.json environments/starlight_archipelago.env.json
+#: ui/journey_planner.gd:150 ui/room_studio.gd:58 ui/settings_catalogue.gd:96 ui/settings_search.gd:105
+#: environments/bookshop_loft.env.json environments/giants_study.env.json environments/airship_1931.env.json environments/amber_autumn.env.json
+#: environments/aqueduct_road.env.json environments/cinema_coach_1935.env.json environments/clockwork_express.env.json environments/cloud_sea.env.json
+#: environments/dome_car_1955.env.json environments/enchanted_forest.env.json environments/giants_meadow.env.json environments/glass_fjord.env.json
+#: environments/jet_1964.env.json environments/lantern_pass.env.json environments/lantern_sea.env.json environments/liner_1936.env.json
+#: environments/lumen_drive.env.json environments/lunar_mare.env.json environments/mars_train.env.json environments/martian_canyon.env.json
+#: environments/mushroom_hollow.env.json environments/narrowboat.env.json environments/neon_rain_express.env.json environments/night_train_evermere.env.json
+#: environments/obsidian_caldera.env.json environments/petrified_jungle.env.json environments/pillow_fort_1993.env.json environments/reclaimed.env.json
+#: environments/red_canyon.env.json environments/rim_road.env.json environments/sakura_line.env.json environments/salt_flats.env.json
+#: environments/showboat_1927.env.json environments/sky_whale_canyon.env.json environments/solarpunk_valley.env.json environments/starlight_archipelago.env.json
 msgid "Rain"
 msgstr ""
 
@@ -4171,6 +4195,10 @@ msgstr ""
 msgid "floor"
 msgstr ""
 
+#: ui/objects_tab.gd:30
+msgid "Room studio"
+msgstr ""
+
 #: ui/onscreen_keyboard.gd:62
 msgid "abc"
 msgstr ""
@@ -4382,7 +4410,7 @@ msgstr ""
 msgid "Save personal room"
 msgstr ""
 
-#: ui/personal_rooms.gd:66
+#: ui/personal_rooms.gd:66 ui/room_studio.gd:76
 msgid "Room name"
 msgstr ""
 
@@ -5197,7 +5225,7 @@ msgstr ""
 msgid "C"
 msgstr ""
 
-#: ui/room_mix.gd:23 ui/room_mix.gd:58
+#: ui/room_mix.gd:23 ui/room_mix.gd:60
 msgid "Save mix"
 msgstr ""
 
@@ -5205,19 +5233,19 @@ msgstr ""
 msgid "Load mix"
 msgstr ""
 
-#: ui/room_mix.gd:26
+#: ui/room_mix.gd:28
 msgid "Save three mixes to use across rooms. Each slider scales the sound already in the room."
 msgstr ""
 
-#: ui/room_mix.gd:31
+#: ui/room_mix.gd:33
 msgid "Calls and bells follow both their category and the events slider."
 msgstr ""
 
-#: ui/room_mix.gd:51
+#: ui/room_mix.gd:53
 msgid "Replace mix?"
 msgstr ""
 
-#: ui/room_mix.gd:27 environments/airship_1931.env.json environments/amber_autumn.env.json environments/aqueduct_road.env.json
+#: ui/room_mix.gd:29 environments/airship_1931.env.json environments/amber_autumn.env.json environments/aqueduct_road.env.json
 #: environments/back_seat_2004.env.json environments/bernina_line.env.json environments/cambrian_coast.env.json environments/cinema_coach_1935.env.json
 #: environments/clockwork_express.env.json environments/cloud_sea.env.json environments/conwy_valley.env.json environments/dawlish_sea_wall.env.json
 #: environments/dome_car_1955.env.json environments/durham_berwick.env.json environments/enchanted_forest.env.json environments/exmoor_coast.env.json
@@ -5234,27 +5262,27 @@ msgstr ""
 msgid "Weather"
 msgstr ""
 
-#: ui/room_mix.gd:27
+#: ui/room_mix.gd:29
 msgid "Machinery"
 msgstr ""
 
-#: ui/room_mix.gd:27
+#: ui/room_mix.gd:29
 msgid "Distant activity and fire"
 msgstr ""
 
-#: ui/room_mix.gd:27
+#: ui/room_mix.gd:29
 msgid "Animals"
 msgstr ""
 
-#: ui/room_mix.gd:28
+#: ui/room_mix.gd:30
 msgid "Room music"
 msgstr ""
 
-#: ui/room_mix.gd:28
+#: ui/room_mix.gd:30
 msgid "Reverberation"
 msgstr ""
 
-#: ui/room_mix.gd:28
+#: ui/room_mix.gd:30
 msgid "Occasional events"
 msgstr ""
 
@@ -5273,6 +5301,104 @@ msgstr ""
 #: ui/room_preview.gd:80 ui/room_tab.gd:629
 #, c-format
 msgid "Built by %s"
+msgstr ""
+
+#: ui/room_studio.gd:44 ui/room_studio.gd:76
+msgid "New copy"
+msgstr ""
+
+#: ui/room_studio.gd:44
+msgid "Export room"
+msgstr ""
+
+#: ui/room_studio.gd:46
+msgid "Browse packages"
+msgstr ""
+
+#: ui/room_studio.gd:47
+msgid "Import copy"
+msgstr ""
+
+#: ui/room_studio.gd:48
+msgid "Show current"
+msgstr ""
+
+#: ui/room_studio.gd:50
+msgid "Add plinth"
+msgstr ""
+
+#: ui/room_studio.gd:51
+msgid "Turn 15°"
+msgstr ""
+
+#: ui/room_studio.gd:52
+msgid "Undo edit"
+msgstr ""
+
+#: ui/room_studio.gd:53
+msgid "Next object"
+msgstr ""
+
+#: ui/room_studio.gd:54
+msgid "Left"
+msgstr ""
+
+#: ui/room_studio.gd:54
+msgid "Right"
+msgstr ""
+
+#: ui/room_studio.gd:55 ui/subtitles_tab.gd:99
+msgid "Nearer"
+msgstr ""
+
+#: ui/room_studio.gd:55
+msgid "Further"
+msgstr ""
+
+#: ui/room_studio.gd:56
+msgid "Change finish"
+msgstr ""
+
+#: ui/room_studio.gd:57
+msgid "Extra room sound"
+msgstr ""
+
+#: ui/room_studio.gd:58 environments/nave.env.json environments/pillow_fort_1993.env.json
+msgid "None"
+msgstr ""
+
+#: ui/room_studio.gd:58
+msgid "Crickets"
+msgstr ""
+
+#: ui/room_studio.gd:58
+msgid "Fire"
+msgstr ""
+
+#: ui/room_studio.gd:60
+msgid "Create a named copy. Select an object on the plan or use the Built-in objects section to place more."
+msgstr ""
+
+#: ui/room_studio.gd:121
+#, c-format
+msgid "%s · %d objects · %d triangles · %.1f MB · %d credits"
+msgstr ""
+
+#: ui/room_studio.gd:124
+msgid "Select a point to adjust it in 25 cm steps."
+msgstr ""
+
+#: ui/room_studio.gd:124
+msgid "Start with a copy of this room."
+msgstr ""
+
+#: ui/room_studio.gd:235
+#, c-format
+msgid "Exported %s"
+msgstr ""
+
+#: ui/room_studio.gd:243
+msgid "No room packages in the exchange folder."
 msgstr ""
 
 #: ui/room_tab.gd:144
@@ -6276,10 +6402,6 @@ msgstr ""
 
 #: ui/subtitles_tab.gd:96
 msgid "Offset"
-msgstr ""
-
-#: ui/subtitles_tab.gd:99
-msgid "Nearer"
 msgstr ""
 
 #: ui/subtitles_tab.gd:99
@@ -10245,10 +10367,6 @@ msgstr ""
 
 #: environments/mushroom_hollow.env.json
 msgid "Owl-light"
-msgstr ""
-
-#: environments/nave.env.json environments/pillow_fort_1993.env.json
-msgid "None"
 msgstr ""
 
 #: environments/nave.env.json

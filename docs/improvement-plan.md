@@ -388,6 +388,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 52. **Room creation and sharing.** Build a visual editor on the existing environment documents, trusted systems,
     validation and material library. Export portable data packages with previews, credits, dependencies and
     performance information. Verify import on a clean installation.
+    **Implemented for bundled assets.** [Room studio](environments.md#room-studio) edits named
+    copies and exchanges validated data files with floor-plan previews. A second desktop process
+    with fresh data, configuration and caches imported just the package, then reopened it with
+    both placements and working sound. Private models and custom assets are excluded.
 
 ## PC, privacy and optional AI
 

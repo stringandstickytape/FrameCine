@@ -428,7 +428,7 @@ func _section_click_checks(ui: PaneUI) -> void:
 				and on_show.call() == [want] and b != null and b.button_pressed)
 	# The other tabs with sections of their own.
 	for spec: Array in [[PaneUI.Tab.OBJECTS, ["Built-in objects", "Your objects", "Pictures", "Surfaces",
-			"In this room"]],
+			"In this room", "Room studio"]],
 			[PaneUI.Tab.MIXED_REALITY, ["Areas", "Settings"]]]:
 		await _rail(ui, spec[0])
 		await _frames(2)
@@ -856,6 +856,17 @@ func _profile_checks(ui: PaneUI) -> void:
 	_check("local audience", main.features.audience.mode == 2)
 	await _click(_find_button(ui.room.audience, "Off"))
 	_check("clear local audience", main.features.audience.mode == 0)
+	ui.show_tab(PaneUI.Tab.OBJECTS)
+	ui.show_section("Room studio")
+	await _frames(3)
+	var studio := ui.objects.studio
+	await _click(_find_button(studio, "New copy"))
+	_check("name a studio copy", studio.form != null and studio.form.visible)
+	if studio.form != null:
+		studio._close()
+	await _click(studio.preview)
+	_check("show room exchange", not studio.note.text.is_empty())
+	ui.show_tab(PaneUI.Tab.ROOM)
 	ui.show_section("Environment")
 	await _frames(3)
 

@@ -275,7 +275,9 @@ func _places() -> Array:
 
 
 func _start_loop() -> void:
-	if _stream == null or not _players.is_empty() or _gain() < OFF:
+	# A saved document can build its systems before the room enters the tree.
+	# Let the first live tick start cached loops once the players can actually play.
+	if not is_inside_tree() or _stream == null or not _players.is_empty() or _gain() < OFF:
 		return
 	var places := _places()
 	var length := _stream.get_length()

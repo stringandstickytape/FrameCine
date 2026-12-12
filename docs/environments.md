@@ -312,6 +312,37 @@ back up over 4 s. With the common "Pre-show" setting off there are no curtains a
 3 s instead. A change to the House lights setting during the film moves the lamps at once (a cue held at a setting's
 value follows it).
 
+## Room studio
+
+1. Open a supplied room such as Void or Cinema. Go to **Objects → Room studio → New copy**.
+   Give the copy a name. It becomes a saved room in the gallery. A name already in use gets
+   a number, keeping both copies. Close any personal-room variant first.
+2. Use **Add plinth** or place objects with the laser under **Built-in objects**. The studio
+   shows a plan with a one-metre grid and an arrow for the room origin and front. Select a mark
+   or press **Next object**. Move by 25 cm, turn by 15 degrees, cycle the finish or use the usual
+   material tools under **In this room**. **Undo edit** restores the previous studio edit.
+   Choose rain, crickets or a fire for the extra ambient sound. Changes save to the copy.
+3. Choose **Export room**. The studio writes one `.framecine-room.json` file to
+   `user://room_exchange` and displays the absolute folder path. Copy that file into the same
+   folder on another installation. The player does not upload it.
+4. Use **Browse packages** to cycle through the files. Review the layout and resource figures,
+   then **Import copy**. **Show current** cancels the preview.
+
+The first exchange format carries an editable room document, a floor-plan preview, credits,
+stock base, material, object and sound dependencies, and the sender's mesh draw, triangle,
+texture, light and particle counts. They describe geometry and resources, not measured frame
+time. Layout and dependencies are derived again on read. Import applies the local room schema,
+comfort and content checks, and the normal editor's asset and cost limits. The package must
+fit in 1 MiB. Use the same app version and install the relevant base room assets on the receiving
+device. Only stock bases, bundled objects and materials and the studio's sound presets travel.
+Private models, picture files, widgets, custom effects, arbitrary systems, personal variants
+and local settings are outside this format. Review room and object names and any text before sharing.
+
+`test_room_studio.gd` exercises the editor. For the two-process test set `STUDIO_EXPORT` to
+a temporary file for the first process. Start the second with fresh XDG data, config and cache
+directories and only `STUDIO_IMPORT` pointing to that file. It imports, switches away, reopens
+from disk and checks geometry and ambient playback.
+
 ## Optional owl audience
 
 Under **Room → The showing**, choose **Cinema** or **Concert** for an audience of little

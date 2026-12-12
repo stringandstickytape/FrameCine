@@ -3050,6 +3050,93 @@ msgstr "偶发事件"
 msgid "Room mixer"
 msgstr "房间混音器"
 
+msgid "Select an installed base room."
+msgstr "请选择已安装的基础房间。"
+
+msgid "Only built-in objects, bundled materials and studio sounds can travel."
+msgstr "仅能分享内置物件、随附材质和工作室音效。"
+
+msgid "Room validation failed."
+msgstr "房间验证失败。"
+
+msgid "Could not write the room package."
+msgstr "无法写入房间包。"
+
+msgid "Invalid room package."
+msgstr "房间包无效。"
+
+msgid "Choose another room name."
+msgstr "请选择其他房间名称。"
+
+msgid "Room studio"
+msgstr "房间工作室"
+
+msgid "New copy"
+msgstr "新建副本"
+
+msgid "Export room"
+msgstr "导出房间"
+
+msgid "Browse packages"
+msgstr "浏览房间包"
+
+msgid "Import copy"
+msgstr "导入副本"
+
+msgid "Show current"
+msgstr "显示当前房间"
+
+msgid "Add plinth"
+msgstr "添加底座"
+
+msgid "Turn 15°"
+msgstr "旋转 15°"
+
+msgid "Undo edit"
+msgstr "撤销编辑"
+
+msgid "Next object"
+msgstr "下个物件"
+
+msgid "Left"
+msgstr "向左"
+
+msgid "Right"
+msgstr "向右"
+
+msgid "Further"
+msgstr "移远"
+
+msgid "Change finish"
+msgstr "更换材质"
+
+msgid "Extra room sound"
+msgstr "附加房间音效"
+
+msgid "Crickets"
+msgstr "虫鸣声"
+
+msgid "Fire"
+msgstr "炉火声"
+
+msgid "Create a named copy. Select an object on the plan or use the Built-in objects section to place more."
+msgstr "创建命名副本。选择平面图中的物件，或在内置物件区添加更多物件。"
+
+msgid "%s · %d objects · %d triangles · %.1f MB · %d credits"
+msgstr "%s · %d 个物件 · %d 个三角形 · %.1f MB · %d 项署名"
+
+msgid "Select a point to adjust it in 25 cm steps."
+msgstr "选择圆点，每次移动 25 厘米。"
+
+msgid "Start with a copy of this room."
+msgstr "先创建当前房间的副本。"
+
+msgid "Exported %s"
+msgstr "已导出 %s"
+
+msgid "No room packages in the exchange folder."
+msgstr "交换文件夹中没有房间包。"
+
 msgid "Quick"
 msgstr "快捷控制"
 
