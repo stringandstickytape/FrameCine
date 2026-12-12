@@ -2,6 +2,7 @@ extends VBoxContainer
 
 ## One selected video. A field opens the same VR keyboard used in Search.
 signal closed(saved: bool)
+const Fetch := preload("res://scripts/assistant/assistant_fetch.gd")
 const W := preload("res://ui/pane_widgets.gd")
 const SearchForm := preload("res://ui/search_form.gd")
 const Manage := preload("res://scripts/library/library_manage.gd")
@@ -51,7 +52,7 @@ func _ready() -> void:
 	fields.add_child(_nearby)
 	_note = W.label("", &"MutedLabel")
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_note.max_lines_visible = 3
+	_note.max_lines_visible = 4
 	W.content(_note)
 	_body.add_child(_note)
 	_confirm = W.button("Add to Library", _save)
@@ -65,9 +66,10 @@ func _ready() -> void:
 	add_child(_keyboard)
 
 
-func open(main: Node, path: String) -> void:
+func open(main: Node, path: String, estimate := 0) -> void:
 	app = main
 	data = Manage.defaults(path)
+	data.estimate = estimate
 	editing = Index.is_inside(path)
 	visible = true
 	_return_to_form()
@@ -101,6 +103,15 @@ func _sync() -> void:
 	W.set_on(_nearby, bool(data.nearby))
 	_confirm.text = tr("Save details") if editing else tr("Add to Library")
 	_note.text = str(data.source).get_file() if editing else Manage.destination(data)
+	if not editing:
+		var folder := Index.root()
+		while not DirAccess.dir_exists_absolute(folder) and folder.get_base_dir() != folder:
+			folder = folder.get_base_dir()
+		var left := Fetch.space_left(folder)
+		var unknown := tr("Unknown")
+		_note.text = tr("Video %s · %s free · 2 GiB reserved") % [
+				String.humanize_size(data.estimate) if data.estimate > 0 else unknown,
+				String.humanize_size(left) if left >= 0 else unknown] + "\n" + _note.text
 
 
 func _save() -> void:

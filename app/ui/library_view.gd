@@ -26,7 +26,7 @@ const HERO_PLOT_LINES := 5
 const ROW_PLOT_LINES := 2
 ## How far the fanart shows through behind a page's title.
 const FANART_ALPHA := 0.32
-const EMPTY_TEXT := "Nothing here yet. Ask an agent on the headset to fill it, or add folders to %s" # i18n
+const EMPTY_TEXT := "Choose Manage in a video folder to add films and episodes, or add folders to %s" # i18n
 
 var tab: Control
 var images: Node

@@ -35,15 +35,15 @@ msgstr ""
 msgid "the browser"
 msgstr ""
 
-#: scripts/main.gd:840 scripts/video/stub_video_source.gd:151
+#: scripts/main.gd:848 scripts/video/stub_video_source.gd:151
 msgid "Playback failed"
 msgstr ""
 
-#: scripts/main.gd:848
+#: scripts/main.gd:856
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1578
+#: scripts/main.gd:1586
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -154,7 +154,8 @@ msgstr ""
 msgid "NEAR-FAR / TURN"
 msgstr ""
 
-#: scripts/screen_surface.gd:138 scripts/screen_surface.gd:140 ui/intro.gd:69 ui/intro.gd:77
+#: scripts/screen_surface.gd:138 scripts/screen_surface.gd:140 ui/downloads_form.gd:26 ui/intro.gd:69
+#: ui/intro.gd:77
 msgid "Back"
 msgstr ""
 
@@ -829,31 +830,31 @@ msgstr ""
 msgid "Cannot write corrections here."
 msgstr ""
 
-#: scripts/library/library_manage.gd:167 scripts/library/library_manage.gd:198
+#: scripts/library/library_manage.gd:168 scripts/library/library_manage.gd:200
 msgid "The destination already exists."
 msgstr ""
 
-#: scripts/library/library_manage.gd:175
+#: scripts/library/library_manage.gd:176
 msgid "Please shorten the description."
 msgstr ""
 
-#: scripts/library/library_manage.gd:182
+#: scripts/library/library_manage.gd:183
 msgid "Could not save the details. Check free space."
 msgstr ""
 
-#: scripts/library/library_manage.gd:188
+#: scripts/library/library_manage.gd:190
 msgid "Stop playback before renaming this file."
 msgstr ""
 
-#: scripts/library/library_manage.gd:202
+#: scripts/library/library_manage.gd:204
 msgid "Could not rename the video and its nearby files."
 msgstr ""
 
-#: scripts/library/library_manage.gd:216
+#: scripts/library/library_manage.gd:218
 msgid "The new name already has history, bookmarks or settings."
 msgstr ""
 
-#: scripts/library/library_manage.gd:220
+#: scripts/library/library_manage.gd:222
 msgid "Could not undo a partial rename. Check the Library folder."
 msgstr ""
 
@@ -1825,10 +1826,10 @@ msgstr ""
 msgid "An AI assistant on a computer on this network sees what plays, answers you on a card, and hears you while you hold the bumper. No program to install."
 msgstr ""
 
-#: ui/assistant_row.gd:80 ui/bookmarks.gd:160 ui/companion_row.gd:321 ui/fab_panel.gd:104
-#: ui/files_tab.gd:218 ui/files_tab.gd:1068 ui/host_form.gd:60 ui/library_form.gd:58
-#: ui/pc_windows_row.gd:55 ui/pinned_settings.gd:128 ui/room_preview.gd:31 ui/search_form.gd:43
-#: ui/settings_search.gd:68 ui/url_form.gd:59
+#: ui/assistant_row.gd:80 ui/bookmarks.gd:160 ui/companion_row.gd:321 ui/downloads_form.gd:91
+#: ui/fab_panel.gd:104 ui/files_tab.gd:228 ui/files_tab.gd:1084 ui/host_form.gd:60
+#: ui/library_form.gd:59 ui/pc_windows_row.gd:55 ui/pinned_settings.gd:128 ui/room_preview.gd:31
+#: ui/search_form.gd:43 ui/settings_search.gd:68 ui/url_form.gd:59
 msgid "Cancel"
 msgstr ""
 
@@ -2203,6 +2204,92 @@ msgstr ""
 msgid "Getting ready: listening first"
 msgstr ""
 
+#: ui/downloads_form.gd:27 ui/files_tab.gd:204
+msgid "Offline downloads"
+msgstr ""
+
+#: ui/downloads_form.gd:33
+msgid "Cancel copy"
+msgstr ""
+
+#: ui/downloads_form.gd:66
+msgid "Checking the local file…"
+msgstr ""
+
+#: ui/downloads_form.gd:69
+#, c-format
+msgid "%s free · 2 GiB reserved"
+msgstr ""
+
+#: ui/downloads_form.gd:70 ui/downloads_form.gd:77 ui/downloads_form.gd:142 ui/library_form.gd:111
+msgid "Unknown"
+msgstr ""
+
+#: ui/downloads_form.gd:73
+msgid "To download a video, choose Manage on a saved share, then Add to Library."
+msgstr ""
+
+#: ui/downloads_form.gd:81
+#, c-format
+msgid "%s of %s saved"
+msgstr ""
+
+#: ui/downloads_form.gd:84
+msgid "Resume download"
+msgstr ""
+
+#: ui/downloads_form.gd:85
+msgid "Discard partial"
+msgstr ""
+
+#: ui/downloads_form.gd:87
+#, c-format
+msgid "Watched · %s"
+msgstr ""
+
+#: ui/downloads_form.gd:89
+msgid "Delete this video from the headset? The original and subtitles will stay."
+msgstr ""
+
+#: ui/downloads_form.gd:90
+msgid "Confirm removal"
+msgstr ""
+
+#: ui/downloads_form.gd:93
+msgid "Remove watched copy"
+msgstr ""
+
+#: ui/downloads_form.gd:95
+#, c-format
+msgid "Downloaded · %s"
+msgstr ""
+
+#: ui/downloads_form.gd:95
+msgid "Local copy missing"
+msgstr ""
+
+#: ui/downloads_form.gd:119
+msgid "Could not discard this download."
+msgstr ""
+
+#: ui/downloads_form.gd:141
+#, c-format
+msgid "Checking %s of %s"
+msgstr ""
+
+#: ui/downloads_form.gd:141
+#, c-format
+msgid "Copying %s of %s"
+msgstr ""
+
+#: ui/downloads_form.gd:154
+msgid "Local copy removed."
+msgstr ""
+
+#: ui/downloads_form.gd:154
+msgid "File changed or in use. Nothing removed."
+msgstr ""
+
 #: ui/edit_history.gd:93 ui/edit_history.gd:105 ui/mixed_reality_tab.gd:119 ui/object_section.gd:757
 #: ui/quick_tab.gd:46 ui/system_tab.gd:755 ui/ui_layer.gd:278 ui/ui_layer.gd:571
 #: ui/ui_layer.gd:1338 ui/ui_layer.gd:1342 ui/ui_layer.gd:1376
@@ -2345,7 +2432,7 @@ msgstr ""
 msgid "Search Fab's free Megascans"
 msgstr ""
 
-#: ui/fab_panel.gd:120 ui/files_tab.gd:1694 ui/files_tab.gd:466 ui/picture_panel.gd:75
+#: ui/fab_panel.gd:120 ui/files_tab.gd:1712 ui/files_tab.gd:481 ui/picture_panel.gd:75
 #: ui/search_form.gd:17 ui/settings_search.gd:25 ui/surface_panel.gd:125
 msgid "Search"
 msgstr ""
@@ -2354,513 +2441,513 @@ msgstr ""
 msgid "words in English, such as rock or chair"
 msgstr ""
 
-#: ui/files_tab.gd:173
+#: ui/files_tab.gd:177
 msgid "Add host"
 msgstr ""
 
-#: ui/files_tab.gd:175 ui/files_tab.gd:610
+#: ui/files_tab.gd:179 ui/files_tab.gd:626
 msgid "Edit hosts"
 msgstr ""
 
-#: ui/files_tab.gd:189
+#: ui/files_tab.gd:193
 msgid "Favourite"
 msgstr ""
 
-#: ui/files_tab.gd:195
+#: ui/files_tab.gd:199
 msgid "In corner"
 msgstr ""
 
-#: ui/files_tab.gd:197
+#: ui/files_tab.gd:201
 msgid "Manage"
 msgstr ""
 
-#: ui/files_tab.gd:206
+#: ui/files_tab.gd:216
 msgid "Mark watched"
 msgstr ""
 
-#: ui/files_tab.gd:207
+#: ui/files_tab.gd:217
 msgid "Mark unwatched"
 msgstr ""
 
-#: ui/files_tab.gd:208
+#: ui/files_tab.gd:218
 msgid "Remove from Continue watching"
 msgstr ""
 
-#: ui/files_tab.gd:215 ui/files_tab.gd:1253
+#: ui/files_tab.gd:225 ui/files_tab.gd:1270
 msgid "Check for moves"
 msgstr ""
 
-#: ui/files_tab.gd:216 ui/files_tab.gd:1240 ui/library_form.gd:57 ui/library_form.gd:102
+#: ui/files_tab.gd:226 ui/files_tab.gd:1257 ui/library_form.gd:58 ui/library_form.gd:104
 msgid "Add to Library"
 msgstr ""
 
-#: ui/files_tab.gd:224
+#: ui/files_tab.gd:234
 msgid "Shuffle"
 msgstr ""
 
-#: ui/files_tab.gd:225 ui/files_tab.gd:75
+#: ui/files_tab.gd:235 ui/files_tab.gd:76
 msgid "Repeat: off"
 msgstr ""
 
-#: ui/files_tab.gd:228 ui/folder_preferences.gd:94 ui/folder_preferences.gd:8
+#: ui/files_tab.gd:238 ui/folder_preferences.gd:94 ui/folder_preferences.gd:8
 msgid "Play on"
 msgstr ""
 
-#: ui/files_tab.gd:229
+#: ui/files_tab.gd:239
 msgid "Gapless"
 msgstr ""
 
-#: ui/files_tab.gd:237
+#: ui/files_tab.gd:247
 msgid "Clear upcoming"
 msgstr ""
 
-#: ui/files_tab.gd:597
+#: ui/files_tab.gd:612
 #, c-format
 msgid "%d folders, %d items"
 msgstr ""
 
-#: ui/files_tab.gd:599
+#: ui/files_tab.gd:614
 #, c-format
 msgid "%d folder"
 msgid_plural "%d folders"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/files_tab.gd:600
+#: ui/files_tab.gd:615
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/files_tab.gd:623 ui/files_tab.gd:737
+#: ui/files_tab.gd:639 ui/files_tab.gd:753
 msgid "Browse everything"
 msgstr ""
 
-#: ui/files_tab.gd:637 ui/files_tab.gd:470 ui/pc_windows_row.gd:32 ui/system_tab.gd:390
+#: ui/files_tab.gd:653 ui/files_tab.gd:485 ui/pc_windows_row.gd:32 ui/system_tab.gd:390
 msgid "PC windows"
 msgstr ""
 
-#: ui/files_tab.gd:656
+#: ui/files_tab.gd:672
 msgid "Test patterns (generated, no decoder)"
 msgstr ""
 
-#: ui/files_tab.gd:662
+#: ui/files_tab.gd:678
 msgid "Network: pick a host to edit"
 msgstr ""
 
-#: ui/files_tab.gd:662
+#: ui/files_tab.gd:678
 msgid "Network (SMB)"
 msgstr ""
 
-#: ui/files_tab.gd:672 ui/files_tab.gd:801
+#: ui/files_tab.gd:688 ui/files_tab.gd:817
 #, c-format
 msgid "Edit: %s"
 msgstr ""
 
-#: ui/files_tab.gd:674
+#: ui/files_tab.gd:690
 msgid "+ Add host..."
 msgstr ""
 
-#: ui/files_tab.gd:676
+#: ui/files_tab.gd:692
 msgid "Looking for hosts on this network..."
 msgstr ""
 
-#: ui/files_tab.gd:678
+#: ui/files_tab.gd:694
 msgid "Find hosts on this network"
 msgstr ""
 
-#: ui/files_tab.gd:681
+#: ui/files_tab.gd:697
 #, c-format
 msgid "Found: %s   (%s)"
 msgstr ""
 
-#: ui/files_tab.gd:684
+#: ui/files_tab.gd:700
 msgid "(simulated: this engine build has no MediaBrowser yet)"
 msgstr ""
 
-#: ui/files_tab.gd:702 ui/files_tab.gd:460
+#: ui/files_tab.gd:718 ui/files_tab.gd:475
 msgid "Home"
 msgstr ""
 
-#: ui/files_tab.gd:715
+#: ui/files_tab.gd:731
 msgid "Continue watching"
 msgstr ""
 
-#: ui/files_tab.gd:725
+#: ui/files_tab.gd:741
 #, c-format
 msgid "Last episode: %s"
 msgstr ""
 
-#: ui/files_tab.gd:742
+#: ui/files_tab.gd:758
 #, c-format
 msgid "Last folder: %s"
 msgstr ""
 
-#: ui/files_tab.gd:748
+#: ui/files_tab.gd:764
 msgid "Favourite places"
 msgstr ""
 
-#: ui/files_tab.gd:761
+#: ui/files_tab.gd:777
 msgid "Recent rooms"
 msgstr ""
 
-#: ui/files_tab.gd:777
+#: ui/files_tab.gd:793
 msgid "Next episodes"
 msgstr ""
 
-#: ui/files_tab.gd:790
+#: ui/files_tab.gd:806
 msgid "Browser: pick a page to edit"
 msgstr ""
 
-#: ui/files_tab.gd:790
+#: ui/files_tab.gd:806
 msgid "Browser (web pages and desktop windows)"
 msgstr ""
 
-#: ui/files_tab.gd:792
+#: ui/files_tab.gd:808
 #, c-format
 msgid "Stop showing: %s"
 msgstr ""
 
-#: ui/files_tab.gd:794
+#: ui/files_tab.gd:810
 msgid "+ Open a web page or a stream..."
 msgstr ""
 
-#: ui/files_tab.gd:798
+#: ui/files_tab.gd:814
 #, c-format
 msgid "Browser: %s (press to change)"
 msgstr ""
 
-#: ui/files_tab.gd:803
+#: ui/files_tab.gd:819
 msgid "Desktop windows"
 msgstr ""
 
-#: ui/files_tab.gd:809
+#: ui/files_tab.gd:825
 msgid "(no windows)"
 msgstr ""
 
-#: ui/files_tab.gd:811
+#: ui/files_tab.gd:827
 msgid "(untitled)"
 msgstr ""
 
-#: ui/files_tab.gd:837 ui/files_tab.gd:857
+#: ui/files_tab.gd:853 ui/files_tab.gd:873
 #, c-format
 msgid "%s   (loading...)"
 msgstr ""
 
-#: ui/files_tab.gd:839
+#: ui/files_tab.gd:855
 msgid "Looking for media servers on this network..."
 msgstr ""
 
-#: ui/files_tab.gd:840
+#: ui/files_tab.gd:856
 msgid "Loading..."
 msgstr ""
 
-#: ui/files_tab.gd:935 ui/files_tab.gd:463
+#: ui/files_tab.gd:951 ui/files_tab.gd:478
 msgid "Media servers"
 msgstr ""
 
-#: ui/files_tab.gd:936
+#: ui/files_tab.gd:952
 #, c-format
 msgid "%s   (simulated)"
 msgstr ""
 
-#: ui/files_tab.gd:943
+#: ui/files_tab.gd:959
 msgid "Can't open the network folder"
 msgstr ""
 
-#: ui/files_tab.gd:944 ui/playback_failure.gd:171
+#: ui/files_tab.gd:960 ui/playback_failure.gd:171
 msgid "Reconnect"
 msgstr ""
 
-#: ui/files_tab.gd:945 ui/playback_failure.gd:22
+#: ui/files_tab.gd:961 ui/playback_failure.gd:22
 msgid "Browse files"
 msgstr ""
 
-#: ui/files_tab.gd:952 ui/playback_failure.gd:23
+#: ui/files_tab.gd:968 ui/playback_failure.gd:23
 msgid "Technical details"
 msgstr ""
 
-#: ui/files_tab.gd:957
+#: ui/files_tab.gd:973
 msgid "Look again for media servers"
 msgstr ""
 
-#: ui/files_tab.gd:969
+#: ui/files_tab.gd:985
 msgid "(no folders, videos or pictures here)"
 msgstr ""
 
-#: ui/files_tab.gd:1026
+#: ui/files_tab.gd:1042
 msgid "No such agent"
 msgstr ""
 
-#: ui/files_tab.gd:1030
+#: ui/files_tab.gd:1046
 msgid "Running in its terminal"
 msgstr ""
 
-#: ui/files_tab.gd:1030
+#: ui/files_tab.gd:1046
 msgid "Not running"
 msgstr ""
 
-#: ui/files_tab.gd:1032
+#: ui/files_tab.gd:1048
 msgid "Not installed"
 msgstr ""
 
-#: ui/files_tab.gd:1036
+#: ui/files_tab.gd:1052
 msgid "Install"
 msgstr ""
 
-#: ui/files_tab.gd:1040
+#: ui/files_tab.gd:1056
 msgid "Show the window"
 msgstr ""
 
-#: ui/files_tab.gd:1041
+#: ui/files_tab.gd:1057
 msgid "Restart, briefed on the player"
 msgstr ""
 
-#: ui/files_tab.gd:1042
+#: ui/files_tab.gd:1058
 msgid "Restart plain, no briefing"
 msgstr ""
 
-#: ui/files_tab.gd:1044
+#: ui/files_tab.gd:1060
 msgid "Start, briefed on the player"
 msgstr ""
 
-#: ui/files_tab.gd:1045
+#: ui/files_tab.gd:1061
 msgid "Start plain, no briefing"
 msgstr ""
 
-#: ui/files_tab.gd:1047
+#: ui/files_tab.gd:1063
 msgid "Hide the window (it keeps working)"
 msgstr ""
 
-#: ui/files_tab.gd:1048
+#: ui/files_tab.gd:1064
 msgid "Put it on the big screen"
 msgstr ""
 
-#: ui/files_tab.gd:1056 ui/files_tab.gd:469
+#: ui/files_tab.gd:1072 ui/files_tab.gd:484
 msgid "Android apps"
 msgstr ""
 
-#: ui/files_tab.gd:1070
+#: ui/files_tab.gd:1086
 #, c-format
 msgid "Stop %s"
 msgstr ""
 
-#: ui/files_tab.gd:1077
+#: ui/files_tab.gd:1093
 #, c-format
 msgid "%s: its APK's file name has spaces, so it can't run yet"
 msgstr ""
 
-#: ui/files_tab.gd:1167 ui/library_view.gd:427 ui/library_view.gd:440
+#: ui/files_tab.gd:1183 ui/library_view.gd:427 ui/library_view.gd:440
 msgid "Watched"
 msgstr ""
 
-#: ui/files_tab.gd:1180
+#: ui/files_tab.gd:1196
 #, c-format
 msgid "PICTURE %s"
 msgstr ""
 
-#: ui/files_tab.gd:1180
+#: ui/files_tab.gd:1196
 msgid "PICTURE"
 msgstr ""
 
-#: ui/files_tab.gd:1182
+#: ui/files_tab.gd:1198
 msgid "MUSIC"
 msgstr ""
 
-#: ui/files_tab.gd:1198
+#: ui/files_tab.gd:1214
 msgid "FISHEYE"
 msgstr ""
 
-#: ui/files_tab.gd:1200
+#: ui/files_tab.gd:1216
 msgid "DUAL 360"
 msgstr ""
 
-#: ui/files_tab.gd:1203 ui/picture_tab.gd:27
+#: ui/files_tab.gd:1219 ui/picture_tab.gd:27
 msgid "SBS"
 msgstr ""
 
-#: ui/files_tab.gd:1205 ui/picture_tab.gd:27
+#: ui/files_tab.gd:1221 ui/picture_tab.gd:27
 msgid "TB"
 msgstr ""
 
-#: ui/files_tab.gd:1228
+#: ui/files_tab.gd:1244
 msgid "Select a title to manage"
 msgstr ""
 
-#: ui/files_tab.gd:1240
+#: ui/files_tab.gd:1257
 msgid "Edit Library details"
 msgstr ""
 
-#: ui/files_tab.gd:1264
+#: ui/files_tab.gd:1281
 msgid "Fingerprint forgotten. Watch history is unchanged."
 msgstr ""
 
-#: ui/files_tab.gd:1271
+#: ui/files_tab.gd:1288
 msgid "Checking the selected file…"
 msgstr ""
 
-#: ui/files_tab.gd:1299
+#: ui/files_tab.gd:1316
 msgid "This path already has a fingerprint."
 msgstr ""
 
-#: ui/files_tab.gd:1299
+#: ui/files_tab.gd:1316
 msgid "The file has changed. Forget its old fingerprint before saving another."
 msgstr ""
 
-#: ui/files_tab.gd:1300
+#: ui/files_tab.gd:1317
 msgid "Forget fingerprint"
 msgstr ""
 
-#: ui/files_tab.gd:1302
+#: ui/files_tab.gd:1319
 msgid "Save a fingerprint before moving this file. Check again at the new path."
 msgstr ""
 
-#: ui/files_tab.gd:1302
+#: ui/files_tab.gd:1319
 msgid "The original still exists. Saving this copy too will make future matches ambiguous."
 msgstr ""
 
-#: ui/files_tab.gd:1303
+#: ui/files_tab.gd:1320
 msgid "Remember file"
 msgstr ""
 
-#: ui/files_tab.gd:1306
+#: ui/files_tab.gd:1323
 #, c-format
 msgid "Restore history and file settings from %s?"
 msgstr ""
 
-#: ui/files_tab.gd:1308
+#: ui/files_tab.gd:1325
 msgid "Restore history"
 msgstr ""
 
-#: ui/files_tab.gd:1312
+#: ui/files_tab.gd:1329
 msgid "Several files match. Nothing was changed."
 msgstr ""
 
-#: ui/files_tab.gd:1313
+#: ui/files_tab.gd:1330
 msgid "This file already has history or settings. Nothing was changed."
 msgstr ""
 
-#: ui/files_tab.gd:1314
+#: ui/files_tab.gd:1331
 msgid "Stop playback before restoring this file."
 msgstr ""
 
-#: ui/files_tab.gd:1315
+#: ui/files_tab.gd:1332
 msgid "Could not copy bookmarks without risking existing marks."
 msgstr ""
 
-#: ui/files_tab.gd:1316
+#: ui/files_tab.gd:1333
 msgid "The match changed. Select the file again."
 msgstr ""
 
-#: ui/files_tab.gd:1317
+#: ui/files_tab.gd:1334
 msgid "Fingerprint saved. Check for moves after renaming or moving the file."
 msgstr ""
 
-#: ui/files_tab.gd:1318 ui/files_tab.gd:1322
+#: ui/files_tab.gd:1335 ui/files_tab.gd:1339
 msgid "History and file settings restored."
 msgstr ""
 
-#: ui/files_tab.gd:1319
+#: ui/files_tab.gd:1336
 msgid "Could not read the selected file."
 msgstr ""
 
-#: ui/files_tab.gd:1645
+#: ui/files_tab.gd:1663
 msgid "Queue: pick a file to remove"
 msgstr ""
 
-#: ui/files_tab.gd:1645 ui/files_tab.gd:465
+#: ui/files_tab.gd:1663 ui/files_tab.gd:480
 msgid "Queue"
 msgstr ""
 
-#: ui/files_tab.gd:1658
+#: ui/files_tab.gd:1676
 msgid "(nothing queued: open a file from a folder)"
 msgstr ""
 
-#: ui/files_tab.gd:1664
+#: ui/files_tab.gd:1682
 #, c-format
 msgid "Playing: %s"
 msgstr ""
 
-#: ui/files_tab.gd:1666 ui/files_tab.gd:1687
+#: ui/files_tab.gd:1684 ui/files_tab.gd:1705
 #, c-format
 msgid "Remove: %s"
 msgstr ""
 
-#: ui/files_tab.gd:1675
+#: ui/files_tab.gd:1693
 msgid "Favourites: pick one to remove"
 msgstr ""
 
-#: ui/files_tab.gd:1675 ui/files_tab.gd:465
+#: ui/files_tab.gd:1693 ui/files_tab.gd:480
 msgid "Favourites"
 msgstr ""
 
-#: ui/files_tab.gd:1679
+#: ui/files_tab.gd:1697
 msgid "+ Add the playing file"
 msgstr ""
 
-#: ui/files_tab.gd:1682
+#: ui/files_tab.gd:1700
 msgid "(no favourites yet: open a folder and press Favourite)"
 msgstr ""
 
-#: ui/files_tab.gd:1694 ui/files_tab.gd:1695
+#: ui/files_tab.gd:1712 ui/files_tab.gd:1713
 #, c-format
 msgid "Search: %s"
 msgstr ""
 
-#: ui/files_tab.gd:1695
+#: ui/files_tab.gd:1713
 msgid "type a name..."
 msgstr ""
 
-#: ui/files_tab.gd:1706
+#: ui/files_tab.gd:1724
 msgid "(nothing found yet)"
 msgstr ""
 
-#: ui/files_tab.gd:75
+#: ui/files_tab.gd:76
 msgid "Repeat: one"
 msgstr ""
 
-#: ui/files_tab.gd:75
+#: ui/files_tab.gd:76
 msgid "Repeat: all"
 msgstr ""
 
-#: ui/files_tab.gd:462 ui/system_tab.gd:224
+#: ui/files_tab.gd:477 ui/system_tab.gd:224
 msgid "Test patterns"
 msgstr ""
 
-#: ui/files_tab.gd:463
+#: ui/files_tab.gd:478
 msgid "Network"
 msgstr ""
 
-#: ui/files_tab.gd:464
+#: ui/files_tab.gd:479
 msgid "Browser"
 msgstr ""
 
-#: ui/files_tab.gd:476
+#: ui/files_tab.gd:491
 msgid "Home folder"
 msgstr ""
 
-#: ui/files_tab.gd:477
+#: ui/files_tab.gd:492
 msgid "Device home"
 msgstr ""
 
-#: ui/files_tab.gd:478
+#: ui/files_tab.gd:493
 msgid "Videos"
 msgstr ""
 
-#: ui/files_tab.gd:479
+#: ui/files_tab.gd:494
 msgid "Downloads"
 msgstr ""
 
-#: ui/files_tab.gd:609
+#: ui/files_tab.gd:625
 msgid "Edit pages"
 msgstr ""
 
-#: ui/files_tab.gd:609
+#: ui/files_tab.gd:625
 msgid "Edit queue"
 msgstr ""
 
-#: ui/files_tab.gd:610
+#: ui/files_tab.gd:626
 msgid "Edit favourites"
 msgstr ""
 
@@ -3394,27 +3481,27 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
-#: ui/library_form.gd:29
+#: ui/library_form.gd:30
 msgid "Film"
 msgstr ""
 
-#: ui/library_form.gd:29 ui/library_form.gd:41
+#: ui/library_form.gd:30 ui/library_form.gd:42
 msgid "Episode"
 msgstr ""
 
-#: ui/library_form.gd:40
+#: ui/library_form.gd:41
 msgid "Title"
 msgstr ""
 
-#: ui/library_form.gd:40
+#: ui/library_form.gd:41
 msgid "Show name"
 msgstr ""
 
-#: ui/library_form.gd:40
+#: ui/library_form.gd:41
 msgid "Year"
 msgstr ""
 
-#: ui/library_form.gd:41 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
+#: ui/library_form.gd:42 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
 #: environments/dawlish_sea_wall.env.json environments/durham_berwick.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
 #: environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/kyoto_pavilion.env.json environments/llanberis_pass.env.json
 #: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
@@ -3422,24 +3509,29 @@ msgstr ""
 msgid "Season"
 msgstr ""
 
-#: ui/library_form.gd:41
+#: ui/library_form.gd:42
 msgid "Plot"
 msgstr ""
 
-#: ui/library_form.gd:42
+#: ui/library_form.gd:43
 msgid "Filename without extension"
 msgstr ""
 
-#: ui/library_form.gd:50
+#: ui/library_form.gd:51
 msgid "Include artwork and subtitles"
 msgstr ""
 
-#: ui/library_form.gd:81
+#: ui/library_form.gd:83
 msgid "Apply"
 msgstr ""
 
-#: ui/library_form.gd:102
+#: ui/library_form.gd:104
 msgid "Save details"
+msgstr ""
+
+#: ui/library_form.gd:112
+#, c-format
+msgid "Video %s · %s free · 2 GiB reserved"
 msgstr ""
 
 #: ui/library_view.gd:74
@@ -3516,7 +3608,7 @@ msgstr[1] ""
 
 #: ui/library_view.gd:29
 #, c-format
-msgid "Nothing here yet. Ask an agent on the headset to fill it, or add folders to %s"
+msgid "Choose Manage in a video folder to add films and episodes, or add folders to %s"
 msgstr ""
 
 #: ui/mixed_reality_tab.gd:36

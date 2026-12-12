@@ -56,6 +56,12 @@ func _run() -> void:
 	_check("Library import: video only", not import_form.data.nearby)
 	await _click(_find_button(ui, "Cancel"))
 	_check("Library import: cancel returns to Source", not ui.files.is_form_open())
+	ui.files.open_folder(preload("res://scripts/library/library_index.gd").root())
+	await _frames(5)
+	await _click(ui.files._downloads_button)
+	_check("Downloads opens from Library", ui.files._downloads.visible)
+	await _click(ui.files._downloads.back)
+	_check("Downloads returns to Library", not ui.files.is_form_open())
 	# Files: the "Test patterns" place, then a pattern from the list.
 	await _click(_find_button(ui, "Test patterns"))
 	_check("places button opens the test patterns", ui.files.current == "stub://")

@@ -2690,6 +2690,69 @@ msgstr "新文件名已有观看记录、书签或设置。"
 msgid "Could not undo a partial rename. Check the Library folder."
 msgstr "无法完全撤销重命名。请检查媒体库文件夹。"
 
+msgid "Offline downloads"
+msgstr "离线下载"
+
+msgid "Video %s · %s free · 2 GiB reserved"
+msgstr "视频 %s · 可用 %s · 预留 2 GiB"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "%s free · 2 GiB reserved"
+msgstr "可用 %s · 预留 2 GiB"
+
+msgid "Cancel copy"
+msgstr "取消复制"
+
+msgid "Checking the local file…"
+msgstr "正在检查本地文件…"
+
+msgid "To download a video, choose Manage on a saved share, then Add to Library."
+msgstr "在已保存的共享中选择管理，然后添加到媒体库即可下载。"
+
+msgid "%s of %s saved"
+msgstr "已保存 %s，共 %s"
+
+msgid "Resume download"
+msgstr "继续下载"
+
+msgid "Discard partial"
+msgstr "丢弃未完成的下载"
+
+msgid "Watched · %s"
+msgstr "已看 · %s"
+
+msgid "Delete this video from the headset? The original and subtitles will stay."
+msgstr "从头显删除此视频？原文件和字幕将保留。"
+
+msgid "Confirm removal"
+msgstr "确认移除"
+
+msgid "Remove watched copy"
+msgstr "移除已看的副本"
+
+msgid "Downloaded · %s"
+msgstr "已下载 · %s"
+
+msgid "Local copy missing"
+msgstr "本地副本缺失"
+
+msgid "Could not discard this download."
+msgstr "无法丢弃此下载。"
+
+msgid "Checking %s of %s"
+msgstr "正在检查 %s，共 %s"
+
+msgid "Copying %s of %s"
+msgstr "正在复制 %s，共 %s"
+
+msgid "Local copy removed."
+msgstr "已移除本地副本。"
+
+msgid "File changed or in use. Nothing removed."
+msgstr "文件已更改或正在使用中。未移除任何文件。"
+
 msgid "Quick"
 msgstr "快捷控制"
 
@@ -3125,8 +3188,8 @@ msgid "%d episode"
 msgid_plural "%d episodes"
 msgstr[0] "%d 集"
 
-msgid "Nothing here yet. Ask an agent on the headset to fill it, or add folders to %s"
-msgstr "这里还没有内容。可以让头显上的代理来填充，或把文件夹添加到 %s"
+msgid "Choose Manage in a video folder to add films and episodes, or add folders to %s"
+msgstr "在视频文件夹中选择管理即可添加影片和剧集，或把文件夹添加到 %s"
 
 msgid "Areas"
 msgstr "区域"

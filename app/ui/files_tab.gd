@@ -18,6 +18,7 @@ const StubVideoSource := preload("res://scripts/video/stub_video_source.gd")
 const VideoSourceFactory := preload("res://scripts/video/video_source_factory.gd")
 const MediaServers := preload("res://scripts/net/media_servers.gd")
 const LiveStream := preload("res://scripts/play/live_stream.gd")
+const DownloadsForm := preload("res://ui/downloads_form.gd")
 const LibraryForm := preload("res://ui/library_form.gd")
 const Manage := preload("res://scripts/library/library_manage.gd")
 const MovedMedia := preload("res://scripts/play/moved_media.gd")
@@ -142,6 +143,9 @@ var _remove_continue: Button
 var _history_path := ""
 var _manage_button: Button
 var _library_form: LibraryForm
+var _history_size := 0
+var _downloads: DownloadsForm
+var _downloads_button: Button
 var _move_button: Button
 var _move_note: Label
 var _proposal := {}
@@ -197,6 +201,12 @@ func _ready() -> void:
 	_history_button = W.toggle("Manage", _history_mode)
 	_history_button.visible = false
 	bar.add_child(_history_button)
+	_downloads_button = W.button("Offline downloads", func() -> void:
+		_history_mode(false)
+		_set_list_visible(false)
+		_downloads.open(app)
+		form_shown.emit(true))
+	bar.add_child(_downloads_button)
 	_history_panel = VBoxContainer.new()
 	_history_panel.visible = false
 	right.add_child(_history_panel)
@@ -302,6 +312,11 @@ func _ready() -> void:
 		if saved and _library_form.editing:
 			_refresh())
 	add_child(_library_form)
+	_downloads = DownloadsForm.new()
+	_downloads.visible = false
+	_downloads.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_downloads.closed.connect(_hide_form)
+	add_child(_downloads)
 	_build_places()
 	var refresh_if := func(place: String) -> void:
 		if current == place and not is_form_open():
@@ -577,7 +592,7 @@ func is_busy() -> bool:
 
 
 func is_form_open() -> bool:
-	return _form.visible or _url_form.visible or _search_form.visible or _library_form.visible
+	return _form.visible or _url_form.visible or _search_form.visible or _library_form.visible or _downloads.visible
 
 
 ## "24 items", "3 folders, 12 videos"; "" while loading.
@@ -601,6 +616,7 @@ func count_text() -> String:
 
 
 func _refresh() -> void:
+	_downloads_button.visible = current == LibraryIndex.root()
 	_add_button.visible = current == NETWORK_FOLDER
 	_edit_button.visible = (current == NETWORK_FOLDER and not NetworkHosts.hosts.is_empty()) \
 			or (current == BROWSER_FOLDER and not WebPages.pages.is_empty()) \
@@ -1234,6 +1250,7 @@ func _history_mode(on: bool) -> void:
 
 func _select_history(row: Dictionary) -> void:
 	_history_path = row["path"]
+	_history_size = int(row.get("size", 0))
 	_reset_probe()
 	_history_title.text = row["text"]
 	_manage_button.visible = Manage.supported(_history_path)
@@ -1439,7 +1456,7 @@ func _show_library_form() -> void:
 	var path := _history_path
 	_history_mode(false)
 	_set_list_visible(false)
-	_library_form.open(app, path)
+	_library_form.open(app, path, _history_size)
 	form_shown.emit(true)
 
 
@@ -1459,7 +1476,7 @@ func _show_url_form(url: String, saved_page: bool) -> void:
 
 func _set_list_visible(on: bool) -> void:
 	for c in get_children():
-		if c is Control and c != _form and c != _url_form and c != _search_form and c != _library_form:
+		if c is Control and c != _form and c != _url_form and c != _search_form and c != _library_form and c != _downloads:
 			(c as Control).visible = on and (_places_shown or not (c == _places_scroll or c == _places_rule))
 
 
@@ -1469,6 +1486,7 @@ func _hide_form(refresh := true) -> void:
 	_url_form.visible = false
 	_search_form.visible = false
 	_library_form.visible = false
+	_downloads.visible = false
 	_set_list_visible(true)
 	if was:
 		form_shown.emit(false)

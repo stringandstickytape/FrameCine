@@ -329,6 +329,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Large SMB transfers require the engine's streaming MediaBrowser API.
 42. **Offline downloads.** Extend the library copy worker with progress, space estimates, interruption recovery,
     cancellation and optional removal of watched downloads. Test a disconnected share and low storage.
+    **Implemented, physical NAS test pending.** [Offline downloads](library.md#offline-downloads)
+    saves progress for tablet imports from a share, verifies partial files on retry and checks the
+    local checksum before confirmed removal. Tests simulate disconnection, low space, a changed
+    source, shutdown and replacement of a watched video. Streaming support depends on the engine.
 43. **Television viewing.** Continue the next unwatched episode across seasons, hide spoiler art and plots,
     show season time remaining and integrate the episode sleep timer. Handle specials and alternative orders.
 44. **Queue editing.** Expose Play next, append, drag to reorder, saved queues and restoration. Verify the

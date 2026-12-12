@@ -2,7 +2,8 @@ extends Node
 
 ## Copies a file from a saved SMB host into the Library (docs/library.md): the headset has no SMB mount and no smbclient,
 ## and the login stays in the app, so an assistant names the file and the app reads it. One file at a time, on a worker
-## thread, as a .part file renamed when whole; a failed or cancelled copy leaves nothing behind. Keeps
+## thread. Explicit tablet downloads retain their partial video on interruption. Cancel discards it.
+## One-shot assistant copies and local imports clean up on failure. Keeps
 ## AssistantFetch.KEEP_FREE of the disk free.
 ##
 ## The engine's MediaBrowser reads any size in pieces (open_read, fork branch frame/library-copy). An older engine has
@@ -16,6 +17,7 @@ extends Node
 signal event(data: Dictionary)
 
 const AssistantFetch := preload("res://scripts/assistant/assistant_fetch.gd")
+const Downloads := preload("res://scripts/library/offline_downloads.gd")
 const Manage := preload("res://scripts/library/library_manage.gd")
 const LibraryIndex := preload("res://scripts/library/library_index.gd")
 const NetworkHosts := preload("res://scripts/net/network_hosts.gd")
@@ -37,6 +39,7 @@ var _thread: Thread
 var _mutex := Mutex.new()
 ## The copy now (shared with the thread under _mutex): from, to, name, path, part, state, bytes, total, reason, cancel.
 var _job := {}
+var downloads := Downloads.new()
 var _last_progress_msec := 0
 var _last_bytes := 0
 
@@ -48,6 +51,8 @@ static func ensure(tree: SceneTree) -> Node:
 	if tree.root.has_meta(NODE_NAME) and is_instance_valid(tree.root.get_meta(NODE_NAME)):
 		return tree.root.get_meta(NODE_NAME)
 	n = (load("res://scripts/library/library_copy.gd") as GDScript).new()
+	if LibraryIndex.root_override != "":
+		n.downloads = Downloads.new(LibraryIndex.root().path_join(".downloads.cfg"))
 	n.name = NODE_NAME
 	tree.root.set_meta(NODE_NAME, n)
 	tree.root.add_child.call_deferred(n)
@@ -92,7 +97,15 @@ func import_video(d: Dictionary) -> Dictionary:
 	return _start(d.source, Manage.destination(d), d.duplicate(true))
 
 
-func _start(from: String, to: String, fields: Dictionary) -> Dictionary:
+func retry(id: String) -> Dictionary:
+	var entry := downloads.get_entry(id)
+	if entry.is_empty() or entry.state != "partial" or Manage.validate(entry.fields) != "" \
+			or entry.path != LibraryIndex.root().path_join(Manage.destination(entry.fields)):
+		return {"ok": false, "error": "Check the saved share and download destination."}
+	return _start(entry.fields.source, Manage.destination(entry.fields), entry.fields, entry.token)
+
+
+func _start(from: String, to: String, fields: Dictionary, token := "") -> Dictionary:
 	if busy():
 		return {"ok": false, "refused": true, "error": "a copy is already running (%s): one at a time; " % _job["name"]
 				+ "the library_copy event says when it ends, copy_cancel stops it"}
@@ -105,12 +118,22 @@ func _start(from: String, to: String, fields: Dictionary) -> Dictionary:
 	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
 		return {"ok": false, "error": "could not make the folder %s" % path.get_base_dir()}
 	var shown := path.get_file()
-	_job = {"fields": fields, "from": from, "to": to, "name": shown, "path": path, "part": path + ".part", "state": "reading", "bytes": 0,
+	if NetworkHosts.is_smb(from) and not fields.is_empty() and token == "":
+		if downloads.get_entry(Downloads.id_for(path)).get("state") == "partial":
+			return {"ok": false, "error": "Use Offline downloads to resume or discard the previous download."}
+		var entry := downloads.begin(path, fields)
+		if entry.is_empty():
+			return {"ok": false, "error": "Cannot save the download. Check free space."}
+		token = entry.token
+	_job = {"fields": fields, "from": from, "to": to, "name": shown, "path": path, "part": Downloads.partial(path, token), "token": token, "digest": "", "shutdown": false, "state": "reading", "bytes": 0,
 			"total": -1, "reason": "", "cancel": false}
 	_last_progress_msec = Time.get_ticks_msec()
 	_last_bytes = 0
 	_thread = Thread.new()
-	_thread.start(_work)
+	if _thread.start(_work) != OK:
+		_thread = null
+		_job = {}
+		return {"ok": false, "error": "Could not start the copy worker."}
 	event.emit({"state": "started", "name": shown, "from": from, "to": to})
 	_card("Copying %s ..." % shown, true)
 	return {"ok": true, "result": {"state": "started", "name": shown, "path": path, "events": "library_copy: progress "
@@ -133,7 +156,7 @@ func status() -> Variant:
 		return null
 	_mutex.lock()
 	var s := {"name": _job["name"], "to": _job["to"], "state": _job["state"], "bytes": _job["bytes"],
-			"total": _job["total"]}
+			"total": _job["total"], "verified": _job.get("verified", 0)}
 	_mutex.unlock()
 	return s
 
@@ -145,6 +168,8 @@ func _process(_delta: float) -> void:
 	var state := str(_job["state"])
 	var bytes := int(_job["bytes"])
 	var total := int(_job["total"])
+	if state == "checking":
+		bytes = int(_job.get("verified", 0))
 	var n := str(_job["name"])
 	var part := str(_job["part"])
 	_mutex.unlock()
@@ -152,11 +177,16 @@ func _process(_delta: float) -> void:
 		_finish()
 		return
 	if _thread != null and not _thread.is_alive():
+		# The worker may have completed since the snapshot above.
+		if str(_job_get("state")) in ["done", "failed", "cancelled"]:
+			_finish()
+			return
 		_mutex.lock()
 		_job["state"] = "failed"
 		_job["reason"] = "the copy stopped unexpectedly"
 		_mutex.unlock()
-		DirAccess.remove_absolute(part)
+		if str(_job_get("token")) == "" and Manage.safe(part) and FileAccess.file_exists(part):
+			DirAccess.remove_absolute(part)
 		_finish()
 		return
 	var now := Time.get_ticks_msec()
@@ -165,7 +195,7 @@ func _process(_delta: float) -> void:
 		_last_progress_msec = now
 		_last_bytes = bytes
 		event.emit({"state": "progress", "name": n, "bytes": bytes, "total": total, "rate": roundi(rate)})
-		_card_text("Copying %s, %s%s" % [n, AssistantFetch.gb(bytes), " of " + AssistantFetch.gb(total)
+		_card_text("%s %s, %s%s" % ["Checking" if state == "checking" else "Copying", n, String.humanize_size(bytes), " of " + String.humanize_size(total)
 				if total > 0 else ""])
 
 
@@ -174,6 +204,8 @@ func _finish() -> void:
 	_thread = null
 	var job := _job.duplicate()
 	_job = {}
+	if job.token != "" and not downloads.finish(job):
+		push_warning("Could not update the download journal")
 	var n := str(job["name"])
 	match str(job["state"]):
 		"done":
@@ -307,9 +339,14 @@ func _work() -> void:
 	var why := ""
 	for item: Dictionary in batch.items:
 		var path := LibraryIndex.root().path_join(item.to)
-		var part := path + ".part"
+		var token := str(_job_get("token"))
+		var part := Downloads.partial(path, token)
+		var primary: bool = path == _job_get("path")
+		if item.has("data") and Manage.safe(path) and FileAccess.file_exists(path) \
+				and Downloads.size_of(path) == item.data.size() and FileAccess.get_file_as_bytes(path) == item.data:
+			continue
 		if to_refusal(item.to) != "" or not Manage.safe(path) or not Manage.safe(part) \
-				or FileAccess.file_exists(path) or FileAccess.file_exists(part):
+				or FileAccess.file_exists(path) or (token == "" and FileAccess.file_exists(part)):
 			why = "Destination unavailable: " + str(item.to)
 			break
 		if bool(_job_get("cancel")):
@@ -317,13 +354,17 @@ func _work() -> void:
 			break
 		staged.append(path)
 		if item.has("data"):
+			var left := AssistantFetch.space_left(part.get_base_dir())
+			if left >= 0 and left - item.data.size() < AssistantFetch.KEEP_FREE:
+				why = "Not enough free space for metadata."
+				break
 			var file := FileAccess.open(part, FileAccess.WRITE)
 			if file == null or not file.store_buffer(item.data):
 				why = "Cannot write metadata."
 			if file != null:
 				file.close()
 		else:
-			why = _transfer(item["from"], part, path == _job_get("path"))
+			why = _transfer(item["from"], part, primary)
 		if why != "":
 			break
 	if bool(_job_get("cancel")):
@@ -332,13 +373,17 @@ func _work() -> void:
 	if why == "":
 		staged.reverse()
 		for path in staged:
-			if FileAccess.file_exists(path) or DirAccess.rename_absolute(path + ".part", path) != OK:
+			if FileAccess.file_exists(path) or DirAccess.rename_absolute(Downloads.partial(path, str(_job_get("token"))), path) != OK:
 				why = "Could not publish " + path.get_file()
 				break
 	if why != "":
 		for path in staged:
-			if FileAccess.file_exists(path + ".part"):
-				DirAccess.remove_absolute(path + ".part")
+			var token := str(_job_get("token"))
+			if token != "" and path == _job_get("path") and (why != "cancelled" or _job_get("shutdown")):
+				continue
+			var part := Downloads.partial(path, token)
+			if Manage.safe(part) and FileAccess.file_exists(part):
+				DirAccess.remove_absolute(part)
 		_fail(why)
 		return
 	_set_job({"state": "done"})
@@ -353,23 +398,34 @@ func _transfer(from: String, part: String, primary: bool) -> String:
 	if NetworkHosts.is_smb(from):
 		NetworkHosts.apply_credentials((reader as WholeFile).browser if reader is WholeFile else reader, from)
 	var total: int = reader.call("open_read", from)
+	if total == 0 and primary and str(_job_get("token")) != "":
+		reader.call("close_read")
+		return "The video is empty."
 	if total < 0:
 		var why := str(reader.call("get_last_error"))
 		if why == "":
 			why = "Cannot open " + from.get_file()
 		return why + " This engine copies files of up to 64 MiB; a newer one copies any size." if reader is WholeFile else why
+	var resumable := primary and str(_job_get("token")) != ""
+	var kept := Downloads.size_of(part) if resumable else 0
+	if kept > total:
+		reader.call("close_read")
+		return "The source changed. Discard the partial download to start again."
+	if primary:
+		_set_job({"total": total, "bytes": kept, "state": "checking" if kept > 0 else "body"})
 	var dir := part.get_base_dir()
 	var left := AssistantFetch.space_left(dir)
-	if left >= 0 and left - total < AssistantFetch.KEEP_FREE:
+	if left >= 0 and left - (total - kept) < AssistantFetch.KEEP_FREE:
 		reader.call("close_read")
 		return "the file is %s; the headset has %s free and keeps %s free" % [AssistantFetch.gb(total),
 				AssistantFetch.gb(left), AssistantFetch.gb(AssistantFetch.KEEP_FREE)]
-	var f := FileAccess.open(part, FileAccess.WRITE)
+	var f := FileAccess.open(part, FileAccess.READ_WRITE if kept > 0 else FileAccess.WRITE)
 	if f == null:
 		reader.call("close_read")
 		return "could not write %s" % part
-	if primary:
-		_set_job({"total": total, "state": "body"})
+	var hash_ctx := HashingContext.new()
+	if resumable:
+		hash_ctx.start(HashingContext.HASH_SHA256)
 	var bytes := 0
 	var why := ""
 	var next_check := SPACE_CHECK_EVERY
@@ -377,11 +433,23 @@ func _transfer(from: String, part: String, primary: bool) -> String:
 		if bool(_job_get("cancel")):
 			why = "cancelled"
 			break
-		var piece: PackedByteArray = reader.call("read_next", CHUNK)
+		# Some SMB engines offer only a sequential reader. Compare the retained prefix
+		# byte-for-byte before appending. A changed source can never be spliced in.
+		var request := mini(CHUNK, kept - bytes) if bytes < kept else CHUNK
+		var piece: PackedByteArray = reader.call("read_next", request)
 		if piece.is_empty():
 			why = str(reader.call("get_last_error"))
 			why = why if why != "" else "the file ended at %s of %s" % [AssistantFetch.gb(bytes), AssistantFetch.gb(total)]
 			break
+		if resumable:
+			hash_ctx.update(piece)
+		if bytes < kept:
+			if piece.size() > request or f.get_buffer(piece.size()) != piece:
+				why = "The source changed. Discard the partial download to start again."
+				break
+			bytes += piece.size()
+			_set_job({"verified": bytes, "state": "body" if bytes == kept else "checking"})
+			continue
 		if bytes + piece.size() > total or not f.store_buffer(piece) or f.get_error() != OK:
 			why = "writing failed or the file changed"
 			break
@@ -397,6 +465,10 @@ func _transfer(from: String, part: String, primary: bool) -> String:
 				break
 	f.close()
 	reader.call("close_read")
+	if why == "" and Downloads.size_of(part) != total:
+		return "The local file was not fully written."
+	if why == "" and resumable:
+		_set_job({"digest": hash_ctx.finish().hex_encode()})
 	return why
 
 
@@ -404,6 +476,10 @@ func _exit_tree() -> void:
 	if _thread != null:
 		_mutex.lock()
 		_job["cancel"] = true
+		_job["shutdown"] = true
 		_mutex.unlock()
 		_thread.wait_to_finish()
 		_thread = null
+		if _job.token != "" and _job.state == "done":
+			downloads.finish(_job)
+		_job = {}

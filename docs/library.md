@@ -74,6 +74,27 @@ To rename a video, stop playback of that file and change **Filename without exte
 Matching captions, thumbnails and the per-video NFO follow it, along with history, scene
 bookmarks and playback settings. A conflicting name blocks the rename.
 
+### Offline downloads
+
+For a saved SMB share, **Add to Library** shows the video's estimated size when the
+folder listing provides it. Allow extra room for artwork, captions and metadata. The
+worker checks the actual length and reserves 2 GiB. One copy runs at a time.
+
+Open **Source → Library → Offline downloads** for progress, free space and any error.
+After disconnection or shutdown, reconnect the share and choose **Resume download**.
+The player reads the saved portion from the share again to verify it before appending
+to the local file. This uses network bandwidth even when little disk space remains
+to be filled. If that check fails, use **Discard partial** and start again.
+**Cancel copy** also discards the unfinished video. A local import or an assistant
+copy is a one-time operation without a resume entry.
+
+The local journal in `user://offline_downloads.cfg` stores source and destination paths,
+import details and a checksum. Opening the list does not connect to the share.
+**Remove watched copy** requires confirmation. The player verifies the checksum and
+checks watch and playback status again before deleting the downloaded video.
+The original on the share, metadata, artwork, captions and viewing history remain.
+Moving or renaming a download outside its recorded path disables removal from this list.
+
 ### Watch status
 
 In **Source**, choose **Manage**, then select a film or episode on Home, in the Library or in a
