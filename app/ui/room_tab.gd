@@ -38,6 +38,7 @@ const ROOM_NAMES := ["Void", "Dim room", "Cinema", "Passthrough", "Home theatre"
 var app: Node
 var box: VBoxContainer
 var profiles := ViewingProfiles.new()
+var personal := preload("res://ui/personal_rooms.gd").new()
 ## One row per environment, rebuilt when the list changes (photo rooms and glTF rooms come and go).
 ## The rooms that ship with the app, then the viewer's own (kept rooms, glTF rooms, photo rooms: user data, never
 ## shipped) under their own heading, as the Objects tab does (the user, 2026-11-05).
@@ -192,6 +193,9 @@ func bind(p_app: Node) -> void:
 	box.add_child(W.section("Profiles"))
 	profiles.bind(self, app.features.profiles)
 	box.add_child(profiles)
+	box.add_child(W.section("Personal rooms"))
+	personal.bind(self, app.features.personal_rooms)
+	box.add_child(personal)
 
 	# This room (docs/environments.md, "Room settings"): built from the room's declarations, the common ones and the
 	# room's own; their labels and descriptions are keys (env_doc.gd COMMON_TEXTS, the documents' settings).

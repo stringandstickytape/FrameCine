@@ -312,6 +312,31 @@ back up over 4 s. With the common "Pre-show" setting off there are no curtains a
 3 s instead. A change to the House lights setting during the film moves the lamps at once (a cue held at a setting's
 value follows it).
 
+## Personal rooms
+
+Choose a base room, then **Room → Personal rooms → Save room as**. Enter a name
+on the tablet. You are now editing a separate copy. Adjust the room under **Current**,
+choose a seat, place objects or change the environment audio. Choose **Update copy**
+to keep changes. **Save room as** creates another variant of the current layout.
+Selecting another room discards changes since the last update.
+
+For example, save a copy of Bookshop Loft, choose light drizzle and emerald reading
+lamps, then add a book. Update the copy. **Open original** returns to the original
+weather, lighting and layout. The Night Sleeper can have a separate copy with lamps
+off and a snowstorm. A film change leaves the active personal room in place.
+
+Copies remember the room settings, light, seat and nudge, screen placement, outdoor
+time mode, environment volume and film dip. They also include mixed reality window
+positions, dimensions, minimum light and visibility. Check that the physical space
+and tracking origin still match before opening a copy. No camera image is saved.
+Leaving the copy restores the previous window layout, time mode and audio mix.
+
+Up to 32 names of 40 characters each live in `user://personal_rooms.cfg` with a
+backup. A decorated room retains its placement document. The underlying room,
+required asset packs and library objects still need to be installed. Deleting a
+copy takes two presses and leaves those assets in place. Use viewing profiles
+separately for playback preferences such as captions, picture and language.
+
 ## Room settings
 
 Every room has settings: the common ones from the shared systems, and the room's own from its document.

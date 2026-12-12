@@ -74,6 +74,7 @@ var main: Node3D
 ## Builds and blend-mode handling without an XR session (tests).
 var force := false
 var windows: Array = []
+var temporary_layout := false
 ## "", "sweep" or "edit".
 var mode := ""
 var marking: bool:
@@ -667,6 +668,8 @@ func _load() -> void:
 
 
 func _save() -> void:
+	if temporary_layout:
+		return
 	var f := FileAccess.open(FILE, FileAccess.WRITE)
 	if f == null:
 		return

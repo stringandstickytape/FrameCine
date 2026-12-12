@@ -154,10 +154,14 @@ func on_screen_changed(screen_transform: Transform3D, size: Vector2) -> void:
 ## A version 4 room's own settings (docs/environments.md, "Room settings"): its document's declarations, and the
 ## values (scripts/env/room_settings.gd) handed to its systems.
 func declared_settings() -> Array:
-	return doc.get("settings", []) if doc.get("settings") is Array and has_node("Systems") else []
+	if doc.get("settings") is Array and has_node("Systems"):
+		return doc.settings
+	return _base.declared_settings() if _base != null and _base.has_method("declared_settings") else []
 
 
 func apply_room_settings(values: Dictionary) -> void:
+	if _base != null and _base.has_method("apply_room_settings"):
+		_base.apply_room_settings(values)
 	var systems := get_node_or_null("Systems")
 	if systems != null:
 		for k: String in values:
@@ -1535,6 +1539,10 @@ static func load_saved(path: String) -> Node3D:
 			elif not (k["kept"] as Array).is_empty():
 				print("Assistant room %s: converted to schema %d; %s" % [path.get_file(), RoomSchema.VERSION,
 						RoomKeep.summary(k["kept"])])
+	return from_document(d, path)
+
+
+static func from_document(d: Dictionary, path: String) -> Node3D:
 	var editor := load("res://scripts/assistant/room_editor.gd") as GDScript
 	var assets: Dictionary = editor.call("load_assets_now", d)
 	if assets.has("error"):

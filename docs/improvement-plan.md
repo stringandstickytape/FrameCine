@@ -355,6 +355,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 
 46. **Personal rooms.** Save several named variants with object placement, weather, light, seats, windows and
     sound. Restore a rainy bookshop or midnight sleeper without changing the original.
+    **Implemented.** [Personal rooms](environments.md#personal-rooms) saves independent named
+    layouts. Tests cover Bookshop Loft, Night Sleeper, a cinema seat, object placement, ambient
+    audio and window geometry. Physical passthrough alignment still needs headset testing.
 47. **Journey planner.** Combine maps, directions, stops, departure time, seat, weather and film duration.
     Try St. Moritz to Tirano from a left-hand window, arriving at sunset. Support connections and continuing
     tomorrow from the same location.

@@ -665,6 +665,13 @@ static func _assistant_room(main: Node) -> bool:
 
 ## Puts the room back as it is now: a kept room is built again from its document; a stock room is shown again.
 static func undo_for(editor: Node, main: Node) -> Callable:
+	if main.env != null and main.env.has_meta("personal_variant"):
+		var label := str(main.env.get_meta("personal_variant"))
+		var before: Dictionary = editor.current_doc()
+		return func() -> void:
+			var m := _main()
+			if m != null and m.features.personal_rooms.active == label and is_instance_valid(editor):
+				editor.apply("new", before, "undo")
 	if _assistant_room(main):
 		var old_doc: Dictionary = editor.current_doc()
 		return func() -> void:

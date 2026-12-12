@@ -311,6 +311,8 @@ func apply(mode: String, patch: Dictionary, summary: String) -> Dictionary:
 		return {"ok": false, "error": "the room document has %d problem%s" % [v["errors"].size(),
 				"" if v["errors"].size() == 1 else "s"], "errors": v["errors"]}
 	var cur := current_doc()
+	var original := _main().env as Node
+	var personal := str(original.get_meta("personal_variant", "")) if original != null else ""
 	var doc: Dictionary
 	if mode == "new":
 		doc = patch.duplicate(true)
@@ -388,6 +390,10 @@ func apply(mode: String, patch: Dictionary, summary: String) -> Dictionary:
 		return _limit("cost", used["cost"])
 	_trim_cache(doc)
 	var m := _main()
+	if (personal != "" or m.env.has_meta("personal_variant")) and (not is_instance_valid(original) \
+			or original != m.env or personal != m.env.get_meta("personal_variant", "")):
+		RoomKeep.forget(created)
+		return {"ok": false, "error": "The active personal room changed while loading."}
 	var base := make_base(doc, assets)
 	if base == null:
 		RoomKeep.forget(created)
@@ -403,7 +409,7 @@ func apply(mode: String, patch: Dictionary, summary: String) -> Dictionary:
 		RoomKeep.forget(created)
 		return {"ok": false, "refused": true, "error": "%d seat%s outside the room" % [outside.size(),
 				" is" if outside.size() == 1 else "s are"], "errors": outside}
-	var err := AssistantRoom.save(doc, name)
+	var err := AssistantRoom.save(doc, name) if personal == "" else ""
 	if err != "":
 		push_warning("Assistant room: %s" % err)
 	var room := AssistantRoom.build(doc, base, assets, str(doc.get("base", "")))
@@ -415,8 +421,12 @@ func apply(mode: String, patch: Dictionary, summary: String) -> Dictionary:
 	var seat: Node = m.features.seat if m.get("features") != null else null
 	# The screen goes to the room's new home only if the viewer hasn't moved it this session.
 	var screen_home: bool = seat == null or bool(seat.screen_at_home())
+	if personal != "":
+		room.set_meta("personal_variant", personal)
+		id = m.env_id
 	m.use_environment(room, id, true)
-	m.adopt_environment_id(id)
+	if personal == "":
+		m.adopt_environment_id(id)
 	if screen_changed and screen_home and seat != null:
 		seat.home_screen()
 	var said := RoomKeep.summary(kept)
@@ -425,7 +435,7 @@ func apply(mode: String, patch: Dictionary, summary: String) -> Dictionary:
 	changed.emit(summary, name)
 	used["triangles"] = assets["triangles"]
 	used["textures"] = assets["textures"]
-	var result := {"state": "kept", "name": name, "room": id, "used": used, "limits": RoomSchema.LIMITS,
+	var result := {"state": "kept" if personal == "" else "preview", "name": name, "room": id, "used": used, "limits": RoomSchema.LIMITS,
 			"removed_from_models": assets["removed"],
 			"turned_in_models": assets.get("turned", []), "warnings": warnings(doc)}
 	if not kept.is_empty():

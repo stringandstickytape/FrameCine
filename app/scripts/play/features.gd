@@ -137,6 +137,7 @@ const Intermission := preload("res://scripts/play/intermission.gd")
 const JogWheel := preload("res://scripts/play/jog_wheel.gd")
 const StereoScreenshot := preload("res://scripts/play/stereo_screenshot.gd")
 const SceneBookmarks := preload("res://scripts/play/scene_bookmarks.gd")
+const PersonalRooms := preload("res://scripts/env/personal_rooms.gd")
 const ViewingProfiles := preload("res://scripts/play/viewing_profiles.gd")
 const FisheyeLens := preload("res://scripts/play/fisheye_lens.gd")
 const DualFisheye := preload("res://scripts/play/dual_fisheye.gd")
@@ -230,6 +231,7 @@ var jog: JogWheel
 var screenshot: StereoScreenshot
 var bookmarks: SceneBookmarks
 var profiles: ViewingProfiles
+var personal_rooms: PersonalRooms
 var lens: FisheyeLens
 var dual_fisheye: DualFisheye
 var folder_modes: FolderModes
@@ -382,6 +384,7 @@ func _ready() -> void:
 	pc_windows = _add(PcWindows.new(), "PcWindows")
 	assets = _add(Assets.new(), "Assets")
 	profiles = _add(ViewingProfiles.new(), "ViewingProfiles")
+	personal_rooms = _add(PersonalRooms.new(), "PersonalRooms")
 	update = _add(Updater.new(), "Update")
 	companion = _add(Companion.new(), "Companion")
 

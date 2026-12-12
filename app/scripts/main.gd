@@ -980,6 +980,8 @@ func set_environment(id: String) -> void:
 ## keep_screen: the screen stays where it is (a preview of a change to this room); keep_old: the old environment is
 ## taken out but not freed, and returned (for an Undo). An id starting "assistant:" is never remembered.
 func use_environment(node: VREnvironment, id: String, keep_screen := false, keep_old := false) -> VREnvironment:
+	if features != null and features.personal_rooms != null and not node.has_meta("personal_variant"):
+		features.personal_rooms.leave()
 	var old := env
 	if env != null:
 		env_root.remove_child(env)

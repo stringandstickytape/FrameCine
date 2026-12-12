@@ -814,6 +814,22 @@ func _profile_checks(ui: PaneUI) -> void:
 	_check("deleting a profile asks first", card.remove.text == "Delete?")
 	await _click(card.remove)
 	_check("profile removed", main.features.profiles.ids().size() == 6)
+	var personal := ui.room.personal
+	await _reveal(ui, personal.save)
+	await _click(personal.save)
+	if personal.form != null:
+		await _click(_find_button(personal.form, "b"))
+		await _click(_find_button(personal.form, "Done"))
+		_check("keyboard saves personal room", main.features.personal_rooms.active == "b")
+		await _click(personal.original)
+		_check("leave personal room", main.features.personal_rooms.active == "")
+		await _click(_find_button(personal, "b"))
+		_check("open personal room", main.features.personal_rooms.active == "b")
+		await _click(_find_button(personal, "Delete"))
+		await _click(_find_button(personal, "Delete?"))
+		_check("delete copy after confirmation", not main.features.personal_rooms.names().has("b"))
+	else:
+		_check("room name form opens", false)
 	ui.show_section("Environment")
 	await _frames(3)
 

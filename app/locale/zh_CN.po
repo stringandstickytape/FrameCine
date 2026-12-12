@@ -2825,6 +2825,51 @@ msgstr "历史记录"
 msgid "Local folder"
 msgstr "本地文件夹"
 
+msgid "Could not save personal rooms. Check free space."
+msgstr "无法保存个人房间。请检查可用空间。"
+
+msgid "Choose a unique name up to 40 characters. You can keep 32 rooms."
+msgstr "请使用不超过 40 个字符的唯一名称。最多可保存 32 个房间。"
+
+msgid "Finish editing before saving this room."
+msgstr "请先完成编辑，再保存房间。"
+
+msgid "This personal room is unavailable. Check its base room and objects."
+msgstr "此个人房间不可用。请检查原房间和物品。"
+
+msgid "Save room as"
+msgstr "房间另存为"
+
+msgid "Update copy"
+msgstr "更新副本"
+
+msgid "Open original"
+msgstr "打开原房间"
+
+msgid "Save a copy before making changes. Update it to keep your edits. Opening another room discards unsaved changes."
+msgstr "修改前请先保存副本。更新副本可保留修改。打开其他房间会丢弃未保存的修改。"
+
+msgid "Copies include mixed reality windows. Check that your surroundings still match before opening one."
+msgstr "副本包含混合现实窗口。打开之前请确认周围环境仍然一致。"
+
+msgid "Editing copy · %s"
+msgstr "正在编辑副本 · %s"
+
+msgid "Original room"
+msgstr "原房间"
+
+msgid "Room updated"
+msgstr "房间已更新"
+
+msgid "Save personal room"
+msgstr "保存个人房间"
+
+msgid "Room name"
+msgstr "房间名称"
+
+msgid "Personal rooms"
+msgstr "个人房间"
+
 msgid "Quick"
 msgstr "快捷控制"
 

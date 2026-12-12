@@ -784,7 +784,7 @@ func _part_of(name: String) -> Dictionary:
 ## to it does).
 func _save_now() -> void:
 	_save_at = -1.0
-	if _env == null:
+	if _env == null or _env.has_meta("personal_variant"):
 		return
 	var doc: Dictionary = _env.get("doc")
 	var name := Recipes.clean_name(str(doc.get("name", "")))

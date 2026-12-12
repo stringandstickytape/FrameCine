@@ -14,6 +14,8 @@ var _dirty := false
 ## A file's rules take the place of just these settings for its lifetime.
 ## Even manual changes to these keys stay local until explicitly saved as a rule.
 var _playback := {}
+## An open personal room shadows only its own keys. It survives a file change.
+var room_layer := {}
 
 
 func override_for_playback(section: String, values: Dictionary) -> void:
@@ -34,21 +36,28 @@ func get_value(section: String, key: String, default: Variant) -> Variant:
 	if _playback.has(section) and _playback[section].has(key):
 		var value: Variant = _playback[section][key]
 		return default if value == null else value
+	if room_layer.has(section) and room_layer[section].has(key):
+		var v: Variant = room_layer[section][key]
+		return default if v == null else v
 	return _cfg.get_value(section, key, default)
 
 
 func has_value(section: String, key: String) -> bool:
 	if _playback.has(section) and _playback[section].has(key):
 		return _playback[section][key] != null
+	if room_layer.has(section) and room_layer[section].has(key):
+		return room_layer[section][key] != null
 	return _cfg.has_section_key(section, key)
 
 
 ## The keys of a section ([] if it doesn't exist).
 func get_keys(section: String) -> PackedStringArray:
 	var keys := _cfg.get_section_keys(section) if _cfg.has_section(section) else PackedStringArray()
-	if _playback.has(section):
-		for key: String in _playback[section]:
-			if _playback[section][key] == null:
+	for layer: Dictionary in [room_layer, _playback]:
+		if not layer.has(section):
+			continue
+		for key: String in layer[section]:
+			if layer[section][key] == null:
 				var i := keys.find(key)
 				if i >= 0:
 					keys.remove_at(i)
@@ -61,6 +70,9 @@ func get_keys(section: String) -> PackedStringArray:
 func set_value(section: String, key: String, value: Variant) -> void:
 	if _playback.has(section) and _playback[section].has(key):
 		_playback[section][key] = value
+		return
+	if room_layer.has(section) and (room_layer[section].has(key) or section.begins_with("room:")):
+		room_layer[section][key] = value
 		return
 	if value == null:
 		if _cfg.has_section_key(section, key):
