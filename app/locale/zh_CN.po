@@ -2417,6 +2417,51 @@ msgstr "图像字幕"
 msgid "%.1f s · %s"
 msgstr "%.1f 秒 · %s"
 
+msgid "Generated subtitles"
+msgstr "自动生成的字幕"
+
+msgid "Generate locally"
+msgstr "在本机生成字幕"
+
+msgid "Cancel generation"
+msgstr "取消生成"
+
+msgid "Generating subtitles (%s). Completed %d%%."
+msgstr "正在生成字幕（%s），已完成 %d%%。"
+
+msgid "Generated subtitles saved locally and selected."
+msgstr "生成的字幕已保存在本机并选中。"
+
+msgid "Using saved subtitles for this audio track."
+msgstr "正在使用此音轨已保存的字幕。"
+
+msgid "Subtitle generation cancelled."
+msgstr "已取消生成字幕。"
+
+msgid "Open a local film with an audio track first."
+msgstr "请先打开带音轨的本地影片。"
+
+msgid "Local generation needs FFmpeg, whisper-cli and a downloaded voice model."
+msgstr "本地生成需要 FFmpeg、whisper-cli 和已下载的语音模型。"
+
+msgid "Could not read the selected audio track."
+msgstr "无法读取所选音轨。"
+
+msgid "No speech found in this track."
+msgstr "此音轨中未检测到语音。"
+
+msgid "Speech recognition failed. Check the voice model."
+msgstr "语音识别失败，请检查语音模型。"
+
+msgid "Could not save subtitles. Check free space."
+msgstr "无法保存字幕，请检查剩余存储空间。"
+
+msgid "Subtitles saved, but this player could not load them."
+msgstr "字幕已保存，但播放器无法加载。"
+
+msgid "Uses the voice language and saves an SRT on this device. Long films can drain the battery."
+msgstr "使用语音设置中的语言，并在本机保存 SRT 字幕。长片可能消耗大量电量。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

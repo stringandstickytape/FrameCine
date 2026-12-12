@@ -266,6 +266,14 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Check reaction time with actual dialogue and controllers on the Frame.
 34. **Local subtitle generation.** Explore the offline speech stack, background processing, cached SRT files
     and optional PC processing for longer programmes. Measure battery and playback impact.
+    **Desktop measured, headset power pending.** [Local generation and measurements](local-subtitles.md)
+    cover FFmpeg, Whisper, per-track SRT caching, cancellation and optional Linux PC sidecars.
+    The default English model transcribed 135 seconds in 41 seconds during desktop playback.
+    The 95th percentile frame interval rose from 11 to 12 ms, with a 54 ms peak. A separate run
+    with the tiny model saw a 140 ms peak. Both [playback tests](../app/tests/test_subtitle_generation.gd)
+    passed 25 checks. Controller (284), playback features (201), sync (36), localisation (117),
+    settings search (42) and companion preparation (139) passed. Linux logged cache and worker
+    warnings. Measure battery draw, presentation and audio underruns on the unplugged Frame.
 35. **Programme language preferences.** Remember original audio with translated subtitles for one series and
     another series without captions. Preserve global defaults for unrelated titles.
 36. **Dialogue listening mode.** Combine centre gain, night mode and spatial controls into one speech-focused

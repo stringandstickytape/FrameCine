@@ -663,6 +663,9 @@ from before it until the decoder settles, which ended the catch-up replay at onc
 
 ## #50 Subtitle files next to the video
 
+Use [Generate locally](local-subtitles.md) in the same section to transcribe the selected
+audio track into a cached SRT. You can also prepare a sidecar on a Linux PC.
+
 When a file opens, the engine's `MediaBrowser.find_subtitles()` lists the subtitle files that go with it: those
 named after the video, all of them in a folder with one video, and those in a Subs folder next to it, local or on a
 share. Each is loaded into the `MediaSource` as one more subtitle track (`add_external_subtitle`; SubRip, ASS and

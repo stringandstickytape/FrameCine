@@ -1094,6 +1094,10 @@ msgstr ""
 msgid "loop %s-%s"
 msgstr ""
 
+#: scripts/play/generated_subtitles.gd:61
+msgid "Generated subtitles"
+msgstr ""
+
 #: scripts/play/hdr_tone_map.gd:138
 #, c-format
 msgid "%s, peak %d nits (%s)"
@@ -3912,7 +3916,7 @@ msgstr ""
 msgid "Screen"
 msgstr ""
 
-#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:74
+#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:77
 msgid "Size"
 msgstr ""
 
@@ -4432,7 +4436,7 @@ msgstr ""
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:194 ui/subtitles_tab.gd:373
+#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:237 ui/subtitles_tab.gd:419
 #, c-format
 msgid "Track %d"
 msgstr ""
@@ -5376,174 +5380,231 @@ msgstr ""
 msgid "%.1f s · %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:63
+#: ui/subtitles_tab.gd:66
 msgid "Replay 10 s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:64
+#: ui/subtitles_tab.gd:67
 msgid "Track"
 msgstr ""
 
-#: ui/subtitles_tab.gd:68
+#: ui/subtitles_tab.gd:71
 msgid "Second track"
 msgstr ""
 
-#: ui/subtitles_tab.gd:72
+#: ui/subtitles_tab.gd:75
 msgid "Look and timing"
 msgstr ""
 
-#: ui/subtitles_tab.gd:77
+#: ui/subtitles_tab.gd:80
 msgid "Below the picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:77
+#: ui/subtitles_tab.gd:80
 msgid "Inside the picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:80
+#: ui/subtitles_tab.gd:83
 msgid "Original bitmap positions"
 msgstr ""
 
-#: ui/subtitles_tab.gd:82
+#: ui/subtitles_tab.gd:85
 msgid "Picture subtitles move with the film and can be cropped. Text stays in the band."
 msgstr ""
 
-#: ui/subtitles_tab.gd:84
+#: ui/subtitles_tab.gd:87
 msgid "Original heading"
 msgstr ""
 
-#: ui/subtitles_tab.gd:84
+#: ui/subtitles_tab.gd:87
 msgid "Gentle follow"
 msgstr ""
 
-#: ui/subtitles_tab.gd:84
+#: ui/subtitles_tab.gd:87
 msgid "After a large turn"
 msgstr ""
 
-#: ui/subtitles_tab.gd:87
+#: ui/subtitles_tab.gd:90
 msgid "Keep subtitles in place, follow your head or wait for a large turn."
 msgstr ""
 
-#: ui/subtitles_tab.gd:89
+#: ui/subtitles_tab.gd:92
 msgid "Offset"
 msgstr ""
 
-#: ui/subtitles_tab.gd:92
+#: ui/subtitles_tab.gd:95
 msgid "Nearer"
 msgstr ""
 
-#: ui/subtitles_tab.gd:92
+#: ui/subtitles_tab.gd:95
 #, c-format
 msgid "%.2f m"
 msgstr ""
 
-#: ui/subtitles_tab.gd:95
+#: ui/subtitles_tab.gd:98
 msgid "Background"
 msgstr ""
 
-#: ui/subtitles_tab.gd:99
+#: ui/subtitles_tab.gd:102
 msgid "Delay"
 msgstr ""
 
-#: ui/subtitles_tab.gd:99
+#: ui/subtitles_tab.gd:102
 #, c-format
 msgid "%+.1f s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:102
+#: ui/subtitles_tab.gd:105
 msgid "Reset delay"
 msgstr ""
 
-#: ui/subtitles_tab.gd:105
+#: ui/subtitles_tab.gd:108
 msgid "Subtitle files"
 msgstr ""
 
-#: ui/subtitles_tab.gd:107
+#: ui/subtitles_tab.gd:110
 msgid "Find files next to the video"
 msgstr ""
 
 #: ui/subtitles_tab.gd:117
+msgid "Generate locally"
+msgstr ""
+
+#: ui/subtitles_tab.gd:118
+msgid "Cancel generation"
+msgstr ""
+
+#: ui/subtitles_tab.gd:129
 msgid "Script"
 msgstr ""
 
-#: ui/subtitles_tab.gd:118
+#: ui/subtitles_tab.gd:130
 msgid "Find a line"
 msgstr ""
 
-#: ui/subtitles_tab.gd:118
+#: ui/subtitles_tab.gd:130
 msgid "Lines around now"
 msgstr ""
 
+#: ui/subtitles_tab.gd:174
+#, c-format
+msgid "Generating subtitles (%s). Completed %d%%."
+msgstr ""
+
+#: ui/subtitles_tab.gd:176
+msgid "Generated subtitles saved locally and selected."
+msgstr ""
+
+#: ui/subtitles_tab.gd:178
+msgid "Using saved subtitles for this audio track."
+msgstr ""
+
 #: ui/subtitles_tab.gd:180
-msgid "This file has no subtitle tracks"
+msgid "Subtitle generation cancelled."
+msgstr ""
+
+#: ui/subtitles_tab.gd:182
+msgid "Open a local film with an audio track first."
+msgstr ""
+
+#: ui/subtitles_tab.gd:184
+msgid "Local generation needs FFmpeg, whisper-cli and a downloaded voice model."
+msgstr ""
+
+#: ui/subtitles_tab.gd:186
+msgid "Could not read the selected audio track."
+msgstr ""
+
+#: ui/subtitles_tab.gd:188
+msgid "No speech found in this track."
 msgstr ""
 
 #: ui/subtitles_tab.gd:190
-msgid "file"
+msgid "Speech recognition failed. Check the voice model."
 msgstr ""
 
 #: ui/subtitles_tab.gd:192
+msgid "Could not save subtitles. Check free space."
+msgstr ""
+
+#: ui/subtitles_tab.gd:194
+msgid "Subtitles saved, but this player could not load them."
+msgstr ""
+
+#: ui/subtitles_tab.gd:196
+msgid "Uses the voice language and saves an SRT on this device. Long films can drain the battery."
+msgstr ""
+
+#: ui/subtitles_tab.gd:223
+msgid "This file has no subtitle tracks"
+msgstr ""
+
+#: ui/subtitles_tab.gd:233
+msgid "file"
+msgstr ""
+
+#: ui/subtitles_tab.gd:235
 msgid "picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:212
+#: ui/subtitles_tab.gd:256
 #, c-format
 msgid "Loaded: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:213
+#: ui/subtitles_tab.gd:257
 msgid "No subtitle files found for this video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:242 ui/surface_panel.gd:150
+#: ui/subtitles_tab.gd:286 ui/surface_panel.gd:150
 msgid "Searching..."
 msgstr ""
 
-#: ui/subtitles_tab.gd:249
+#: ui/subtitles_tab.gd:293
 #, c-format
 msgid "%d line with \"%s\""
 msgid_plural "%d lines with \"%s\""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/subtitles_tab.gd:255
+#: ui/subtitles_tab.gd:299
 #, c-format
 msgid "No script for this file: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:255
+#: ui/subtitles_tab.gd:299
 msgid "no subtitle text"
 msgstr ""
 
-#: ui/subtitles_tab.gd:260
+#: ui/subtitles_tab.gd:304
 msgid "Reading the script..."
 msgstr ""
 
-#: ui/subtitles_tab.gd:266
+#: ui/subtitles_tab.gd:310
 #, c-format
 msgid "Lines around %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:292
+#: ui/subtitles_tab.gd:338
 #, c-format
 msgid "Reading the film for its subtitles: %d s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:293
+#: ui/subtitles_tab.gd:339
 #, c-format
 msgid "%s %d s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:307
+#: ui/subtitles_tab.gd:353
 #, c-format
 msgid "Script from: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:360
+#: ui/subtitles_tab.gd:406
 msgid "A second track needs a subtitle file next to the video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:130
+#: ui/subtitles_tab.gd:142
 msgid "Find a line by its words (\"quoted phrases\" too)"
 msgstr ""
 

@@ -187,7 +187,7 @@ func _test_server() -> void:
 	_check(ok and Transcriber.available(), "server starts: %s" % b.last_error)
 	if not ok:
 		return
-	_check(Transcriber.describe() == "whisper.cpp %s, cpu, 4 threads" % model.get_file().trim_prefix("ggml-")
+	_check(Transcriber.describe() == "whisper.cpp %s, cpu, 4 threads, language en" % model.get_file().trim_prefix("ggml-")
 			.trim_suffix(".bin"), "describe: %s" % Transcriber.describe())
 	_check(OS.is_process_running(b.pid), "server process runs")
 	_check_loopback_only(b.port)

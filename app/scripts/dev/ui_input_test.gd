@@ -1035,6 +1035,9 @@ func _places_checks(ui: PaneUI) -> void:
 	await _click(_find_button(ui, "Original bitmap positions"))
 	_check("bitmap band restored", not main.features.subtitles.display.original_bitmaps)
 	await _sync_subtitle_checks(ui)
+	await _click(_find_button(ui, "Generate locally"))
+	_check("local subtitles explain unsupported sources", main.features.generated.state == "source"
+			and ui.subtitles._generation_status.text.contains("local film") and not ui.subtitles._cancel_generation.visible)
 	main.set_video_mode(prior_mode, false)
 	await _click(_find_button(ui, "Find a line"))
 	var find = ui.subtitles._find_form

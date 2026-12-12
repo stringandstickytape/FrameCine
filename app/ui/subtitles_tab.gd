@@ -33,6 +33,9 @@ var _offset: VBoxContainer
 var _depth: VBoxContainer
 var _background: VBoxContainer
 var _find_files: Button
+var _generate: Button
+var _cancel_generation: Button
+var _generation_status: Label
 var _files_label: Label
 var _script_rows: VBoxContainer
 var _script_label: Label
@@ -110,6 +113,15 @@ func bind(p_app: Node) -> void:
 	W.content(_files_label)
 	_files_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_files_label)
+	var generator: Node = app.features.generated
+	_generate = W.button("Generate locally", generator.start)
+	_cancel_generation = W.button("Cancel generation", generator.cancel)
+	box.add_child(W.flow([_generate, _cancel_generation]))
+	_generation_status = W.label("", &"MutedLabel")
+	W.content(_generation_status)
+	_generation_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_generation_status)
+	generator.changed.connect(_sync_generation)
 	sub_files.loaded_changed.connect(func(_l: Array) -> void:
 		Director.clear_cache()
 		sync())
@@ -151,6 +163,37 @@ func bind(p_app: Node) -> void:
 	display.original_bitmaps_changed.connect(_sync_placement)
 	sub_delay.changed.connect(func(_d: float) -> void: sync())
 	sync()
+
+
+func _sync_generation() -> void:
+	var gen: Node = app.features.generated
+	_generate.visible = not gen.running()
+	_cancel_generation.visible = gen.running()
+	match gen.state:
+		"working":
+			_generation_status.text = tr("Generating subtitles (%s). Completed %d%%.") % [gen.language, int(gen.progress() * 100)]
+		"ready":
+			_generation_status.text = tr("Generated subtitles saved locally and selected.")
+		"cached":
+			_generation_status.text = tr("Using saved subtitles for this audio track.")
+		"cancelled":
+			_generation_status.text = tr("Subtitle generation cancelled.")
+		"source":
+			_generation_status.text = tr("Open a local film with an audio track first.")
+		"setup":
+			_generation_status.text = tr("Local generation needs FFmpeg, whisper-cli and a downloaded voice model.")
+		"audio":
+			_generation_status.text = tr("Could not read the selected audio track.")
+		"silent":
+			_generation_status.text = tr("No speech found in this track.")
+		"speech":
+			_generation_status.text = tr("Speech recognition failed. Check the voice model.")
+		"write":
+			_generation_status.text = tr("Could not save subtitles. Check free space.")
+		"load":
+			_generation_status.text = tr("Subtitles saved, but this player could not load them.")
+		_:
+			_generation_status.text = tr("Uses the voice language and saves an SRT on this device. Long films can drain the battery.")
 
 
 func _sync_placement() -> void:
@@ -203,6 +246,7 @@ func sync() -> void:
 	W.set_slider(_depth, float(display.depth))
 	W.set_slider(_background, float(display.background))
 	_sync_second()
+	_sync_generation()
 	W.set_slider(_delay, float(app.features.sub_delay.delay))
 	var sub_files: Node = app.features.sub_files
 	W.set_on(_find_files, bool(sub_files.enabled))
@@ -283,6 +327,8 @@ func _script_index() -> Dictionary:
 ## the whole film, which takes a while on a big one).
 func tick() -> void:
 	_sync_panel.tick()
+	if app.features.generated.running():
+		_sync_generation()
 	if not _indexing:
 		return
 	var b: Dictionary = Director.building(app)

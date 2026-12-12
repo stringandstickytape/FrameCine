@@ -487,6 +487,11 @@ func _auto_secondary() -> void:
 
 func _file_for(index: int) -> String:
 	var features: Object = main.get("features")
+	var gen: Object = features.get("generated") if features != null else null
+	if gen != null:
+		var path: String = gen.file_for(index)
+		if path != "":
+			return path
 	var files: Object = features.get("sub_files") if features != null else null
 	if files == null:
 		return ""

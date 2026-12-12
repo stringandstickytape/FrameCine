@@ -13,7 +13,7 @@
 #                          src/godot-pcwindows for a *PCWIN engine, else src/godot-player)
 #   --version V            the version (releases: MAJOR.MINOR.PATCH, tools/release.sh passes it); default git describe
 #   --zip                  also write the zip (same files, folder and modes) for FrameDrop and Frame Control
-#   --no-whisper           leave out whisper/, on-device speech to text (below). whisper-server is in by default.
+#   --no-whisper           omit whisper-server (voice) and whisper-cli (local subtitles).
 #   --whisper-model STEM   also put a speech model in whisper/models (for example small.en-q8_0; build/whisper-models.sh
 #                          fetches them). By default there is none: the player downloads one the first time voice is
 #                          used (docs/framedrop.md, "The speech model"). For offline installs.
@@ -39,7 +39,7 @@
 #   run.sh                       the launcher (the known-good recipe: x11 display driver, XR on, DISPLAY / runtime dir)
 #   framecine.desktop.in   the desktop entry; install-on-frame.sh fills in the folder
 #   tools/steam_shortcuts.py     the library shortcut helper (install-on-frame.sh --steam)
-#   whisper/                     speech to text for the assistant (build/whisper/README.md): whisper-server from
+#   whisper/                     speech to text for the assistant and local subtitles: whisper-server and whisper-cli from
 #                                build/out/whisper/<aarch64|x86_64> (build/whisper-build.sh); models/ggml-<model>.bin
 #                                only with --whisper-model; the app starts the server on 127.0.0.1 when it is needed
 #   icon.svg, README.txt, VERSION, LICENSES/ (this app MIT; the engine; FFmpeg LGPL-2.1; dav1d BSD-2; libsmb2 LGPL-2.1; whisper.cpp
@@ -181,7 +181,7 @@ if [ "$WHISPER" = 1 ]; then
   (cd "$WOUT/$WTARGET" && sha256sum --quiet -c SHA256SUMS) || { echo "$WOUT/$WTARGET: SHA256SUMS mismatch" >&2; exit 1; }
   W="$STAGE/whisper"
   mkdir -p "$W/models"
-  BINS=(whisper-server)
+  BINS=(whisper-server whisper-cli)
   [ "$WHISPER_BENCH" = 1 ] && BINS=(whisper-server whisper-cli whisper-bench)
   for b in "${BINS[@]}"; do cp "$WOUT/$WTARGET/$b" "$W/"; done
   cp "$WOUT/$WTARGET/BUILDINFO" "$W/"
@@ -189,7 +189,9 @@ if [ "$WHISPER" = 1 ]; then
     [ -f "$WOUT/aarch64-vulkan/whisper-server" ] ||
       { echo "no Vulkan build in $WOUT/aarch64-vulkan (build/whisper-build.sh aarch64-vulkan)" >&2; exit 1; }
     mkdir -p "$W/vulkan"
-    for b in "${BINS[@]}"; do cp "$WOUT/aarch64-vulkan/$b" "$W/vulkan/"; done
+    VULKAN_BINS=(whisper-server)
+    [ "$WHISPER_BENCH" = 1 ] && VULKAN_BINS=(whisper-server whisper-cli whisper-bench)
+    for b in "${VULKAN_BINS[@]}"; do cp "$WOUT/aarch64-vulkan/$b" "$W/vulkan/"; done
     cp "$WOUT/aarch64-vulkan/BUILDINFO" "$W/vulkan/"
   fi
   if [ "$WHISPER_BENCH" = 1 ]; then
@@ -261,7 +263,7 @@ cat > "$STAGE/LICENSES/THIRD-PARTY.md" <<EOF
 | FFmpeg (linked statically into the engine) | LGPL-2.1-or-later (FFmpeg-LGPL-2.1.txt); built without --enable-gpl or --enable-nonfree | $FFMPEG_REV | https://ffmpeg.org; configured by build/ffmpeg-build.sh |
 | dav1d, the AV1 decoder (linked statically into the engine, through FFmpeg) | BSD-2-Clause (dav1d-BSD-2-Clause.txt) | $DAV1D_REV | https://code.videolan.org/videolan/dav1d; built by build/dav1d-build.sh |
 | libsmb2 (linked statically into the engine) | LGPL-2.1-or-later (libsmb2-COPYING.txt) | $SMB_REV | https://github.com/sahlberg/libsmb2; patches in build/libsmb2-patches, built by build/libsmb2-build.sh |
-| whisper.cpp (whisper/whisper-server, a separate program the app starts) | MIT (whisper.cpp-MIT.txt) | $WHISPER_VERSION | https://github.com/ggml-org/whisper.cpp; built by build/whisper-build.sh |
+| whisper.cpp (whisper-server and whisper-cli, separate programs the app starts) | MIT (whisper.cpp-MIT.txt) | $WHISPER_VERSION | https://github.com/ggml-org/whisper.cpp; built by build/whisper-build.sh |
 | Whisper speech models (ggml format; in whisper/models only when packaged with one, else fetched separately) | MIT (whisper-models-MIT.txt) | pinned in build/whisper-models.sh | OpenAI's Whisper (https://github.com/openai/whisper), converted to ggml: https://huggingface.co/ggerganov/whisper.cpp |
 | Controller models (app/models/controllers) | CC BY-NC-SA 4.0 (controller-models-CC-BY-NC-SA-4.0.md); non-commercial | see that file | see that file |
 | Room textures (app/materials) | CC0 1.0, public domain (material-textures-CC0-credits.md) | see that file | Poly Haven and ambientCG; each asset's page in that file |
@@ -299,8 +301,8 @@ Uninstall: remove the title in the PC tool (or delete its folder); for the ssh i
   and ~/.local/share/applications/framecine.desktop.
 Log: ~/.local/state/framecine/last.log. Settings: ~/.local/share/godot/app_userdata/FrameCine/.
 Licences: LICENSES/ (third-party parts in LICENSES/THIRD-PARTY.md).
-Speech to text: whisper/ holds whisper.cpp's server. The player starts it on this device only (127.0.0.1) when the
-  assistant needs it; no audio leaves the headset for transcription.
+With speech support, the assistant uses a local server (127.0.0.1). Generate locally uses
+  FFmpeg and whisper-cli to save subtitles on the headset. Both transcribe audio on this device.
 EOF
 if [ "$WHISPER" = 1 ] && [ -z "$WHISPER_MODEL" ] && [ "$WHISPER_BENCH" = 0 ]; then
   echo "  The speech model is not in this package; voice needs one (whisper/models, or the player's data folder)." \

@@ -123,6 +123,7 @@ const FrameStepLoop := preload("res://scripts/play/frame_step_loop.gd")
 const FavouritesSearch := preload("res://scripts/play/favourites_search.gd")
 const Accessibility := preload("res://scripts/comfort/accessibility.gd")
 const ExternalSubtitles := preload("res://scripts/play/external_subtitles.gd")
+const GeneratedSubtitles := preload("res://scripts/play/generated_subtitles.gd")
 const PlaybackSpeed := preload("res://scripts/play/playback_speed.gd")
 const HdrToneMap := preload("res://scripts/play/hdr_tone_map.gd")
 const Slideshow := preload("res://scripts/play/slideshow.gd")
@@ -214,6 +215,7 @@ var step_loop: FrameStepLoop
 var library: FavouritesSearch
 var access: Accessibility
 var sub_files: ExternalSubtitles
+var generated: GeneratedSubtitles
 var speed: PlaybackSpeed
 var hdr: HdrToneMap
 var slideshow: Slideshow
@@ -318,6 +320,7 @@ func _ready() -> void:
 	library = _add(FavouritesSearch.new(), "Library")
 	access = _add(Accessibility.new(), "Accessibility")
 	sub_files = _add(ExternalSubtitles.new(), "SubtitleFiles")
+	generated = _add(GeneratedSubtitles.new(), "GeneratedSubtitles")
 	speed = _add(PlaybackSpeed.new(), "PlaybackSpeed")
 	hdr = _add(HdrToneMap.new(), "HdrToneMap")
 	slideshow = _add(Slideshow.new(), "Slideshow")
