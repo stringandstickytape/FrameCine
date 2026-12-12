@@ -414,6 +414,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 56. **Privacy dashboard and accurate documentation.** Reconcile the README with direct provider integrations
     and optional Gemini preparation using sound and subtitles. Show enabled services, data recipients and
     paired devices. Explain what stays local before someone enables each service.
+    **Implemented.** [Privacy](../README.md#privacy) lists configured services, paired devices and
+    companion recipients. The desktop test switches providers without live requests, checks
+    redaction and renders the tablet. Service notices remain visible when hints are hidden.
 57. **Considerate companion.** Account for playback speed, offer strict silence during dialogue and a spoiler
     mode limited to information already seen. Check gapless handover, show estimated cost per programme and
     provide one-button dismissal for the remainder.

@@ -34,8 +34,7 @@ func bind(p_app: Node) -> void:
 			_feature.set_enabled(on)
 		refresh.call_deferred())
 	add_child(W.hbox([_toggle]))
-	add_child(W.help("Your PC's windows as panes here, used with a mouse and keyboard paired with the headset. Run "
-			+ "the PC windows app on the PC."))
+	add_child(W.notice("Paired PCs send permitted window previews, streams and PC sound. Mouse, keys and typed text go back to the PC. Set limits in the Windows app."))
 	_body = W.vbox()
 	add_child(_body)
 	_status = W.label("")

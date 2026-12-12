@@ -1160,8 +1160,8 @@ msgstr "下"
 msgid "Assistant"
 msgstr "助手"
 
-msgid "An AI assistant on a computer on this network sees what plays, answers you on a card, and hears you while you hold the bumper. No program to install."
-msgstr "本网络中一台电脑上的 AI 助手能看到正在播放的内容，在卡片上回答你，并在你按住肩键时听你说话。无需安装程序。"
+msgid "A paired assistant can read playback and folder details. Hold the bumper to send it voice or text. Control and changes need separate switches."
+msgstr "配对的助手可读取播放和文件夹信息。按住肩键向它发送语音或文字。控制和更改需单独开启。"
 
 msgid "Cancel"
 msgstr "取消"
@@ -1229,8 +1229,8 @@ msgstr "你"
 msgid "Companion (experimental)"
 msgstr "观影伙伴（实验性）"
 
-msgid "Watches with you and remarks in small notes beside the screen, from the subtitles. Hold B to talk to it."
-msgstr "陪你一起看，根据字幕在屏幕旁用小字条发表看法。按住 B 键可以和它说话。"
+msgid "Your providers receive subtitles, programme details, notes and questions. Voice is transcribed here. Suggestions can share library titles. API use can cost money."
+msgstr "服务商会收到字幕、节目信息、笔记和问题。语音在本机转写。推荐功能可分享媒体库标题。使用 API 可能收费。"
 
 msgid "Chattiness"
 msgstr "话多少"
@@ -1238,14 +1238,14 @@ msgstr "话多少"
 msgid "Give it the whole script first"
 msgstr "先把完整剧本给它"
 
-msgid "It knows what is coming, as you do. Uses more of your credit."
-msgstr "它和你一样知道接下来的内容。会多用一些额度。"
+msgid "Sends the full subtitle text in advance, including later scenes. This can cost more."
+msgstr "提前发送完整字幕，包括之后的场景。费用可能会增加。"
 
 msgid "Listen to the programme first"
 msgstr "先收听节目"
 
-msgid "Before the film starts, its sound and subtitles go to Google Gemini, which works out who says what and what is heard. Once per programme; the film waits until it is ready."
-msgstr "影片开始前，它的声音和字幕会发送给 Google Gemini，由它判断谁说了什么、听到了什么。每个节目一次；影片会等到准备好。"
+msgid "Preparation sends programme audio and subtitles to Google Gemini before playback. Scripts are cached locally and can also be saved beside the video."
+msgstr "准备时会在播放前将节目音频和字幕发送给 Google Gemini。脚本会缓存在本机，也可保存在视频旁。"
 
 msgid "Wait for Start when ready"
 msgstr "准备好后等待“开始”"
@@ -1292,8 +1292,8 @@ msgstr "它们以普通文件保存在这台头显上，同时保存你对它说
 msgid "Your notes, the subtitles and your questions go to the model provider you chose."
 msgstr "你的笔记、字幕和你的问题会发送给你选择的模型服务商。"
 
-msgid "With Listen to the programme first on, the programme's sound and subtitles go to Google before it plays. Google says uploaded files are deleted after 48 hours at most; the app deletes them as soon as it has the script."
-msgstr "开启“先收听节目”后，节目的声音和字幕会在播放前发送给 Google。Google 表示上传的文件最多 48 小时后删除；应用拿到剧本后会立即删除它们。"
+msgid "After preparation the player asks Google to delete uploaded audio. The request can fail."
+msgstr "准备完成后，播放器会请求 Google 删除已上传的音频。请求可能失败。"
 
 msgid "With Tell it what is in my library on, the titles in your library go to the model provider at the end of a programme."
 msgstr "开启“告诉它我的片库里有什么”后，片库中的标题会在节目结束时发送给模型服务商。"
@@ -3182,6 +3182,30 @@ msgstr "退出前将关闭历史记录和观看伙伴。书签和设置仅保存
 msgid "Guest also closes playback and PC panes and hides previous queues and recent folders. Files, saved places and other services remain accessible."
 msgstr "访客模式还会停止播放、关闭电脑窗口并隐藏之前的队列和最近的文件夹。仍可访问文件、已保存的位置和其他服务。"
 
+msgid "Data recipients"
+msgstr "数据接收方"
+
+msgid "Paired devices"
+msgstr "已配对设备"
+
+msgid "Companion providers"
+msgstr "观看伙伴服务商"
+
+msgid "No API key"
+msgstr "未设置 API 密钥"
+
+msgid "Library titles for suggestions"
+msgstr "用于推荐的媒体库标题"
+
+msgid "Custom update server"
+msgstr "自定义更新服务器"
+
+msgid "Automatic updates"
+msgstr "自动更新"
+
+msgid "Speech recognition runs here. Companion requests can include subtitle text, transcripts, notes and selected library titles. Listening first also sends programme sound to Google Gemini."
+msgstr "语音识别在本机运行。观看伙伴请求可包含字幕、转写文字、笔记和选定的媒体库标题。先听节目还会将节目声音发送给 Google Gemini。"
+
 msgid "Quick"
 msgstr "快捷控制"
 
@@ -3940,8 +3964,8 @@ msgstr "要输入的文字"
 msgid "Send"
 msgstr "发送"
 
-msgid "Your PC's windows as panes here, used with a mouse and keyboard paired with the headset. Run the PC windows app on the PC."
-msgstr "把电脑的窗口作为窗格显示在这里，用与头显配对的鼠标和键盘操作。请在电脑上运行电脑窗口程序。"
+msgid "Paired PCs send permitted window previews, streams and PC sound. Mouse, keys and typed text go back to the PC. Set limits in the Windows app."
+msgstr "配对电脑发送获准的窗口预览、串流及电脑声音。鼠标、按键和输入文字传回电脑。可在 Windows 应用中设置限制。"
 
 msgid "Add a PC"
 msgstr "添加电脑"
@@ -5019,8 +5043,8 @@ msgstr "共享文件"
 msgid "Share this headset's files"
 msgstr "共享此头显的文件"
 
-msgid "Phones and computers on this network can download and upload files. Scan the code: it holds the pairing code, which is shown nowhere else."
-msgstr "本网络中的手机和电脑可以下载和上传文件。扫描二维码：其中包含配对码，配对码不会在其他地方显示。"
+msgid "Anyone on this network with the QR link can upload, download and request screenshots over HTTP. Use only on a trusted network."
+msgstr "此网络中获得二维码链接的任何人都可通过 HTTP 上传、下载和请求截屏。仅在可信网络上使用。"
 
 msgid "Development AI assistant"
 msgstr "开发用 AI 助手"
@@ -5207,8 +5231,8 @@ msgstr "立即检查"
 msgid "Restart now"
 msgstr "立即重启"
 
-msgid "At each start, and once a day while it runs, the player asks GitHub for a new version and downloads it in the background. It installs only when you say yes. Only your IP address goes to GitHub."
-msgstr "每次启动时，以及运行期间每天一次，播放器会向 GitHub 查询新版本，并在后台下载。只有在你确认后才会安装。只有你的 IP 地址会发送给 GitHub。"
+msgid "Update checks and downloads contact GitHub by default. Requests include network and app information. Installation needs your approval."
+msgstr "默认从 GitHub 检查并下载更新。请求包含网络和应用信息。需经你同意才会安装。"
 
 msgid "example.com, https://.../film.mkv or udp://@:1234"
 msgstr "example.com、https://.../film.mkv 或 udp://@:1234"

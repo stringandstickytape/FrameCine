@@ -275,6 +275,11 @@ func _run() -> void:
 			and ui.files.current == ui.files.HOME_FOLDER)
 
 	await _rail(ui, PaneUI.Tab.SYSTEM)
+	ui.show_section("Privacy")
+	await _frames(4)
+	var privacy: Node = ui.system.privacy_page
+	_check("privacy lists provider names even before enabling", privacy.is_visible_in_tree()
+			and "Anthropic" in privacy.providers.text and "Google Gemini" in privacy.providers.text)
 	await _click(_find_button(ui, "Guest session"))
 	_check("guest from the controller", main.settings.privacy == "guest" and main.current_path.is_empty()
 			and ui.status_line_text().contains("Guest session") and ui.system.companion_row._toggle.disabled)

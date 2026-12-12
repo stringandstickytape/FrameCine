@@ -14,11 +14,11 @@ spatial sound. It plays files on the headset and on your PC or NAS, flat or 3D, 
   -->
 </p>
 
-> **No AI unless you ask for it.** FrameCine has no AI of its own. Its AI assistant features do nothing until you
-> install Claude Code or Codex yourself (on the headset or on a PC) and turn them on; the assistant service is off
-> by default. Voice typing uses speech recognition that runs on the headset, offline; your voice leaves the headset
-> only if you pair an AI assistant and speak to it.
-> (The menu translations other than English were made with AI, and say so.)
+> **Optional AI services are off by default.** Voice typing runs on the headset after the speech
+> model downloads. The companion can contact Anthropic and OpenAI directly using your API keys.
+> Optional preparation sends programme audio and subtitles to Google Gemini. A separate paired
+> assistant can receive voice clips. Review **System → Privacy** and [what gets shared](#privacy)
+> before enabling these services. Menu translations were made with AI.
 
 ## What it does
 
@@ -30,7 +30,7 @@ spatial sound. It plays files on the headset and on your PC or NAS, flat or 3D, 
   HEVC up to 8K and 10-bit HDR in hardware, MKV, MP4, TS, AVI and WebM, with subtitles, chapters,
   resume, playlists and live streams.
 - **Your library where it is.** Files on the headset, shares on your PC or NAS (SMB), and media servers on your
-  network (UPnP/DLNA). Nothing is uploaded anywhere.
+  network (UPnP/DLNA). Local playback works offline.
 - **Your PC's windows in the headset** (optional): a small Windows app sends a window or a whole screen to the
   headset, and a mouse and keyboard paired with the headset use it.
 - **Updates itself** from this page's releases, and asks before it installs one.
@@ -63,6 +63,23 @@ Download `framecine-pc-<version>-windows-x64.zip` from the [latest release](http
 unzip it and run `pc-windows.exe`. It sits in the tray and pairs with the headset once; then choose a window or a
 screen from the headset's menu. [docs/install.md](docs/install.md#pc-windows-your-pcs-windows-in-the-headset) has
 the pairing, privacy and how to stop it.
+
+## Privacy
+
+**System → Privacy** shows the services turned on, paired PCs and assistants, and the
+provider selected for each companion task. The panel shows configuration. It does not track individual requests.
+To remove a pairing, use **Forget** under the service. The phone remote and file sharing
+use a link with a code, so individual phones do not appear in the paired list.
+
+| Feature | What leaves the headset |
+|---|---|
+| Local playback and dictation | Playback, scene bookmarks, watch history and speech recognition run locally. Dictated text goes to its destination, which could be a web page, PC or assistant. [Temporary viewing](docs/library.md#temporary-viewing) keeps new history and bookmarks out of your profile. |
+| [Companion](docs/companion.md) | The selected providers can receive programme details, subtitle text, notes, transcribed questions and conversation history for comments and notes. Lookups can send questions to OpenAI for web search. Suggestions can include library titles by default. You can disable title sharing, whole-script access and preparation separately. API calls can cost money. |
+| [Listen first](docs/companion-prepare.md) | Google Gemini receives programme sound and subtitle text. Prepared scripts are cached locally and may be saved beside the video. |
+| [Paired assistant](docs/assistant.md) | Paired software can read playback state and folder information, receive voice clips or transcripts, and send them on to its own providers. Additional controls require separate permissions. |
+| [PC windows](docs/pc-windows.md) | Window previews, streams and system sound come from the PC. Input goes to that PC. Use [view only](pc/README.md#sharing-controls) to block it. |
+| [File sharing](docs/share.md) and [phone remote](docs/remote.md) | Devices with the link on the local network can use the enabled service over HTTP. Sharing allows downloads, uploads and screenshots. The remote can browse and control playback. Use a trusted network. |
+| Downloads and network playback | Updates normally contact GitHub. Asset packs, speech models and other optional downloads contact their respective hosts. A server you browse or play from receives your requests. |
 
 ## Documentation
 

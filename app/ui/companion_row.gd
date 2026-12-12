@@ -29,6 +29,7 @@ const JOB_WORDS := {"companion": JOB_COMPANION, "notes": JOB_NOTES, "lookup": JO
 
 var app: Node
 var companion: Node
+var _recipients: Label
 var _toggle: Button
 var _body: VBoxContainer
 var _status: Label
@@ -66,8 +67,11 @@ func bind(p_app: Node) -> void:
 			companion.set_enabled(on)
 		refresh.call_deferred())
 	add_child(W.hbox([_toggle]))
-	add_child(W.help("Watches with you and remarks in small notes beside the screen, from the subtitles. Hold B to "
-			+ "talk to it."))
+	_recipients = W.label("", &"MutedLabel")
+	_recipients.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	W.content(_recipients)
+	add_child(_recipients)
+	add_child(W.notice("Your providers receive subtitles, programme details, notes and questions. Voice is transcribed here. Suggestions can share library titles. API use can cost money."))
 	_body = W.vbox()
 	add_child(_body)
 	_status = W.label("", &"MutedLabel")
@@ -82,13 +86,12 @@ func bind(p_app: Node) -> void:
 		if companion != null:
 			companion.set_setting("whole_programme", on))
 	_body.add_child(W.hbox([_whole]))
-	_body.add_child(W.help("It knows what is coming, as you do. Uses more of your credit."))
+	_body.add_child(W.notice("Sends the full subtitle text in advance, including later scenes. This can cost more."))
 	_prepare = W.toggle("Listen to the programme first", func(on: bool) -> void:
 		if companion != null:
 			companion.set_setting("prepare", on))
 	_body.add_child(W.hbox([_prepare]))
-	_body.add_child(W.help("Before the film starts, its sound and subtitles go to Google Gemini, which works out who "
-			+ "says what and what is heard. Once per programme; the film waits until it is ready."))
+	_body.add_child(W.notice("Preparation sends programme audio and subtitles to Google Gemini before playback. Scripts are cached locally and can also be saved beside the video."))
 	_ask_start = W.toggle("Wait for Start when ready", func(on: bool) -> void:
 		if companion != null:
 			companion.set_setting("ask_before_start", on))
@@ -148,9 +151,7 @@ func bind(p_app: Node) -> void:
 	for line: Label in [W.label("Notes can hold personal things you asked the companion to remember.", &"MutedLabel"),
 			W.label("They are kept in plain files on this headset, with logs of what you said to it.", &"MutedLabel"),
 			W.label("Your notes, the subtitles and your questions go to the model provider you chose.", &"MutedLabel"),
-			W.label("With Listen to the programme first on, the programme's sound and subtitles go to Google before "
-					+ "it plays. Google says uploaded files are deleted after 48 hours at most; the app deletes them "
-					+ "as soon as it has the script.", &"MutedLabel"),
+			W.label("After preparation the player asks Google to delete uploaded audio. The request can fail.", &"MutedLabel"),
 			W.label("With Tell it what is in my library on, the titles in your library go to the model provider at "
 					+ "the end of a programme.", &"MutedLabel"),
 			W.label("Deleting here does not recall what was already sent.", &"MutedLabel")]:
@@ -171,6 +172,15 @@ func tick() -> void:
 
 func refresh() -> void:
 	_toggle.disabled = companion != null and companion.temporary()
+	if companion != null:
+		var names := PackedStringArray()
+		for job: String in Jobs.JOBS:
+			if job == "prepare" and not companion.setting("prepare"):
+				continue
+			var label := Jobs.provider_label(companion.jobs.job(job).provider)
+			if label not in names:
+				names.append(label)
+		_recipients.text = tr("Data recipients") + "  ·  " + ", ".join(names)
 	var on: bool = companion != null and bool(companion.enabled)
 	W.set_on(_toggle, on)
 	_body.visible = on

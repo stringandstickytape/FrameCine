@@ -44,7 +44,7 @@ SKIP_DIRS = ["tests", "tools", ".godot"]
 EXPLICIT_DIRS = [os.path.join("scripts", "dev"), os.path.join("scripts", "assistant")]
 CALLS = {"tr": 1, "atr": 1, "tr_n": 2, "atr_n": 2}
 SERVER_CALLS = {"translate": 1, "translate_plural": 2}
-BUILDERS = {"label", "caps", "section", "button", "toggle", "help", "slider_row"}
+BUILDERS = {"label", "caps", "section", "button", "toggle", "help", "notice", "slider_row"}
 TEXT_PROPS = {"text", "tooltip_text", "placeholder_text"}
 JSON_SOURCES = [(os.path.join("ui", "themes", "tablet.json"), ["palettes", "*", "name"]),
                 (os.path.join("environments", "showrooms", "index.json"), ["showrooms", "*", "name"])]

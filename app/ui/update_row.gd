@@ -39,8 +39,7 @@ func bind(p_app: Node) -> void:
 	W.content(_status)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_status)
-	add_child(W.help("At each start, and once a day while it runs, the player asks GitHub for a new version and "
-			+ "downloads it in the background. It installs only when you say yes. Only your IP address goes to GitHub."))
+	add_child(W.notice("Update checks and downloads contact GitHub by default. Requests include network and app information. Installation needs your approval."))
 	if _feature != null:
 		_feature.changed.connect(refresh)
 	refresh()

@@ -26,6 +26,8 @@ const AssistantRow := preload("res://ui/assistant_row.gd")
 const PcWindowsRow := preload("res://ui/pc_windows_row.gd")
 const UpdateRow := preload("res://ui/update_row.gd")
 const CompanionRow := preload("res://ui/companion_row.gd")
+const PrivacyDashboard := preload("res://ui/privacy_dashboard.gd")
+var privacy_page: PrivacyDashboard
 const ControllerLook := preload("res://scripts/xr/controller_look.gd")
 const ObjectSection := preload("res://ui/object_section.gd")
 const I18n := preload("res://scripts/i18n.gd")
@@ -364,8 +366,11 @@ func bind(p_app: Node) -> void:
 	box.add_child(W.section("Privacy"))
 	var choices := W.flow()
 	box.add_child(choices)
-	box.add_child(W.help("Until exit, history and the companion are off. Bookmarks and settings stay in memory. Restart to return to normal."))
-	box.add_child(W.help("Guest also closes playback and PC panes and hides previous queues and recent folders. Files, saved places and other services remain accessible."))
+	box.add_child(W.notice("Until exit, history and the companion are off. Bookmarks and settings stay in memory. Restart to return to normal."))
+	box.add_child(W.notice("Guest also closes playback and PC panes and hides previous queues and recent folders. Files, saved places and other services remain accessible."))
+	privacy_page = PrivacyDashboard.new()
+	box.add_child(privacy_page)
+	privacy_page.bind(app)
 	choices.visible = app.settings.privacy == ""
 	for mode: String in ["private", "guest"]:
 		var label := tr("Private session") if mode == "private" else tr("Guest session")
@@ -385,8 +390,7 @@ func bind(p_app: Node) -> void:
 				_remote_server = null
 		_sync_remote())
 	box.add_child(W.hbox([_share_toggle]))
-	var share_note := W.label("Phones and computers on this network can download and upload files. Scan the code: "
-			+ "it holds the pairing code, which is shown nowhere else.", &"MutedLabel")
+	var share_note := W.label("Anyone on this network with the QR link can upload, download and request screenshots over HTTP. Use only on a trusted network.", &"MutedLabel")
 	share_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(share_note)
 	_share_url = W.label("", &"TimeLabel")
@@ -572,6 +576,7 @@ func _sync_language() -> void:
 
 ## A few times a second while the tab shows.
 func tick() -> void:
+	privacy_page.refresh()
 	_sync_health()
 	_adaptive_help.text = app.features.room_quality.status()
 	if _stats != null and Time.get_ticks_msec() >= _stats_next_msec:

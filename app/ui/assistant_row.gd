@@ -61,8 +61,7 @@ func bind(p_app: Node) -> void:
 			Assistant.stop(app, true)
 		refresh.call_deferred())
 	add_child(W.hbox([_toggle]))
-	add_child(W.help("An AI assistant on a computer on this network sees what plays, answers you on a card, and "
-			+ "hears you while you hold the bumper. No program to install."))
+	add_child(W.notice("A paired assistant can read playback and folder details. Hold the bumper to send it voice or text. Control and changes need separate switches."))
 	_body = W.vbox()
 	add_child(_body)
 	_status = W.label("")

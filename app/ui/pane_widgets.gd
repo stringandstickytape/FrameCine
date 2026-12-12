@@ -172,6 +172,13 @@ static func slider_of(row: Control) -> HSlider:
 ## A help line under a control (ui/help_texts.gd): muted, up to two lines (an ellipsis if it is longer still: a
 ## half-width card holds few words to a line), not clickable. Its meta "help" marks it. make: a line built from parts
 ## instead (live_label()).
+## Access disclosures must remain visible at larger text sizes and when hints are hidden.
+static func notice(text: String) -> Label:
+	var l := label(text, &"MutedLabel")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
 static func help(text: String, make := Callable()) -> Label:
 	var l := ellipsis(live_label(make, &"MutedLabel") if make.is_valid() else label(text, &"MutedLabel"))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
