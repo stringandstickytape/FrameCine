@@ -372,6 +372,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     pause, seeking backwards, clear weather, motion controls and restoring the original room.
 49. **Period screenings.** Use programme dates to suggest a period television, living room or picture palace.
     Offer adjustable authenticity so the viewer can retain a clean modern picture.
+    **Implemented.** [Period screenings](environments.md#period-screenings) suggests a television
+    and cinema using local metadata or a chosen year. Clean, light and period treatments switch
+    during playback. Tests cover a 1966 broadcast and a 1928 cinema on the desktop player.
 50. **Optional local audience.** Prototype low-cost original figures settling in, moving occasionally and
     leaving during credits. Compare cinema and concert behaviour and measure distraction and frame cost.
 51. **Room sound mixer.** Mix weather, machinery, distant activity, animals, music, reverberation and occasional

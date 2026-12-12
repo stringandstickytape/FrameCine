@@ -2960,6 +2960,30 @@ msgstr "降雪逐渐减弱，偶尔可透过磨砂玻璃门看到乘客经过。
 msgid "Watch sunset, windows misting, snow piling up and the fire burning down as the film plays."
 msgstr "随着影片播放，日落、窗上起雾、积雪渐厚，炉火渐弱。"
 
+msgid "Programme year"
+msgstr "节目年份"
+
+msgid "Picture treatment"
+msgstr "画面效果"
+
+msgid "Light effects"
+msgstr "轻度效果"
+
+msgid "Period effects"
+msgstr "年代效果"
+
+msgid "Clean keeps the room and your normal picture. Period effects also use the set’s speaker when available."
+msgstr "清晰模式保留房间和正常画面。年代效果还会使用电视机自带的扬声器（如有）。"
+
+msgid "Programme dated %d"
+msgstr "节目年份为 %d"
+
+msgid "Date unknown · choose a year"
+msgstr "日期未知 · 请选择年份"
+
+msgid "Period screenings"
+msgstr "年代放映"
+
 msgid "Quick"
 msgstr "快捷控制"
 

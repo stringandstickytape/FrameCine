@@ -312,6 +312,23 @@ back up over 4 s. With the common "Pre-show" setting off there are no curtains a
 3 s instead. A change to the House lights setting during the film moves the lamps at once (a cue held at a setting's
 value follows it).
 
+## Period screenings
+
+Open **Room → Period screenings**. The player looks for a local metadata correction, an NFO date
+or a year in the file or folder name. For an SMB video it only checks the name and folder.
+Unknown dates start the slider at 1983. Set any year from 1888 to 2099 without changing the library.
+The nearest dated television and cinema appear, with TV first for episodes. Try a 1966 broadcast
+for a rented set in a living room or a 1928 film for a picture palace. Films around 1993 also
+offer the pillow fort. The current room stays put until you select a suggestion.
+
+Choose a treatment before or during the screening. **Clean picture** is the default. It keeps
+the room, bypasses the period display and leaves your normal film audio in place. **Light effects**
+retains colour, uses letterboxing, and reduces noise, weave and other defects to a quarter.
+**Period effects** uses the set's picture and speaker simulation. Cinemas without a built-in
+projection effect use the worn print preset during the visit. A period screening stops TV time
+travel. Opening a room through the regular gallery restores its own treatment. The suggested dates
+are approximate matches to the available rooms.
+
 ## Rooms that change over time
 
 Turn on **Room → Current → Follow the film** in Snowed-in Cabin or Night Sleeper 1929.

@@ -843,6 +843,13 @@ func _profile_checks(ui: PaneUI) -> void:
 		await _click(_find_button(planner, "Reverse"))
 	else:
 		_check("train lines available", false)
+	ui.show_section("Period screenings")
+	await _frames(3)
+	var period := ui.room.screenings
+	await _click(_find_button(period, "Light effects"))
+	_check("period effect strength", period.rooms.mode == 1)
+	await _click(_find_button(period, "Clean picture"))
+	_check("clean screening", period.rooms.mode == 0 and period.options.get_child_count() >= 2)
 	ui.show_section("Environment")
 	await _frames(3)
 

@@ -365,7 +365,9 @@ func setup() -> void:
 	for i in 4:
 		_scratches.append([-1.0, 0.0, 0.0])
 	_material.set_shader_parameter("pr_aspect", 16.0 / 9.0)
-	if bool(params.get("starts_off", false)):
+	if room != null and room.has_meta("period_picture"):
+		_period = int(room.get_meta("period_picture"))
+	elif bool(params.get("starts_off", false)):
 		power = "off"
 	_apply()
 	_prepare_sounds()
@@ -381,9 +383,39 @@ func _document_params() -> Dictionary:
 	return {}
 
 
+## Only period screenings override the authored preset. The middle setting keeps the
+## set or projector, with gentler defects, no colour loss and the normal sound path.
+var _period := 2
+const LIGHTEN := ["snow", "weak", "ghost", "tape_noise", "chroma_bleed", "interlace",
+		"weave", "tilt", "flicker", "dust", "scratches", "hotspot", "scanlines", "mask_strength",
+		"curvature", "glass", "panel_grid", "panel_bleed"]
+
+
+func refresh_period() -> void:
+	_period = int(room.get_meta("period_picture", 2))
+	_apply()
+	tick(0.0)
+
+
 ## A parameter as it acts now: the document's (or its binding's, or a cue's on it), else the preset's (with the
 ## room's Motion and Flickering lights settings), else the default.
 func value(param: String) -> Variant:
+	if _period < 2:
+		match param:
+			"speaker": return "none"
+			"colour", "gain": return 1.0
+			"tint": return Color.WHITE
+			"mirror": return false
+			"aspect_mode": return "letterbox"
+			"display":
+				if _raw(param) == "mechanical":
+					return "crt"
+		if param in LIGHTEN:
+			return float(_raw(param)) * 0.25
+	return _raw(param)
+
+
+func _raw(param: String) -> Variant:
 	if _given.has(param) or param == "preset":
 		return params[param]
 	var preset: Dictionary = PRESETS.get(str(params.get("preset", "none")), {}).get("params", {})
@@ -416,6 +448,8 @@ func _f(param: String) -> float:
 
 ## Whether a picture stage is on (the film is then drawn in the room). A set that is off or switching draws too.
 func picture_on() -> bool:
+	if _period == 0:
+		return false
 	return power != "on" or _channel > 0.0 or str(value("source")) != "none" or str(value("display")) != "none" \
 			or _f("snow") > 0.0 or _f("tube") > 0.0 or bool(value("mirror")) \
 			or _f("ghost") > 0.0 or _f("weak") > 0.0 or not is_equal_approx(_f("colour"), 1.0) \

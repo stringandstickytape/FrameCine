@@ -38,6 +38,7 @@ const ROOM_NAMES := ["Void", "Dim room", "Cinema", "Passthrough", "Home theatre"
 var app: Node
 var box: VBoxContainer
 var profiles := ViewingProfiles.new()
+var screenings := preload("res://ui/period_screenings.gd").new()
 var planner := preload("res://ui/journey_planner.gd").new()
 var personal := preload("res://ui/personal_rooms.gd").new()
 ## One row per environment, rebuilt when the list changes (photo rooms and glTF rooms come and go).
@@ -200,6 +201,9 @@ func bind(p_app: Node) -> void:
 	box.add_child(W.section("Journey planner"))
 	planner.bind(app.features.journeys)
 	box.add_child(planner)
+	box.add_child(W.section("Period screenings"))
+	screenings.bind(app)
+	box.add_child(screenings)
 
 	# This room (docs/environments.md, "Room settings"): built from the room's declarations, the common ones and the
 	# room's own; their labels and descriptions are keys (env_doc.gd COMMON_TEXTS, the documents' settings).
