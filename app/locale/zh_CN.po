@@ -2348,6 +2348,75 @@ msgstr "保留位图字幕原始位置"
 msgid "Picture subtitles move with the film and can be cropped. Text stays in the band."
 msgstr "图像字幕随画面移动，可能会被裁剪。文字字幕仍显示在字幕栏内。"
 
+msgid "Sync subtitles"
+msgstr "同步字幕"
+
+msgid "Tap Spoken now at the first word of three or more different lines."
+msgstr "听到台词的第一个字时，点击“现在说出”。请标记至少三句不同的台词。"
+
+msgid "If subtitles arrive late, hold the line and replay it before tapping."
+msgstr "如果字幕出现较晚，请先锁定并重播该句，再点击标记。"
+
+msgid "Spoken now"
+msgstr "现在说出"
+
+msgid "Hold line"
+msgstr "锁定此句"
+
+msgid "Release line"
+msgstr "取消锁定"
+
+msgid "Replay line"
+msgstr "重播此句"
+
+msgid "Undo last mark"
+msgstr "撤销上次标记"
+
+msgid "Correct drift"
+msgstr "校正时间漂移"
+
+msgid "For drift, mark lines near both ends, at least a minute apart."
+msgstr "请分别在影片开头和结尾附近标记台词，至少间隔一分钟，以校正时间漂移。"
+
+msgid "Preview timing"
+msgstr "预览时间校正"
+
+msgid "Undo preview"
+msgstr "撤销预览"
+
+msgid "Save timing"
+msgstr "保存时间校正"
+
+msgid "Cancel sync"
+msgstr "取消同步"
+
+msgid "Pick a different line within 30 seconds of its speech."
+msgstr "请在台词说出前后 30 秒内选择另一句。"
+
+msgid "Check the selected track and mark lines farther apart."
+msgstr "请检查所选字幕轨，并标记间隔更长的台词。"
+
+msgid "Delay %+.2f s"
+msgstr "延迟 %+.2f 秒"
+
+msgid "Delay from %+.2f to %+.2f s"
+msgstr "延迟从 %+.2f 秒到 %+.2f 秒"
+
+msgid "Lines marked: %d"
+msgstr "已标记 %d 句"
+
+msgid "Preview only. Save to keep this timing."
+msgstr "仅供预览。保存后将保留此次时间校正。"
+
+msgid "Select a subtitle track and wait for a line."
+msgstr "请选择字幕轨并等待字幕出现。"
+
+msgid "Picture subtitle"
+msgstr "图像字幕"
+
+msgid "%.1f s · %s"
+msgstr "%.1f 秒 · %s"
+
 msgid "Quick"
 msgstr "快捷控制"
 

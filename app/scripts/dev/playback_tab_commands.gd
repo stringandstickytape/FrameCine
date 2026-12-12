@@ -877,8 +877,14 @@ static func _register_subtitles(host: Node) -> void:
 				func(m: Node) -> float: return float(display.call(m).background),
 				func(m: Node, v: float) -> void: display.call(m).set_background(v), {"min": 0.0, "max": 1.0}),
 		_field("delay", "float", "shows the subtitles later (+) or earlier (-), -5 to 5 s, kept for this file and "
-				+ "track; 0 is the tab's Reset delay", func(m: Node) -> float: return float(m.features.sub_delay.delay),
-				func(m: Node, v: float) -> void: m.features.sub_delay.set_delay(v), {"min": -5.0, "max": 5.0}),
+				+ "track. Replaces any drift correction. Zero resets timing.",
+				func(m: Node) -> Dictionary: return m.features.sub_delay.snapshot(),
+				func(m: Node, v: Variant) -> void:
+					if v is Dictionary:
+						m.features.sub_delay.restore(v)
+					else:
+						m.features.sub_delay.set_delay(v),
+				{"min": -5.0, "max": 5.0}),
 		_field("find_files", "bool", "loads subtitle files next to the video as tracks",
 				func(m: Node) -> bool: return bool(m.features.sub_files.enabled),
 				func(m: Node, v: bool) -> void: m.features.sub_files.set_enabled(v)),

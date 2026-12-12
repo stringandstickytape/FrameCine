@@ -522,7 +522,16 @@ fixed next time. Positive: the lines come later.
   `nudge(step)`, `reset()`, signal `changed(delay)`. It sets `Subtitles.delay`, which shifts the time the line is
   looked up at.
 - **Desktop keys** (menu hidden): `;` and `'` move it by 0.1 s.
-- **Settings:** `[subtitle_delay_files] <file key>_<track index> = seconds`.
+- [Sync subtitles](ui-design.md#sync-subtitles) uses 3–24 marks from the primary track.
+  Each pairs an original subtitle start with a playback time. The default correction is
+  the median difference. Drift uses the median slope of pairs separated by at least 60 s
+  and the median offset after subtracting that slope. The correction varies linearly
+  between the earliest and latest marks and stays constant outside them. A fit cannot
+  exceed ±30 s or drift by more than 10% of elapsed time.
+- **Settings:** `[subtitle_delay_files] <file key>_<track index> = seconds`. A companion
+  key with suffix `_drift` holds the two endpoints for drift correction. Preview changes
+  the lookup time and decoder read-ahead without writing either key. Only the fitted
+  timing is saved. Raw marks and subtitle text stay out of the settings.
 - **Negative delays:** lines shown earlier are needed before the demuxer would read them (about 1 s ahead). The app
   sets `MediaSource.subtitle_read_ahead` to the size of a negative delay, so the video is read that much further
   ahead while a track of the file is selected. The engine's queue limits that to about 20 s at 24 fps; beyond it,

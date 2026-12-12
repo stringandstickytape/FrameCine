@@ -103,6 +103,25 @@ bypasses exposure, target brightness and tone mapping. Brighter highlights can c
 Projection, stereo alignment and room presentation stay in place. Changing files, closing the
 tablet or losing focus ends the comparison.
 
+### Sync subtitles
+
+Select a subtitle track, then open **Subtitles → Look and timing → Sync subtitles**.
+
+1. Tap **Spoken now** as you hear the first word of the line shown. Repeat for at least
+   three different lines. **Undo last mark** removes a bad tap.
+2. If a line disappears too soon, select **Hold line** while it is visible. If it arrives
+   late, hold it and use **Replay line** to start five seconds before its expected time.
+   You can also seek manually while holding a line. Tap **Spoken now** to mark and release it.
+3. For a steady error, leave **Correct drift** off. If the error changes over the film,
+   include lines near the beginning and end, at least a minute apart, and enable **Correct drift**.
+4. Select **Preview timing** and watch. **Undo preview** restores the previous timing and keeps
+   your marks. **Save timing** remembers the correction for this film and track.
+
+**Cancel sync**, switching track or opening another file discards unsaved work. A manual
+delay replaces a saved correction with a constant delay. **Reset delay** clears both.
+The second track shares the primary track's timing. Picture subtitles show a time in
+the wizard, so you can identify the line on the picture itself.
+
 ### Original bitmap positions
 
 For a flat film, open **Subtitles → Look and timing → Original bitmap positions** to keep

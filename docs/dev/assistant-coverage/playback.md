@@ -143,6 +143,7 @@ Read: `subtitle_settings` (read); `subtitle_lines` (read, core).
 | Nearer | `set_subtitle_options` `nearer` (settings) |
 | Background | `set_subtitle_options` `background` (settings) |
 | Delay | `set_subtitle_options` `delay` (settings) |
+| Sync subtitles | The viewer marks speech and previews timing on the tablet. Setting a fixed delay replaces the curve. Undo restores it for the same file and track. |
 | Reset delay | `set_subtitle_options` `delay` 0 (settings) |
 | Find files next to the video | `set_subtitle_options` `find_files` (settings) |
 | Find a line (and its keyboard) | `find_line` (read) |

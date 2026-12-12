@@ -22,6 +22,7 @@ var box: VBoxContainer
 var _tracks: VBoxContainer
 var _size: VBoxContainer
 var _delay: VBoxContainer
+var _sync_panel := preload("res://ui/subtitle_sync_panel.gd").new()
 var _second: VBoxContainer
 var _place: HFlowContainer
 var _bitmaps: Button
@@ -99,6 +100,8 @@ func bind(p_app: Node) -> void:
 			func(v: float) -> void: sub_delay.set_delay(v))
 	box.add_child(_delay)
 	box.add_child(W.flow([W.button("Reset delay", func() -> void: sub_delay.reset())]))
+	_sync_panel.bind(app)
+	box.add_child(_sync_panel)
 	box.add_child(W.section("Subtitle files"))
 	var sub_files: Node = app.features.sub_files
 	_find_files = W.toggle("Find files next to the video", func(on: bool) -> void: sub_files.set_enabled(on))
@@ -279,6 +282,7 @@ func _script_index() -> Dictionary:
 ## A few times a second while the tab shows: how long the index read has taken (a track inside the film means reading
 ## the whole film, which takes a while on a big one).
 func tick() -> void:
+	_sync_panel.tick()
 	if not _indexing:
 		return
 	var b: Dictionary = Director.building(app)

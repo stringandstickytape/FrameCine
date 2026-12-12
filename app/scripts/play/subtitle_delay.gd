@@ -9,17 +9,20 @@ extends Node
 ## A negative delay needs lines before the demuxer would read them (about 1 s ahead): the source is told to read the
 ## video that much further ahead (MediaSource.subtitle_read_ahead, up to about 20 s at 24 fps).
 ## Desktop keys (menu hidden): ; and ' move it by STEP.
-## Settings: [subtitle_delay_files] <file key>_<track index> = seconds.
+## Settings: [subtitle_delay_files] <file key>_<track index> = seconds, optional _drift suffix for the curve.
 
 const FileKey := preload("res://scripts/play/file_key.gd")
+const Sync := preload("res://scripts/play/subtitle_sync.gd")
 
 signal changed(delay: float)
 
-const MAX := 30.0
+const MAX := Sync.MAX_DELAY
 const STEP := 0.1
 
 var main: Node3D
 var delay := 0.0
+var drift: Dictionary = {}
+var preview: Dictionary = {}
 var _file := ""
 
 
@@ -37,16 +40,65 @@ func _key() -> String:
 
 func _load() -> void:
 	var k := _key()
-	delay = clampf(float(main.settings.get_value("subtitle_delay_files", k, 0.0)), -MAX, MAX) if k != "" else 0.0
-	_apply()
+	var value: Variant = main.settings.get_value("subtitle_delay_files", k, 0.0) if k != "" else 0.0
+	delay = 0.0
+	if (value is float or value is int) and is_finite(float(value)):
+		delay = clampf(float(value), -MAX, MAX)
+	var curve: Variant = main.settings.get_value("subtitle_delay_files", k + "_drift", {}) if k != "" else {}
+	drift = curve if curve is Dictionary and Sync.valid(curve) and is_equal_approx(curve.delay, delay) else {}
+	cancel_preview()
+	changed.emit(delay)
 
 
 func set_delay(s: float) -> void:
 	delay = clampf(snappedf(s, 0.01), -MAX, MAX)
+	drift = {}
+	_store()
+
+
+func _store() -> void:
 	var k := _key()
 	if k != "":
-		main.settings.set_value("subtitle_delay_files", k, delay if not is_zero_approx(delay) else null)
-	_apply()
+		var value: Variant = delay if not is_zero_approx(delay) else null
+		main.settings.set_value("subtitle_delay_files", k, value)
+		main.settings.set_value("subtitle_delay_files", k + "_drift", drift if not drift.is_empty() else null)
+	cancel_preview()
+	changed.emit(delay)
+
+
+func start_preview(fit: Dictionary) -> bool:
+	if _key() == "" or not Sync.valid(fit):
+		return false
+	preview = fit.duplicate()
+	_apply(preview.delay, preview)
+	return true
+
+
+func cancel_preview() -> void:
+	preview = {}
+	_apply(delay, drift)
+
+
+func save_preview() -> bool:
+	if preview.is_empty() or _key() == "":
+		return false
+	delay = preview.delay
+	drift = preview if preview.end > preview.start else {}
+	_store()
+	return true
+
+
+## Assistant undo needs the whole curve, including a zero-delay first point.
+func snapshot() -> Dictionary:
+	return {"key": _key(), "delay": delay, "drift": drift}
+
+
+func restore(saved: Dictionary) -> void:
+	if saved.key != _key():
+		return
+	delay = saved.delay
+	drift = saved.drift
+	_store()
 
 
 func nudge(step: float) -> void:
@@ -57,11 +109,11 @@ func reset() -> void:
 	set_delay(0.0)
 
 
-func _apply() -> void:
-	main.features.subtitles.delay = delay
+func _apply(base: float, fit: Dictionary) -> void:
+	main.features.subtitles.delay = base
+	main.features.subtitles.drift = fit
 	if main.player.has_source():
-		main.player.source.set_subtitle_read_ahead(maxf(-delay, 0.0))
-	changed.emit(delay)
+		main.player.source.set_subtitle_read_ahead(maxf(-minf(base, fit.get("last", base)), 0.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:

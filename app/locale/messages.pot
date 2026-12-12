@@ -3912,7 +3912,7 @@ msgstr ""
 msgid "Screen"
 msgstr ""
 
-#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:73
+#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:74
 msgid "Size"
 msgstr ""
 
@@ -4432,7 +4432,7 @@ msgstr ""
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:191 ui/subtitles_tab.gd:369
+#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:194 ui/subtitles_tab.gd:373
 #, c-format
 msgid "Track %d"
 msgstr ""
@@ -5280,174 +5280,270 @@ msgstr ""
 msgid "The PC running tools/audio_sink.py: its address, or address:port"
 msgstr ""
 
-#: ui/subtitles_tab.gd:62
-msgid "Replay 10 s"
+#: ui/subtitle_sync_panel.gd:30
+msgid "Sync subtitles"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:35
+msgid "If subtitles arrive late, hold the line and replay it before tapping."
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:39
+msgid "Spoken now"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:41
+msgid "Hold line"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:42
+msgid "Release line"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:43
+msgid "Replay line"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:46
+msgid "Undo last mark"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:47
+msgid "Correct drift"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:49
+msgid "Preview timing"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:50
+msgid "Undo preview"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:51
+msgid "Save timing"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:52
+msgid "Cancel sync"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:102
+msgid "Pick a different line within 30 seconds of its speech."
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:117 ui/subtitle_sync_panel.gd:146
+msgid "Check the selected track and mark lines farther apart."
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:127 ui/subtitle_sync_panel.gd:134
+#, c-format
+msgid "Delay %+.2f s"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:128
+#, c-format
+msgid "Delay from %+.2f to %+.2f s"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:140
+#, c-format
+msgid "Lines marked: %d"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:144
+msgid "For drift, mark lines near both ends, at least a minute apart."
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:148
+msgid "Tap Spoken now at the first word of three or more different lines."
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:150
+msgid "Preview only. Save to keep this timing."
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:172
+msgid "Select a subtitle track and wait for a line."
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:176
+msgid "Picture subtitle"
+msgstr ""
+
+#: ui/subtitle_sync_panel.gd:177
+#, c-format
+msgid "%.1f s · %s"
 msgstr ""
 
 #: ui/subtitles_tab.gd:63
+msgid "Replay 10 s"
+msgstr ""
+
+#: ui/subtitles_tab.gd:64
 msgid "Track"
 msgstr ""
 
-#: ui/subtitles_tab.gd:67
+#: ui/subtitles_tab.gd:68
 msgid "Second track"
 msgstr ""
 
-#: ui/subtitles_tab.gd:71
+#: ui/subtitles_tab.gd:72
 msgid "Look and timing"
 msgstr ""
 
-#: ui/subtitles_tab.gd:76
+#: ui/subtitles_tab.gd:77
 msgid "Below the picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:76
+#: ui/subtitles_tab.gd:77
 msgid "Inside the picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:79
+#: ui/subtitles_tab.gd:80
 msgid "Original bitmap positions"
 msgstr ""
 
-#: ui/subtitles_tab.gd:81
+#: ui/subtitles_tab.gd:82
 msgid "Picture subtitles move with the film and can be cropped. Text stays in the band."
 msgstr ""
 
-#: ui/subtitles_tab.gd:83
+#: ui/subtitles_tab.gd:84
 msgid "Original heading"
 msgstr ""
 
-#: ui/subtitles_tab.gd:83
+#: ui/subtitles_tab.gd:84
 msgid "Gentle follow"
 msgstr ""
 
-#: ui/subtitles_tab.gd:83
+#: ui/subtitles_tab.gd:84
 msgid "After a large turn"
 msgstr ""
 
-#: ui/subtitles_tab.gd:86
+#: ui/subtitles_tab.gd:87
 msgid "Keep subtitles in place, follow your head or wait for a large turn."
 msgstr ""
 
-#: ui/subtitles_tab.gd:88
+#: ui/subtitles_tab.gd:89
 msgid "Offset"
 msgstr ""
 
-#: ui/subtitles_tab.gd:91
+#: ui/subtitles_tab.gd:92
 msgid "Nearer"
 msgstr ""
 
-#: ui/subtitles_tab.gd:91
+#: ui/subtitles_tab.gd:92
 #, c-format
 msgid "%.2f m"
 msgstr ""
 
-#: ui/subtitles_tab.gd:94
+#: ui/subtitles_tab.gd:95
 msgid "Background"
 msgstr ""
 
-#: ui/subtitles_tab.gd:98
+#: ui/subtitles_tab.gd:99
 msgid "Delay"
 msgstr ""
 
-#: ui/subtitles_tab.gd:98
+#: ui/subtitles_tab.gd:99
 #, c-format
 msgid "%+.1f s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:101
+#: ui/subtitles_tab.gd:102
 msgid "Reset delay"
 msgstr ""
 
-#: ui/subtitles_tab.gd:102
+#: ui/subtitles_tab.gd:105
 msgid "Subtitle files"
 msgstr ""
 
-#: ui/subtitles_tab.gd:104
+#: ui/subtitles_tab.gd:107
 msgid "Find files next to the video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:114
+#: ui/subtitles_tab.gd:117
 msgid "Script"
 msgstr ""
 
-#: ui/subtitles_tab.gd:115
+#: ui/subtitles_tab.gd:118
 msgid "Find a line"
 msgstr ""
 
-#: ui/subtitles_tab.gd:115
+#: ui/subtitles_tab.gd:118
 msgid "Lines around now"
 msgstr ""
 
-#: ui/subtitles_tab.gd:177
+#: ui/subtitles_tab.gd:180
 msgid "This file has no subtitle tracks"
 msgstr ""
 
-#: ui/subtitles_tab.gd:187
+#: ui/subtitles_tab.gd:190
 msgid "file"
 msgstr ""
 
-#: ui/subtitles_tab.gd:189
+#: ui/subtitles_tab.gd:192
 msgid "picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:209
+#: ui/subtitles_tab.gd:212
 #, c-format
 msgid "Loaded: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:210
+#: ui/subtitles_tab.gd:213
 msgid "No subtitle files found for this video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:239 ui/surface_panel.gd:150
+#: ui/subtitles_tab.gd:242 ui/surface_panel.gd:150
 msgid "Searching..."
 msgstr ""
 
-#: ui/subtitles_tab.gd:246
+#: ui/subtitles_tab.gd:249
 #, c-format
 msgid "%d line with \"%s\""
 msgid_plural "%d lines with \"%s\""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/subtitles_tab.gd:252
+#: ui/subtitles_tab.gd:255
 #, c-format
 msgid "No script for this file: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:252
+#: ui/subtitles_tab.gd:255
 msgid "no subtitle text"
 msgstr ""
 
-#: ui/subtitles_tab.gd:257
+#: ui/subtitles_tab.gd:260
 msgid "Reading the script..."
 msgstr ""
 
-#: ui/subtitles_tab.gd:263
+#: ui/subtitles_tab.gd:266
 #, c-format
 msgid "Lines around %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:288
+#: ui/subtitles_tab.gd:292
 #, c-format
 msgid "Reading the film for its subtitles: %d s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:289
+#: ui/subtitles_tab.gd:293
 #, c-format
 msgid "%s %d s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:303
+#: ui/subtitles_tab.gd:307
 #, c-format
 msgid "Script from: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:356
+#: ui/subtitles_tab.gd:360
 msgid "A second track needs a subtitle file next to the video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:127
+#: ui/subtitles_tab.gd:130
 msgid "Find a line by its words (\"quoted phrases\" too)"
 msgstr ""
 

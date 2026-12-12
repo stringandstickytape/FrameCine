@@ -935,6 +935,40 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 
+func _sync_subtitle_checks(ui: PaneUI) -> void:
+	var subs: Node = main.features.subtitles
+	var timing: Node = main.features.sub_delay
+	var prior: Dictionary = subs.get_state()
+	var pos: float = main.player.get_position()
+	var playing: bool = main.player.is_playing()
+	main.player.pause()
+	subs.select_track(0)
+	timing.reset()
+	await _click(_find_button(ui, "Sync subtitles"))
+	var panel: Node = ui.subtitles._sync_panel
+	_check("sync wizard open", panel._body.visible)
+	for t in [101, 201, 301]:
+		subs.add_event(t, t + 4, "Timing " + str(t))
+		main.player.seek(t + 1)
+		await _frames(3)
+		panel.tick()
+		await _click(panel._mark)
+	_check("three controller marks", panel.session.marks.size() == 3)
+	await _click(panel._drift)
+	await _click(panel._preview)
+	_check("unsaved timing preview", is_equal_approx(subs.delay, 1.0) and not timing.preview.is_empty() and timing.delay == 0.0)
+	await _click(panel._restore)
+	_check("undo preview keeps marks", timing.preview.is_empty() and subs.delay == 0.0 and panel.session.marks.size() == 3)
+	await _click(panel._preview)
+	await _click(panel._save)
+	_check("save timing for track", not panel._body.visible and is_equal_approx(timing.delay, 1.0) and not timing.drift.is_empty())
+	timing.reset()
+	subs.set_state(prior, true)
+	main.player.seek(pos)
+	if playing:
+		main.player.play()
+
+
 ## Queue, Favourites and Search places (#78, #76), the speed choice (#69) and the frame buttons (#80).
 func _places_checks(ui: PaneUI) -> void:
 	var files = ui.files
@@ -1000,6 +1034,7 @@ func _places_checks(ui: PaneUI) -> void:
 	await _frames(3)
 	await _click(_find_button(ui, "Original bitmap positions"))
 	_check("bitmap band restored", not main.features.subtitles.display.original_bitmaps)
+	await _sync_subtitle_checks(ui)
 	main.set_video_mode(prior_mode, false)
 	await _click(_find_button(ui, "Find a line"))
 	var find = ui.subtitles._find_form

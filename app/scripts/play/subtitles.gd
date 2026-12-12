@@ -43,6 +43,7 @@ signal secondary_changed(index: int)
 
 ## Events kept per file.
 const MAX_EVENTS := 20000
+const Sync := preload("res://scripts/play/subtitle_sync.gd")
 ## An event without an end shows until the next one, but no longer than this (text) ...
 const OPEN_END_SECONDS := 8.0
 ## ... or this (pictures: a picture track ends a line with an empty event, so this is only a guard).
@@ -123,6 +124,7 @@ var track := -1
 var enabled := false
 var text := ""
 var delay := 0.0
+var drift: Dictionary = {}
 ## Callable(tracks: Array[Dictionary]) -> int (-1: no opinion). Set by language memory.
 var pick_override: Callable
 var by_user := false
@@ -293,7 +295,7 @@ func _process(_delta: float) -> void:
 			_second.add([float(e.get("start", 0.0)), float(e.get("end", -1.0)), str(e.get("text", "")), e, _next_id])
 			continue
 		add_event(float(e.get("start", 0.0)), float(e.get("end", -1.0)), str(e.get("text", "")), e)
-	var t: float = main.player.get_position() - delay
+	var t := cue_time(main.player.get_position())
 	var primary := _list.active(t)
 	var second := _second.active(t) if secondary >= 0 else []
 	if _ids(primary, second) != _shown_ids:
@@ -324,16 +326,31 @@ func event_count() -> int:
 	return _list.events.size()
 
 
-## The last `count` text lines that started at or before media time t, oldest first: [{start, text}]. From the lines
-## the player has read so far (a track is selected; shown or not), so it costs nothing and never reads the file. Used
-## for an assistant's context (scripts/assistant/assistant_commands.gd).
+func cue_time(media_time: float) -> float:
+	return media_time - Sync.at(media_time, delay, drift)
+
+
+## Use the actual cue on screen, retaining its unadjusted timestamp for calibration.
+func current_line() -> Dictionary:
+	if not enabled or track < 0 or not main.player.has_source():
+		return {}
+	var entries := _list.active(cue_time(main.player.get_position()))
+	for i in range(entries.size() - 1, -1, -1):
+		var entry: Array = entries[i]
+		if not str(entry[2]).strip_edges().is_empty() or entry[3].get("bitmap", false):
+			return {"start": entry[0], "text": entry[2]}
+	return {}
+
+
+## Recent text lines in playback order for assistant context, from the cues already read.
 func lines_before(t: float, count: int) -> Array:
 	var out: Array = []
+	var until := cue_time(t)
 	var i := _list.events.size() - 1
 	while i >= 0 and out.size() < count:
 		var e: Array = _list.events[i]
 		i -= 1
-		if float(e[0]) > t - delay or str(e[2]).strip_edges() == "":
+		if float(e[0]) > until or str(e[2]).strip_edges() == "":
 			continue
 		out.push_front({"start": snappedf(float(e[0]), 0.01), "text": str(e[2])})
 	return out

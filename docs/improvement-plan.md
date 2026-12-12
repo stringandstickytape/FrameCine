@@ -257,6 +257,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Linux still logs script cache and worker cleanup warnings.
 33. **Subtitle sync wizard.** Mark when several displayed lines are spoken, estimate offset and optionally use
     samples near both ends to correct drift. Preview and undo before saving.
+    **Implemented, headset check pending.** [Sync subtitles](ui-design.md#sync-subtitles) supports
+    holding and replaying late lines, undoing marks, previewing a fixed delay or drift, and saving
+    per file and track. All 37 [rendered checks](../app/tests/test_subtitle_sync.gd) passed with simulated
+    speech times, including switching tracks, reopening, preview rollback and tablet layout. Controller
+    (283), assistant (287), playback (201), settings search (42), bitmap placement (14) and localisation (117)
+    passed on Linux. The engine logged cache and worker cleanup warnings and a headless mesh leak.
+    Check reaction time with actual dialogue and controllers on the Frame.
 34. **Local subtitle generation.** Explore the offline speech stack, background processing, cached SRT files
     and optional PC processing for longer programmes. Measure battery and playback impact.
 35. **Programme language preferences.** Remember original audio with translated subtitles for one series and

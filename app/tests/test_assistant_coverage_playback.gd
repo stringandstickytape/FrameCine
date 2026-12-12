@@ -328,6 +328,16 @@ func _subtitles() -> void:
 			not (await _run_cmd("set_subtitle_options", {"spherical_mode": "spin"}))["ok"])
 	_check("set_subtitle_options position top refused",
 			not (await _run_cmd("set_subtitle_options", {"position": "top"}))["ok"])
+	var prior: Dictionary = f.subtitles.get_state()
+	f.subtitles.select_track(0)
+	var fit := {"delay": 0.0, "last": 1.5, "start": 60.0, "end": 400.0}
+	_check("saved timing curve", f.sub_delay.start_preview(fit) and f.sub_delay.save_preview())
+	r = await _run_cmd("set_subtitle_options", {"delay": 0.0})
+	_check("reset clears drift", r["ok"] and f.sub_delay.drift.is_empty())
+	r["call"].undo.call()
+	_check("undo restores drift", f.sub_delay.drift == fit)
+	f.sub_delay.reset()
+	f.subtitles.set_state(prior, true)
 	r = await _run_cmd("second_subtitles", {"index": 3})
 	_check("second_subtitles 3 refused without a subtitle file", not r["ok"])
 	r = await _run_cmd("second_subtitles", {"index": -1})
