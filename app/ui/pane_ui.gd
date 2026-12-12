@@ -844,6 +844,7 @@ func tick() -> void:
 		room.tick()
 	elif current_tab == Tab.QUICK:
 		quick.pins.tick()
+		quick.bookmarks.tick()
 	elif current_tab == Tab.SOUND:
 		sound.tick()
 	elif current_tab == Tab.SUBTITLES:

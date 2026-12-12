@@ -8,6 +8,7 @@ const SoundTab := preload("res://ui/sound_tab.gd")
 const RoomTab := preload("res://ui/room_tab.gd")
 const PinnedSettings := preload("res://ui/pinned_settings.gd")
 const SkipControls := preload("res://ui/skip_controls.gd")
+const Bookmarks := preload("res://ui/bookmarks.gd")
 
 var app: Node
 var box := W.vbox()
@@ -17,6 +18,7 @@ var cinema: Button
 var skips := SkipControls.new()
 var playback := W.vbox()
 var pins := PinnedSettings.new()
+var bookmarks := Bookmarks.new()
 var volume: VBoxContainer
 var width_row: VBoxContainer
 var fixed: Label
@@ -38,7 +40,9 @@ func _init() -> void:
 
 func bind(p_app: Node) -> void:
 	app = p_app
-	pages = W.choices(["Playback", "Pinned settings"], show_page)
+	pages = W.choices(["Playback", "Pinned settings", "Bookmarks"], show_page)
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pages.size_flags_stretch_ratio = 4.0
 	undo = W.button("Undo", app.ui.ui.edits.undo)
 	W.content(undo)
 	undo.disabled = true
@@ -48,6 +52,8 @@ func bind(p_app: Node) -> void:
 	box.add_child(W.hbox([pages, undo]))
 	box.add_child(playback)
 	box.add_child(pins)
+	bookmarks.bind(self, app.features.bookmarks)
+	box.add_child(bookmarks)
 	show_page(0)
 	cinema = W.toggle("Cinema mode", app.ui.cinema.set_active)
 	skips.bind(app.features.skips, cinema)
@@ -100,6 +106,7 @@ func show_page(index: int) -> void:
 	W.set_choice(pages, index)
 	playback.visible = index == 0
 	pins.visible = index == 1
+	bookmarks.visible = index == 2
 	scroll_vertical = 0
 
 

@@ -25,6 +25,8 @@ var sphere_yaw := 0.0
 ## Horizon correction for spherical content (ideas #77, scripts/play/horizon.gd): x = pitch, y = roll, radians,
 ## applied in the picture's own frame before the yaw.
 var sphere_tilt := Vector2.ZERO
+## Temporary scene alignment, independent of grip yaw and the file's horizon trim.
+var _scene_rotation := Basis.IDENTITY
 ## Spherical meshes follow this node's position (the XR or flat camera).
 var head: Node3D
 ## Flat projections on a cylinder section of this radius (metres) instead of the quad; 0 = flat (ideas #31,
@@ -112,6 +114,8 @@ func set_visible_rect(r: Rect2) -> void:
 
 
 func set_mode(m: VideoMode, p_frame_size: Vector2) -> void:
+	if m.projection != mode.projection:
+		clear_scene_rotation()
 	mode = m.copy()
 	if p_frame_size.x > 0.0 and p_frame_size.y > 0.0:
 		frame_size = p_frame_size
@@ -229,7 +233,33 @@ func _process(_delta: float) -> void:
 
 func _follow_head() -> void:
 	var centre := head.global_position if head != null else global_position
-	var basis := Basis(Vector3.UP, sphere_yaw)
+	_sphere.global_transform = Transform3D(sphere_basis(), centre)
+
+
+func sphere_basis() -> Basis:
+	var basis := Basis(Vector3.UP, sphere_yaw) * _scene_rotation
 	if sphere_tilt != Vector2.ZERO:
 		basis = basis * Basis(Vector3.RIGHT, sphere_tilt.x) * Basis(Vector3.FORWARD, sphere_tilt.y)
-	_sphere.global_transform = Transform3D(basis, centre)
+	return basis
+
+
+func sphere_mesh() -> Mesh:
+	return _sphere.mesh
+
+
+func clear_scene_rotation() -> void:
+	_scene_rotation = Basis.IDENTITY
+
+
+## Aim by longitude and latitude. Head roll never becomes a permanent tilt.
+static func _aim(direction: Vector3) -> Basis:
+	var yaw := atan2(-direction.x, -direction.z) if absf(direction.y) < 1.0 else 0.0
+	return Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, asin(clampf(direction.y, -1.0, 1.0)))
+
+
+func align_scene(local_direction: Vector3, gaze: Vector3) -> void:
+	clear_scene_rotation()
+	var from := sphere_basis() * local_direction
+	var yaw := Basis(Vector3.UP, sphere_yaw)
+	_scene_rotation = yaw.inverse() * _aim(gaze) * _aim(from).inverse() * yaw
+	_follow_head()

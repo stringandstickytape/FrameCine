@@ -107,6 +107,7 @@ func _run() -> void:
 	await _click(skips.reset)
 	_check("reset restores the chapter", main.features.skips.origin("intro") == "chapter")
 	await _click(skips.toggle)
+	await _bookmark_checks(ui)
 	main.player.play()
 	await _rail(ui, PaneUI.Tab.PICTURE)
 	var width_slider: HSlider = W.slider_of(ui.picture._rows["width"])
@@ -654,6 +655,32 @@ func _focus_checks() -> void:
 	await _seconds(0.5)
 	_check("user action while auto-paused cancels the resume", not player.is_playing())
 	player.play()
+
+
+func _bookmark_checks(ui: PaneUI) -> void:
+	await _click(ui.quick.pages.get_child(2))
+	var card: Node = ui.quick.bookmarks
+	_check("bookmark page can mark a paused frame", card.is_visible_in_tree() and not card.add.disabled)
+	await _click(card.add)
+	await _frames(5)
+	_check("timestamp in bookmark list", card.rows.get_child_count() == 1)
+	if card.rows.get_child_count() == 1:
+		await _click(_find_button(card, "Note"))
+		_check("bookmark keyboard opens on the tablet", ui._form_mode and card.editor.is_visible_in_tree())
+		await _click(_find_button(card, "a"))
+		await _click(_find_button(card, "b"))
+		await _click(_find_button(card, "Done"))
+		_check("keyboard saves note and restores rail", not ui._form_mode
+				and main.features.bookmarks.entries()[0].note == "ab")
+		main.player.seek(40.0)
+		await _click(_find_button(card, "Go to 0:00:10"))
+		_check("bookmark time returns to paused moment", is_equal_approx(main.player.get_position(), 10.0)
+				and not main.player.is_playing())
+		await _click(_find_button(card, "Delete"))
+		_check("one click cannot delete a bookmark", card.rows.get_child_count() == 1)
+		await _click(_find_button(card, "Delete?"))
+		_check("second click removes it", card.rows.get_child_count() == 0)
+	await _click(ui.quick.pages.get_child(0))
 
 
 func _seconds(s: float) -> void:

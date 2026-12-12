@@ -70,6 +70,25 @@ This experiment works best with subtitled theme songs or recurring narration. It
 instrumental openings and mistake repeated dialogue for an intro. The suggestion lasts for this
 opening of the file. Nothing is uploaded. To keep the times, set a boundary and save.
 
+### Scene bookmarks
+
+In **Quick → Bookmarks**, press **Bookmark here** during playback or on a paused frame.
+The button becomes available once the first frame arrives or a seek settles. Pick a thumbnail or timestamp
+to return to that moment. Playback stays paused if you were paused. The list belongs to the open
+video and shows five moments at a time, in playback order. **Note** opens the tablet keyboard for
+an optional note of up to 120 characters. Press **Done** or **Save** to keep it. To remove a mark,
+press **Delete** and confirm within four seconds.
+
+For 180°, 360° and fisheye video, face the scene before opening the tablet. The bookmark remembers
+that direction even if you look down at the controls. The thumbnail shows the corresponding view
+through the video's projection. Returning to the moment brings the subject to the direction you
+faced when opening the tablet. Head tracking, grip adjustments and saved horizon correction stay
+intact. Use recenter screen to clear this temporary alignment. In flat mode only the time changes.
+
+Each video's timestamps, small JPEG previews, notes and viewing directions stay together under
+`user://bookmarks/`, keyed like resume positions. The local recovery backup can contain the previous
+version after an edit or deletion. Test runs with `--no-save` keep changes in memory.
+
 ### Cinema mode
 
 With a film open, press **Quick → Cinema mode**. This starts or resumes the film and puts away the

@@ -549,7 +549,9 @@ func _quick_checks(pui: Node) -> void:
 	_check("Quick shares the transport and keeps the rail", quick.is_visible_in_tree()
 			and pui._play_button.is_visible_in_tree() and pui.tablet_tab_buttons[1].is_visible_in_tree()
 			and not pui._sections_scroll.visible)
-	_check("Quick controls fit the card", quick.box.get_combined_minimum_size().x <= quick.size.x
+	_check("Quick controls fit the card (minimum %s, card %s, pages %s, bottom %.0f / %.0f)" % [
+			quick.box.get_combined_minimum_size(), quick.size, quick.pages.size, quick.room.get_global_rect().end.y,
+			quick.get_global_rect().end.y], quick.box.get_combined_minimum_size().x <= quick.size.x
 			and quick.room.get_global_rect().end.y <= quick.get_global_rect().end.y)
 	var volume := float(main.volume)
 	W.slider_of(quick.volume).value = 43

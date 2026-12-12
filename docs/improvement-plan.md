@@ -185,10 +185,16 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     37 checks with three generated episodes, including shifted openings, post-credits scenes and queue changes.
     Desktop controller input (244), tablet (128), settings search (42) and localisation (117) passed.
     Linux still logs script cache and cleanup warnings and an intermittent spatial audio callback error on exit.
-    Check prompt timing and
-    reachability on the Frame.
+    Check prompt timing and reachability on the Frame.
 26. **Scene bookmarks.** Store timestamp, thumbnail, optional note and spherical viewing orientation. Test
     revisiting a concert moment, lesson or VR demonstration.
+    **Implemented.** [Quick → Bookmarks](ui-design.md#scene-bookmarks) stores each video's moments locally.
+    [Rendered tests](../tools/test_scene_bookmarks.py) use synthetic concert, lesson and 360° demo clips
+    with distinctive colours to verify the captured time and viewing direction. They check reopening,
+    notes, deletion, play and pause state, and cancellation on seek or file change. Rendered playback (37),
+    controller input (251), tablet (128), comfort (26), picture (45 headless), edit history (38), settings
+    search (42) and localisation (117) passed on desktop. Linux still logs script cache and cleanup warnings.
+    Verify viewing comfort and the direction remembered before opening the tablet on the Frame.
 27. **Hold to compare picture settings.** Hold to see the original, release to restore the adjusted picture.
     Include HDR, sharpening, gamma, debanding, black levels and colour without changing saved values.
 28. **Viewing profiles.** Save a room, screen geometry, subtitle, audio and picture preferences as a set.

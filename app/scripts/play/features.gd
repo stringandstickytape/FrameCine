@@ -48,6 +48,7 @@ const StillVideo := preload("res://scripts/video/hw_video_source.gd")
 ##   intermission scripts/play/intermission.gd: a pause at the middle chapter of long films (#39)
 ##   jog        scripts/play/jog_wheel.gd: circle the stick to scrub (#63)
 ##   screenshot scripts/play/stereo_screenshot.gd: the frame as a stereo picture (#66)
+##   bookmarks  scripts/play/scene_bookmarks.gd: saved moments, notes and spherical views
 ##   lens       scripts/play/fisheye_lens.gd: fisheye lens profiles, per file and default (#73)
 ##   dual_fisheye scripts/play/dual_fisheye.gd: dual fisheye 360 lens profiles (a 360 camera's, generic) and alignment
 ##   folder_modes scripts/play/folder_modes.gd: a mode per folder for files without their own (#83)
@@ -132,6 +133,7 @@ const Preshow := preload("res://scripts/env/preshow.gd")
 const Intermission := preload("res://scripts/play/intermission.gd")
 const JogWheel := preload("res://scripts/play/jog_wheel.gd")
 const StereoScreenshot := preload("res://scripts/play/stereo_screenshot.gd")
+const SceneBookmarks := preload("res://scripts/play/scene_bookmarks.gd")
 const FisheyeLens := preload("res://scripts/play/fisheye_lens.gd")
 const DualFisheye := preload("res://scripts/play/dual_fisheye.gd")
 const FolderModes := preload("res://scripts/play/folder_modes.gd")
@@ -220,6 +222,7 @@ var preshow: Preshow
 var intermission: Intermission
 var jog: JogWheel
 var screenshot: StereoScreenshot
+var bookmarks: SceneBookmarks
 var lens: FisheyeLens
 var dual_fisheye: DualFisheye
 var folder_modes: FolderModes
@@ -322,6 +325,7 @@ func _ready() -> void:
 	intermission = _add(Intermission.new(), "Intermission")
 	jog = _add(JogWheel.new(), "JogWheel")
 	screenshot = _add(StereoScreenshot.new(), "StereoScreenshot")
+	bookmarks = _add(SceneBookmarks.new(), "SceneBookmarks")
 	lens = _add(FisheyeLens.new(), "FisheyeLens")
 	dual_fisheye = _add(DualFisheye.new(), "DualFisheye")
 	folder_modes = _add(FolderModes.new(), "FolderModes")

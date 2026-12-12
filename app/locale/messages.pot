@@ -43,7 +43,7 @@ msgstr ""
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1556
+#: scripts/main.gd:1560
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -162,11 +162,11 @@ msgstr ""
 msgid "Bars"
 msgstr ""
 
-#: scripts/screen_surface.gd:142 ui/pane_ui.gd:58
+#: scripts/screen_surface.gd:142 ui/bookmarks.gd:37 ui/pane_ui.gd:58
 msgid "Previous"
 msgstr ""
 
-#: scripts/screen_surface.gd:142 ui/intro.gd:69 ui/pane_ui.gd:58
+#: scripts/screen_surface.gd:142 ui/bookmarks.gd:38 ui/intro.gd:69 ui/pane_ui.gd:58
 msgid "Next"
 msgstr ""
 
@@ -1315,6 +1315,10 @@ msgid ""
 "Menu: keep it  ·  B: put it back"
 msgstr ""
 
+#: scripts/play/scene_bookmarks.gd:110
+msgid "Could not save bookmarks. Check free space."
+msgstr ""
+
 #: scripts/play/spatial_audio.gd:67
 msgid "Dummy head A"
 msgstr ""
@@ -1701,9 +1705,9 @@ msgstr ""
 msgid "An AI assistant on a computer on this network sees what plays, answers you on a card, and hears you while you hold the bumper. No program to install."
 msgstr ""
 
-#: ui/assistant_row.gd:80 ui/companion_row.gd:321 ui/fab_panel.gd:104 ui/files_tab.gd:1017
-#: ui/host_form.gd:60 ui/pc_windows_row.gd:55 ui/pinned_settings.gd:128 ui/room_preview.gd:31
-#: ui/search_form.gd:42 ui/settings_search.gd:68 ui/url_form.gd:59
+#: ui/assistant_row.gd:80 ui/bookmarks.gd:160 ui/companion_row.gd:321 ui/fab_panel.gd:104
+#: ui/files_tab.gd:1017 ui/host_form.gd:60 ui/pc_windows_row.gd:55 ui/pinned_settings.gd:128
+#: ui/room_preview.gd:31 ui/search_form.gd:42 ui/settings_search.gd:68 ui/url_form.gd:59
 msgid "Cancel"
 msgstr ""
 
@@ -1777,6 +1781,45 @@ msgstr ""
 
 #: ui/assistant_row.gd:22
 msgid "Starts, stops, shows and hides Android apps and the agents on this headset."
+msgstr ""
+
+#: ui/bookmarks.gd:29
+msgid "Bookmark here"
+msgstr ""
+
+#: ui/bookmarks.gd:86
+msgid "Bookmark a moment to return to it later."
+msgstr ""
+
+#: ui/bookmarks.gd:86
+msgid "Open a seekable video to add bookmarks."
+msgstr ""
+
+#: ui/bookmarks.gd:103 ui/room_tab.gd:678
+#, c-format
+msgid "Go to %s"
+msgstr ""
+
+#: ui/bookmarks.gd:115
+msgid "Note"
+msgstr ""
+
+#: ui/bookmarks.gd:116 ui/bookmarks.gd:147 ui/companion_row.gd:314 ui/mixed_reality_tab.gd:104
+#: ui/object_section.gd:133 ui/object_section.gd:396 ui/picture_panel.gd:70 ui/picture_panel.gd:199
+#: ui/surface_panel.gd:119 ui/surface_panel.gd:468
+msgid "Delete"
+msgstr ""
+
+#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/skip_controls.gd:36 ui/sound_tab.gd:357
+msgid "Save"
+msgstr ""
+
+#: ui/bookmarks.gd:143
+msgid "Delete?"
+msgstr ""
+
+#: ui/bookmarks.gd:157
+msgid "Optional note"
 msgstr ""
 
 #: ui/companion_panel.gd:215
@@ -1994,11 +2037,6 @@ msgstr ""
 msgid "A copy is saved beside the video. Delete file removes both."
 msgstr ""
 
-#: ui/companion_row.gd:314 ui/mixed_reality_tab.gd:104 ui/object_section.gd:133 ui/object_section.gd:396
-#: ui/picture_panel.gd:70 ui/picture_panel.gd:199 ui/surface_panel.gd:119 ui/surface_panel.gd:468
-msgid "Delete"
-msgstr ""
-
 #: ui/companion_row.gd:317
 msgid "Delete every note, session log and prepared script, with the copies beside the videos?"
 msgstr ""
@@ -2044,7 +2082,7 @@ msgid "Getting ready: listening first"
 msgstr ""
 
 #: ui/edit_history.gd:93 ui/edit_history.gd:105 ui/mixed_reality_tab.gd:119 ui/object_section.gd:757
-#: ui/quick_tab.gd:42 ui/system_tab.gd:748 ui/ui_layer.gd:278 ui/ui_layer.gd:569
+#: ui/quick_tab.gd:46 ui/system_tab.gd:748 ui/ui_layer.gd:278 ui/ui_layer.gd:569
 #: ui/ui_layer.gd:1333 ui/ui_layer.gd:1337 ui/ui_layer.gd:1371
 msgid "Undo"
 msgstr ""
@@ -2846,10 +2884,6 @@ msgstr ""
 msgid "The sound plays on a PC, in time with the picture."
 msgstr ""
 
-#: ui/host_form.gd:56 ui/skip_controls.gd:36 ui/sound_tab.gd:357
-msgid "Save"
-msgstr ""
-
 #: ui/host_form.gd:64
 msgid "Delete host"
 msgstr ""
@@ -3481,11 +3515,11 @@ msgstr ""
 msgid "Sound"
 msgstr ""
 
-#: ui/pane_ui.gd:59 ui/quick_tab.gd:80
+#: ui/pane_ui.gd:59 ui/quick_tab.gd:86
 msgid "Subtitles"
 msgstr ""
 
-#: ui/pane_ui.gd:59 ui/quick_tab.gd:81
+#: ui/pane_ui.gd:59 ui/quick_tab.gd:87
 msgid "Room"
 msgstr ""
 
@@ -3602,7 +3636,7 @@ msgstr ""
 msgid "words to search for, such as autumn forest"
 msgstr ""
 
-#: ui/picture_tab.gd:230 ui/picture_tab.gd:39 ui/quick_tab.gd:160 ui/quick_tab.gd:195
+#: ui/picture_tab.gd:230 ui/picture_tab.gd:39 ui/quick_tab.gd:167 ui/quick_tab.gd:202
 #: ui/room_tab.gd:24 ui/sound_tab.gd:137 environments/airship_1931.env.json environments/bookshop_loft.env.json
 #: environments/cinema_coach_1935.env.json environments/cloud_temple.env.json environments/coach_trip_1988.env.json environments/dome_car_1955.env.json
 #: environments/flagship.env.json environments/ice_cinema.env.json environments/jet_1964.env.json environments/lighthouse_watchroom.env.json
@@ -3922,7 +3956,7 @@ msgstr ""
 msgid "Bottom left"
 msgstr ""
 
-#: ui/picture_tab.gd:613 ui/quick_tab.gd:58
+#: ui/picture_tab.gd:613 ui/quick_tab.gd:64
 #, c-format
 msgid "%.1f m"
 msgstr ""
@@ -4201,57 +4235,61 @@ msgstr ""
 msgid "Couldn't copy the file. Check storage and the connection."
 msgstr ""
 
-#: ui/quick_tab.gd:41
+#: ui/quick_tab.gd:43
 msgid "Playback"
 msgstr ""
 
-#: ui/quick_tab.gd:41
+#: ui/quick_tab.gd:43
 msgid "Pinned settings"
 msgstr ""
 
-#: ui/quick_tab.gd:52 ui/room_tab.gd:337
+#: ui/quick_tab.gd:43
+msgid "Bookmarks"
+msgstr ""
+
+#: ui/quick_tab.gd:58 ui/room_tab.gd:337
 msgid "Cinema mode"
 msgstr ""
 
-#: ui/quick_tab.gd:56 ui/sound_tab.gd:70
+#: ui/quick_tab.gd:62 ui/sound_tab.gd:70
 msgid "Volume"
 msgstr ""
 
-#: ui/quick_tab.gd:58 ui/settings_catalogue.gd:12
+#: ui/quick_tab.gd:64 ui/settings_catalogue.gd:12
 msgid "Screen size"
 msgstr ""
 
-#: ui/quick_tab.gd:60 ui/settings_search.gd:98
+#: ui/quick_tab.gd:66 ui/settings_search.gd:98
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:76 ui/sound_tab.gd:98 ui/system_tab.gd:636
+#: ui/quick_tab.gd:82 ui/sound_tab.gd:98 ui/system_tab.gd:636
 msgid "Speed"
 msgstr ""
 
-#: ui/quick_tab.gd:136 ui/sound_tab.gd:229 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
+#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:160 ui/subtitles_tab.gd:338
 #, c-format
 msgid "Track %d"
 msgstr ""
 
-#: ui/quick_tab.gd:154 ui/sound_tab.gd:215
+#: ui/quick_tab.gd:161 ui/sound_tab.gd:215
 msgid "No audio tracks"
 msgstr ""
 
-#: ui/quick_tab.gd:160
+#: ui/quick_tab.gd:167
 msgid "No subtitles"
 msgstr ""
 
-#: ui/quick_tab.gd:165
+#: ui/quick_tab.gd:172
 msgid "Choose a room"
 msgstr ""
 
-#: ui/quick_tab.gd:175 ui/room_tab.gd:497 ui/room_tab.gd:513
+#: ui/quick_tab.gd:182 ui/room_tab.gd:497 ui/room_tab.gd:513
 #, c-format
 msgid "%s (photo)"
 msgstr ""
 
-#: ui/quick_tab.gd:79 ui/sound_tab.gd:65
+#: ui/quick_tab.gd:85 ui/sound_tab.gd:65
 msgid "Audio track"
 msgstr ""
 
@@ -4588,11 +4626,6 @@ msgstr[1] ""
 #: ui/room_tab.gd:676
 #, c-format
 msgid "Forward %+d cm, right %+d cm, up %+d cm"
-msgstr ""
-
-#: ui/room_tab.gd:678
-#, c-format
-msgid "Go to %s"
 msgstr ""
 
 #: ui/room_tab.gd:691

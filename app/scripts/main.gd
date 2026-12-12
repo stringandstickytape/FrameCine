@@ -1061,6 +1061,7 @@ func reset_room() -> void:
 
 
 func reset_screen() -> void:
+	screen.clear_scene_rotation()
 	if room_owns_screen() and features != null and features.seat != null:
 		features.seat.home_screen()
 		return
@@ -1077,6 +1078,7 @@ func recenter_screen_to_gaze() -> void:
 	var look := -camera.global_basis.z
 	var yaw := atan2(look.x, -look.z)
 	if mode.is_spherical():
+		screen.clear_scene_rotation()
 		screen.sphere_yaw = -yaw
 	screen_yaw = yaw
 	screen_turn = NAN
@@ -1191,6 +1193,8 @@ func set_menu_shown(shown: bool) -> void:
 	if shown == menu_shown:
 		return
 	menu_shown = shown
+	if features != null and features.bookmarks != null:
+		features.bookmarks.menu_changed(shown)
 	update_controller_labels()
 
 

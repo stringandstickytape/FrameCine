@@ -85,22 +85,40 @@ static func file_name(video_path: String, t: float, mode: VideoMode, stereo: boo
 	return "%s_%dh%02dm%02ds%s.jpg" % [base, s / 3600, s / 60 % 60, s % 60, tags]
 
 
-func _render_eye(eye: int, size: Vector2i) -> Image:
+## Use the same video shader at thumbnail size. In VR, render just the saved
+## field of view on the actual projection mesh, including any lens calibration.
+func thumbnail(view: Basis) -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var sphere: bool = main.mode.is_spherical()
+	var aspect: float = 16.0 / 9.0 if sphere else main.mode.display_aspect(main.screen.frame_size)
+	var size := Vector2i(224, clampi(roundi(224.0 / maxf(aspect, 0.1)), 32, 224))
+	if aspect < 1.0:
+		size.x = maxi(32, roundi(size.y * aspect))
+	return await _render_eye(0, size, main.screen.sphere_mesh() if sphere else null, view)
+
+
+func _render_eye(eye: int, size: Vector2i, sphere: Mesh = null, view := Basis.IDENTITY) -> Image:
 	var vp := SubViewport.new()
 	vp.size = size
 	vp.own_world_3d = true
 	vp.transparent_bg = false
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var cam := Camera3D.new()
-	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.keep_aspect = Camera3D.KEEP_HEIGHT
-	cam.size = 1.0
-	cam.position = Vector3(0, 0, 1)
-	vp.add_child(cam)
 	var quad := MeshInstance3D.new()
-	var mesh := QuadMesh.new()
-	mesh.size = Vector2(float(size.x) / size.y, 1.0)
-	quad.mesh = mesh
+	if sphere == null:
+		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		cam.keep_aspect = Camera3D.KEEP_HEIGHT
+		cam.size = 1.0
+		cam.position = Vector3(0, 0, 1)
+		var mesh := QuadMesh.new()
+		mesh.size = Vector2(float(size.x) / size.y, 1.0)
+		quad.mesh = mesh
+	else:
+		cam.basis = view
+		cam.fov = 65.0
+		quad.mesh = sphere
+	vp.add_child(cam)
 	var mat := ShaderMaterial.new()
 	mat.shader = VIDEO_SHADER
 	var src: ShaderMaterial = main.screen.material

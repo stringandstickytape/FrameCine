@@ -2138,6 +2138,30 @@ msgstr "终点须晚于起点，并留出剩余播放时间。"
 msgid "End must follow start."
 msgstr "终点须晚于起点。"
 
+msgid "Could not save bookmarks. Check free space."
+msgstr "无法保存书签。请检查剩余空间。"
+
+msgid "Bookmark here"
+msgstr "在此添加书签"
+
+msgid "Bookmark a moment to return to it later."
+msgstr "为精彩时刻添加书签，方便日后回看。"
+
+msgid "Open a seekable video to add bookmarks."
+msgstr "请打开可跳转播放的视频来添加书签。"
+
+msgid "Note"
+msgstr "备注"
+
+msgid "Delete?"
+msgstr "确认删除？"
+
+msgid "Optional note"
+msgstr "备注（可选）"
+
+msgid "Bookmarks"
+msgstr "书签"
+
 msgid "Quick"
 msgstr "快捷控制"
 
