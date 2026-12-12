@@ -2462,6 +2462,42 @@ msgstr "字幕已保存，但播放器无法加载。"
 msgid "Uses the voice language and saves an SRT on this device. Long films can drain the battery."
 msgstr "使用语音设置中的语言，并在本机保存 SRT 字幕。长片可能消耗大量电量。"
 
+msgid "Series languages"
+msgstr "剧集语言"
+
+msgid "Save for series"
+msgstr "保存到该剧集"
+
+msgid "Forget series languages"
+msgstr "清除剧集语言设置"
+
+msgid "Choose the original audio language and translated subtitles here. Other programmes keep their settings."
+msgstr "选择原声音轨语言和翻译字幕。其他节目的设置保持不变。"
+
+msgid "Open a numbered episode or a film in a season folder."
+msgstr "请打开带集号的视频或季文件夹内的影片。"
+
+msgid "Series · %s"
+msgstr "剧集 · %s"
+
+msgid "This file has its own language setting."
+msgstr "此文件有独立的语言设置。"
+
+msgid "Series languages saved"
+msgstr "已保存剧集语言"
+
+msgid "Always-on subtitles take priority."
+msgstr "始终显示字幕的设置优先。"
+
+msgid "%s (unavailable)"
+msgstr "%s（不可用）"
+
+msgid "series %s"
+msgstr "剧集 %s"
+
+msgid "Audio"
+msgstr "音频"
+
 msgid "Quick"
 msgstr "快捷控制"
 

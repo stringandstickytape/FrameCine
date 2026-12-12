@@ -276,6 +276,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     warnings. Measure battery draw, presentation and audio underruns on the unplugged Frame.
 35. **Programme language preferences.** Remember original audio with translated subtitles for one series and
     another series without captions. Preserve global defaults for unrelated titles.
+    **Implemented.** [Series languages](ui-design.md#series-languages) matches tagged tracks across
+    seasons and isolates edits from global defaults. All 30 [series checks](../app/tests/test_programme_languages.gd)
+    and 36 folder checks passed with [generated multilingual films](../tools/test_folder_preferences.py).
+    Tests covered two shows in one folder, changing seasons, a file override, always-on captions,
+    settings reload and reverting to the usual languages. Controller (284), playback (201), localisation
+    (117) and search (42) passed. Linux logged cache and worker cleanup warnings. Check the editor
+    with long track titles on the headset.
 36. **Dialogue listening mode.** Combine centre gain, night mode and spatial controls into one speech-focused
     option. Compare quiet dialogue, music and loud effects at matched listening volume.
 37. **Output calibration.** Remember latency, spatial tuning, volume and EQ per headset speaker, wired,

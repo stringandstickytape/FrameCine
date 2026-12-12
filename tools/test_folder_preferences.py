@@ -28,11 +28,18 @@ def run(engine, directory):
         shutil.copyfile(sample, path)
     env = dict(os.environ, PREFERENCE_LIBRARY=str(library), XDG_DATA_HOME=str(directory / "data"),
                XDG_CACHE_HOME=str(directory / "cache"), XDG_CONFIG_HOME=str(directory / "config"))
-    return subprocess.run([
+    command = [
         engine, "--resolution", "640x360", "--disable-vsync", "--xr-mode", "off",
         "--audio-driver", "Dummy", "--path", str(Path(__file__).resolve().parents[1] / "app"),
-        "--script", "res://tests/test_folder_preferences.gd",
-    ], env=env, timeout=420).returncode
+        "--script",
+    ]
+    subprocess.run(command + ["res://tests/test_folder_preferences.gd"], env=env, timeout=420, check=True)
+    for name in ["Season 1/City.Lights.S01E01.mkv", "Season 2/City Lights - S02E02.mkv",
+                 "Season 1/Elsewhere S01E01.mkv", "Outside.mkv"]:
+        path = library / name
+        path.parent.mkdir(exist_ok=True)
+        shutil.copyfile(sample, path)
+    return subprocess.run(command + ["res://tests/test_programme_languages.gd"], env=env, timeout=420).returncode
 
 
 if __name__ == "__main__":

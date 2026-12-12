@@ -171,6 +171,22 @@ take precedence. Profiles leave headset calibration, A/V sync and per-video proj
 When spatial sound needs a new audio stream, a seekable video reopens at the current position.
 On a live stream the change can wait until the next open.
 
+### Series languages
+
+Open **Subtitles → Series languages** while watching an episode. Check the series title
+and choose the original audio language and a subtitle language from the tagged tracks.
+For example, choose Japanese audio and French subtitles for one series, then **Off** for
+captions on another. **Default** follows the file's own choice. **Save for series** applies
+the choice immediately and remembers the language codes across episodes. Ordinary track
+changes while that rule is active last for the current viewing. **Forget series languages**
+restores the inherited choice. Always-on accessibility captions still take priority.
+
+The player recognises names such as `City Lights S01E03` and `City Lights 1x03`.
+It groups seasons within the same series folder. Files without a title prefix inside
+`Season 1`, `Series 1`, `S01` or `Specials` use the parent folder's name. Two shows
+in one folder can have different choices, and a copy elsewhere has its own settings.
+Use the folder controls for a collection without episode numbers or season folders.
+
 ### Folder preferences
 
 Open a local or SMB video, set the playback controls as you like them, then open
@@ -180,7 +196,8 @@ Open a local or SMB video, set the playback controls as you like them, then open
 Projection has its own controls under **Picture → Mode** and keeps its existing file and sidecar rules.
 
 Each group uses the file's setting first, then the nearest folder with a setting for that group,
-then your usual settings. For example, save Japanese audio with French subtitles for a series,
+then your usual settings. Languages also check the series after the file and before the
+folder. For example, save Japanese audio with French subtitles for a series,
 1.25× speed for its extras folder, and normal speed for one interview in that folder. The interview
 still gets the series' language choices. The player matches languages to the available tracks in
 each file. **Languages** includes the subtitles switch and forced subtitles. Always-on captions

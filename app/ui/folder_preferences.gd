@@ -81,6 +81,8 @@ func sync() -> void:
 func _source(rule: Dictionary) -> String:
 	if rule.is_empty():
 		return tr("usual settings")
+	if rule.has("series"):
+		return tr("series %s") % rule.series
 	return tr("this file's setting") if rule.file else tr("folder %s") % rule.folder
 
 

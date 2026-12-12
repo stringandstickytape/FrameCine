@@ -8,6 +8,7 @@ const Picture := preload("res://scripts/play/picture_controls.gd")
 const Hdr := preload("res://scripts/play/hdr_tone_map.gd")
 const GROUPS := ["speed", "languages", "room", "continuous", "picture"]
 const SECTION := "folder_preferences"
+const PROGRAMMES := "programme_languages"
 
 signal changed
 
@@ -71,6 +72,71 @@ func _read(key: String) -> Dictionary:
 	return data if data is Dictionary else {}
 
 
+## Use the show's root and title together so two shows in one folder,
+## or two editions of a show on separate shares, can have different rules.
+static func programme(path: String) -> Dictionary:
+	if not FolderModes.can_save(path):
+		return {}
+	path = path.replace("\\", "/")
+	var folder := path.get_base_dir()
+	var season := RegEx.create_from_string("(?i)^(?:(?:season|series|s)[ ._-]*[0-9]{1,3}|specials)$")
+	var grouped := season.search(folder.get_file()) != null
+	if grouped:
+		folder = folder.get_base_dir()
+	var stem := path.get_file().get_basename()
+	var marker := RegEx.create_from_string("(?i)(?:^|[^a-z0-9])(?:s[0-9]{1,3}e[0-9]{1,4}|[0-9]{1,2}x[0-9]{2})(?![0-9])").search(stem)
+	if marker == null and not grouped:
+		return {}
+	var title := stem.left(marker.get_start()) if marker != null else ""
+	var clean := RegEx.create_from_string("[ ._\\-]+")
+	title = clean.sub(title, " ", true).strip_edges()
+	if title == "":
+		title = clean.sub(folder.get_file(), " ", true).strip_edges()
+	if title == "" or folder == "" or title.ends_with(":"):
+		return {}
+	return {"title": title, "key": (folder + "/" + title.to_lower()).sha256_text()}
+
+
+func programme_value(path: String) -> Dictionary:
+	var show := programme(path)
+	if show.is_empty():
+		return {}
+	var value: Variant = main.settings.get_value(PROGRAMMES, show.key, {})
+	return value if _valid("languages", value) else {}
+
+
+func set_programme(path: String, value: Dictionary) -> bool:
+	var show := programme(path)
+	if show.is_empty() or main.current_path != path or main.player.connecting_path != "":
+		return false
+	if not value.is_empty() and not _valid("languages", value):
+		return false
+	main.settings.set_value(PROGRAMMES, show.key, null if value.is_empty() else value.duplicate(true))
+	var rule := rule_for(path, "languages")
+	# A file rule stays in charge. Keep unrelated playback overrides intact.
+	if not rule.get("file", false):
+		if rule.is_empty():
+			active.erase("languages")
+		else:
+			active.languages = rule
+		_load_languages()
+		main.features.languages.reselect()
+	changed.emit()
+	return true
+
+
+func _load_languages() -> void:
+	var settings: RefCounted = main.settings
+	if active.has("languages"):
+		var langs: Dictionary = active.languages.value
+		settings.override_for_playback("language", {"audio": langs.audio, "subtitles": langs.subtitles})
+		settings.override_for_playback("subtitles", {"enabled": langs.enabled, "forced_auto": langs.forced_auto})
+	else:
+		settings.override_for_playback("language", {})
+		settings.override_for_playback("subtitles", {})
+	main.features.languages.load_preferences()
+
+
 ## The nearest matching folder remains visible even if the file wins.
 func rule_for(path: String, group: String) -> Dictionary:
 	if not FolderModes.can_save(path) or group not in GROUPS:
@@ -85,6 +151,10 @@ func rule_for(path: String, group: String) -> Dictionary:
 	var special: Variant = _read(FileKey.key(path)).get(group)
 	if _valid(group, special):
 		return {"file": true, "folder": nearest, "value": special}
+	if group == "languages":
+		var value := programme_value(path)
+		if not value.is_empty():
+			return {"file": false, "folder": nearest, "series": programme(path).title, "value": value}
 	if nearest != "":
 		return {"file": false, "folder": nearest, "value": folders[nearest]}
 	return {}
@@ -140,12 +210,8 @@ func prepare(path: String) -> void:
 		settings.override_for_playback("queue", {"continuous": active.continuous.value})
 	if active.has("continuous") or previous.has("continuous"):
 		f.queue.continuous = bool(settings.get_value("queue", "continuous", false))
-	if active.has("languages"):
-		var langs: Dictionary = active.languages.value
-		settings.override_for_playback("language", {"audio": langs.audio, "subtitles": langs.subtitles})
-		settings.override_for_playback("subtitles", {"enabled": langs.enabled, "forced_auto": langs.forced_auto})
 	if active.has("languages") or previous.has("languages"):
-		f.languages.load_preferences()
+		_load_languages()
 	if active.has("room") or previous.has("room"):
 		_apply_room(previous.has("room"))
 	if active.has("picture"):

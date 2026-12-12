@@ -24,6 +24,7 @@ var _size: VBoxContainer
 var _delay: VBoxContainer
 var _sync_panel := preload("res://ui/subtitle_sync_panel.gd").new()
 var _second: VBoxContainer
+var _programme := preload("res://ui/programme_languages.gd").new()
 var _place: HFlowContainer
 var _bitmaps: Button
 var _bitmap_help: Label
@@ -72,6 +73,9 @@ func bind(p_app: Node) -> void:
 	_second = VBoxContainer.new()
 	_second.add_theme_constant_override("separation", 0)
 	box.add_child(_second)
+	box.add_child(W.section("Series languages"))
+	_programme.bind(app)
+	box.add_child(_programme)
 	box.add_child(W.section("Look and timing"))
 	var display: Node = subs.display
 	_size = W.slider_row("Size", 0.5, 3.0, 0.1, func(v: float) -> String: return "%.1fx" % v,
@@ -246,6 +250,7 @@ func sync() -> void:
 	W.set_slider(_depth, float(display.depth))
 	W.set_slider(_background, float(display.background))
 	_sync_second()
+	_programme.sync()
 	_sync_generation()
 	W.set_slider(_delay, float(app.features.sub_delay.delay))
 	var sub_files: Node = app.features.sub_files

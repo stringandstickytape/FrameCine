@@ -256,6 +256,16 @@ func apply_preferences(audio: PackedStringArray, captions: PackedStringArray, en
 	changed.emit(audio_language, subtitle_language)
 
 
+## Apply a newly selected series or the inherited fallback immediately.
+## Automatic picks must never become new global preferences.
+func reselect() -> void:
+	main.features.catch_up.cancel()
+	var subs: Node = main.features.subtitles
+	var show: bool = main.settings.get_value("subtitles", "enabled", false) or main.features.access.get_value("subtitles_always")
+	subs.set_state({"enabled": show, "track": subs.pick_track() if show else -1})
+	_on_file_opened(main.current_path, true)
+
+
 func forget() -> void:
 	audio_languages = PackedStringArray()
 	subtitle_languages = PackedStringArray()

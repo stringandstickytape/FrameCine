@@ -1094,7 +1094,7 @@ msgstr ""
 msgid "loop %s-%s"
 msgstr ""
 
-#: scripts/play/generated_subtitles.gd:61
+#: scripts/play/generated_subtitles.gd:68
 msgid "Generated subtitles"
 msgstr ""
 
@@ -2052,7 +2052,7 @@ msgstr ""
 msgid "Unavailable: this version has no code for this provider here."
 msgstr ""
 
-#: ui/companion_row.gd:249 ui/folder_preferences.gd:99 ui/folder_preferences.gd:100
+#: ui/companion_row.gd:249 ui/folder_preferences.gd:101 ui/folder_preferences.gd:102
 msgid "Default"
 msgstr ""
 
@@ -2325,7 +2325,7 @@ msgstr ""
 msgid "Repeat: off"
 msgstr ""
 
-#: ui/files_tab.gd:186 ui/folder_preferences.gd:92 ui/folder_preferences.gd:8
+#: ui/files_tab.gd:186 ui/folder_preferences.gd:94 ui/folder_preferences.gd:8
 msgid "Play on"
 msgstr ""
 
@@ -2726,7 +2726,7 @@ msgstr ""
 msgid "Open a local or shared file to save folder preferences."
 msgstr ""
 
-#: ui/folder_preferences.gd:66 ui/folder_preferences.gd:96
+#: ui/folder_preferences.gd:66 ui/folder_preferences.gd:98
 msgid "Room unavailable"
 msgstr ""
 
@@ -2759,25 +2759,30 @@ msgstr ""
 msgid "usual settings"
 msgstr ""
 
-#: ui/folder_preferences.gd:84
+#: ui/folder_preferences.gd:85
+#, c-format
+msgid "series %s"
+msgstr ""
+
+#: ui/folder_preferences.gd:86
 msgid "this file's setting"
 msgstr ""
 
-#: ui/folder_preferences.gd:84
+#: ui/folder_preferences.gd:86
 #, c-format
 msgid "folder %s"
 msgstr ""
 
-#: ui/folder_preferences.gd:92
+#: ui/folder_preferences.gd:94
 msgid "Stop after this file"
 msgstr ""
 
-#: ui/folder_preferences.gd:101
+#: ui/folder_preferences.gd:103
 #, c-format
 msgid "Audio %s · Subtitles %s"
 msgstr ""
 
-#: ui/folder_preferences.gd:101 ui/picture_tab.gd:235 ui/picture_tab.gd:39 ui/quick_tab.gd:167
+#: ui/folder_preferences.gd:103 ui/picture_tab.gd:235 ui/picture_tab.gd:39 ui/quick_tab.gd:167
 #: ui/quick_tab.gd:202 ui/room_tab.gd:25 ui/sound_tab.gd:137 environments/airship_1931.env.json
 #: environments/bookshop_loft.env.json environments/cinema_coach_1935.env.json environments/cloud_temple.env.json environments/coach_trip_1988.env.json
 #: environments/dome_car_1955.env.json environments/flagship.env.json environments/ice_cinema.env.json environments/jet_1964.env.json
@@ -2787,16 +2792,16 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: ui/folder_preferences.gd:103
+#: ui/folder_preferences.gd:105
 #, c-format
 msgid "Brightness %+.2f · Contrast %.2f · HDR %d nits"
 msgstr ""
 
-#: ui/folder_preferences.gd:110
+#: ui/folder_preferences.gd:112
 msgid "Setting saved for next open"
 msgstr ""
 
-#: ui/folder_preferences.gd:119
+#: ui/folder_preferences.gd:121
 msgid "Clear setting?"
 msgstr ""
 
@@ -3694,7 +3699,7 @@ msgstr ""
 msgid "Sound"
 msgstr ""
 
-#: ui/pane_ui.gd:59 ui/quick_tab.gd:86 ui/viewing_profiles.gd:97
+#: ui/pane_ui.gd:59 ui/programme_languages.gd:31 ui/quick_tab.gd:86 ui/viewing_profiles.gd:97
 msgid "Subtitles"
 msgstr ""
 
@@ -3916,7 +3921,7 @@ msgstr ""
 msgid "Screen"
 msgstr ""
 
-#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:77
+#: ui/picture_tab.gd:441 ui/subtitles_tab.gd:81
 msgid "Size"
 msgstr ""
 
@@ -4408,6 +4413,48 @@ msgstr ""
 msgid "Couldn't copy the file. Check storage and the connection."
 msgstr ""
 
+#: ui/programme_languages.gd:18
+msgid "Save for series"
+msgstr ""
+
+#: ui/programme_languages.gd:19
+msgid "Forget series languages"
+msgstr ""
+
+#: ui/programme_languages.gd:29
+msgid "Audio"
+msgstr ""
+
+#: ui/programme_languages.gd:34
+msgid "Choose the original audio language and translated subtitles here. Other programmes keep their settings."
+msgstr ""
+
+#: ui/programme_languages.gd:47
+msgid "Open a numbered episode or a film in a season folder."
+msgstr ""
+
+#: ui/programme_languages.gd:58
+#, c-format
+msgid "Series · %s"
+msgstr ""
+
+#: ui/programme_languages.gd:60
+msgid "This file has its own language setting."
+msgstr ""
+
+#: ui/programme_languages.gd:62
+msgid "Series languages saved"
+msgstr ""
+
+#: ui/programme_languages.gd:64
+msgid "Always-on subtitles take priority."
+msgstr ""
+
+#: ui/programme_languages.gd:85
+#, c-format
+msgid "%s (unavailable)"
+msgstr ""
+
 #: ui/quick_tab.gd:43
 msgid "Playback"
 msgstr ""
@@ -4436,7 +4483,7 @@ msgstr ""
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:237 ui/subtitles_tab.gd:419
+#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:241 ui/subtitles_tab.gd:424
 #, c-format
 msgid "Track %d"
 msgstr ""
@@ -5380,231 +5427,235 @@ msgstr ""
 msgid "%.1f s · %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:66
+#: ui/subtitles_tab.gd:67
 msgid "Replay 10 s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:67
+#: ui/subtitles_tab.gd:68
 msgid "Track"
 msgstr ""
 
-#: ui/subtitles_tab.gd:71
+#: ui/subtitles_tab.gd:72
 msgid "Second track"
 msgstr ""
 
-#: ui/subtitles_tab.gd:75
+#: ui/subtitles_tab.gd:76
+msgid "Series languages"
+msgstr ""
+
+#: ui/subtitles_tab.gd:79
 msgid "Look and timing"
 msgstr ""
 
-#: ui/subtitles_tab.gd:80
+#: ui/subtitles_tab.gd:84
 msgid "Below the picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:80
+#: ui/subtitles_tab.gd:84
 msgid "Inside the picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:83
+#: ui/subtitles_tab.gd:87
 msgid "Original bitmap positions"
 msgstr ""
 
-#: ui/subtitles_tab.gd:85
+#: ui/subtitles_tab.gd:89
 msgid "Picture subtitles move with the film and can be cropped. Text stays in the band."
 msgstr ""
 
-#: ui/subtitles_tab.gd:87
+#: ui/subtitles_tab.gd:91
 msgid "Original heading"
 msgstr ""
 
-#: ui/subtitles_tab.gd:87
+#: ui/subtitles_tab.gd:91
 msgid "Gentle follow"
 msgstr ""
 
-#: ui/subtitles_tab.gd:87
+#: ui/subtitles_tab.gd:91
 msgid "After a large turn"
 msgstr ""
 
-#: ui/subtitles_tab.gd:90
+#: ui/subtitles_tab.gd:94
 msgid "Keep subtitles in place, follow your head or wait for a large turn."
 msgstr ""
 
-#: ui/subtitles_tab.gd:92
+#: ui/subtitles_tab.gd:96
 msgid "Offset"
 msgstr ""
 
-#: ui/subtitles_tab.gd:95
+#: ui/subtitles_tab.gd:99
 msgid "Nearer"
 msgstr ""
 
-#: ui/subtitles_tab.gd:95
+#: ui/subtitles_tab.gd:99
 #, c-format
 msgid "%.2f m"
 msgstr ""
 
-#: ui/subtitles_tab.gd:98
+#: ui/subtitles_tab.gd:102
 msgid "Background"
 msgstr ""
 
-#: ui/subtitles_tab.gd:102
+#: ui/subtitles_tab.gd:106
 msgid "Delay"
 msgstr ""
 
-#: ui/subtitles_tab.gd:102
+#: ui/subtitles_tab.gd:106
 #, c-format
 msgid "%+.1f s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:105
+#: ui/subtitles_tab.gd:109
 msgid "Reset delay"
 msgstr ""
 
-#: ui/subtitles_tab.gd:108
+#: ui/subtitles_tab.gd:112
 msgid "Subtitle files"
 msgstr ""
 
-#: ui/subtitles_tab.gd:110
+#: ui/subtitles_tab.gd:114
 msgid "Find files next to the video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:117
+#: ui/subtitles_tab.gd:121
 msgid "Generate locally"
 msgstr ""
 
-#: ui/subtitles_tab.gd:118
+#: ui/subtitles_tab.gd:122
 msgid "Cancel generation"
 msgstr ""
 
-#: ui/subtitles_tab.gd:129
+#: ui/subtitles_tab.gd:133
 msgid "Script"
 msgstr ""
 
-#: ui/subtitles_tab.gd:130
+#: ui/subtitles_tab.gd:134
 msgid "Find a line"
 msgstr ""
 
-#: ui/subtitles_tab.gd:130
+#: ui/subtitles_tab.gd:134
 msgid "Lines around now"
 msgstr ""
 
-#: ui/subtitles_tab.gd:174
+#: ui/subtitles_tab.gd:178
 #, c-format
 msgid "Generating subtitles (%s). Completed %d%%."
 msgstr ""
 
-#: ui/subtitles_tab.gd:176
+#: ui/subtitles_tab.gd:180
 msgid "Generated subtitles saved locally and selected."
 msgstr ""
 
-#: ui/subtitles_tab.gd:178
+#: ui/subtitles_tab.gd:182
 msgid "Using saved subtitles for this audio track."
 msgstr ""
 
-#: ui/subtitles_tab.gd:180
+#: ui/subtitles_tab.gd:184
 msgid "Subtitle generation cancelled."
 msgstr ""
 
-#: ui/subtitles_tab.gd:182
+#: ui/subtitles_tab.gd:186
 msgid "Open a local film with an audio track first."
 msgstr ""
 
-#: ui/subtitles_tab.gd:184
+#: ui/subtitles_tab.gd:188
 msgid "Local generation needs FFmpeg, whisper-cli and a downloaded voice model."
 msgstr ""
 
-#: ui/subtitles_tab.gd:186
+#: ui/subtitles_tab.gd:190
 msgid "Could not read the selected audio track."
 msgstr ""
 
-#: ui/subtitles_tab.gd:188
+#: ui/subtitles_tab.gd:192
 msgid "No speech found in this track."
 msgstr ""
 
-#: ui/subtitles_tab.gd:190
+#: ui/subtitles_tab.gd:194
 msgid "Speech recognition failed. Check the voice model."
 msgstr ""
 
-#: ui/subtitles_tab.gd:192
+#: ui/subtitles_tab.gd:196
 msgid "Could not save subtitles. Check free space."
 msgstr ""
 
-#: ui/subtitles_tab.gd:194
+#: ui/subtitles_tab.gd:198
 msgid "Subtitles saved, but this player could not load them."
 msgstr ""
 
-#: ui/subtitles_tab.gd:196
+#: ui/subtitles_tab.gd:200
 msgid "Uses the voice language and saves an SRT on this device. Long films can drain the battery."
 msgstr ""
 
-#: ui/subtitles_tab.gd:223
+#: ui/subtitles_tab.gd:227
 msgid "This file has no subtitle tracks"
 msgstr ""
 
-#: ui/subtitles_tab.gd:233
+#: ui/subtitles_tab.gd:237
 msgid "file"
 msgstr ""
 
-#: ui/subtitles_tab.gd:235
+#: ui/subtitles_tab.gd:239
 msgid "picture"
 msgstr ""
 
-#: ui/subtitles_tab.gd:256
+#: ui/subtitles_tab.gd:261
 #, c-format
 msgid "Loaded: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:257
+#: ui/subtitles_tab.gd:262
 msgid "No subtitle files found for this video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:286 ui/surface_panel.gd:150
+#: ui/subtitles_tab.gd:291 ui/surface_panel.gd:150
 msgid "Searching..."
 msgstr ""
 
-#: ui/subtitles_tab.gd:293
+#: ui/subtitles_tab.gd:298
 #, c-format
 msgid "%d line with \"%s\""
 msgid_plural "%d lines with \"%s\""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/subtitles_tab.gd:299
+#: ui/subtitles_tab.gd:304
 #, c-format
 msgid "No script for this file: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:299
+#: ui/subtitles_tab.gd:304
 msgid "no subtitle text"
 msgstr ""
 
-#: ui/subtitles_tab.gd:304
+#: ui/subtitles_tab.gd:309
 msgid "Reading the script..."
 msgstr ""
 
-#: ui/subtitles_tab.gd:310
+#: ui/subtitles_tab.gd:315
 #, c-format
 msgid "Lines around %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:338
+#: ui/subtitles_tab.gd:343
 #, c-format
 msgid "Reading the film for its subtitles: %d s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:339
+#: ui/subtitles_tab.gd:344
 #, c-format
 msgid "%s %d s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:353
+#: ui/subtitles_tab.gd:358
 #, c-format
 msgid "Script from: %s"
 msgstr ""
 
-#: ui/subtitles_tab.gd:406
+#: ui/subtitles_tab.gd:411
 msgid "A second track needs a subtitle file next to the video"
 msgstr ""
 
-#: ui/subtitles_tab.gd:142
+#: ui/subtitles_tab.gd:146
 msgid "Find a line by its words (\"quoted phrases\" too)"
 msgstr ""
 
