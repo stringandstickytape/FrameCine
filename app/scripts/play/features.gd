@@ -49,6 +49,7 @@ const StillVideo := preload("res://scripts/video/hw_video_source.gd")
 ##   jog        scripts/play/jog_wheel.gd: circle the stick to scrub (#63)
 ##   screenshot scripts/play/stereo_screenshot.gd: the frame as a stereo picture (#66)
 ##   bookmarks  scripts/play/scene_bookmarks.gd: saved moments, notes and spherical views
+##   profiles   scripts/play/viewing_profiles.gd: recall a room and its playback preferences together
 ##   lens       scripts/play/fisheye_lens.gd: fisheye lens profiles, per file and default (#73)
 ##   dual_fisheye scripts/play/dual_fisheye.gd: dual fisheye 360 lens profiles (a 360 camera's, generic) and alignment
 ##   folder_modes scripts/play/folder_modes.gd: a mode per folder for files without their own (#83)
@@ -134,6 +135,7 @@ const Intermission := preload("res://scripts/play/intermission.gd")
 const JogWheel := preload("res://scripts/play/jog_wheel.gd")
 const StereoScreenshot := preload("res://scripts/play/stereo_screenshot.gd")
 const SceneBookmarks := preload("res://scripts/play/scene_bookmarks.gd")
+const ViewingProfiles := preload("res://scripts/play/viewing_profiles.gd")
 const FisheyeLens := preload("res://scripts/play/fisheye_lens.gd")
 const DualFisheye := preload("res://scripts/play/dual_fisheye.gd")
 const FolderModes := preload("res://scripts/play/folder_modes.gd")
@@ -223,6 +225,7 @@ var intermission: Intermission
 var jog: JogWheel
 var screenshot: StereoScreenshot
 var bookmarks: SceneBookmarks
+var profiles: ViewingProfiles
 var lens: FisheyeLens
 var dual_fisheye: DualFisheye
 var folder_modes: FolderModes
@@ -371,6 +374,7 @@ func _ready() -> void:
 	time_travel = _add(TimeTravel.new(), "TimeTravel")
 	pc_windows = _add(PcWindows.new(), "PcWindows")
 	assets = _add(Assets.new(), "Assets")
+	profiles = _add(ViewingProfiles.new(), "ViewingProfiles")
 	update = _add(Updater.new(), "Update")
 	companion = _add(Companion.new(), "Companion")
 

@@ -71,12 +71,18 @@ func _load_list(key: String) -> PackedStringArray:
 	return out
 
 
-func _on_file_opened(path: String) -> void:
+func _on_file_opened(path: String, reset_audio := false) -> void:
 	var src: Object = main.player.source
 	if src == null or path == "":
 		return
 	var tracks: Array[Dictionary] = src.get_audio_tracks()
 	var want := pick_audio(tracks)
+	if reset_audio and want < 0 and not tracks.is_empty():
+		want = tracks[0].index
+		for track in tracks:
+			if track.get("default", false):
+				want = track.index
+				break
 	if want >= 0 and want != int(src.get_audio_track()):
 		_own = true
 		main.player.select_audio_track(want)
@@ -225,6 +231,24 @@ func _on_subtitle_changed(_index: int, enabled: bool) -> void:
 func set_forced_auto(on: bool) -> void:
 	forced_auto = on
 	main.settings.set_value("subtitles", "forced_auto", on)
+
+
+## A viewing profile stores language preferences, never a stream number from
+## a different file. Use the same pickers and accessibility priority as open.
+func apply_preferences(audio: PackedStringArray, captions: PackedStringArray, enabled: bool, forced: bool) -> void:
+	var reset_audio := audio != audio_languages
+	audio_languages = audio.duplicate()
+	subtitle_languages = captions.duplicate()
+	main.settings.set_value("language", "audio", audio_languages)
+	main.settings.set_value("language", "subtitles", subtitle_languages)
+	set_forced_auto(forced)
+	var subs: Node = main.features.subtitles
+	main.features.catch_up.cancel()
+	main.settings.set_value("subtitles", "enabled", enabled)
+	var show: bool = enabled or main.features.access.get_value("subtitles_always")
+	subs.set_state({"enabled": show, "track": subs.pick_track() if show else -1})
+	_on_file_opened(main.current_path, reset_audio)
+	changed.emit(audio_language, subtitle_language)
 
 
 func forget() -> void:

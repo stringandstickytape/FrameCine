@@ -2165,6 +2165,90 @@ msgstr "书签"
 msgid "Hold for original"
 msgstr "按住查看原画"
 
+msgid "Enter a profile name."
+msgstr "请输入配置名称。"
+
+msgid "That profile name is already in use."
+msgstr "此配置名称已被使用。"
+
+msgid "Save the room before saving a profile."
+msgstr "请先保存房间，再保存配置。"
+
+msgid "This profile is incomplete."
+msgstr "此配置不完整。"
+
+msgid "This profile's room is unavailable."
+msgstr "此配置的房间不可用。"
+
+msgid "Film night"
+msgstr "电影之夜"
+
+msgid "TV"
+msgstr "电视"
+
+msgid "Bedtime"
+msgstr "睡前"
+
+msgid "Documentary"
+msgstr "纪录片"
+
+msgid "VR180"
+msgstr "VR180"
+
+msgid "Profiles"
+msgstr "观看配置"
+
+msgid "Save as new profile"
+msgstr "另存为新配置"
+
+msgid "Restore previous setup"
+msgstr "恢复之前的设置"
+
+msgid "Use profile"
+msgstr "应用配置"
+
+msgid "Update from current"
+msgstr "用当前设置更新"
+
+msgid "Profiles change the room, screen, subtitles, sound and picture. Select a name to preview it."
+msgstr "配置会更改房间、屏幕、字幕、声音和画面。选择名称即可预览。"
+
+msgid "Room screen"
+msgstr "房间固定屏幕"
+
+msgid "%.1f m wide, %.1f m away"
+msgstr "宽 %.1f 米，距离 %.1f 米"
+
+msgid "Dialogue +%.1f dB"
+msgstr "对白 +%.1f dB"
+
+msgid "Volume %d%%"
+msgstr "音量 %d%%"
+
+msgid "Profile saved"
+msgstr "配置已保存"
+
+msgid "Applied %s"
+msgstr "已应用 %s"
+
+msgid "Previous setup restored"
+msgstr "已恢复之前的设置"
+
+msgid "Reset profile"
+msgstr "重置配置"
+
+msgid "Replace profile?"
+msgstr "替换配置？"
+
+msgid "Reset?"
+msgstr "重置？"
+
+msgid "Save viewing profile"
+msgstr "保存观看配置"
+
+msgid "Profile name"
+msgstr "配置名称"
+
 msgid "Quick"
 msgstr "快捷控制"
 

@@ -103,6 +103,30 @@ bypasses exposure, target brightness and tone mapping. Brighter highlights can c
 Projection, stereo alignment and room presentation stay in place. Changing files, closing the
 tablet or losing focus ends the comparison.
 
+### Viewing profiles
+
+Open **Room → Profiles**, select a name to preview its settings and press **Use profile** to
+apply them. **Restore previous setup** returns to the setup you had just before the last switch.
+That one step is available until you use it, apply another profile or close the app.
+
+Try **Film night** for the cinema screen and spatial sound, **TV** for a smaller screen with
+clearer dialogue, or **Bedtime** for lying down with night mode and larger subtitles. **Music**
+keeps the screen small and the surroundings quiet. **Documentary** combines a wider screen with
+subtitles and a dialogue boost. **VR180** pairs spatial sound with a dark room. Select the right
+projection for the video separately. All six starters keep your volume and language choices.
+
+Adjust the normal controls, then choose **Save as new profile** and enter a name. A saved profile
+includes the room, seat, lighting, screen size and placement, subtitle appearance, language
+choices, volume, sound mix and picture settings. Check the volume in the preview before switching.
+Select **Update from current** and confirm to replace a profile. **Reset profile** restores a
+starter. **Delete** removes a profile you named. Neither action changes the current setup.
+
+These settings take effect like manual adjustments and use the usual settings file. A seated
+cinema still positions its own screen. Lying down uses your current head angle. Always-on subtitles
+take precedence. Profiles leave headset calibration, A/V sync and per-video projection alone.
+When spatial sound needs a new audio stream, a seekable video reopens at the current position.
+On a live stream the change can wait until the next open.
+
 ### Cinema mode
 
 With a film open, press **Quick → Cinema mode**. This starts or resumes the film and puts away the

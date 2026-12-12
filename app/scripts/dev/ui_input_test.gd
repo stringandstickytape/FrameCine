@@ -133,6 +133,7 @@ func _run() -> void:
 	_check("environment button loads the cinema", main.env_id == "cinema" and main.env.display_name == "Cinema")
 	_check("Cinema fixes its screen to the room", main.screen_fixed() and not ui.picture._presets.visible)
 	main.set_environment("void")
+	await _profile_checks(ui)
 
 	# Files tab: wheel scrolling on the list.
 	await _rail(ui, PaneUI.Tab.FILES)
@@ -761,6 +762,30 @@ func _check(what: String, ok: bool) -> void:
 	if not ok:
 		_failures += 1
 	print("%s %s" % ["PASS" if ok else "FAIL", what])
+
+
+func _profile_checks(ui: PaneUI) -> void:
+	var card := ui.room.profiles
+	await _reveal(ui, card.save)
+	await _click(_find_button(card, "Bedtime"))
+	_check("profile preview leaves playback alone", card.selected == "bed" and not main.features.pose.lying)
+	await _click(card.apply)
+	_check("Bedtime enables lying down and night mode", main.features.pose.lying and main.features.night.night)
+	await _click(card.restore)
+	_check("restore leaves Bedtime", not main.features.pose.lying and not card.restore.visible)
+	await _click(card.save)
+	if card.form == null:
+		_check("profile name form opened", false)
+		return
+	await _click(_find_button(card.form, "a"))
+	await _click(_find_button(card.form, "Done"))
+	_check("saved profile selected", card.selected.begins_with("user_") and card.remove.visible)
+	await _click(card.remove)
+	_check("deleting a profile asks first", card.remove.text == "Delete?")
+	await _click(card.remove)
+	_check("profile removed", main.features.profiles.ids().size() == 6)
+	ui.show_section("Environment")
+	await _frames(3)
 
 
 ## A visible button with this text; on the pane, failing that, one on another section's card of the tab on show,

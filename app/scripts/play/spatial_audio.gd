@@ -111,6 +111,9 @@ var _room_given := {}
 var _ambisonic := -1
 var _ambisonic_frame := Basis()
 var _reopen_at := -1.0
+var _reopen_path := ""
+var _reopen_id := -1
+var _reopen_paused := false
 var _loaded_hrtf := ""
 var _tuning_given := {}
 var _eq_given: Array = []
@@ -140,16 +143,21 @@ func available() -> bool:
 	return renderer != null and renderer.is_ready()
 
 
-func set_enabled(on: bool) -> void:
+func set_enabled(on: bool, reopen := true) -> void:
 	enabled = on
 	main.settings.set_value("speakers", "enabled", on if on != DEFAULT_ON else null)
 	HWVideoSource.discrete_channels = on
 	var src: Object = main.player.source
-	if on and src != null and src.has_method("has_discrete_channels") and not src.has_discrete_channels() \
+	if on and reopen and src != null and src.has_method("has_discrete_channels") and not src.has_discrete_channels() \
 			and main.current_path != "":
 		# The channels are chosen when the file opens: open it again where it was.
 		_reopen_at = main.player.get_position()
+		_reopen_paused = not main.player.is_playing()
+		_reopen_path = main.current_path
+		_reopen_id = -1
 		main.open_path(main.current_path, false)
+		if _reopen_at >= 0.0:
+			_reopen_id = main.player.opening_id()
 		changed.emit(active)
 		return
 	_attach(true)
@@ -262,11 +270,15 @@ func stats() -> Dictionary:
 	return renderer.get_stats() if renderer != null else {}
 
 
-func _on_file_opened(_path: String) -> void:
+func _on_file_opened(path: String) -> void:
 	_attach(true)
 	if _reopen_at >= 0.0:
 		var t := _reopen_at
 		_reopen_at = -1.0
+		if path != _reopen_path or (_reopen_id >= 0 and _reopen_id != main.player.opening_id()):
+			return
+		if _reopen_paused:
+			main.player.pause()
 		if main.player.can_seek():
 			main.player.seek(t)
 		changed.emit(active) # The pane refreshes after the switch, whether or not the file has channels.
@@ -464,6 +476,7 @@ func _detect_output() -> void:
 	if OS.get_name() != "Linux":
 		return
 	_detecting = true
+	var report := _detected
 	WorkerThreadPool.add_task(func() -> void:
 		var out: Array = []
 		var kind := ""
@@ -472,7 +485,8 @@ func _detect_output() -> void:
 			var list: Array = []
 			OS.execute("pactl", ["list", "sinks"], list, false)
 			kind = classify_sink(sink, str(list[0]) if not list.is_empty() else "")
-		_detected.call_deferred(kind))
+		if report.is_valid():
+			report.call_deferred(kind))
 
 
 func _detected(kind: String) -> void:

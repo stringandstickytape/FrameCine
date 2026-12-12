@@ -206,6 +206,15 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     clipping in the headset.
 28. **Viewing profiles.** Save a room, screen geometry, subtitle, audio and picture preferences as a set.
     Try Film night, TV, Bedtime, Music, Documentary and VR180 with different screen and audio needs.
+    **Implemented.** [Room → Profiles](ui-design.md#viewing-profiles) previews the six starters and
+    named setups, saves changes and can restore the previous setup. All 37 [profile checks](../app/tests/test_viewing_profiles.gd)
+    passed on Linux with [generated media](../tools/test_viewing_profiles.py), including settings
+    reload and keeping pause, position and viewing direction across a discrete audio reopen.
+    Controller (265), playback features (201), tablet (128), room gallery (43), localisation (117),
+    comfort (26), night mode (9) and spatial audio (73) checks passed. The x86 build lacks
+    BinauralRenderer, so the engine mixing checks were skipped even with generated fixtures.
+    Linux still logs cache and worker cleanup warnings.
+    Check perceived volume, seat placement and lying-down comfort in the headset.
 29. **Folder preferences.** Extend projection rules to speed, languages, room, continuous play and picture
     settings. Show which rule won and let a single file override it.
 30. **Compare refresh rates.** Measure cadence, actual presentation, power and switching interruptions at 72
