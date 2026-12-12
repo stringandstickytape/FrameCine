@@ -9,6 +9,7 @@ signal search_requested(query: String)
 signal cancelled
 
 var _field: LineEdit
+var allow_empty := false
 ## The line above the field (set before the form enters the tree). These three are fixed English: the title, the
 ## button and the hint translate themselves (docs/i18n.md), so a caller of set_texts() marks its strings `# i18n`.
 var title_text := "Search your favourites, history, queue and the last local folder" # i18n
@@ -71,7 +72,7 @@ func get_field() -> LineEdit:
 
 func _search() -> void:
 	var q := _field.text.strip_edges()
-	if q == "":
+	if q == "" and not allow_empty:
 		_field.grab_focus()
 		return
 	search_requested.emit(q)

@@ -310,19 +310,23 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 
 39. **Durable watched history.** Separate completed titles from the 500-entry resume cache. Offer Mark watched,
     Mark unwatched and Remove from Continue watching. Check an old series after 501 other files.
-    **Implemented.** [Watch status](library.md#watch-status) in Source changes a title without opening
+    **Implemented.** [Manage](library.md#watch-status) in Source changes a title without opening
     it. A restart test migrates a legacy completion, records 501 other files and finds episode two of
     the original series. Removing a suggestion preserves its saved position. Older completions that
     were already evicted are unavailable. The Library test uses a generated MKV on the Linux playback
     fork so title and episode checks exercise media that can actually open.
 40. **Recognise moved media.** Explore optional lightweight fingerprints that preserve progress and preferences
     after renaming or moving a file. Reject ambiguous matches and avoid automatic network scans.
-    **Implemented as an opt-in check.** [Watch status → Check for moves](library.md#recognise-a-moved-file)
+    **Implemented as an opt-in check.** [Manage → Check for moves](library.md#recognise-a-moved-file)
     reads at most 320 KiB per probe on a worker. Confirmation rechecks the selected local file. Tests
     cover renames across folders, matching copies, ambiguity, changed samples, cancellation, conflicts
     and the restored settings. The user must remember the file before the move.
 41. **Manage the Library in VR.** Add films and episodes, copy from a NAS, include nearby art and subtitles,
     rename and correct metadata without requiring an agent.
+    **Implemented, physical NAS test pending.** [Source → Manage](library.md#manage-films-and-episodes)
+    prepares a local or saved-share copy, generates metadata and can include artwork and captions.
+    In-place edits preserve external NFOs. Tests use a real local folder and a simulated SMB reader.
+    Large SMB transfers require the engine's streaming MediaBrowser API.
 42. **Offline downloads.** Extend the library copy worker with progress, space estimates, interruption recovery,
     cancellation and optional removal of watched downloads. Test a disconnected share and low storage.
 43. **Television viewing.** Continue the next unwatched episode across seasons, hide spoiler art and plots,

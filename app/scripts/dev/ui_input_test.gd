@@ -41,11 +41,26 @@ func _run() -> void:
 			and main.ui.panel.visible and main.menu_shown and main.ui.pointer_hand == main.right_hand)
 	await _panel_checks(ui)
 
+	# The import form can be exercised without copying anything into the user's Library.
+	ui.files._history_path = OS.get_user_data_dir().path_join("A film (2010).mkv")
+	ui.files._show_library_form()
+	await _frames(4)
+	var import_form: Node = ui.files._library_form
+	await _click(_find_button(ui, "Episode"))
+	_check("Library import: show episode controls", import_form.data.tv and import_form._fields.season.visible)
+	await _click(import_form._fields.plot)
+	await _type_on_keyboard(ui, "sea")
+	await _click(_find_button(ui, "Apply"))
+	_check("Library import: edited plot", import_form.data.plot == "sea")
+	await _click(import_form._nearby)
+	_check("Library import: video only", not import_form.data.nearby)
+	await _click(_find_button(ui, "Cancel"))
+	_check("Library import: cancel returns to Source", not ui.files.is_form_open())
 	# Files: the "Test patterns" place, then a pattern from the list.
 	await _click(_find_button(ui, "Test patterns"))
 	_check("places button opens the test patterns", ui.files.current == "stub://")
 	for action in ["Mark watched", "Mark unwatched"]:
-		await _click(_find_button(ui, "Watch status"))
+		await _click(_find_button(ui, "Manage"))
 		await _click(ui.files.row_button("180° mono"))
 		_check(action + " selects without starting playback", ui.files._history_path == "stub://180_mono"
 				and main.current_path != "stub://180_mono")

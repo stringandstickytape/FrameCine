@@ -1,10 +1,8 @@
 # The Library
 
-A local shelf on the headset: the folder `~/Videos/Library`, shown in Files as posters, seasons and episodes. It is a
-view of that folder, not a database. Nothing is scanned in the background, and network shares are never scanned at all:
-a file gets there because someone copied it. Agents and assistants fill it (`app/assistant/library.md` tells them how).
-The app itself scrapes nothing and fetches nothing from the web. Decision D19 records why this replaced "no library" in
-D11.
+The **Library** in Source shows the folder `~/Videos/Library` as posters, seasons and episodes.
+You can fill it in VR, copy files there yourself or ask an assistant (`app/assistant/library.md`).
+The player reads the folders you select. It does not search the network for films or fetch metadata from the web.
 
 ![The Library's first page](shots/library/library-home.png)
 
@@ -53,9 +51,32 @@ lists like any other.
 | An album | A row per track, by its number |
 | A track | A row per version, named by what it adds to the track's name ("Live at the Pier") |
 
+### Manage films and episodes
+
+In **Source**, browse a local folder or a saved SMB share. Choose **Manage**, select a video
+and choose **Add to Library**. Pick **Film** or **Episode**. Select any field to edit it with
+the tablet keyboard. For episodes, check the show name and the season and episode numbers.
+For films, a year is optional. Review the destination and choose **Add to Library** to copy.
+The original file stays where it is.
+
+**Include artwork and subtitles** checks the selected folder for matching captions such as
+`Film.en.forced.srt`, film posters, fanart and episode thumbnails. Turn it off to skip the extra
+folder listing. The player creates NFO files from the details on the form. It keeps existing
+show information and artwork. Video and sidecar files are staged before the video appears.
+
+For corrections, open the Library and choose **Manage**. Select a film's Play row or an episode,
+then **Edit Library details**. Edit the display title, plot, year or episode numbers. The
+player saves these values in `<video>.framecine.json` beside the video and keeps the NFO intact.
+Changing episode numbers changes the label and episode order within the current folder.
+The file stays under the same season folder.
+
+To rename a video, stop playback of that file and change **Filename without extension**.
+Matching captions, thumbnails and the per-video NFO follow it, along with history, scene
+bookmarks and playback settings. A conflicting name blocks the rename.
+
 ### Watch status
 
-In **Source**, choose **Watch status**, then select a film or episode on Home, in the Library or in a
+In **Source**, choose **Manage**, then select a film or episode on Home, in the Library or in a
 folder. This selects the title without opening it. **Cancel** returns to normal browsing.
 
 - **Mark watched** clears the saved position and counts the title as completed.
@@ -73,7 +94,7 @@ bar while the season still counts the original completion.
 
 ### Recognise a moved file
 
-1. Before moving or renaming a local file, go to **Source → Watch status**, select the file,
+1. Before moving or renaming a local file, go to **Source → Manage**, select the file,
    then choose **Check for moves → Remember file**.
 2. After the move, select the new file the same way and choose **Check for moves** again.
 3. Check the original filename and folder. Stop playback of either file before choosing

@@ -16,6 +16,7 @@ extends Node
 signal event(data: Dictionary)
 
 const AssistantFetch := preload("res://scripts/assistant/assistant_fetch.gd")
+const Manage := preload("res://scripts/library/library_manage.gd")
 const LibraryIndex := preload("res://scripts/library/library_index.gd")
 const NetworkHosts := preload("res://scripts/net/network_hosts.gd")
 const VideoSourceFactory := preload("res://scripts/video/video_source_factory.gd")
@@ -26,7 +27,7 @@ const PROGRESS_EVERY := 1.0
 const CHUNK := 4194304
 const SPACE_CHECK_EVERY := 268435456
 ## What else may sit beside the videos.
-const OTHER_FILES := ["nfo", "jpg", "jpeg", "png", "webp", "srt", "ass", "ssa", "vtt", "sub", "idx"]
+const OTHER_FILES := ["nfo", "jpg", "jpeg", "png", "webp", "srt", "ass", "ssa", "vtt", "sub", "idx", "sup"]
 const MAX_DEPTH := 4
 
 ## Tests: () -> a reader with open_read, read_next, close_read, get_last_error.
@@ -78,21 +79,33 @@ func busy() -> bool:
 
 ## `open_refusal` of the commands has checked `from` is on a saved host: this checks it is a file there.
 func start(from: String, to: String) -> Dictionary:
+	if not NetworkHosts.is_smb(from) or from.contains("/../") or from.ends_with("/.."):
+		return {"ok": false, "refused": true, "error": "from: an smb:// file on a host saved in the player"}
+	return _start(from, to, {})
+
+
+## Tablet only. The assistant API remains restricted to saved SMB shares.
+func import_video(d: Dictionary) -> Dictionary:
+	var error := Manage.validate(d)
+	if error != "" or LibraryIndex.is_inside(d.source):
+		return {"ok": false, "error": error if error != "" else "Already in the Library."}
+	return _start(d.source, Manage.destination(d), d.duplicate(true))
+
+
+func _start(from: String, to: String, fields: Dictionary) -> Dictionary:
 	if busy():
 		return {"ok": false, "refused": true, "error": "a copy is already running (%s): one at a time; " % _job["name"]
 				+ "the library_copy event says when it ends, copy_cancel stops it"}
-	if not NetworkHosts.is_smb(from) or from.contains("/../") or from.ends_with("/.."):
-		return {"ok": false, "refused": true, "error": "from: an smb:// file on a host saved in the player"}
 	var why := to_refusal(to)
 	if why != "":
 		return {"ok": false, "refused": true, "error": why}
 	var path := LibraryIndex.root().path_join(to)
-	if FileAccess.file_exists(path):
+	if not Manage.safe(path) or FileAccess.file_exists(path):
 		return {"ok": false, "refused": true, "error": "%s is already in the Library" % to}
 	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
 		return {"ok": false, "error": "could not make the folder %s" % path.get_base_dir()}
 	var shown := path.get_file()
-	_job = {"from": from, "to": to, "name": shown, "path": path, "part": path + ".part", "state": "reading", "bytes": 0,
+	_job = {"fields": fields, "from": from, "to": to, "name": shown, "path": path, "part": path + ".part", "state": "reading", "bytes": 0,
 			"total": -1, "reason": "", "cancel": false}
 	_last_progress_msec = Time.get_ticks_msec()
 	_last_bytes = 0
@@ -248,7 +261,6 @@ func _set_job(values: Dictionary) -> void:
 
 
 func _fail(reason: String) -> void:
-	DirAccess.remove_absolute(str(_job_get("part")))
 	_set_job({"state": "cancelled" if bool(_job_get("cancel")) else "failed", "reason": reason})
 
 
@@ -265,38 +277,99 @@ static func _reader() -> Object:
 	return whole
 
 
+class LocalReader:
+	extends RefCounted
+	var file: FileAccess
+
+	func open_read(path: String) -> int:
+		file = FileAccess.open(path, FileAccess.READ)
+		return file.get_length() if file != null else -1
+
+	func read_next(n: int) -> PackedByteArray:
+		return file.get_buffer(mini(n, file.get_length() - file.get_position()))
+
+	func close_read() -> void:
+		file.close()
+
+	func get_last_error() -> String:
+		return "Cannot read the local file."
+
+
 func _work() -> void:
 	var from := str(_job_get("from"))
-	var reader: Object = _reader()
-	if reader == null:
-		_fail("this build can't read SMB shares")
+	var to := str(_job_get("to"))
+	var fields: Dictionary = _job_get("fields")
+	var batch := {"items": [{"from": from, "to": to}]} if fields.is_empty() else Manage.plan(fields, to)
+	if batch.has("error"):
+		_fail(batch.error)
 		return
-	var engine_reads_all: bool = reader is not WholeFile
+	var staged: Array[String] = []
+	var why := ""
+	for item: Dictionary in batch.items:
+		var path := LibraryIndex.root().path_join(item.to)
+		var part := path + ".part"
+		if to_refusal(item.to) != "" or not Manage.safe(path) or not Manage.safe(part) \
+				or FileAccess.file_exists(path) or FileAccess.file_exists(part):
+			why = "Destination unavailable: " + str(item.to)
+			break
+		if bool(_job_get("cancel")):
+			why = "cancelled"
+			break
+		staged.append(path)
+		if item.has("data"):
+			var file := FileAccess.open(part, FileAccess.WRITE)
+			if file == null or not file.store_buffer(item.data):
+				why = "Cannot write metadata."
+			if file != null:
+				file.close()
+		else:
+			why = _transfer(item["from"], part, path == _job_get("path"))
+		if why != "":
+			break
+	if bool(_job_get("cancel")):
+		why = "cancelled"
+	# Publish the video last so the first refresh sees its details and captions.
+	if why == "":
+		staged.reverse()
+		for path in staged:
+			if FileAccess.file_exists(path) or DirAccess.rename_absolute(path + ".part", path) != OK:
+				why = "Could not publish " + path.get_file()
+				break
+	if why != "":
+		for path in staged:
+			if FileAccess.file_exists(path + ".part"):
+				DirAccess.remove_absolute(path + ".part")
+		_fail(why)
+		return
+	_set_job({"state": "done"})
+
+
+func _transfer(from: String, part: String, primary: bool) -> String:
+	var reader: Object = _reader() if NetworkHosts.is_smb(from) else LocalReader.new()
+	if reader == null:
+		return "this build can't read SMB shares"
 	if reader.has_method("set_timeout"):
 		reader.call("set_timeout", 30.0)
-	if reader is WholeFile:
-		NetworkHosts.apply_credentials((reader as WholeFile).browser, from)
-	else:
-		NetworkHosts.apply_credentials(reader, from)
+	if NetworkHosts.is_smb(from):
+		NetworkHosts.apply_credentials((reader as WholeFile).browser if reader is WholeFile else reader, from)
 	var total: int = reader.call("open_read", from)
 	if total < 0:
 		var why := str(reader.call("get_last_error"))
-		_fail(why if engine_reads_all else why + " This engine copies files of up to 64 MiB; a newer one copies any size.")
-		return
-	var dir := str(_job_get("path")).get_base_dir()
+		if why == "":
+			why = "Cannot open " + from.get_file()
+		return why + " This engine copies files of up to 64 MiB; a newer one copies any size." if reader is WholeFile else why
+	var dir := part.get_base_dir()
 	var left := AssistantFetch.space_left(dir)
 	if left >= 0 and left - total < AssistantFetch.KEEP_FREE:
 		reader.call("close_read")
-		_fail("the file is %s; the headset has %s free and keeps %s free" % [AssistantFetch.gb(total),
-				AssistantFetch.gb(left), AssistantFetch.gb(AssistantFetch.KEEP_FREE)])
-		return
-	var part := str(_job_get("part"))
+		return "the file is %s; the headset has %s free and keeps %s free" % [AssistantFetch.gb(total),
+				AssistantFetch.gb(left), AssistantFetch.gb(AssistantFetch.KEEP_FREE)]
 	var f := FileAccess.open(part, FileAccess.WRITE)
 	if f == null:
 		reader.call("close_read")
-		_fail("could not write %s" % part)
-		return
-	_set_job({"total": total, "state": "body"})
+		return "could not write %s" % part
+	if primary:
+		_set_job({"total": total, "state": "body"})
 	var bytes := 0
 	var why := ""
 	var next_check := SPACE_CHECK_EVERY
@@ -309,12 +382,12 @@ func _work() -> void:
 			why = str(reader.call("get_last_error"))
 			why = why if why != "" else "the file ended at %s of %s" % [AssistantFetch.gb(bytes), AssistantFetch.gb(total)]
 			break
-		f.store_buffer(piece)
-		if f.get_error() != OK:
-			why = "writing failed: %s" % error_string(f.get_error())
+		if bytes + piece.size() > total or not f.store_buffer(piece) or f.get_error() != OK:
+			why = "writing failed or the file changed"
 			break
 		bytes += piece.size()
-		_set_job({"bytes": bytes})
+		if primary:
+			_set_job({"bytes": bytes})
 		if bytes >= next_check:
 			next_check += SPACE_CHECK_EVERY
 			left = AssistantFetch.space_left(dir)
@@ -324,13 +397,7 @@ func _work() -> void:
 				break
 	f.close()
 	reader.call("close_read")
-	if why != "":
-		_fail(why)
-		return
-	if DirAccess.rename_absolute(part, str(_job_get("path"))) != OK:
-		_fail("could not rename the finished file")
-		return
-	_set_job({"bytes": bytes, "state": "done"})
+	return why
 
 
 func _exit_tree() -> void:

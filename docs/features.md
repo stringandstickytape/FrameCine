@@ -177,7 +177,7 @@ the filesystem's **Home folder**. Returning to Home keeps the last local folder 
 
 - **Storage** uses a hash of path and size for local files and the path for shares. The 500 most recent
   playback positions live in `user://resume.cfg`. Completed titles live separately in `user://watched.cfg`.
-  [Watch status](library.md#watch-status) lets you change a mark or hide a suggestion.
+  [Source → Manage](library.md#watch-status) lets you change a mark or hide a suggestion.
 - **When saved:** every 5 s while playing, on pause, when another file opens, and on exit.
 - **Rules:** a position under 30 s is never saved and never replaces a saved one, so opening a file by mistake keeps
   its place. A failed open leaves the bookmark alone. Within the last 5 % or the last minute, whichever is longer

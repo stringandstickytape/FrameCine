@@ -138,7 +138,23 @@ static func _show_card(d: String) -> Dictionary:
 			"genre": nfo.get("genre", []), "poster": _image(d, "poster"), "fanart": _image(d, "fanart"), "keys": keys}
 
 
-## A film's card: a video in the folder with an NFO. {} when there is none.
+## Tablet corrections take precedence without rewriting an external NFO.
+static func corrections(video: String) -> Dictionary:
+	var f := FileAccess.open(video.get_basename() + ".framecine.json", FileAccess.READ)
+	if f == null or f.get_length() > 65536:
+		return {}
+	var d: Variant = JSON.parse_string(f.get_as_text())
+	if not d is Dictionary or d.get("format") != "FrameCine1" or not d.get("title") is String \
+			or not d.get("plot") is String:
+		return {}
+	if d.get("kind") == "episode" and str(d.get("season", "")).is_valid_int() and str(d.get("episode", "")).is_valid_int():
+		return d
+	if d.get("kind") == "movie" and str(d.get("year", "")).is_valid_int():
+		return d
+	return {}
+
+
+## A film's card: a video in the folder with an NFO or a saved correction.
 static func _film(d: String) -> Dictionary:
 	var vids := _videos(d)
 	if vids.is_empty():
@@ -152,13 +168,19 @@ static func _film(d: String) -> Dictionary:
 			break
 	if video == "":
 		nfo = LibraryNfo.read(d.path_join(MOVIE_NFO))
-		if nfo.get("kind", "") != "movie":
-			return {}
 		video = vids[0]
+		if nfo.get("kind", "") != "movie" and corrections(video).is_empty():
+			return {}
+	var edit := corrections(video)
+	if edit.get("kind") == "movie":
+		nfo.merge(edit, true)
+		nfo.erase("sorttitle")
+		nfo.erase("premiered")
+		nfo.erase("aired")
 	var title := str(nfo.get("title", _clean_name(d.get_file())))
 	var y := LibraryNfo.year(nfo)
 	return {"kind": "movie", "path": d, "title": title, "sort": _sort_name(nfo, title),
-			"year": y if y > 0 else _folder_year(d.get_file()), "plot": str(nfo.get("plot", "")),
+			"year": y if y > 0 or not edit.is_empty() else _folder_year(d.get_file()), "plot": str(nfo.get("plot", "")),
 			"tagline": str(nfo.get("tagline", "")), "genre": nfo.get("genre", []),
 			"runtime": maxi(LibraryNfo.number(nfo, "runtime"), 0), "video": video, "keys": [_key(video)],
 			"poster": _image(d, "poster"), "fanart": _image(d, "fanart")}
@@ -218,6 +240,11 @@ static func _order(e: Dictionary) -> int:
 
 static func _episode(f: String, show := "") -> Dictionary:
 	var nfo := LibraryNfo.read(f.get_basename() + ".nfo")
+	var edit := corrections(f)
+	if edit.get("kind") == "episode":
+		nfo.merge(edit, true)
+		nfo.erase("episodes")
+		nfo.erase("outline")
 	var from_name := episode_numbers(f.get_file())
 	var season := LibraryNfo.number(nfo, "season")
 	var episode := LibraryNfo.number(nfo, "episode")

@@ -834,6 +834,14 @@ func close_media() -> void:
 
 
 ## What is on screen, for titles: the window's title, the page's URL, the file name or the test pattern.
+func refresh_library_title(path: String) -> void:
+	var title := LibraryIndex.title_for(path)
+	if _library_title[0] == path:
+		_library_title = [path, title]
+	if title != "":
+		features.resume.update_title(path, title)
+
+
 func display_title() -> String:
 	var src := player.source
 	if src != null and src.is_placeholder:

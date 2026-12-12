@@ -2543,8 +2543,8 @@ msgstr "减少运动和闪烁"
 msgid "Stops journeys, screen follow and visualisers. Reduces room flashes and transitions. The film itself can still flash."
 msgstr "暂停旅程、屏幕跟随和可视化效果。减少房间闪烁和过渡效果。影片本身仍可能闪烁。"
 
-msgid "Watch status"
-msgstr "观看状态"
+msgid "Manage"
+msgstr "管理"
 
 msgid "Mark watched"
 msgstr "标为已观看"
@@ -2555,8 +2555,8 @@ msgstr "标为未观看"
 msgid "Remove from Continue watching"
 msgstr "从继续观看中移除"
 
-msgid "Select a title to change its watch status"
-msgstr "选择影片以更改观看状态"
+msgid "Select a title to manage"
+msgstr "选择要管理的影片"
 
 msgid "Check for moves"
 msgstr "检查文件移动"
@@ -2614,6 +2614,81 @@ msgstr "已恢复观看记录和文件设置。"
 
 msgid "Could not read the selected file."
 msgstr "无法读取所选文件。"
+
+msgid "Add to Library"
+msgstr "添加到媒体库"
+
+msgid "Edit Library details"
+msgstr "编辑媒体库详情"
+
+msgid "Film"
+msgstr "电影"
+
+msgid "Episode"
+msgstr "剧集"
+
+msgid "Title"
+msgstr "标题"
+
+msgid "Show name"
+msgstr "剧名"
+
+msgid "Year"
+msgstr "年份"
+
+msgid "Plot"
+msgstr "剧情"
+
+msgid "Filename without extension"
+msgstr "文件名（不含扩展名）"
+
+msgid "Include artwork and subtitles"
+msgstr "同时添加图片和字幕"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Save details"
+msgstr "保存详情"
+
+msgid "A video and a title are required."
+msgstr "请选择视频并输入标题。"
+
+msgid "Enter a show, season and episode number."
+msgstr "请输入剧名、季数和集数。"
+
+msgid "Use a four-digit year or leave it empty."
+msgstr "请输入四位数年份，或留空。"
+
+msgid "Select an existing Library file."
+msgstr "请选择媒体库中已有的文件。"
+
+msgid "Use a plain filename without the extension."
+msgstr "请输入不含扩展名的简单文件名。"
+
+msgid "Cannot write corrections here."
+msgstr "无法在此保存更改。"
+
+msgid "The destination already exists."
+msgstr "目标已存在。"
+
+msgid "Please shorten the description."
+msgstr "请缩短描述。"
+
+msgid "Could not save the details. Check free space."
+msgstr "无法保存详情，请检查可用空间。"
+
+msgid "Stop playback before renaming this file."
+msgstr "重命名此文件前请先停止播放。"
+
+msgid "Could not rename the video and its nearby files."
+msgstr "无法重命名视频及其相关文件。"
+
+msgid "The new name already has history, bookmarks or settings."
+msgstr "新文件名已有观看记录、书签或设置。"
+
+msgid "Could not undo a partial rename. Check the Library folder."
+msgstr "无法完全撤销重命名。请检查媒体库文件夹。"
 
 msgid "Quick"
 msgstr "快捷控制"

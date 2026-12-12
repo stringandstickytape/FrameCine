@@ -18,6 +18,8 @@ const StubVideoSource := preload("res://scripts/video/stub_video_source.gd")
 const VideoSourceFactory := preload("res://scripts/video/video_source_factory.gd")
 const MediaServers := preload("res://scripts/net/media_servers.gd")
 const LiveStream := preload("res://scripts/play/live_stream.gd")
+const LibraryForm := preload("res://ui/library_form.gd")
+const Manage := preload("res://scripts/library/library_manage.gd")
 const MovedMedia := preload("res://scripts/play/moved_media.gd")
 const DirectoryLister := preload("res://scripts/net/directory_lister.gd")
 const NetworkHosts := preload("res://scripts/net/network_hosts.gd")
@@ -138,6 +140,8 @@ var _mark_watched: Button
 var _mark_unwatched: Button
 var _remove_continue: Button
 var _history_path := ""
+var _manage_button: Button
+var _library_form: LibraryForm
 var _move_button: Button
 var _move_note: Label
 var _proposal := {}
@@ -190,7 +194,7 @@ func _ready() -> void:
 	bar.add_child(_favourite_folder)
 	_in_corner = W.toggle("In corner", func(_on: bool) -> void: pass)
 	bar.add_child(_in_corner)
-	_history_button = W.toggle("Watch status", _history_mode)
+	_history_button = W.toggle("Manage", _history_mode)
 	_history_button.visible = false
 	bar.add_child(_history_button)
 	_history_panel = VBoxContainer.new()
@@ -209,7 +213,8 @@ func _ready() -> void:
 	_move_note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_history_panel.add_child(_move_note)
 	_move_button = W.button("Check for moves", _check_move)
-	_history_panel.add_child(W.flow([_mark_watched, _mark_unwatched, _remove_continue, _move_button,
+	_manage_button = W.button("Add to Library", _show_library_form)
+	_history_panel.add_child(W.flow([_manage_button, _mark_watched, _mark_unwatched, _remove_continue, _move_button,
 			W.button("Cancel", func() -> void: _history_mode(false))]))
 	listing_changed.connect(func() -> void:
 		_history_button.visible = resume_data() != null and _rows.any(_can_mark)
@@ -289,6 +294,14 @@ func _ready() -> void:
 		_run_search(q))
 	_search_form.cancelled.connect(_hide_form)
 	add_child(_search_form)
+	_library_form = LibraryForm.new()
+	_library_form.visible = false
+	_library_form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_library_form.closed.connect(func(saved: bool) -> void:
+		_hide_form(false)
+		if saved and _library_form.editing:
+			_refresh())
+	add_child(_library_form)
 	_build_places()
 	var refresh_if := func(place: String) -> void:
 		if current == place and not is_form_open():
@@ -564,7 +577,7 @@ func is_busy() -> bool:
 
 
 func is_form_open() -> bool:
-	return _form.visible or _url_form.visible or _search_form.visible
+	return _form.visible or _url_form.visible or _search_form.visible or _library_form.visible
 
 
 ## "24 items", "3 folders, 12 videos"; "" while loading.
@@ -1212,16 +1225,19 @@ func _history_mode(on: bool) -> void:
 	_history_panel.visible = on
 	if on:
 		_in_corner.set_pressed_no_signal(false)
-		_history_title.text = tr("Select a title to change its watch status")
+		_history_title.text = tr("Select a title to manage")
 		_mark_watched.visible = false
 		_mark_unwatched.visible = false
 		_remove_continue.visible = false
+		_manage_button.visible = false
 
 
 func _select_history(row: Dictionary) -> void:
 	_history_path = row["path"]
 	_reset_probe()
 	_history_title.text = row["text"]
+	_manage_button.visible = Manage.supported(_history_path)
+	_manage_button.text = tr("Edit Library details") if LibraryIndex.is_inside(_history_path) else tr("Add to Library")
 	var entry: Dictionary = resume_data().entry_for(_history_path)
 	_mark_unwatched.visible = bool(entry.get("watched", false))
 	_mark_watched.visible = not _mark_unwatched.visible
@@ -1419,6 +1435,14 @@ func _on_row_pressed(index: int) -> void:
 			_show_search_form()
 
 
+func _show_library_form() -> void:
+	var path := _history_path
+	_history_mode(false)
+	_set_list_visible(false)
+	_library_form.open(app, path)
+	form_shown.emit(true)
+
+
 func _show_form(index: int, entry: Dictionary) -> void:
 	_set_list_visible(false)
 	_form.visible = true
@@ -1435,7 +1459,7 @@ func _show_url_form(url: String, saved_page: bool) -> void:
 
 func _set_list_visible(on: bool) -> void:
 	for c in get_children():
-		if c is Control and c != _form and c != _url_form and c != _search_form:
+		if c is Control and c != _form and c != _url_form and c != _search_form and c != _library_form:
 			(c as Control).visible = on and (_places_shown or not (c == _places_scroll or c == _places_rule))
 
 
@@ -1444,6 +1468,7 @@ func _hide_form(refresh := true) -> void:
 	_form.visible = false
 	_url_form.visible = false
 	_search_form.visible = false
+	_library_form.visible = false
 	_set_list_visible(true)
 	if was:
 		form_shown.emit(false)

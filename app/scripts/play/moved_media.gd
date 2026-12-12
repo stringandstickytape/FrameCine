@@ -87,6 +87,11 @@ static func apply(main: Node, result: Dictionary) -> String:
 	var key: String = result.key
 	var path: String = result.record.path
 	var previous: String = result.previous
+	return relocate(main, previous, path, old, key, result.record)
+
+
+## A rename inside the Library already knows the identity of the source file.
+static func relocate(main: Node, previous: String, path: String, old: String, key: String, record: Dictionary) -> String:
 	if main.current_path in [path, previous]:
 		return "playing"
 	var settings: RefCounted = main.settings
@@ -107,8 +112,9 @@ static func apply(main: Node, result: Dictionary) -> String:
 	for pair in [["resume", "last_episode"], ["player", "last_file"]]:
 		if settings.get_value(pair[0], pair[1], "") == previous:
 			settings.set_value(pair[0], pair[1], path)
-	settings.set_value(INDEX, key, result.record)
-	settings.set_value(INDEX, old, null)
+	if not record.is_empty():
+		settings.set_value(INDEX, key, record)
+		settings.set_value(INDEX, old, null)
 	FileKey.clear_cache()
 	resume.relocate(old, key, path)
 	return "restored"

@@ -328,6 +328,19 @@ func relocate(old: String, key: String, path: String) -> void:
 	entries_changed.emit()
 
 
+func update_title(path: String, title: String) -> void:
+	var key := FileKey.key(path)
+	if _cfg.has_section(key):
+		_cfg.set_value(key, "title", title)
+		_dirty = true
+	if _watched.has_section(key):
+		var entry: Dictionary = _watched.get_value(key, "entry", {}).duplicate()
+		entry.title = title
+		_watched.set_value(key, "entry", entry)
+		_watched_dirty = true
+	entries_changed.emit()
+
+
 func forget(path: String) -> void:
 	_clear_last_episode(path)
 	var k := FileKey.key(path)
