@@ -1,5 +1,7 @@
 extends "res://scripts/env/systems/env_system.gd"
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## The motion system (docs/environments.md, "The motion system"): slow moves of the room's things, never the viewer and
 ## never their horizon. One system a mover: it moves one node a document names (`node`, among the nodes of the system
 ## `system`, or anywhere in the room), or a festoon curtain it builds itself (`build` "festoon"), in one of three ways:
@@ -292,7 +294,7 @@ func _go(to: float, seconds: float) -> void:
 		var disc := a * a * seconds * seconds - 4.0 * a * d
 		_wish = (a * seconds - sqrt(disc)) * 0.5 if disc >= 0.0 else INF
 	if _reduced() and not is_equal_approx(_target, _u):
-		if str(params["reduced"]) == "fade":
+		if not Comfort.reduced and str(params["reduced"]) == "fade":
 			if _fade_t < 0.0:
 				_fade_t = 0.0
 			_fade_to = _target
@@ -366,6 +368,9 @@ func _step_ease(delta: float, seconds: float) -> void:
 
 
 func _step_travel(delta: float) -> void:
+	if Comfort.reduced and _fade_t >= 0.0:
+		_fade_t = -1.0
+		_set_fade(0.0)
 	if _fade_t >= 0.0:
 		_fade_t += delta
 		if _fade_t >= FADE_SECONDS and not is_equal_approx(_u, _fade_to):

@@ -1,5 +1,7 @@
 extends Node
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Lying down (ideas #12) and a head-following screen with a pin (#33): the flat screen's pose beyond main's yaw,
 ## distance and height, through main.screen_pose_override (main._place_screen() asks it).
 ##
@@ -116,7 +118,7 @@ func _head_yaw() -> float:
 
 
 func _process(delta: float) -> void:
-	if not (lying or follow):
+	if Comfort.reduced or not (lying or follow):
 		return
 	var before := Vector2(yaw, pitch)
 	if follow and not main.mode.is_spherical():

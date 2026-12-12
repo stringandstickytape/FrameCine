@@ -1,5 +1,7 @@
 extends "res://scripts/env/systems/env_system.gd"
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## A real road over real land, the car travelling along it (docs/environments/hillroad.md): seven routes, each one
 ## baked file (tools/hill_route): the road's line every 5 m, the land at two grains (10 m near the road, 60 m
 ## beyond), the land's colour and cover, the lakes, the places along the way and the map's buildings by the road.
@@ -3386,13 +3388,16 @@ func _stream_plants(car_x: float, car_z: float) -> void:
 # --- The drive ----------------------------------------------------------------------------------------------------------
 
 func tick(delta: float) -> void:
+	if Comfort.reduced:
+		delta = 0.0
+		_speed = 0.0
 	if _n == 0:
 		return
 	var dt := clampf(delta, 0.0, 0.2)
 	_drive_time += dt
 	_step_weather(dt)
 	var motion := clampf(float(params.get("speed_scale", 1.0)), 0.0, 1.0)
-	if motion < EnvChecks.FLOW_MOTION_FLOOR:
+	if Comfort.reduced or motion < EnvChecks.FLOW_MOTION_FLOOR:
 		motion = 0.0
 	var state := "preshow"
 	if host != null and host.get("timeline") != null:

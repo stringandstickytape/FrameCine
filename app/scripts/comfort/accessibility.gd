@@ -1,7 +1,8 @@
 extends Node
 
-## Accessibility pack (ideas #74): a few settings in one place. Two are applied here; two are for the pane to read.
+## Accessibility pack (ideas #74): shared by the player, rooms and tablet.
 ##
+##   reduce_motion     suppress player-generated movement and flashes without changing room or file settings.
 ##   ui_scale          1.0 .. 2.0: the pane and its text larger. The pane applies it (it owns the layout); listen to
 ##                     changed("ui_scale", v).
 ##   left_handed       the left controller is the panel's pointer until a menu press picks one (ui-design.md,
@@ -15,7 +16,11 @@ extends Node
 
 signal changed(key: String, value: Variant)
 
+## Room systems and music cards can be built before they have a parent in the scene tree.
+static var reduced := false
+
 const DEFAULTS := {
+	"reduce_motion": false,
 	"ui_scale": 1.0,
 	"left_handed": false,
 	"monocular": false,
@@ -31,9 +36,14 @@ func _ready() -> void:
 	for k: String in DEFAULTS:
 		_values[k] = main.settings.get_value("accessibility", k, DEFAULTS[k])
 	_values["ui_scale"] = clampf(float(_values["ui_scale"]), 1.0, 2.0)
+	reduced = bool(_values["reduce_motion"])
 	main.file_opened.connect(_on_file_opened)
 	if bool(_values["monocular"]):
 		main.features.two_d.set_eye(int(_values["monocular_eye"]))
+
+
+func _exit_tree() -> void:
+	reduced = false
 
 
 func get_value(key: String) -> Variant:
@@ -54,6 +64,10 @@ func set_value(key: String, value: Variant) -> void:
 	_values[key] = value
 	main.settings.set_value("accessibility", key, null if value == DEFAULTS[key] else value)
 	match key:
+		"reduce_motion":
+			reduced = bool(value)
+			if reduced:
+				main.features.react._unflash()
 		"monocular":
 			main.features.two_d.set_eye(int(_values["monocular_eye"]) if value else -1)
 		"monocular_eye":

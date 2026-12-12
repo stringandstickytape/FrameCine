@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:388
+#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:394
 msgid "Keyboard"
 msgstr ""
 
@@ -1808,7 +1808,7 @@ msgstr ""
 msgid "%s on this headset"
 msgstr ""
 
-#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:393
+#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:399
 msgid "Companion"
 msgstr ""
 
@@ -2151,7 +2151,7 @@ msgid "Getting ready: listening first"
 msgstr ""
 
 #: ui/edit_history.gd:93 ui/edit_history.gd:105 ui/mixed_reality_tab.gd:119 ui/object_section.gd:757
-#: ui/quick_tab.gd:46 ui/system_tab.gd:748 ui/ui_layer.gd:278 ui/ui_layer.gd:571
+#: ui/quick_tab.gd:46 ui/system_tab.gd:755 ui/ui_layer.gd:278 ui/ui_layer.gd:571
 #: ui/ui_layer.gd:1338 ui/ui_layer.gd:1342 ui/ui_layer.gd:1376
 msgid "Undo"
 msgstr ""
@@ -2360,7 +2360,7 @@ msgstr[1] ""
 msgid "Browse everything"
 msgstr ""
 
-#: ui/files_tab.gd:586 ui/files_tab.gd:420 ui/pc_windows_row.gd:32 ui/system_tab.gd:384
+#: ui/files_tab.gd:586 ui/files_tab.gd:420 ui/pc_windows_row.gd:32 ui/system_tab.gd:390
 msgid "PC windows"
 msgstr ""
 
@@ -2662,7 +2662,7 @@ msgstr ""
 msgid "Repeat: all"
 msgstr ""
 
-#: ui/files_tab.gd:412 ui/system_tab.gd:218
+#: ui/files_tab.gd:412 ui/system_tab.gd:224
 msgid "Test patterns"
 msgstr ""
 
@@ -2805,7 +2805,7 @@ msgstr ""
 msgid "Clear setting?"
 msgstr ""
 
-#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:117 ui/system_tab.gd:636
+#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:117 ui/system_tab.gd:643
 msgid "Speed"
 msgstr ""
 
@@ -3656,12 +3656,12 @@ msgstr ""
 msgid "%s, %s"
 msgstr ""
 
-#: ui/pane_ui.gd:706 ui/system_tab.gd:468
+#: ui/pane_ui.gd:706 ui/system_tab.gd:474
 #, c-format
 msgid "battery %d %%, charging"
 msgstr ""
 
-#: ui/pane_ui.gd:707 ui/system_tab.gd:468
+#: ui/pane_ui.gd:707 ui/system_tab.gd:474
 #, c-format
 msgid "battery %d %%"
 msgstr ""
@@ -3893,11 +3893,11 @@ msgstr ""
 msgid "3D"
 msgstr ""
 
-#: ui/picture_tab.gd:421 ui/system_tab.gd:205
+#: ui/picture_tab.gd:421 ui/system_tab.gd:211
 msgid "Left eye"
 msgstr ""
 
-#: ui/picture_tab.gd:421 ui/system_tab.gd:205
+#: ui/picture_tab.gd:421 ui/system_tab.gd:211
 msgid "Right eye"
 msgstr ""
 
@@ -5776,300 +5776,308 @@ msgstr ""
 msgid "words in English, such as brick or oak floor"
 msgstr ""
 
-#: ui/system_tab.gd:134
+#: ui/system_tab.gd:135
 msgid "Views"
 msgstr ""
 
-#: ui/system_tab.gd:135
+#: ui/system_tab.gd:136
 msgid "Info overlay"
 msgstr ""
 
-#: ui/system_tab.gd:136
+#: ui/system_tab.gd:137
 msgid "Stats"
 msgstr ""
 
-#: ui/system_tab.gd:141
+#: ui/system_tab.gd:142
 msgid "Playback health"
 msgstr ""
 
-#: ui/system_tab.gd:156
+#: ui/system_tab.gd:157
 msgid "Panel"
 msgstr ""
 
-#: ui/system_tab.gd:160
+#: ui/system_tab.gd:161
 msgid "Hold menu to recentre"
 msgstr ""
 
-#: ui/system_tab.gd:161
+#: ui/system_tab.gd:162
 #, c-format
 msgid "%.2f s"
 msgstr ""
 
-#: ui/system_tab.gd:164
+#: ui/system_tab.gd:165
 msgid "Left-handed"
 msgstr ""
 
-#: ui/system_tab.gd:165
+#: ui/system_tab.gd:166
 msgid "Reset layout"
 msgstr ""
 
-#: ui/system_tab.gd:173
+#: ui/system_tab.gd:174
 msgid "Language"
 msgstr ""
 
-#: ui/system_tab.gd:177
+#: ui/system_tab.gd:178
 msgid "The menus and the controller labels. Names of films and files stay as they are."
 msgstr ""
 
-#: ui/system_tab.gd:178
+#: ui/system_tab.gd:179
 msgid "The translations other than English were made automatically, by AI."
 msgstr ""
 
-#: ui/system_tab.gd:182
+#: ui/system_tab.gd:183
 msgid "Voice language"
 msgstr ""
 
-#: ui/system_tab.gd:185
+#: ui/system_tab.gd:186
 msgid "Same as the menus"
 msgstr ""
 
-#: ui/system_tab.gd:197
+#: ui/system_tab.gd:198
 msgid "Holding B types what you say into the selected window. English is tried; the others are not yet. A language other than English uses a second speech model, a one-time download of about 265 MB."
 msgstr ""
 
-#: ui/system_tab.gd:200
+#: ui/system_tab.gd:201
 msgid "Accessibility"
 msgstr ""
 
-#: ui/system_tab.gd:201
-msgid "Larger panel"
+#: ui/system_tab.gd:202
+msgid "Reduce motion and flashes"
 msgstr ""
 
 #: ui/system_tab.gd:204
-msgid "One eye for 3D"
+msgid "Stops journeys, screen follow and visualisers. Reduces room flashes and transitions. The film itself can still flash."
 msgstr ""
 
 #: ui/system_tab.gd:207
-msgid "Subtitles always on"
+msgid "Larger panel"
 msgstr ""
 
-#: ui/system_tab.gd:211
-msgid "Test and setup"
+#: ui/system_tab.gd:210
+msgid "One eye for 3D"
 msgstr ""
 
 #: ui/system_tab.gd:213
-msgid "Show the introduction again"
+msgid "Subtitles always on"
 msgstr ""
 
 #: ui/system_tab.gd:217
-msgid "Agent controls"
+msgid "Test and setup"
 msgstr ""
 
 #: ui/system_tab.gd:219
+msgid "Show the introduction again"
+msgstr ""
+
+#: ui/system_tab.gd:223
+msgid "Agent controls"
+msgstr ""
+
+#: ui/system_tab.gd:225
 msgid "Network hosts"
 msgstr ""
 
-#: ui/system_tab.gd:226
+#: ui/system_tab.gd:232
 msgid "Calibration cards"
 msgstr ""
 
-#: ui/system_tab.gd:236
+#: ui/system_tab.gd:242
 msgid "Measure bandwidth"
 msgstr ""
 
-#: ui/system_tab.gd:241
+#: ui/system_tab.gd:247
 msgid "Run benchmark"
 msgstr ""
 
-#: ui/system_tab.gd:252
+#: ui/system_tab.gd:258
 msgid "Stop tour"
 msgstr ""
 
-#: ui/system_tab.gd:260
+#: ui/system_tab.gd:266
 msgid "Hardware video"
 msgstr ""
 
-#: ui/system_tab.gd:265
+#: ui/system_tab.gd:271
 msgid "Rendering"
 msgstr ""
 
-#: ui/system_tab.gd:267
+#: ui/system_tab.gd:273
 msgid "Adaptive room quality"
 msgstr ""
 
-#: ui/system_tab.gd:276
+#: ui/system_tab.gd:282
 msgid "Film drawn by the headset"
 msgstr ""
 
-#: ui/system_tab.gd:279
+#: ui/system_tab.gd:285
 msgid "Curved screen too"
 msgstr ""
 
-#: ui/system_tab.gd:289
+#: ui/system_tab.gd:295
 msgid "Battery"
 msgstr ""
 
-#: ui/system_tab.gd:293
+#: ui/system_tab.gd:299
 msgid "Refresh battery"
 msgstr ""
 
-#: ui/system_tab.gd:296
+#: ui/system_tab.gd:302
 msgid "Controllers"
 msgstr ""
 
-#: ui/system_tab.gd:299
+#: ui/system_tab.gd:305
 msgid "Haptic ticks"
 msgstr ""
 
-#: ui/system_tab.gd:301
+#: ui/system_tab.gd:307
 msgid "Tick strength"
 msgstr ""
 
-#: ui/system_tab.gd:306
+#: ui/system_tab.gd:312
 msgid "Jog wheel"
 msgstr ""
 
-#: ui/system_tab.gd:310
+#: ui/system_tab.gd:316
 msgid "One turn"
 msgstr ""
 
-#: ui/system_tab.gd:315
+#: ui/system_tab.gd:321
 msgid "Seek bar pictures"
 msgstr ""
 
-#: ui/system_tab.gd:319
+#: ui/system_tab.gd:325
 msgid "Zoom lens"
 msgstr ""
 
-#: ui/system_tab.gd:324
+#: ui/system_tab.gd:330
 msgid "Magnification"
 msgstr ""
 
-#: ui/system_tab.gd:330 ui/system_tab.gd:333
+#: ui/system_tab.gd:336 ui/system_tab.gd:339
 msgid "Phone remote"
 msgstr ""
 
-#: ui/system_tab.gd:341
+#: ui/system_tab.gd:347
 msgid "Unpair phones"
 msgstr ""
 
-#: ui/system_tab.gd:358
+#: ui/system_tab.gd:364
 msgid "Share files"
 msgstr ""
 
-#: ui/system_tab.gd:359
+#: ui/system_tab.gd:365
 msgid "Share this headset's files"
 msgstr ""
 
-#: ui/system_tab.gd:368
+#: ui/system_tab.gd:374
 msgid "Phones and computers on this network can download and upload files. Scan the code: it holds the pairing code, which is shown nowhere else."
 msgstr ""
 
-#: ui/system_tab.gd:379
+#: ui/system_tab.gd:385
 msgid "Development AI assistant"
 msgstr ""
 
-#: ui/system_tab.gd:391
+#: ui/system_tab.gd:397
 msgid "Type with either laser or controller tip. Hold the grip to move it, and the stick to resize it."
 msgstr ""
 
-#: ui/system_tab.gd:398
+#: ui/system_tab.gd:404
 msgid "Updates"
 msgstr ""
 
-#: ui/system_tab.gd:405
+#: ui/system_tab.gd:411
 msgid "Dev tools"
 msgstr ""
 
-#: ui/system_tab.gd:409
+#: ui/system_tab.gd:415
 msgid "Reload theme"
 msgstr ""
 
-#: ui/system_tab.gd:410
+#: ui/system_tab.gd:416
 msgid "Remote changes"
 msgstr ""
 
-#: ui/system_tab.gd:415
+#: ui/system_tab.gd:421
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:419 ui/ui_layer.gd:1136
+#: ui/system_tab.gd:425 ui/ui_layer.gd:1136
 msgid "Revoke"
 msgstr ""
 
-#: ui/system_tab.gd:427
+#: ui/system_tab.gd:433
 msgid "About"
 msgstr ""
 
-#: ui/system_tab.gd:432
+#: ui/system_tab.gd:438
 #, c-format
 msgid "Engine %s, %s"
 msgstr ""
 
-#: ui/system_tab.gd:465
+#: ui/system_tab.gd:471
 msgid "No headset battery detected"
 msgstr ""
 
-#: ui/system_tab.gd:470
+#: ui/system_tab.gd:476
 #, c-format
 msgid "Estimated empty at %s"
 msgstr ""
 
-#: ui/system_tab.gd:606
+#: ui/system_tab.gd:613
 msgid "Look"
 msgstr ""
 
-#: ui/system_tab.gd:723
+#: ui/system_tab.gd:730
 msgid "hot-reload on"
 msgstr ""
 
-#: ui/system_tab.gd:723
+#: ui/system_tab.gd:730
 msgid "hot-reload off"
 msgstr ""
 
-#: ui/system_tab.gd:725
+#: ui/system_tab.gd:732
 #, c-format
 msgid "%s; remote changes allowed for %d more min"
 msgstr ""
 
-#: ui/system_tab.gd:758
+#: ui/system_tab.gd:765
 #, c-format
 msgid "Measuring %s ..."
 msgstr ""
 
-#: ui/system_tab.gd:762
+#: ui/system_tab.gd:769
 #, c-format
 msgid "Can't measure: %s"
 msgstr ""
 
-#: ui/system_tab.gd:764
+#: ui/system_tab.gd:771
 #, c-format
 msgid "%.0f Mbit/s average, %.0f peak, opened in %d ms, %.0f MB read"
 msgstr ""
 
-#: ui/system_tab.gd:775
+#: ui/system_tab.gd:782
 msgid "This engine build can't run the benchmark."
 msgstr ""
 
-#: ui/system_tab.gd:797
+#: ui/system_tab.gd:804
 #, c-format
 msgid "Tour %s (kiosk): round %d, step %d of %d"
 msgstr ""
 
-#: ui/system_tab.gd:798
+#: ui/system_tab.gd:805
 #, c-format
 msgid "Tour %s: round %d, step %d of %d"
 msgstr ""
 
-#: ui/system_tab.gd:235
+#: ui/system_tab.gd:241
 msgid "a file on a share, e.g. smb://host/share/film.mkv"
 msgstr ""
 
-#: ui/system_tab.gd:282
+#: ui/system_tab.gd:288
 msgid "A curved screen as the headset's cylinder layer; off: drawn in the room, where things in front of it cover it"
 msgstr ""
 
-#: ui/system_tab.gd:322
+#: ui/system_tab.gd:328
 msgid "In 180 and 360: hold the grip and pull the trigger for a magnifier"
 msgstr ""
 
@@ -6089,7 +6097,7 @@ msgstr ""
 msgid "Both controllers. The labels change ink, or get a dark outline, to stay readable."
 msgstr ""
 
-#: ui/tablet.gd:290
+#: ui/tablet.gd:292
 msgid "LIVE"
 msgstr ""
 

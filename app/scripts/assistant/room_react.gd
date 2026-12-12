@@ -1,5 +1,7 @@
 extends Node
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Screen-reactive glows (docs/assistant.md, "Effects"): screen_glow parts with "react". One node per room that has
 ## any. For "loudness" it reads the Master bus's peak level (no analyser, nothing added to the bus), smooths it and
 ## hands it to the glows' materials as react_level; for "brightness" the shader reads the bias light's copy of the
@@ -58,6 +60,8 @@ func _sampling(on: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if Comfort.reduced:
+		return # Hold the last level, including glows driven by the film's loudness.
 	# The film's own bus (scripts/env/env_audio.gd) when there is one: the room's sounds never drive the glow.
 	var bus := AudioServer.get_bus_index(FILM_BUS)
 	if bus < 0:

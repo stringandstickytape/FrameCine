@@ -1723,6 +1723,10 @@ func _layout_checks(ui: PaneUI) -> void:
 	await _click(_find_button(ui, "Left-handed"))
 	_check("Left-handed: the left hand points", main.ui.pointer_hand == main.left_hand
 			and bool(main.features.access.get_value("left_handed")))
+	await _click(_find_button(ui, "Reduce motion and flashes"))
+	_check("Accessibility override enabled", main.features.access.get_value("reduce_motion"))
+	await _click(_find_button(ui, "Reduce motion and flashes"))
+	_check("Accessibility override cleared", not main.features.access.get_value("reduce_motion"))
 	var text_was: float = ui.text_scale
 	main.features.access.set_value("ui_scale", 1.5)
 	await _frames(2)

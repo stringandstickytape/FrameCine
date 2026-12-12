@@ -1,5 +1,7 @@
 extends Node
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Bias light from the picture (ideas #29): the screen's light on the room takes the film's colour and brightness, so
 ## a sunset warms the walls and a night scene lets the room go dark. Each side of the room takes the colour of the
 ## picture's side nearest to it.
@@ -116,7 +118,7 @@ func thumbnail() -> Texture2D:
 
 func _process(delta: float) -> void:
 	var screen: Node3D = main.screen
-	var source_ok: bool = main.player.has_source() and screen.is_shown() and not main.mode.is_spherical()
+	var source_ok: bool = not Comfort.reduced and main.player.has_source() and screen.is_shown() and not main.mode.is_spherical()
 	var want: bool = enabled and strength > 0.0 and source_ok
 	# The copy is also kept for a room's screen-reactive glow, with the tint off if the bias light is.
 	var sample: bool = source_ok and (want or _requested())

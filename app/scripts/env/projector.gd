@@ -1,5 +1,7 @@
 extends Node3D
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Projector mode (ideas #92): the feel of a film projector, all off by default.
 ##   beam    a faint light cone from a projector behind and above the seat to the flat screen's corners, with dust
 ##           motes drifting in it (GPU particles emitted at random points inside the cone)
@@ -162,6 +164,11 @@ func _apply_picture() -> void:
 func _process(delta: float) -> void:
 	_update_beam()
 	var m: ShaderMaterial = main.screen.material
+	if Comfort.reduced:
+		if not _weave.is_zero_approx():
+			_weave = Vector2.ZERO
+			m.set_shader_parameter("film_weave", Vector2.ZERO)
+		return
 	if grain > 0.0:
 		m.set_shader_parameter("grain_seed", _rng.randf() * 1000.0)
 	if weave > 0.0:

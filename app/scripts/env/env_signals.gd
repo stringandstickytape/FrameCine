@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Film signals (docs/environments.md, "Bindings and film signals"): normalised channels a room's parameters can
 ## follow, read from the app once a frame by the room's host (env_host.gd).
 ##   film.colour        the picture's dominant colour: the mean of the bias light's 4 x 2 copy of the video planes
@@ -73,6 +75,12 @@ func clear_fakes() -> void:
 
 
 func value(channel: String) -> Variant:
+	if Comfort.reduced:
+		match channel:
+			"film.brightness", "film.bass", "film.transient", "weather.lightning", "comfort.motion":
+				return 0.0
+			"film.colour":
+				return Color.BLACK
 	if _fakes.has(channel):
 		return _fakes[channel]
 	return values.get(channel, 0.0)

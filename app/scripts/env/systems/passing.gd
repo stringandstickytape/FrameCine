@@ -1,5 +1,7 @@
 extends "res://scripts/env/systems/env_system.gd"
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Scenery that goes by outside a cabin's windows (docs/environments/passing.md): a journey as long as the film. The
 ## viewer never moves; the scenery does. The cabin's place along its way follows the film's position: a pause holds
 ## it, a seek goes dark, moves and comes back, and a film of known length arrives at the route's end as it ends. A
@@ -570,6 +572,10 @@ func _add_sea(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray,
 # --- The journey ------------------------------------------------------------------------------------------------------
 
 func tick(delta: float) -> void:
+	if Comfort.reduced:
+		speed_now = 0.0
+		_blink = 0
+		dark = 0.0
 	# 1. The film.
 	var pos := 0.0
 	var dur := 0.0

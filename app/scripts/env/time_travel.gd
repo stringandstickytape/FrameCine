@@ -1,5 +1,7 @@
 extends Node
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Time travel through television (docs/environments.md, "Time travel"): one film, and while it plays the room moves
 ## forward through the history of television, an era at a time, from the oldest set to the newest. Each era is a
 ## shipped TV room (EnvLibrary.category_of() "tv" whose id starts "tv_"), in the order of its year (tv_1930 ...
@@ -174,7 +176,7 @@ func _process(delta: float) -> void:
 		if set_here == null or str(set_here.get("power")) == "off" or _leave_wait <= 0.0:
 			_arrive(_leaving)
 		return
-	if not active or not bool(main.player.is_playing()):
+	if Comfort.reduced or not active or not bool(main.player.is_playing()):
 		return
 	_left -= delta
 	if _left <= 0.0:

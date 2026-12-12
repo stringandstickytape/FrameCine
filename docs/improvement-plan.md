@@ -301,6 +301,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     actual device detection, spatial rendering and end-to-end delay on the headset and PC receiver.
 38. **Reduce motion and flashes.** Give journeys, lightning, reactive light, visualisers, transitions and
     screen-follow a common override. Offer stationary variants where practical.
+    **Implemented, headset comfort trial pending.** [System → Accessibility](ui-design.md#reduce-motion-and-flashes)
+    overrides room and player effects without rewriting individual preferences. The coach, Garden Drive
+    and M1 Grand Tour stop in place and resume. Desktop tests cover room switching, storms, screen follow,
+    transitions, film and music visualisers, and continued playback. This does not filter the film itself.
 
 ## Library and queues
 

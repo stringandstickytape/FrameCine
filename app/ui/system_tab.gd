@@ -67,6 +67,7 @@ var _jog_turn: VBoxContainer
 var _zoom_lens: Button
 var _magnification: VBoxContainer
 var _left_handed: Button
+var _reduce_motion: Button
 var _palette_box: HFlowContainer
 var _palette_buttons := {}
 var _film_layer: Button
@@ -198,6 +199,11 @@ func bind(p_app: Node) -> void:
 			+ "not yet. A language other than English uses a second speech model, a one-time download of about 265 MB."))
 
 	box.add_child(W.section("Accessibility"))
+	_reduce_motion = W.toggle("Reduce motion and flashes", func(on: bool) -> void: access.set_value("reduce_motion", on))
+	box.add_child(W.hbox([_reduce_motion]))
+	var motion_note := W.label("Stops journeys, screen follow and visualisers. Reduces room flashes and transitions. The film itself can still flash.", &"MutedLabel")
+	motion_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(motion_note)
 	_ui_scale = W.slider_row("Larger panel", 1.0, 2.0, 0.05, func(v: float) -> String: return "%.2fx" % v,
 			func(v: float) -> void: access.set_value("ui_scale", v))
 	box.add_child(_ui_scale)
@@ -494,6 +500,7 @@ func sync() -> void:
 	W.set_slider(_magnification, float(zoom_lens.magnification))
 	_magnification.visible = bool(zoom_lens.enabled)
 	var access: Node = app.features.access
+	W.set_on(_reduce_motion, bool(access.get_value("reduce_motion")))
 	W.set_on(_left_handed, bool(access.get_value("left_handed")))
 	for key: String in _layout_rows:
 		W.set_slider(_layout_rows[key], float(app.ui.layout_value(key)) if app.ui != null and app.ui.has_method("layout_value")

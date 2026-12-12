@@ -2537,6 +2537,12 @@ msgstr "高音"
 msgid "Choose settings for an output. To send sound to a PC, connect it below."
 msgstr "为输出设备选择设置。要将声音发送到电脑，请在下方连接。"
 
+msgid "Reduce motion and flashes"
+msgstr "减少运动和闪烁"
+
+msgid "Stops journeys, screen follow and visualisers. Reduces room flashes and transitions. The film itself can still flash."
+msgstr "暂停旅程、屏幕跟随和可视化效果。减少房间闪烁和过渡效果。影片本身仍可能闪烁。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

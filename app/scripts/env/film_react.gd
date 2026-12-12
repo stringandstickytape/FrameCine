@@ -1,5 +1,7 @@
 extends Node
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## The environment reacts to the film (ideas #81): the sound drives two subtle effects.
 ##   bass        the low end (20-120 Hz) above a threshold sends short pulses to both controllers, like a seat
 ##               shaker: stronger bass, stronger pulse, at most PULSE_HZ a second
@@ -166,7 +168,7 @@ func feed(bass_db: float, broad_db: float, delta: float) -> void:
 			pulses += 1
 			pulsed.emit(a)
 	# A transient against the slow average -> a flash in rooms that opt in.
-	if broad_db - _avg_db > JUMP_DB and broad_db > LOUD_DB and _since_flash > FLASH_COOLDOWN and room_opts_in():
+	if not Comfort.reduced and broad_db - _avg_db > JUMP_DB and broad_db > LOUD_DB and _since_flash > FLASH_COOLDOWN and room_opts_in():
 		_since_flash = 0.0
 		var amount := 1.0 + RoomSchema.MAX_SWING * clampf(strength, 0.0, 1.0)
 		var rl: Node = main.features.get("room_light")

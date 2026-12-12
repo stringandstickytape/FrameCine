@@ -1,5 +1,7 @@
 extends Node
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## The host of a room's systems (docs/environments.md): the child "Systems" of a room built from a version 4
 ## document (env_room.gd, or an assistant's room). It builds the systems the document names, from the registry, with
 ## their parameters; keeps the film signals fresh; runs the bindings (a parameter that follows a channel or a
@@ -36,6 +38,7 @@ var rng := RandomNumberGenerator.new()
 var auto := true
 ## Transient rendering budget from room_quality.gd. Keep document settings and cues intact.
 var quality_step := 0
+var _reduced := false
 ## The room's settings: {name: value} (common and declared), and the declarations of the room's own.
 var settings := {}
 var declared := {}
@@ -83,6 +86,8 @@ func build(p_room: Node3D, p_doc: Dictionary) -> void:
 
 
 func _build_systems() -> void:
+	_reduced = Comfort.reduced
+	signals.values["comfort.motion"] = float(setting("motion"))
 	for entry: Dictionary in doc.get("systems", []):
 		var name := str(entry["system"])
 		var script := Registry.script_of(name)
@@ -204,10 +209,13 @@ func _process(delta: float) -> void:
 
 
 func step(delta: float) -> void:
+	if _reduced != Comfort.reduced:
+		_reduced = Comfort.reduced
+		_refresh_comfort()
 	var m := main_node()
 	timeline.observe(_snapshot(m), delta)
 	signals.values["playback.state"] = timeline.state
-	signals.values["comfort.motion"] = float(settings.get("motion", 1.0))
+	signals.values["comfort.motion"] = float(setting("motion"))
 	signals.update(m, delta, _wanted())
 	_step_fades(delta)
 	for b: Dictionary in _bindings:
@@ -261,7 +269,7 @@ func _on_seek(from: float, to: float) -> void:
 func channel(ch: String) -> Variant:
 	if ch.begins_with(EnvDoc.SETTING_PREFIX):
 		var n := ch.trim_prefix(EnvDoc.SETTING_PREFIX)
-		return EnvDoc.setting_unit(_decl(n), settings.get(n))
+		return EnvDoc.setting_unit(_decl(n), setting(n))
 	return signals.value(ch)
 
 
@@ -280,7 +288,7 @@ func _evaluate(b: Dictionary, delta: float) -> Variant:
 	var raw: Variant
 	var setting_name := ch.trim_prefix(EnvDoc.SETTING_PREFIX) if ch.begins_with(EnvDoc.SETTING_PREFIX) else ""
 	if setting_name != "":
-		raw = settings.get(setting_name)
+		raw = setting(setting_name)
 	else:
 		raw = signals.value(ch)
 	var out: Variant
@@ -371,8 +379,8 @@ static func _same(a: Variant, b: Variant) -> bool:
 ## Comfort: a motion parameter scaled by the room's Motion setting; a flickering one steady with Flickering lights off.
 func _comfort(spec: Dictionary, v: Variant) -> Variant:
 	if spec.has("motion") and (v is float or v is int):
-		return float(v) * clampf(float(settings.get("motion", 1.0)), 0.0, 1.0)
-	if bool(spec.get("flicker", false)) and not bool(settings.get("flicker", true)):
+		return float(v) * clampf(float(setting("motion")), 0.0, 1.0)
+	if bool(spec.get("flicker", false)) and not bool(setting("flicker")):
 		return spec.get("steady", 0.0)
 	return v
 
@@ -489,6 +497,11 @@ func play_sound(sound: String, gain_db: float, at: Variant) -> void:
 # --- Settings ---------------------------------------------------------------------------------------------------------
 
 func setting(n: String) -> Variant:
+	if Comfort.reduced:
+		if n == "motion":
+			return 0.0
+		if n == "flicker":
+			return false
 	return settings.get(n)
 
 

@@ -53,6 +53,8 @@ func register_all() -> void:
 				{"name": "one_eye_3d", "type": "bool",
 				"description": "Shows one eye's picture to both eyes for every 3D file (true) or 3D as made (false)."},
 				{"name": "eye", "type": "string", "enum": EYES, "description": "The eye one_eye_3d uses: left or right."},
+				{"name": "reduce_motion", "type": "bool",
+				"description": "Reduce room motion, flashes and transitions. The film itself is unchanged."},
 				{"name": "subtitles_always", "type": "bool",
 				"description": "Every file opens with subtitles on (true) or as the last file had them (false)."}],
 		"level": "change", "returns": "the accessibility settings", "assistant": "settings"})
@@ -142,7 +144,7 @@ static func _access(m: Node) -> Dictionary:
 	var a: Node = m.features.access
 	return {"larger_panel": snappedf(float(a.get_value("ui_scale")), 0.01), "left_handed": bool(a.get_value("left_handed")),
 			"one_eye_3d": bool(a.get_value("monocular")), "eye": EYES[clampi(int(a.get_value("monocular_eye")), 0, 1)],
-			"subtitles_always": bool(a.get_value("subtitles_always"))}
+			"reduce_motion": bool(a.get_value("reduce_motion")), "subtitles_always": bool(a.get_value("subtitles_always"))}
 
 
 static func _look(m: Node) -> Dictionary:
@@ -230,7 +232,7 @@ func _cmd_reset_layout(_args: Dictionary, ctx: DevCommands.Call) -> Variant:
 
 func _cmd_accessibility(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 	var keys := {"larger_panel": "ui_scale", "left_handed": "left_handed", "one_eye_3d": "monocular",
-			"eye": "monocular_eye", "subtitles_always": "subtitles_always"}
+			"eye": "monocular_eye", "reduce_motion": "reduce_motion", "subtitles_always": "subtitles_always"}
 	if _none(args, ctx, keys.keys()):
 		return null
 	var m := _main()
@@ -239,14 +241,14 @@ func _cmd_accessibility(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 	for k: String in keys.values():
 		was[k] = access.get_value(k)
 	# The eye before one_eye_3d, so turning it on shows the eye asked for at once.
-	for k: String in ["eye", "larger_panel", "left_handed", "subtitles_always", "one_eye_3d"]:
+	for k: String in ["eye", "larger_panel", "left_handed", "reduce_motion", "subtitles_always", "one_eye_3d"]:
 		if args.has(k):
 			var v: Variant = EYES.find(args[k]) if k == "eye" else args[k]
 			access.set_value(keys[k], v)
 	_sync_tab()
 	ctx.summary = "accessibility"
 	ctx.undo = func() -> void:
-		for k: String in ["monocular_eye", "ui_scale", "left_handed", "subtitles_always", "monocular"]:
+		for k: String in ["monocular_eye", "ui_scale", "left_handed", "reduce_motion", "subtitles_always", "monocular"]:
 			access.set_value(k, was[k])
 		_sync_tab()
 	return _access(m)

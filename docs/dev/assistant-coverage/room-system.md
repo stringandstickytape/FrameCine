@@ -80,7 +80,7 @@ The whole tab in one read: `room_settings` (read).
 | Panel: Size, Distance, Hold menu to recentre, Follow my head | `panel_layout` {size, distance, recentre_hold, follow_head} (settings) |
 | Panel: Left-handed | `accessibility` {left_handed} (settings) |
 | Panel: Reset layout | `reset_panel_layout` (settings) |
-| Accessibility: Larger panel, One eye for 3D, Left eye / Right eye, Subtitles always on | `accessibility` {larger_panel, one_eye_3d, eye, subtitles_always} (settings) |
+| Accessibility, including Reduce motion and flashes | `accessibility` {larger_panel, one_eye_3d, eye, subtitles_always, reduce_motion} (settings) |
 | Test patterns | `list_dir` stub:// and `open` (the core agent's commands) |
 | Network hosts | `list_dir` network:// (the core agent's commands) |
 | Calibration cards | `lab_cards` (read), `open_test_card` {card} (control) |

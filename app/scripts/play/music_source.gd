@@ -1,5 +1,7 @@
 extends "res://scripts/video/video_source.gd"
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Music files (ideas #64): MP3, FLAC, Ogg, Opus, WAV, AAC / M4A, AC-3, DTS, ... played by the engine's MediaSource
 ## without video (fork 5997ea5369: the audio is the clock), with a card on the flat screen instead of a picture: the
 ## cover from the file (get_album_art()), title, artist and album from its tags, the time, and a visualiser of the
@@ -308,11 +310,11 @@ func _on_refused(_id: String, _why: String) -> void:
 func _show_visualiser() -> void:
 	if _vis == null:
 		return
-	if style != OFF and style != _vis.id and not _vis.use(style):
+	if not Comfort.reduced and style != OFF and style != _vis.id and not _vis.use(style):
 		# Unknown, or a user's shader that has never compiled: the one before stays (or none).
 		push_warning("Music: visualiser %s is not usable; keeping %s" % [style, _vis.id if _vis.id != "" else OFF])
 		style = _vis.id if _vis.id != "" else OFF
-	var on := style != OFF
+	var on := style != OFF and not Comfort.reduced
 	_vis_rect.visible = on
 	_vis.set_active(on)
 	_vis.playing = _playing

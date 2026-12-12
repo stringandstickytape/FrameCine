@@ -69,7 +69,7 @@ func _run() -> void:
 	_check("a small rise: no flash", r.flashes == 0)
 	r.feed(-60.0, -8.0, 0.016)
 	_check("a loud jump: a flash (factor %.2f)" % rl.get_factor(FilmReact.FACTOR), r.flashes == 1
-			and rl.get_factor(FilmReact.FACTOR) > 1.5)
+			and is_equal_approx(rl.get_factor(FilmReact.FACTOR), 1.0 + 0.4 * r.strength))
 	r.feed(-60.0, -40.0, 0.016)
 	r.feed(-60.0, -6.0, 0.016)
 	_check("cooldown: no second flash at once", r.flashes == 1)

@@ -1,5 +1,7 @@
 extends Node
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## A visualiser on the screen for whatever plays (docs/visualisers.md, "On the screen for anything"): a film or a
 ## captured window keeps playing, and its picture gives way to the visualiser of its sound, on the whole screen. The
 ## buttons beside the screen (ui/screen_buttons.gd) turn it on and off and step through the visualisers; this is what
@@ -158,7 +160,7 @@ func _process(_delta: float) -> void:
 		# Off chosen in the Picture tab: the picture again.
 		_on = false
 		changed.emit()
-	var want := _on and can and not on_card()
+	var want := _on and can and not on_card() and not Comfort.reduced
 	if want != _showing:
 		_show(want)
 	if not _showing:

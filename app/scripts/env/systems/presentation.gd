@@ -1,5 +1,7 @@
 extends "res://scripts/env/systems/env_system.gd"
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## The presentation chain (docs/environments.md, "The presentation system"): the stages between the film and the
 ## viewer's eyes, each optional.
 ##   source         film (gate weave, a slight tilt, flicker, dust, scratches, the lamp's hotspot), tape (tracking
@@ -524,7 +526,14 @@ func tick(delta: float) -> void:
 		return
 	var main := main_node()
 	_step_sounds()
-	_step_power(delta)
+	if Comfort.reduced:
+		# Finish any pending switch before drawing the tube collapse or channel dip.
+		if _glitch > 0.0:
+			_glitch = 0.0
+			_apply_glitch()
+		_step_power(maxf(_power_len, _channel))
+	else:
+		_step_power(delta)
 	_attach(main, picture_on())
 	_apply_speaker(str(value("speaker")))
 	if not attached and main != null:
@@ -671,7 +680,7 @@ func switch_off() -> void:
 
 ## A channel change: the knob's clunk, the picture dips and comes back (only while on).
 func change_channel(seconds := 1.0) -> void:
-	if power != "on":
+	if Comfort.reduced or power != "on":
 		return
 	_channel_len = clampf(seconds, 0.9, 3.0)
 	_channel = _channel_len

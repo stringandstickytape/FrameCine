@@ -1,5 +1,7 @@
 extends Node3D
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Tablet: the app's menu (the user, 2026-11-06: the front panel, the first UI, is gone; this is the one). A landscape
 ## panel where you would hold a tablet in both hands, below and in front of the eyes, tilted up towards them, close
 ## enough to lean in to small detail and to touch its controls (the laser stays too). It shows and hides with the
@@ -250,7 +252,7 @@ func _fade_to(target: float, seconds: float) -> void:
 	if _tween != null:
 		_tween.kill()
 		_tween = null
-	if seconds <= 0.0 or not is_inside_tree():
+	if Comfort.reduced or seconds <= 0.0 or not is_inside_tree():
 		_set_opacity(target)
 		visible = target > 0.0
 		return

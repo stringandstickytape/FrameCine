@@ -1,5 +1,7 @@
 extends "res://scripts/env/systems/env_system.gd"
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## A real motorway in world space, the car travelling along it (docs/environments/roadway.md): the route baked from
 ## open data (route_data.gd) built as true geometry in chunks (roadway/chunk_builder.gd) on worker threads, kept
 ## from CHUNKS_BEHIND behind the car to the view distance ahead (2.5 km in clear air, less in fog) with three levels
@@ -414,10 +416,13 @@ func act(action: String, args: Dictionary) -> void:
 # --- The frame ----------------------------------------------------------------------------------------------------------
 
 func tick(delta: float) -> void:
+	if Comfort.reduced:
+		delta = 0.0
+		_speed = 0.0
 	var dt := clampf(delta, 0.0, 0.2)
 	_drive_time += dt
 	var motion := clampf(float(params.get("speed_scale", 1.0)), 0.0, 1.0)
-	if motion < EnvChecks.FLOW_MOTION_FLOOR:
+	if Comfort.reduced or motion < EnvChecks.FLOW_MOTION_FLOOR:
 		motion = 0.0
 	var state := "preshow"
 	if host != null and host.get("timeline") != null:

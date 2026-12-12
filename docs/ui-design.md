@@ -103,6 +103,20 @@ bypasses exposure, target brightness and tone mapping. Brighter highlights can c
 Projection, stereo alignment and room presentation stay in place. Changing files, closing the
 tablet or losing focus ends the comparison.
 
+### Reduce motion and flashes
+
+Choose **System → Accessibility → Reduce motion and flashes** to stay at the
+current point in a journey. The setting persists across launches. You can
+change rooms or adjust their settings while the override is on.
+
+The player holds the screen in place, pauses automatic era changes, hides
+visualisers and reduces animated seat, tablet and television transitions.
+It suppresses lightning, reactive room flashes and projector weave. Switch
+it off to resume with your current choices.
+
+**The film itself can still flash or move.** Some room animations and custom
+shaders may also continue.
+
 ### Output calibration
 
 In **Sound → Level and timing**, pick **Auto**, **Headset speakers**, **Wired**,

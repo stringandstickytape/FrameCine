@@ -1,5 +1,7 @@
 extends Node
 
+const Comfort := preload("res://scripts/comfort/accessibility.gd")
+
 ## Seat choice (ideas #19): sit somewhere else in the room: the front row, the back, the end of the sofa. An
 ## environment that has seats lists them (get_seats(): the floor point under the viewer, in the room's own
 ## coordinates); choosing one moves the room so that seat comes to you (the tracking origin goes to the seat; the eye
@@ -258,7 +260,7 @@ func home_screen() -> void:
 func go_to_seat(index: int) -> void:
 	if _fading:
 		return
-	if not bool(main.get("use_xr")) or not is_inside_tree():
+	if Comfort.reduced or not bool(main.get("use_xr")) or not is_inside_tree():
 		choose_seat(index)
 		return
 	_fading = true
