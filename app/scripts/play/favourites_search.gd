@@ -18,6 +18,8 @@ extends Node
 ##   static matches(name, query), static score(name, query)
 ## Settings: [favourites] items (an array of dictionaries).
 
+const Index := preload("res://scripts/library/library_index.gd")
+const Metadata := preload("res://scripts/library/search_metadata.gd")
 const VideoSourceFactory := preload("res://scripts/video/video_source_factory.gd")
 
 signal favourites_changed
@@ -31,6 +33,7 @@ var main: Node3D
 var _favs: Array = []
 var _search_id := 0
 var _tasks: Array[int] = []
+var _cancel := Semaphore.new()
 
 
 func _ready() -> void:
@@ -91,15 +94,21 @@ func search_known(query: String) -> Array:
 	var seen := {}
 	var out: Array = []
 	var add := func(path: String, title: String, is_dir: bool, source: String) -> void:
-		if path == "" or seen.has(path) or not matches(title, query):
+		if path == "" or not matches(title + " " + path.trim_suffix("/").get_file(), query):
 			return
-		seen[path] = true
-		out.append({"path": path, "title": title, "is_dir": is_dir, "source": source,
+		if seen.has(path):
+			var hit: Dictionary = seen[path]
+			if source not in hit.sources:
+				hit.sources.append(source)
+			return
+		out.append({"path": path, "title": title, "is_dir": is_dir, "source": source, "sources": [source],
 				"_score": score(title, query) + (100 if source == "favourite" else 0)})
+		seen[path] = out.back()
 	for f: Dictionary in _favs:
 		add.call(str(f["path"]), str(f.get("title", _title(str(f["path"])))), bool(f.get("is_dir", false)), "favourite")
-	for e: Dictionary in main.features.resume.continue_watching(1000):
-		add.call(str(e["path"]), str(e["path"]).get_file(), false, "history")
+	for e: Dictionary in main.features.resume.recent_entries():
+		var title := str(e.get("title", ""))
+		add.call(str(e["path"]), title if title != "" else str(e["path"]).get_file(), false, "history")
 	for p: String in main.playlist:
 		add.call(p, p.get_file() if not p.begins_with("stub://") else p, false, "queue")
 	return _ranked(out)
@@ -107,14 +116,17 @@ func search_known(query: String) -> Array:
 
 ## Walks a local folder on a worker thread; folder_results(query, results) follows (results as search_known's,
 ## source "folder").
-func search_folder(root: String, query: String) -> void:
+func search_folder(root: String, query: String, include_library := false) -> void:
 	_search_id += 1
+	_cancel.post()
+	_cancel = Semaphore.new()
+	var cancel := _cancel
 	var id := _search_id
-	if root.contains("://") or query.strip_edges() == "":
+	if (not include_library and not local_path(root)) or query.strip_edges() == "" or (include_library and root == "" and not local_path(Index.root())):
 		folder_results.emit(query, [])
 		return
 	_tasks.append(WorkerThreadPool.add_task(func() -> void:
-		var found := walk(root, query, MAX_DEPTH, MAX_VISITED, MAX_RESULTS)
+		var found := walk_local(root, query, cancel) if include_library else walk(root, query)
 		_on_folder_done.call_deferred(id, query, found), false, "search " + root))
 
 
@@ -127,29 +139,123 @@ func _on_folder_done(id: int, query: String, found: Array) -> void:
 		folder_results.emit(query, found)
 
 
-## Blocking walk (worker thread): video files and folders whose names match, breadth first.
+static func local_path(path: String) -> bool:
+	return path.is_absolute_path() and not path.contains("://") and not path.begins_with("//") \
+			and not path.contains("\\") and path.simplify_path().trim_suffix("/") == path.trim_suffix("/")
+
+
+## Exclude remote mounts reported by Linux too, including shares under a local parent.
+static func remote_mounts() -> PackedStringArray:
+	var mounts := PackedStringArray()
+	if OS.get_name() != "Linux":
+		return mounts
+	var file := FileAccess.open("/proc/self/mountinfo", FileAccess.READ)
+	if file != null:
+		while true:
+			var line := file.get_line()
+			if line == "":
+				break
+			var kind := line.get_slice(" - ", 1).get_slice(" ", 0)
+			if kind in ["cifs", "smb3", "nfs", "nfs4", "fuse.sshfs", "fuse.gvfsd-fuse", "davfs", "autofs", "fuse.rclone"]:
+				mounts.append(line.get_slice(" ", 4).replace("\\040", " "))
+	return mounts
+
+
+static func _safe_root(path: String, mounts := remote_mounts()) -> bool:
+	if not local_path(path):
+		return false
+	for mount in mounts:
+		if path == mount or path.begins_with(mount + "/"):
+			return false
+	var dir := path.simplify_path()
+	var chain: Array[String] = []
+	while dir != dir.get_base_dir():
+		chain.push_front(dir)
+		dir = dir.get_base_dir()
+	for p in chain:
+		var parent := DirAccess.open(p.get_base_dir())
+		if parent == null or parent.is_link(p.get_file()):
+			return false
+	return DirAccess.dir_exists_absolute(path)
+
+
+static func combine(first: Array, second: Array) -> Array:
+	var by_path := {}
+	for hit: Dictionary in first + second:
+		if not by_path.has(hit.path):
+			var result := hit.duplicate(true)
+			result.sources = result.get("sources", [hit.source])
+			by_path[hit.path] = result
+			continue
+		var existing: Dictionary = by_path[hit.path]
+		for source in hit.get("sources", [hit.source]):
+			if source not in existing.sources:
+				existing.sources.append(source)
+		if hit.source == "library" and existing.source != "favourite":
+			existing.title = hit.title
+	return by_path.values()
+
+
+static func walk_local(folder: String, query: String, cancel: Semaphore = null) -> Array:
+	var library := Index.root()
+	var hits := walk(library, query, MAX_DEPTH, MAX_VISITED, MAX_RESULTS, "library", "", cancel)
+	if folder != library and not Index.is_inside(folder):
+		hits = combine(hits, walk(folder, query, MAX_DEPTH, MAX_VISITED, MAX_RESULTS, "folder", library, cancel))
+	return hits
+
+
+## Breadth first, with bounded metadata reads. Never follow a directory or sidecar link.
 static func walk(root: String, query: String, max_depth := MAX_DEPTH, max_visited := MAX_VISITED,
-		max_results := MAX_RESULTS) -> Array:
+		max_results := MAX_RESULTS, source := "folder", exclude := "", cancel: Semaphore = null) -> Array:
 	var out: Array = []
-	var queue: Array = [[root, 0]]
+	var words := normalise(query).split(" ", false)
+	var mounts := remote_mounts()
+	if words.is_empty() or not _safe_root(root, mounts):
+		return out
+	var queue: Array = [[root, 0, {}]]
 	var visited := 0
+	var inspected := 0
 	while not queue.is_empty() and visited < max_visited and out.size() < max_results:
+		if cancel != null and cancel.try_wait():
+			cancel.post()
+			return []
 		var item: Array = queue.pop_front()
-		var dir := DirAccess.open(str(item[0]))
+		var path := str(item[0])
+		var dir := DirAccess.open(path)
 		visited += 1
 		if dir == null:
 			continue
 		dir.include_hidden = false
-		for d in dir.get_directories():
-			var p := str(item[0]).path_join(d)
-			if matches(d, query):
-				out.append({"path": p, "title": d, "is_dir": true, "source": "folder", "_score": score(d, query)})
-			if int(item[1]) + 1 <= max_depth:
-				queue.append([p, int(item[1]) + 1])
+		var parent := Metadata.folder(dir, item[2])
+		var title: String = parent.title if parent.title != "" else path.get_file()
+		if item[1] > 0 and matches(title + " " + path.get_file() + " " + parent.text, query):
+			out.append({"path": path, "title": title, "is_dir": true, "source": source, "_score": score(title, query)})
+		if int(item[1]) < max_depth:
+			for d in dir.get_directories():
+				if visited + queue.size() >= max_visited:
+					break
+				var p := path.path_join(d)
+				if p != exclude and p not in mounts and not dir.is_link(d):
+					queue.append([p, int(item[1]) + 1, parent])
 		for f in dir.get_files():
-			if VideoSourceFactory.is_video_file(f) and matches(f, query):
-				out.append({"path": str(item[0]).path_join(f), "title": f, "is_dir": false, "source": "folder",
-						"_score": score(f, query)})
+			if cancel != null and cancel.try_wait():
+				cancel.post()
+				return []
+			if out.size() >= max_results or inspected >= 20000:
+				return _ranked(out)
+			if not (VideoSourceFactory.is_video_file(f) or VideoSourceFactory.is_music_file(f)) or dir.is_link(f):
+				continue
+			inspected += 1
+			var info := Metadata.media(dir, f, parent)
+			var text := normalise(f + " " + info.title + " " + info.text)
+			var matched := true
+			for word in words:
+				if not text.contains(word):
+					matched = false
+					break
+			if matched:
+				out.append({"path": path.path_join(f), "title": info.title, "is_dir": false,
+						"source": source, "_score": score(info.title, query)})
 	return _ranked(out)
 
 
@@ -198,6 +304,7 @@ static func score(name: String, query: String) -> int:
 
 
 func _exit_tree() -> void:
+	_cancel.post()
 	for t in _tasks:
 		WorkerThreadPool.wait_for_task_completion(t)
 	_tasks.clear()

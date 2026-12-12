@@ -622,22 +622,26 @@ The data for a favourites list and a search box; the pane shows them, with the o
 - **Favourites:** files or folders the user starred, newest first, each with `path`, `title`, `is_dir` and `added`.
   `favourites()`, `is_favourite(path)`, `add_favourite(path, title, is_dir)`, `remove_favourite(path)`,
   `toggle_favourite(path, is_dir)`, signal `favourites_changed`.
-- **Matching:** every word of the query must appear in the name. Case and common accents are ignored, and dots,
-  dashes, underscores and brackets count as spaces, so "show s01" finds `Show.S01E02.mkv` and "cafe" finds "Café".
-  Names that start with the query rank first, then names with a word that starts with it; favourites rank above
-  everything else.
-- **search_known(query):** favourites, the watch history (resume, #7) and the queue, without duplicates, each with a
-  `source` of "favourite", "history" or "queue".
-- **search_folder(root, query):** walks a local folder and its subfolders on a worker thread (at most 6 levels, 2000
-  folders, 200 results), video files and folder names only. The answer comes as `folder_results(query, results)`; a
-  newer search drops an older one's answer. Shares are not walked: each listing is a network round trip and the
-  browser holds the connection. Their known files are still found by `search_known`.
+- **Matching** spans the name, title and metadata. Each word needs to appear somewhere.
+  Case and common accents are ignored. For example, "show s01" finds `Show.S01E02.mkv` and
+  "cafe" finds "Café". The Library and last local folder also match artists, albums, episode
+  names, alternative titles, genres, dates, plots and local corrections from Edit Library details.
+- **Results** show the sources of each match. A file in Favourites, watch history, the queue
+  and the Library appears once, with the matching sources together. History includes completed
+  titles. A known share file can appear in results without contacting its host.
+- **Local search** runs on a worker after the known results appear. The Library and last local
+  folder each have a budget of six levels, 2000 directories, 20000 media files and 200 matches.
+  Starting a new search supersedes the previous one. The worker skips SMB and UNC paths,
+  symbolic links and common remote mounts reported by Linux. It reads local NFO and correction
+  files without fetching linked images, URLs or media from a server.
 - **API:** `main.features.library` (`scripts/play/favourites_search.gd`), plus static `matches()`, `score()`,
   `normalise()` and `walk()`.
 - **Settings:** `[favourites] items` (an array of dictionaries).
 - **Tested:** `tests/test_features.gd` (matching, ranking, favourites add/toggle/order, search_known over
   favourites and the queue, a folder search on a worker thread over a small tree, shares answered empty).
-- **Untested:** search speed over a large SD card on the headset; the pane's list and keyboard.
+- **Verification** includes the tablet keyboard, worker cancellation, source labels, edited titles,
+  multi-episode files and symbolic links in `tests/test_search_metadata.gd` and the controller suite.
+  Large SD card timings still need the headset.
 
 ## #74 Accessibility pack (settings)
 

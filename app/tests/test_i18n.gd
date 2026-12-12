@@ -375,7 +375,7 @@ func _source_tab() -> void:
 			share.atr(share.placeholder_text)], password != null and _shown(password) == "密码"
 			and share.atr(share.placeholder_text) == "可选")
 	var search_title := _find(files.get_search_form(), func(c: Node) -> bool: return c is Label)
-	_check("the search form's line (%s)" % _shown(search_title), _shown(search_title).begins_with("搜索收藏"))
+	_check("the search form's line (%s)" % _shown(search_title), _shown(search_title) == "搜索标题、剧集、艺术家、文件夹和历史记录")
 	files.open_folder(FilesTab.SEARCH_FOLDER)
 	await _frames(1)
 	_check("built rows: Search: %s (%s)" % ["type a name...", files.row_texts()[0]],

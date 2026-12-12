@@ -2819,6 +2819,12 @@ msgstr "请使用不超过 64 个字符的新名称。最多可保存 32 个队�
 msgid "Check the selected file and saved shares. The queue was not changed."
 msgstr "请检查所选文件和已保存的共享。队列未更改。"
 
+msgid "History"
+msgstr "历史记录"
+
+msgid "Local folder"
+msgstr "本地文件夹"
+
 msgid "Quick"
 msgstr "快捷控制"
 
@@ -4215,8 +4221,8 @@ msgstr "展示厅"
 msgid "Visualiser"
 msgstr "可视化效果"
 
-msgid "Search your favourites, history, queue and the last local folder"
-msgstr "搜索收藏、历史记录、队列和上次打开的本地文件夹"
+msgid "Search titles, episodes, artists, folders and history"
+msgstr "搜索标题、剧集、艺术家、文件夹和历史记录"
 
 msgid "words from the name"
 msgstr "名称中的词"

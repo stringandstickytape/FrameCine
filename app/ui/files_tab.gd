@@ -18,6 +18,7 @@ const StubVideoSource := preload("res://scripts/video/stub_video_source.gd")
 const VideoSourceFactory := preload("res://scripts/video/video_source_factory.gd")
 const MediaServers := preload("res://scripts/net/media_servers.gd")
 const LiveStream := preload("res://scripts/play/live_stream.gd")
+const Search := preload("res://scripts/play/favourites_search.gd")
 const SavedQueuesForm := preload("res://ui/saved_queues_form.gd")
 const DownloadsForm := preload("res://ui/downloads_form.gd")
 const LibraryForm := preload("res://ui/library_form.gd")
@@ -123,6 +124,7 @@ var _library_shown := false
 var _series: Array = []
 var episode_queue: Array[String] = []
 var _search_results: Array = []
+var _search_pending := false
 var _search_folder_results: Array = []
 ## The last real (local) folder shown: the Search place walks it.
 var _last_local := ""
@@ -1197,7 +1199,26 @@ func _add_row(text: String, row: Dictionary) -> void:
 	var extras: Array[Control] = []
 	if row["kind"] == "file":
 		extras = _row_extras(row)
-	if view == "grid" and row["kind"] in ["file", "dir"]:
+	elif row["kind"] == "result" and row.has("origin"):
+		extras.append(W.label(row.origin, &"ChipLabel"))
+	if row.get("multiple_sources", false):
+		var lines := VBoxContainer.new()
+		lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lines.offset_left = 12
+		lines.offset_right = -12
+		lines.offset_top = 4
+		b.add_child(lines)
+		var heading := W.ellipsis(W.label(text))
+		W.content(heading)
+		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lines.add_child(heading)
+		var origin := W.ellipsis(extras[0] as Label)
+		origin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lines.add_child(origin)
+		b.custom_minimum_size.y = maxf(h * 2, lines.get_combined_minimum_size().y + 8)
+		_list.add_child(b)
+	elif view == "grid" and row["kind"] in ["file", "dir"]:
 		# A tile: the name over two lines, the extras along the bottom.
 		b.custom_minimum_size = TILE
 		var content := VBoxContainer.new()
@@ -1837,20 +1858,23 @@ func _list_favourites() -> void:
 	listing_changed.emit()
 
 
-## Search (#76): the query row opens the form; results from search_known at once, then the last local folder's walk.
+## Search (#76): the query row opens the form; results from search_known at once, then the local Library and last folder.
 func _list_search() -> void:
 	_clear(tr("Search: %s") % _query if _query != "" else tr("Search"))
 	_add_row(tr("Search: %s") % (_query if _query != "" else tr("type a name...")), {"kind": "query", "path": ""})
-	var seen := {}
-	for r: Dictionary in _search_results + _search_folder_results:
-		var path := str(r.get("path", ""))
-		if seen.has(path):
-			continue
-		seen[path] = true
+	var names := {"favourite": tr("Favourite"), "history": tr("History"), "queue": tr("Queue"),
+			"folder": tr("Local folder"), "library": tr("Library")}
+	var results := Search.combine(_search_results, _search_folder_results)
+	for r: Dictionary in results:
+		var origins := PackedStringArray()
+		for source in r.sources:
+			origins.append(names.get(source, source))
 		var is_dir := bool(r.get("is_dir", false))
-		_add_row("%s%s" % [str(r.get("title", path.get_file())), "/" if is_dir else ""],
-				{"kind": "result", "path": path, "is_dir": is_dir})
-	if _query != "" and seen.is_empty():
+		_add_row("%s%s" % [str(r.get("title", str(r.path).get_file())), "/" if is_dir else ""],
+				{"kind": "result", "path": r.path, "is_dir": is_dir, "origin": " · ".join(origins), "multiple_sources": origins.size() > 1})
+	if _search_pending:
+		_add_row(tr("Searching..."), {"kind": "none", "path": ""})
+	elif _query != "" and results.is_empty():
 		_add_row(tr("(nothing found yet)"), {"kind": "none", "path": ""})
 	listing_changed.emit()
 
@@ -1867,10 +1891,11 @@ func _run_search(q: String) -> void:
 	var lib := _library()
 	_search_results = lib.search_known(q) if lib != null else []
 	_search_folder_results = []
-	if lib != null and _last_local != "":
+	_search_pending = lib != null and q.strip_edges() != ""
+	if lib != null:
 		if not lib.folder_results.is_connected(_on_folder_results):
 			lib.folder_results.connect(_on_folder_results)
-		lib.search_folder(_last_local, q)
+		lib.search_folder(_last_local, q, true)
 	if current == SEARCH_FOLDER:
 		_refresh()
 
@@ -1878,6 +1903,7 @@ func _run_search(q: String) -> void:
 func _on_folder_results(q: String, results: Array) -> void:
 	if q != _query:
 		return
+	_search_pending = false
 	_search_folder_results = results
 	if current == SEARCH_FOLDER and not is_form_open():
 		_refresh()

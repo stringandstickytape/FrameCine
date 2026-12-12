@@ -125,13 +125,13 @@ func register_all() -> void:
 		"level": "control", "returns": "{gapless}", "assistant": "control"})
 	# --- Search, the Library, the tab ---
 	R.register("search", _cmd_search, {
-		"description": "The Search place's search: favourites, watch history and the queue, then a local folder and "
-				+ "its subfolders. Every word must be in the name; case and accents don't matter.",
+		"description": "Search favourites, history, queue, Library and local folders. Matches names and metadata, "
+				+ "ignoring case and common accents. Never walks shares.",
 		"params": [
 			{"name": "query", "type": "string", "required": true, "description": "the words to look for"},
 			{"name": "folder", "type": "string", "default": "",
 				"description": "a local folder to walk as well; empty for the last one the Files tab showed"}],
-		"returns": "{query, folder, results: [{path, title, is_dir, source}]}", "assistant": "read"})
+		"returns": "{query, folder, results: [{path, title, is_dir, source, sources}]}", "assistant": "read"})
 	R.register("library", _cmd_library, {
 		"description": "A folder of the Library as its view draws it, from the NFO files: the shows and films, a show's "
 				+ "seasons, a season's episodes, a film; view plain where nothing says what it is.",
@@ -491,18 +491,15 @@ func _cmd_search(args: Dictionary, ctx: DevCommands.Call) -> Variant:
 	if folder == "" and _files() != null:
 		folder = _files().last_local_folder()
 	var results: Array = lib.search_known(query)
-	if folder != "" and not folder.contains("://"):
-		if not DirAccess.dir_exists_absolute(folder):
-			return ctx.fail("no such folder on the headset: %s" % folder)
-		# The walk the Search place runs (favourites_search.gd, search_folder), on a worker.
-		var walked: Dictionary = await WorkerTask.run(host.get_tree(), func() -> Variant:
-			return FavouritesSearch.walk(folder, query), READ_TIMEOUT)
-		var seen := {}
-		for r: Dictionary in results:
-			seen[str(r["path"])] = true
-		for r: Dictionary in (walked.get("result", []) if walked["done"] else []):
-			if not seen.has(str(r["path"])):
-				results.append(r)
+	# Check folder existence on the worker only after excluding share paths and links.
+	var walked: Dictionary = await WorkerTask.run(host.get_tree(), func() -> Variant:
+		if FavouritesSearch.local_path(folder) and not FavouritesSearch._safe_root(folder):
+			return null
+		return FavouritesSearch.walk_local(folder, query), READ_TIMEOUT)
+	if walked["done"]:
+		if walked.result == null:
+			return ctx.fail("no such local folder or linked path: %s" % folder)
+		results = FavouritesSearch.combine(results, walked.result)
 	return {"query": query, "folder": folder, "results": results}
 
 

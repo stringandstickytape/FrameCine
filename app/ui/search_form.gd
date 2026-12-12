@@ -12,7 +12,7 @@ var _field: LineEdit
 var allow_empty := false
 ## The line above the field (set before the form enters the tree). These three are fixed English: the title, the
 ## button and the hint translate themselves (docs/i18n.md), so a caller of set_texts() marks its strings `# i18n`.
-var title_text := "Search your favourites, history, queue and the last local folder" # i18n
+var title_text := "Search titles, episodes, artists, folders and history" # i18n
 ## The action button's text and the field's hint.
 var button_text := "Search" # i18n
 var placeholder := "words from the name" # i18n

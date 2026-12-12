@@ -347,6 +347,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Track this with the engine diagnostics in item 59.
 45. **Broader search.** Search titles, metadata, episode names, artists, folders and history. Respect the
     existing policy against unsolicited network scans and show where results came from.
+    **Implemented.** [Search](features.md#76-favourites-and-search-data-side) combines the local
+    Library and last local folder with known favourites, full viewing history and queue entries.
+    Results identify matching sources. Share entries are matched from local records only.
 
 ## Rooms and journeys
 
