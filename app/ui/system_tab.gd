@@ -361,6 +361,20 @@ func bind(p_app: Node) -> void:
 	_remote_qr.visible = false
 	box.add_child(_remote_qr)
 
+	box.add_child(W.section("Privacy"))
+	var choices := W.flow()
+	box.add_child(choices)
+	box.add_child(W.help("Until exit, history and the companion are off. Bookmarks and settings stay in memory. Restart to return to normal."))
+	box.add_child(W.help("Guest also closes playback and PC panes and hides previous queues and recent folders. Files, saved places and other services remain accessible."))
+	choices.visible = app.settings.privacy == ""
+	for mode: String in ["private", "guest"]:
+		var label := tr("Private session") if mode == "private" else tr("Guest session")
+		var start := W.button(label, func() -> void:
+			app.begin_temporary(mode)
+			choices.visible = false
+			companion_row.refresh())
+		choices.add_child(start)
+
 	box.add_child(W.section("Share files"))
 	_share_toggle = W.toggle("Share this headset's files", func(on: bool) -> void:
 		if on:

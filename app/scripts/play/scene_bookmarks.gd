@@ -28,6 +28,11 @@ func _ready() -> void:
 	main.mode_changed.connect(func(_m, _text: String) -> void: _revision += 1)
 
 
+func begin_temporary() -> void:
+	_memory.clear()
+	_open(main.current_path)
+
+
 func _open(path: String) -> void:
 	_revision += 1
 	_opening = main.player.opening_id()

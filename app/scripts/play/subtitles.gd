@@ -522,4 +522,4 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key.keycode == KEY_S:
 		cycle_track()
 		var t := current_track()
-		print("Subtitles: %s" % ("off" if not enabled or t.is_empty() else "%s %s" % [t.get("language", ""), t.get("title", "")]))
+		print("Subtitles: %s" % ("off" if not enabled or t.is_empty() else t.get("language", "")))

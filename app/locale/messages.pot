@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:220 ui/system_tab.gd:394
+#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:220 ui/system_tab.gd:408
 msgid "Keyboard"
 msgstr ""
 
@@ -35,15 +35,15 @@ msgstr ""
 msgid "the browser"
 msgstr ""
 
-#: scripts/main.gd:850 scripts/video/stub_video_source.gd:151
+#: scripts/main.gd:871 scripts/video/stub_video_source.gd:151
 msgid "Playback failed"
 msgstr ""
 
-#: scripts/main.gd:858
+#: scripts/main.gd:879
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1592
+#: scripts/main.gd:1613
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -469,102 +469,102 @@ msgstr ""
 msgid "The sound and the room fade out over a minute, then the film pauses with its place kept; the room stays dim until you play again."
 msgstr ""
 
-#: scripts/companion/companion.gd:391
+#: scripts/companion/companion.gd:398
 msgid "Ready: press Start, or play."
 msgstr ""
 
-#: scripts/companion/companion.gd:391
+#: scripts/companion/companion.gd:398
 msgid "Ready."
 msgstr ""
 
-#: scripts/companion/companion.gd:395
+#: scripts/companion/companion.gd:402
 #, c-format
 msgid "(part %d of %d)"
 msgstr ""
 
-#: scripts/companion/companion.gd:397
+#: scripts/companion/companion.gd:404
 #, c-format
 msgid "Getting ready: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:398
+#: scripts/companion/companion.gd:405
 #, c-format
 msgid "Getting ready: %s, %d %%"
 msgstr ""
 
-#: scripts/companion/companion.gd:551
+#: scripts/companion/companion.gd:558
 msgid "Part of the programme was refused by the provider: those lines are as the subtitles have them."
 msgstr ""
 
-#: scripts/companion/companion.gd:563
+#: scripts/companion/companion.gd:570
 msgid "Getting ready failed: the Google Gemini API key was refused. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:565
+#: scripts/companion/companion.gd:572
 msgid "Getting ready failed: the Google account has no credit left. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:567
+#: scripts/companion/companion.gd:574
 msgid "Getting ready failed: Google could not be reached. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:569
+#: scripts/companion/companion.gd:576
 msgid "Getting ready failed: the sound could not be taken from this file. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:571
+#: scripts/companion/companion.gd:578
 msgid "Getting ready failed: the provider refused this programme. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:572
+#: scripts/companion/companion.gd:579
 msgid "Getting ready failed. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:645
+#: scripts/companion/companion.gd:652
 msgid "Getting ready needs a Google Gemini API key: set one in the PC companion app, in its \"API keys\" group. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:646
+#: scripts/companion/companion.gd:653
 msgid "Getting ready can't use this provider in this version of the app. Using the plain subtitles."
 msgstr ""
 
-#: scripts/companion/companion.gd:718
+#: scripts/companion/companion.gd:725
 #, c-format
 msgid "The companion needs an API key for %s. Set one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:724
+#: scripts/companion/companion.gd:731
 #, c-format
 msgid "The companion can't use %s in this version of the app."
 msgstr ""
 
-#: scripts/companion/companion.gd:729
+#: scripts/companion/companion.gd:736
 #, c-format
 msgid "The companion is off: the %s API key was refused. Set a new one in the PC companion app, in its \"API keys\" group."
 msgstr ""
 
-#: scripts/companion/companion.gd:751
+#: scripts/companion/companion.gd:758
 msgid "The companion needs subtitles it can read: none found for this file"
 msgstr ""
 
-#: scripts/companion/companion.gd:1086 ui/companion_panel.gd:357
+#: scripts/companion/companion.gd:1093 ui/companion_panel.gd:357
 #, c-format
 msgid "Sources: %s"
 msgstr ""
 
-#: scripts/companion/companion.gd:1213
+#: scripts/companion/companion.gd:1222
 msgid "Nothing is next in the queue: choose something in the library."
 msgstr ""
 
-#: scripts/companion/companion.gd:1359
+#: scripts/companion/companion.gd:1368
 msgid "The companion didn't hear anything: hold B and speak."
 msgstr ""
 
-#: scripts/companion/companion.gd:1393
+#: scripts/companion/companion.gd:1402
 msgid "Speech to text isn't working on the headset, so the companion heard nothing"
 msgstr ""
 
-#: scripts/companion/companion.gd:1406
+#: scripts/companion/companion.gd:1415
 msgid "The companion couldn't make out what you said."
 msgstr ""
 
@@ -937,15 +937,15 @@ msgstr[1] ""
 msgid "Can't make the certificate: %s."
 msgstr ""
 
-#: scripts/pc/pc_windows.gd:413 ui/surface_frame.gd:217
+#: scripts/pc/pc_windows.gd:419 ui/surface_frame.gd:217
 msgid "Close"
 msgstr ""
 
-#: scripts/pc/pc_windows.gd:413
+#: scripts/pc/pc_windows.gd:419
 msgid "Back to a pane"
 msgstr ""
 
-#: scripts/pc/pc_windows.gd:413
+#: scripts/pc/pc_windows.gd:419
 msgid "Show on the big screen"
 msgstr ""
 
@@ -1880,7 +1880,7 @@ msgstr ""
 msgid "An AI assistant on a computer on this network sees what plays, answers you on a card, and hears you while you hold the bumper. No program to install."
 msgstr ""
 
-#: ui/assistant_row.gd:80 ui/bookmarks.gd:160 ui/companion_row.gd:321 ui/downloads_form.gd:91
+#: ui/assistant_row.gd:80 ui/bookmarks.gd:160 ui/companion_row.gd:322 ui/downloads_form.gd:91
 #: ui/fab_panel.gd:104 ui/files_tab.gd:243 ui/files_tab.gd:1163 ui/host_form.gd:60
 #: ui/library_form.gd:59 ui/pc_place.gd:170 ui/pc_windows_row.gd:55 ui/pinned_settings.gd:128
 #: ui/room_preview.gd:31 ui/saved_queues_form.gd:79 ui/search_form.gd:43 ui/settings_search.gd:68
@@ -1917,7 +1917,7 @@ msgstr ""
 msgid "%s on this headset"
 msgstr ""
 
-#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:399
+#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:413
 msgid "Companion"
 msgstr ""
 
@@ -1981,7 +1981,7 @@ msgstr ""
 msgid "Note"
 msgstr ""
 
-#: ui/bookmarks.gd:116 ui/bookmarks.gd:147 ui/companion_row.gd:314 ui/mixed_reality_tab.gd:104
+#: ui/bookmarks.gd:116 ui/bookmarks.gd:147 ui/companion_row.gd:315 ui/mixed_reality_tab.gd:104
 #: ui/object_section.gd:133 ui/object_section.gd:396 ui/personal_rooms.gd:58 ui/personal_rooms.gd:114
 #: ui/picture_panel.gd:70 ui/picture_panel.gd:199 ui/surface_panel.gd:119 ui/surface_panel.gd:468
 #: ui/viewing_profiles.gd:37 ui/viewing_profiles.gd:78
@@ -2114,67 +2114,67 @@ msgstr ""
 msgid "Deleting here does not recall what was already sent."
 msgstr ""
 
-#: ui/companion_row.gd:202
+#: ui/companion_row.gd:203
 msgid "Waiting for a programme with subtitles."
 msgstr ""
 
-#: ui/companion_row.gd:202
+#: ui/companion_row.gd:203
 msgid "Reading the subtitles..."
 msgstr ""
 
-#: ui/companion_row.gd:203
+#: ui/companion_row.gd:204
 msgid "Watching with you."
 msgstr ""
 
-#: ui/companion_row.gd:203
+#: ui/companion_row.gd:204
 msgid "No subtitles it can read for this file."
 msgstr ""
 
-#: ui/companion_row.gd:204
+#: ui/companion_row.gd:205
 msgid "No API key for the chosen provider."
 msgstr ""
 
-#: ui/companion_row.gd:204
+#: ui/companion_row.gd:205
 msgid "The API key was refused."
 msgstr ""
 
-#: ui/companion_row.gd:205
+#: ui/companion_row.gd:206
 msgid "The chosen provider isn't in this version."
 msgstr ""
 
-#: ui/companion_row.gd:205
+#: ui/companion_row.gd:206
 msgid "Stopped for this programme."
 msgstr ""
 
-#: ui/companion_row.gd:211
+#: ui/companion_row.gd:212
 msgid "It gets the whole script from the next programme."
 msgstr ""
 
-#: ui/companion_row.gd:212
+#: ui/companion_row.gd:213
 msgid "It stops getting the whole script from the next programme."
 msgstr ""
 
-#: ui/companion_row.gd:243
+#: ui/companion_row.gd:244
 msgid "Provider"
 msgstr ""
 
-#: ui/companion_row.gd:245
+#: ui/companion_row.gd:246
 msgid "Unavailable: this version has no code for this provider here."
 msgstr ""
 
-#: ui/companion_row.gd:249 ui/folder_preferences.gd:101 ui/folder_preferences.gd:102
+#: ui/companion_row.gd:250 ui/folder_preferences.gd:101 ui/folder_preferences.gd:102
 msgid "Default"
 msgstr ""
 
-#: ui/companion_row.gd:253
+#: ui/companion_row.gd:254
 msgid "Model"
 msgstr ""
 
-#: ui/companion_row.gd:258
+#: ui/companion_row.gd:259
 msgid "Thinking"
 msgstr ""
 
-#: ui/companion_row.gd:268 ui/journey_planner.gd:150 ui/room_gallery.gd:55 environments/airship_1931.env.json
+#: ui/companion_row.gd:269 ui/journey_planner.gd:150 ui/room_gallery.gd:55 environments/airship_1931.env.json
 #: environments/amber_autumn.env.json environments/aqueduct_road.env.json environments/bernina_line.env.json environments/cambrian_coast.env.json
 #: environments/cinema_coach_1935.env.json environments/clockwork_express.env.json environments/cloud_sea.env.json environments/conwy_valley.env.json
 #: environments/dawlish_sea_wall.env.json environments/dome_car_1955.env.json environments/durham_berwick.env.json environments/enchanted_forest.env.json
@@ -2190,37 +2190,37 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: ui/companion_row.gd:282
+#: ui/companion_row.gd:283
 #, c-format
 msgid "%s this month: %d calls, %d lookups, %d tokens, about $%.2f"
 msgstr ""
 
-#: ui/companion_row.gd:285
+#: ui/companion_row.gd:286
 #, c-format
 msgid "%d %% of $%d"
 msgstr ""
 
-#: ui/companion_row.gd:287
+#: ui/companion_row.gd:288
 msgid "estimate incomplete (a model without prices)"
 msgstr ""
 
-#: ui/companion_row.gd:297
+#: ui/companion_row.gd:298
 msgid "No notes yet."
 msgstr ""
 
-#: ui/companion_row.gd:303
+#: ui/companion_row.gd:304
 msgid "Delete file"
 msgstr ""
 
-#: ui/companion_row.gd:307
+#: ui/companion_row.gd:308
 msgid "A copy is saved beside the video. Delete file removes both."
 msgstr ""
 
-#: ui/companion_row.gd:317
+#: ui/companion_row.gd:318
 msgid "Delete every note, session log and prepared script, with the copies beside the videos?"
 msgstr ""
 
-#: ui/companion_row.gd:318 ui/companion_row.gd:324
+#: ui/companion_row.gd:319 ui/companion_row.gd:325
 msgid "Delete everything"
 msgstr ""
 
@@ -2347,7 +2347,7 @@ msgid "File changed or in use. Nothing removed."
 msgstr ""
 
 #: ui/edit_history.gd:93 ui/edit_history.gd:105 ui/mixed_reality_tab.gd:119 ui/object_section.gd:757
-#: ui/quick_tab.gd:46 ui/system_tab.gd:755 ui/ui_layer.gd:278 ui/ui_layer.gd:574
+#: ui/quick_tab.gd:46 ui/system_tab.gd:769 ui/ui_layer.gd:278 ui/ui_layer.gd:574
 #: ui/ui_layer.gd:1341 ui/ui_layer.gd:1345 ui/ui_layer.gd:1379
 msgid "Undo"
 msgstr ""
@@ -2588,7 +2588,7 @@ msgstr[1] ""
 msgid "Browse everything"
 msgstr ""
 
-#: ui/files_tab.gd:724 ui/files_tab.gd:506 ui/pc_windows_row.gd:32 ui/system_tab.gd:390
+#: ui/files_tab.gd:724 ui/files_tab.gd:506 ui/pc_windows_row.gd:32 ui/system_tab.gd:404
 msgid "PC windows"
 msgstr ""
 
@@ -3145,7 +3145,7 @@ msgstr ""
 msgid "Clear setting?"
 msgstr ""
 
-#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:121 ui/system_tab.gd:643
+#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:121 ui/system_tab.gd:657
 msgid "Speed"
 msgstr ""
 
@@ -3843,7 +3843,7 @@ msgstr ""
 msgid "Specials"
 msgstr ""
 
-#: ui/library_view.gd:349 ui/library_view.gd:353 ui/pane_ui.gd:58 ui/pane_ui.gd:793
+#: ui/library_view.gd:349 ui/library_view.gd:353 ui/pane_ui.gd:58 ui/pane_ui.gd:796
 msgid "Play"
 msgstr ""
 
@@ -4216,26 +4216,34 @@ msgstr ""
 msgid "Find settings"
 msgstr ""
 
-#: ui/pane_ui.gd:703
+#: ui/pane_ui.gd:689 ui/system_tab.gd:371
+msgid "Guest session"
+msgstr ""
+
+#: ui/pane_ui.gd:689 ui/system_tab.gd:371
+msgid "Private session"
+msgstr ""
+
+#: ui/pane_ui.gd:706
 #, c-format
 msgid "%s, %s"
 msgstr ""
 
-#: ui/pane_ui.gd:706 ui/system_tab.gd:474
+#: ui/pane_ui.gd:709 ui/system_tab.gd:488
 #, c-format
 msgid "battery %d %%, charging"
 msgstr ""
 
-#: ui/pane_ui.gd:707 ui/system_tab.gd:474
+#: ui/pane_ui.gd:710 ui/system_tab.gd:488
 #, c-format
 msgid "battery %d %%"
 msgstr ""
 
-#: ui/pane_ui.gd:711 ui/pane_ui.gd:755 ui/ui_layer.gd:643
+#: ui/pane_ui.gd:714 ui/pane_ui.gd:758 ui/ui_layer.gd:643
 msgid "Listening"
 msgstr ""
 
-#: ui/pane_ui.gd:839
+#: ui/pane_ui.gd:842
 #, c-format
 msgid "Chapter %s"
 msgstr ""
@@ -4292,7 +4300,7 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
-#: ui/pane_ui.gd:793
+#: ui/pane_ui.gd:796
 msgid "Pause"
 msgstr ""
 
@@ -6872,109 +6880,121 @@ msgid "Unpair phones"
 msgstr ""
 
 #: ui/system_tab.gd:364
+msgid "Privacy"
+msgstr ""
+
+#: ui/system_tab.gd:367
+msgid "Until exit, history and the companion are off. Bookmarks and settings stay in memory. Restart to return to normal."
+msgstr ""
+
+#: ui/system_tab.gd:368
+msgid "Guest also closes playback and PC panes and hides previous queues and recent folders. Files, saved places and other services remain accessible."
+msgstr ""
+
+#: ui/system_tab.gd:378
 msgid "Share files"
 msgstr ""
 
-#: ui/system_tab.gd:365
+#: ui/system_tab.gd:379
 msgid "Share this headset's files"
 msgstr ""
 
-#: ui/system_tab.gd:374
+#: ui/system_tab.gd:388
 msgid "Phones and computers on this network can download and upload files. Scan the code: it holds the pairing code, which is shown nowhere else."
 msgstr ""
 
-#: ui/system_tab.gd:385
+#: ui/system_tab.gd:399
 msgid "Development AI assistant"
 msgstr ""
 
-#: ui/system_tab.gd:397
+#: ui/system_tab.gd:411
 msgid "Type with either laser or controller tip. Hold the grip to move it, and the stick to resize it."
 msgstr ""
 
-#: ui/system_tab.gd:404
+#: ui/system_tab.gd:418
 msgid "Updates"
 msgstr ""
 
-#: ui/system_tab.gd:411
+#: ui/system_tab.gd:425
 msgid "Dev tools"
 msgstr ""
 
-#: ui/system_tab.gd:415
+#: ui/system_tab.gd:429
 msgid "Reload theme"
 msgstr ""
 
-#: ui/system_tab.gd:416
+#: ui/system_tab.gd:430
 msgid "Remote changes"
 msgstr ""
 
-#: ui/system_tab.gd:421
+#: ui/system_tab.gd:435
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:425 ui/ui_layer.gd:1139
+#: ui/system_tab.gd:439 ui/ui_layer.gd:1139
 msgid "Revoke"
 msgstr ""
 
-#: ui/system_tab.gd:433
+#: ui/system_tab.gd:447
 msgid "About"
 msgstr ""
 
-#: ui/system_tab.gd:438
+#: ui/system_tab.gd:452
 #, c-format
 msgid "Engine %s, %s"
 msgstr ""
 
-#: ui/system_tab.gd:471
+#: ui/system_tab.gd:485
 msgid "No headset battery detected"
 msgstr ""
 
-#: ui/system_tab.gd:476
+#: ui/system_tab.gd:490
 #, c-format
 msgid "Estimated empty at %s"
 msgstr ""
 
-#: ui/system_tab.gd:613
+#: ui/system_tab.gd:627
 msgid "Look"
 msgstr ""
 
-#: ui/system_tab.gd:730
+#: ui/system_tab.gd:744
 msgid "hot-reload on"
 msgstr ""
 
-#: ui/system_tab.gd:730
+#: ui/system_tab.gd:744
 msgid "hot-reload off"
 msgstr ""
 
-#: ui/system_tab.gd:732
+#: ui/system_tab.gd:746
 #, c-format
 msgid "%s; remote changes allowed for %d more min"
 msgstr ""
 
-#: ui/system_tab.gd:765
+#: ui/system_tab.gd:779
 #, c-format
 msgid "Measuring %s ..."
 msgstr ""
 
-#: ui/system_tab.gd:769
+#: ui/system_tab.gd:783
 #, c-format
 msgid "Can't measure: %s"
 msgstr ""
 
-#: ui/system_tab.gd:771
+#: ui/system_tab.gd:785
 #, c-format
 msgid "%.0f Mbit/s average, %.0f peak, opened in %d ms, %.0f MB read"
 msgstr ""
 
-#: ui/system_tab.gd:782
+#: ui/system_tab.gd:796
 msgid "This engine build can't run the benchmark."
 msgstr ""
 
-#: ui/system_tab.gd:804
+#: ui/system_tab.gd:818
 #, c-format
 msgid "Tour %s (kiosk): round %d, step %d of %d"
 msgstr ""
 
-#: ui/system_tab.gd:805
+#: ui/system_tab.gd:819
 #, c-format
 msgid "Tour %s: round %d, step %d of %d"
 msgstr ""

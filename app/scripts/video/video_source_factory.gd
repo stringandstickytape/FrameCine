@@ -150,7 +150,7 @@ static func create_from_media(path: String, host: Node, result: Dictionary) -> V
 
 
 static func _placeholder(path: String, host: Node, reason: String, info := {}) -> VideoSource:
-	push_warning("Using the test-pattern stand-in for %s: %s" % [path, reason])
+	push_warning("Media opening failed. See playback details for the reason.")
 	var stub := StubVideoSource.new()
 	stub.failed_format = info
 	stub.attach(host)

@@ -262,7 +262,7 @@ func _start_process() -> Error:
 		last_error = "could not start the browser (%s)" % command
 		_close_connection()
 		return ERR_CANT_CREATE
-	print("Browser: started %s %s (pid %d); waiting for its window" % [command, " ".join(args), pid])
+	print("Browser: started (pid %d), waiting for its window" % pid)
 	_waiting = true
 	_wait_start_msec = Time.get_ticks_msec()
 	_last_poll_msec = 0
@@ -303,7 +303,7 @@ func _capture(id: int, ours: bool) -> Error:
 			ids.append(id)
 		_save_launched_ids(ids)
 	var size: Vector2i = win.call("get_size")
-	print("Window: captured 0x%x \"%s\" %dx%d (%s)" % [id, _title, size.x, size.y,
+	print("Window: captured 0x%x %dx%d (%s)" % [id, size.x, size.y,
 			"launched by the player" if ours else "already open"])
 	format_changed.emit()
 	return OK

@@ -159,7 +159,7 @@ func _on_media(id: int, p: String, result: Dictionary) -> void:
 	if not src.next_started.is_connected(_on_next_started):
 		src.next_started.connect(_on_next_started)
 	_set_state("ready", p)
-	print("Gapless: %s ready behind %s" % [p.get_file(), main.current_path.get_file()])
+	print("Gapless: next ready")
 
 
 func _on_next_started(nxt: Object) -> void:

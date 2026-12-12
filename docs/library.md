@@ -116,6 +116,23 @@ checks watch and playback status again before deleting the downloaded video.
 The original on the share, metadata, artwork, captions and viewing history remain.
 Moving or renaming a download outside its recorded path disables removal from this list.
 
+### Temporary viewing
+
+In **System → Privacy**, choose **Private session** before opening a film or **Guest session**
+before handing over the headset. The session name appears on the tablet. Exit and start
+normally to return to your profile. You can also launch with `-- --private` or `-- --guest`.
+
+Both modes turn off resume, viewing history and the companion. New scene bookmarks and
+settings changes stay in memory until exit. Guest also stops playback, closes PC panes
+and hides previous queues, the last URL, recent rooms and the last folder. Starting a
+session keeps any existing history on disk, including activity from before the switch.
+
+These modes share the same OS account. Files, saved places, paired services and library
+content remain accessible. Explicit file operations, screenshots, downloads, thumbnail
+caches, browser activity and external services can leave records. The player omits media
+titles and URLs from routine playback messages. Decoder errors and system logs can still
+contain file paths.
+
 ### Watch status
 
 In **Source**, choose **Manage**, then select a film or episode on Home, in the Library or in a

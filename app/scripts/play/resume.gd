@@ -66,6 +66,8 @@ var _save_timer := 0.0
 
 func _ready() -> void:
 	mode = str(main.settings.get_value("resume", "mode", "auto"))
+	if main.settings.privacy != "":
+		mode = "off"
 	read_only = main.settings.read_only
 	if not read_only:
 		_load_history()
@@ -74,6 +76,17 @@ func _ready() -> void:
 		if not playing:
 			_record())
 	main.player.ended.connect(_on_ended)
+
+
+func begin_temporary() -> void:
+	mode = "off"
+	read_only = true
+	_cfg.clear()
+	_watched.clear()
+	_key = ""
+	_manual = true
+	pending_position = -1.0
+	entries_changed.emit()
 
 
 func _load_history() -> void:
@@ -123,7 +136,7 @@ func _on_file_opened(path: String) -> void:
 	_last_duration = 0.0
 	_timer = 0.0
 	pending_position = -1.0
-	if path == "" or mode == "off" or not _tracked(path) or not main.player.has_source() \
+	if main.settings.privacy != "" or path == "" or mode == "off" or not _tracked(path) or not main.player.has_source() \
 			or main.player.source.is_placeholder:
 		return
 	_key = FileKey.key(path)
@@ -142,13 +155,13 @@ func _on_file_opened(path: String) -> void:
 
 
 func _seek_and_announce(pos: float, opening: int) -> void:
-	if _manual or opening != main.player.opening_id() or not main.player.can_seek():
+	if _manual or main.settings.privacy != "" or opening != main.player.opening_id() or not main.player.can_seek():
 		return
 	if main.player.get_position() > 0.5:
 		return  # Already playing on from elsewhere (picture in picture swapped in, #87): keep its place.
 	main.player.seek(maxf(pos - REWIND, 0.0))
 	resumed.emit(pos)
-	print("Resumed %s at %s" % [_path.get_file(), _clock(pos)])
+	print("Resumed at %s" % _clock(pos))
 
 
 ## Selecting Continue watching is an explicit choice, even in ask mode. A network opening
@@ -237,6 +250,8 @@ func _complete(key: String, path: String, title: String, duration: float) -> voi
 
 ## An explicit mark wins over pause, periodic saves and shutdown for this opening.
 func mark_watched(path: String, watched := true) -> void:
+	if read_only and main != null and main.settings.privacy != "":
+		return
 	if path == "" or not _tracked(path):
 		return
 	var key := FileKey.key(path)

@@ -129,7 +129,7 @@ func swap() -> bool:
 	path = big_path
 	_audio_track = big_track
 	_bind()
-	print("Picture in picture: swapped, %s on the big screen" % small_path.get_file())
+	print("Picture in picture: swapped")
 	_set_state("playing")
 	return true
 
@@ -249,7 +249,7 @@ func _process(delta: float) -> void:
 	if main.screen.get_flat_size() != _placed_for:
 		_place()  # The big screen changed size (a new file, a mode, the crop, the width).
 	if source.is_ended():
-		print("Picture in picture: %s ended" % path.get_file())
+		print("Picture in picture: ended")
 		close()
 
 

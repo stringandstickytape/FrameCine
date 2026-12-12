@@ -149,4 +149,4 @@ func _unhandled_input(event: InputEvent) -> void:
 			previous_chapter()
 		_:
 			return
-	print("Chapter %s" % title_text())
+	print("Chapter changed")

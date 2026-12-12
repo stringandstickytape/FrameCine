@@ -250,7 +250,14 @@ func set_setting(key: String, value: Variant) -> void:
 	changed.emit()
 
 
+func temporary() -> bool:
+	return main != null and main.settings.get("privacy") in ["private", "guest"]
+
+
 func set_enabled(on: bool) -> void:
+	if on and temporary():
+		changed.emit()
+		return
 	if on == enabled:
 		return
 	enabled = on
@@ -685,7 +692,7 @@ func _prepare_or_cached(path: String, id: int, subs: Subtitles, info: Dictionary
 	_prep_id = _prep.prepare({"lines": lines, "media_path": path, "audio_track": _audio_track_position(),
 		"duration": duration, "programme": str(info.get("programme", "")), "english": "British",
 		"model": model_id, "effort": job["effort"], "done_lumps": done, "lumps": lumps})
-	print("Companion: preparing %s (%d lines, %d lumps, %d cached)" % [path.get_file(), lines.size(), lumps.size(),
+	print("Companion: preparing (%d lines, %d lumps, %d cached)" % [ lines.size(), lumps.size(),
 			done.size()])
 	return await _await_gate(id)
 
@@ -823,7 +830,7 @@ func _start(path: String, id: int) -> void:
 	session.programme_over.connect(_on_programme_over)
 	session.play_next_wanted.connect(_on_play_next)
 	status = "running" if gate.is_empty() else ("ready_to_start" if str(gate["state"]) == "ready" else "preparing")
-	print("Companion: started on %s (%d cues, %s)" % [path.get_file(), subs.cues.size(), info["known"]])
+	print("Companion: started (%d cues, %s)" % [ subs.cues.size(), info["known"]])
 	changed.emit()
 
 
@@ -1094,6 +1101,8 @@ func _film_position() -> float:
 
 
 func _on_memory_op(op: Dictionary) -> void:
+	if temporary():
+		return
 	var r := memory_store().apply(op, str(_info.get("show_key", "")))
 	if bool(r.get("ok", false)) and session != null:
 		session.memory_saved(str(r["file"]), str(r["id"]), str(r["text"]))

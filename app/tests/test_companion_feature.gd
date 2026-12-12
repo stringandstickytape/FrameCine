@@ -2,8 +2,7 @@ extends SceneTree
 
 ## The companion in the player (scripts/companion/companion.gd, ui/companion_toast.gd, ui/companion_row.gd) against
 ## the real main scene, with the fake provider injected through the factory (companion_jobs.gd test_factory), a
-## stand-in recorder and a stand-in speech to text; no network. A local "video" (a few junk bytes: the player opens a
-## stand-in) with the invented sitcom's subtitle file next to it. Covers: off means nothing made; no key gives the
+## stand-in recorder and a stand-in speech to text; no network. A playable pattern with a local media identity with the invented sitcom's subtitle file next to it. Covers: off means nothing made; no key gives the
 ## notice; a session starts from the subtitle file and a remark is shown at its time, placed clear of the screen's
 ## picture; seek; the voice route (only under its rule, the existing routes unchanged), pause and resume, the
 ## transcript; stop runs the wrap-up through the notes job and marks the log; an auth refusal; the factory's
@@ -152,9 +151,18 @@ func _run() -> void:
 	quit(_failures)
 
 
+func _open_programme() -> void:
+	# A failed decoder placeholder cannot play or resume after a voice question.
+	var source := preload("res://scripts/video/stub_video_source.gd").new()
+	source.attach(main.player)
+	source.open("stub://flat_mono")
+	source.path = video
+	main.adopt_next(video, source)
+
+
 func _test_off() -> void:
 	_check("off by default", not comp.enabled and comp.status == "off")
-	main.open_path(video)
+	_open_programme()
 	await _frames(20)
 	_check("off: no session, no toast, no store made", comp.session == null and comp.toast == null
 			and comp._memory == null and comp._ledger == null)
@@ -181,7 +189,7 @@ func _test_programme() -> void:
 func _test_no_key() -> void:
 	comp.set_enabled(true)
 	_check("on", comp.enabled and bool(main.settings.get_value("companion", "enabled", false)))
-	main.open_path(video)
+	_open_programme()
 	await _frames(20)
 	_check("no key: the notice names the PC app's API keys group (%s)" % comp.status, comp.status == "no_key"
 			and comp.toast != null and str(comp.toast.current.get("text", "")).contains("\"API keys\"")
@@ -210,7 +218,7 @@ func _test_session() -> void:
 	Jobs.test_factory = func(job: String) -> Object:
 		return companion_fake if job == "companion" else notes_fake if job == "notes" else null
 	pos = 5.0
-	main.open_path(video)
+	_open_programme()
 	for i in 120:
 		await process_frame
 		if comp.status == "running":
@@ -452,7 +460,7 @@ func _test_commands() -> void:
 ## wrap-up; the log waits for the catch-up when it is next on.
 func _test_switched_off() -> void:
 	pos = 5.0
-	main.open_path(video)
+	_open_programme()
 	for i in 200:
 		await process_frame
 		if comp.session != null and not companion_fake.requests.is_empty():
@@ -475,7 +483,7 @@ func _test_switched_off() -> void:
 	_check("off: the voice is not the companion's", not comp.wants_talk())
 	main.close_media()
 	await _frames(3)
-	main.open_path(video)
+	_open_programme()
 	for i in 60:
 		pos += 0.5
 		await process_frame
@@ -497,7 +505,7 @@ func _test_auth() -> void:
 	companion_fake.responder = func(_req: Dictionary) -> Dictionary:
 		return {"lines": [], "first_ms": 0, "tail_ms": 0, "error": "auth", "status": 401}
 	pos = 5.0
-	main.open_path(video)
+	_open_programme()
 	for i in 120:
 		await process_frame
 		if comp.status == "refused":
@@ -506,13 +514,13 @@ func _test_auth() -> void:
 	_check("auth: enabled stays on", comp.enabled)
 	main.close_media()
 	await _frames(2)
-	main.open_path(video)
+	_open_programme()
 	await _frames(20)
 	_check("auth: the next programme shows the notice and does not start", comp.status == "refused"
 			and str(comp.toast.current.get("text", "")).contains("refused"))
 	main.close_media()
 	Keys.set_key("anthropic", "sk-test-0123456789abcdef-NEW1")
-	main.open_path(video)
+	_open_programme()
 	for i in 120:
 		await process_frame
 		if comp.status in ["running", "refused"]:
@@ -581,8 +589,7 @@ func _test_whole_programme() -> void:
 			and comp.session._log.get("whole_programme") == true and not comp.whole_programme_pending())
 	(r["call"] as DevCommands.Call).undo.call()
 	_check("companion_settings whole_programme: undo (off again, pending)", not bool(comp.setting("whole_programme"))
-			and comp.whole_programme_pending() and main.settings.get_value("companion", "whole_programme", null)
-			== null)
+			and comp.whole_programme_pending() and not main.settings.has_value("companion", "whole_programme"))
 	var st := await DevCommands.execute("companion_status", {}, true)
 	_check("companion_status reports it", st["ok"] and st["result"]["whole_programme"] == false)
 	main.close_media()
@@ -595,7 +602,7 @@ func _test_whole_programme() -> void:
 func _whole_run() -> String:
 	var before := companion_fake.requests.size()
 	pos = 5.0
-	main.open_path(video)
+	_open_programme()
 	for i in 120:
 		await process_frame
 		if comp.status == "running" and companion_fake.requests.size() > before:

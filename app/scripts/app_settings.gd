@@ -9,6 +9,8 @@ var _store := ConfigStore.new(PATH)
 
 ## Tests and screenshot runs: start from defaults and never write.
 var read_only := false
+## One-way for this process. Never allow a later save to merge temporary settings.
+var privacy := ""
 var _cfg := ConfigFile.new()
 var _dirty := false
 ## A file's rules take the place of just these settings for its lifetime.
@@ -85,8 +87,22 @@ func set_value(section: String, key: String, value: Variant) -> void:
 	_dirty = true
 
 
+func begin_temporary(mode: String) -> void:
+	if privacy != "" or mode not in ["private", "guest"]:
+		return
+	save_if_dirty()
+	privacy = mode
+	read_only = true
+	set_value("companion", "enabled", null)
+	if mode == "guest":
+		for pair in [["player", "last_file"], ["resume", "last_episode"], ["browser", "last_folder"],
+				["browser", "last_url"], ["queue", "session"], ["queue", "saved"], ["view", "recent_rooms"],
+				["pc_windows", "enabled"]]:
+			set_value(pair[0], pair[1], null)
+
+
 func save_if_dirty() -> void:
-	if not _dirty or read_only:
+	if not _dirty or read_only or privacy != "":
 		return
 	var err := _store.save(_cfg)
 	if err != OK:

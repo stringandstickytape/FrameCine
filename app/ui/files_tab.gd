@@ -1358,8 +1358,8 @@ func _select_history(row: Dictionary) -> void:
 	_manage_button.visible = Manage.supported(_history_path)
 	_manage_button.text = tr("Edit Library details") if LibraryIndex.is_inside(_history_path) else tr("Add to Library")
 	var entry: Dictionary = resume_data().entry_for(_history_path)
-	_mark_unwatched.visible = bool(entry.get("watched", false))
-	_mark_watched.visible = not _mark_unwatched.visible
+	_mark_unwatched.visible = app.settings.privacy == "" and bool(entry.get("watched", false))
+	_mark_watched.visible = app.settings.privacy == "" and not _mark_unwatched.visible
 	_remove_continue.visible = bool(row.get("resume", false)) or (float(entry.get("position", 0.0)) > 0.0
 			and not entry.get("hidden", false))
 
@@ -1367,7 +1367,7 @@ func _select_history(row: Dictionary) -> void:
 func _reset_probe() -> void:
 	_probe_id += 1
 	_proposal = {}
-	_move_button.visible = MovedMedia.local(_history_path)
+	_move_button.visible = app.settings.privacy == "" and MovedMedia.local(_history_path)
 	_move_button.disabled = false
 	_move_button.text = tr("Check for moves")
 	_move_note.visible = false

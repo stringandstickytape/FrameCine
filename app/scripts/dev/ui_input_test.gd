@@ -274,6 +274,10 @@ func _run() -> void:
 	_check("browse leaves recovery and opens Home", not ui.failure.visible and ui._tablet_row.is_visible_in_tree()
 			and ui.files.current == ui.files.HOME_FOLDER)
 
+	await _rail(ui, PaneUI.Tab.SYSTEM)
+	await _click(_find_button(ui, "Guest session"))
+	_check("guest from the controller", main.settings.privacy == "guest" and main.current_path.is_empty()
+			and ui.status_line_text().contains("Guest session") and ui.system.companion_row._toggle.disabled)
 	print("UI input test: %d checks, %s" % [_checks, "all passed" if _failures == 0 else "%d FAILED" % _failures])
 	main.get_tree().quit(_failures)
 

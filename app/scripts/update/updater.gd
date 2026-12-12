@@ -545,6 +545,8 @@ func restart_state() -> Dictionary:
 
 
 func save_restart_state() -> void:
+	if main.settings.get("privacy") in ["private", "guest"]:
+		return
 	var cfg := ConfigFile.new()
 	var d := restart_state()
 	for k: String in d:

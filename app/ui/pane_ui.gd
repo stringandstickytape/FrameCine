@@ -685,6 +685,9 @@ static func _clear(sb: StyleBox) -> StyleBox:
 
 ## The header's right side (shown on the tablet).
 func status_line_text() -> String:
+	if app != null and app.settings.privacy != "":
+		var label := tr("Guest session") if app.settings.privacy == "guest" else tr("Private session")
+		return label + "  ·  " + _status_line.text
 	return _status_line.text
 
 

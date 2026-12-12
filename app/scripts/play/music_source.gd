@@ -156,8 +156,7 @@ func _use(media: Object) -> Error:
 	cover = art if art is Image and not (art as Image).is_empty() else null
 	_build_card()
 	_hold(true)
-	print("Music: %s%s%s, %.1f s%s" % [title, " - " + artist if artist != "" else "",
-			" (" + album + ")" if album != "" else "", _duration, ", cover" if cover != null else ""])
+	print("Music: %.1f s%s" % [_duration, ", cover" if cover != null else ""])
 	return OK
 
 

@@ -84,7 +84,7 @@ func _recover(path: String) -> void:
 		if path != "" and gave_up != path:
 			gave_up = path
 			exhausted.emit(_good_pos, _wanted_playing)
-			print("Decoder recovery: %s keeps stopping the decoder; left alone" % path.get_file())
+			print("Decoder recovery: repeated failure, stopped")
 			if exhausted.get_connections().is_empty() and main.get("ui") != null and main.ui.has_method("notify"):
 				main.ui.notify(tr("The video decoder keeps stopping on this video.") + "\n"
 						+ tr("This can be a headset firmware bug.") + "\n"
@@ -92,7 +92,7 @@ func _recover(path: String) -> void:
 		return
 	_tries.append(now)
 	recoveries += 1
-	print("Decoder recovery: the decoder stopped at %.1f s; opening %s again (%d)" % [_good_pos, path.get_file(),
+	print("Decoder recovery: the decoder stopped at %.1f s; retry (%d)" % [_good_pos,
 			_tries.size()])
 	if main.get("ui") != null and main.ui.has_method("notify") and not _vp9_is_off(main.player.source):
 		main.ui.notify(tr("The video decoder stopped. Picking up where it was."), 0.0, true)

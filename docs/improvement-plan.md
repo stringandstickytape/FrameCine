@@ -408,6 +408,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     capture, remote input and tray appearance still need a paired-device check.
 55. **Private and guest sessions.** Temporarily suppress viewing history, recent files, persisted bookmarks,
     companion memory and unnecessary title logging. Check the next launch for traces in these features.
+    **Implemented.** [Temporary viewing](library.md#temporary-viewing) lasts until exit.
+    `tools/test_privacy.py` checks five isolated launches, including an in-app switch and
+    an ordinary restart with the original profile. Files, OS logs and browsers remain separate.
 56. **Privacy dashboard and accurate documentation.** Reconcile the README with direct provider integrations
     and optional Gemini preparation using sound and subtitles. Show enabled services, data recipients and
     paired devices. Explain what stays local before someone enables each service.

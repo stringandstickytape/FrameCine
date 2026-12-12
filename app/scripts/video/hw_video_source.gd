@@ -143,8 +143,8 @@ func _open_raw() -> Error:
 		if ogg:
 			_audio = ogg
 			_duration = ogg.get_length()
-			print("HWVideoSource: audio %s (%.1f s)" % [audio_path, _duration])
-	print("HWVideoSource: %s, raw %s at %.3f fps" % [path, codec, fps])
+			print("HWVideoSource: audio (%.1f s)" % _duration)
+	print("HWVideoSource: raw %s at %.3f fps" % [codec, fps])
 	return OK
 
 
@@ -206,7 +206,7 @@ func _finish_media(result: Dictionary) -> Error:
 		# No audio track: the stream would play silence with a clock that stands (on a live stream it never ends), so
 		# the video runs on its own clock instead.
 		_audio = null
-	print("HWVideoSource: %s via MediaSource: %s, %.1f s" % [path, _info, _duration])
+	print("HWVideoSource: via MediaSource, %.1f s" % _duration)
 	return OK
 
 
@@ -369,7 +369,7 @@ func _ensure_card() -> void:
 	_card = MusicSource.new()
 	_card.attach(_host)
 	_card.open_card(path, t, who, _duration, m, aspect)
-	print("HWVideoSource: %s is a still picture (%.1f frames a second): shown as the music card" % [path,
+	print("HWVideoSource: still picture (%.1f frames a second): shown as the music card" % [
 			float(_info.get("fps", 0.0))])
 
 

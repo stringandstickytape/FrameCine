@@ -76,8 +76,7 @@ func _on_done(id: int, result: Array) -> void:
 		return
 	loaded = result
 	if not result.is_empty():
-		print("Subtitle files: %d loaded (%s)" % [result.size(), ", ".join(result.map(func(e: Dictionary) -> String:
-				return str(e["path"]).get_file()))])
+		print("Subtitle files: %d loaded" % result.size())
 		main.features.subtitles.refresh_tracks()
 		main.features.languages.tracks_added()
 	loaded_changed.emit(loaded)

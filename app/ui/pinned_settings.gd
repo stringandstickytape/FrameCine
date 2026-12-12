@@ -69,7 +69,7 @@ func _remove(index: int) -> void:
 func _can_pin(e: Dictionary) -> bool:
 	# Keep connection and sharing actions beside their access notices.
 	if e["heading"] or not e["shown"] or e["section"] in ["Phone remote", "Share files", "Dev tools",
-			"Development AI assistant", "PC windows", "Companion"]:
+			"Development AI assistant", "PC windows", "Companion", "Privacy"]:
 		return false
 	var c: Control = e["control"]
 	return c.has_meta("slider") or c is Button or c.has_meta("choices") or c.has_meta("choice_names")

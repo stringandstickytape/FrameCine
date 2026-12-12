@@ -170,6 +170,7 @@ func tick() -> void:
 
 
 func refresh() -> void:
+	_toggle.disabled = companion != null and companion.temporary()
 	var on: bool = companion != null and bool(companion.enabled)
 	W.set_on(_toggle, on)
 	_body.visible = on

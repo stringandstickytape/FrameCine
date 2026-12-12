@@ -367,6 +367,8 @@ func _ready() -> void:
 	if _args.has("no-save") or _args.has("shots") or _args.has("ui-test") or _args.has("window-test"):
 		settings.read_only = true
 	settings.load_file()
+	if _args.has("private") or _args.has("guest"):
+		settings.begin_temporary("guest" if _args.has("guest") else "private")
 	# The menus' language ([language] ui) and its fonts, before anything builds a text (docs/i18n.md).
 	I18n.setup(settings, _args.has("pseudo-locale"))
 	I18n.holder().changed.connect(_on_language_changed)
@@ -484,9 +486,9 @@ func _ready() -> void:
 		snapshots.every = float(_args.get("snapshot-every", 0.0))
 		add_child(snapshots)
 	player.opened.connect(_on_opened)
-	player.connecting.connect(func(path: String) -> void:
+	player.connecting.connect(func(_path: String) -> void:
 		screen.set_shown(false)
-		print("Connecting to %s ..." % path))
+		print("Connecting to media"))
 	player.format_changed.connect(_on_format_changed)
 	# A play / pause by the user (any input) ends an automatic pause: no resume on focus then.
 	player.playing_changed.connect(func(_p: bool) -> void:
@@ -578,6 +580,25 @@ func _ready() -> void:
 	# XR spikes (docs/xr-spikes.md): the capabilities log line in XR; hands and passthrough only with their flags.
 	load("res://scripts/xr_spikes/xr_spikes.gd").attach(self, _args)
 	load("res://scripts/xr_spikes/quad_layers.gd").attach(self, _args)
+
+
+func begin_temporary(mode_id: String) -> void:
+	if settings.privacy != "" or mode_id not in ["private", "guest"]:
+		return
+	features.resume.save_if_dirty()
+	settings.begin_temporary(mode_id)
+	features.companion.set_enabled(false)
+	features.resume.begin_temporary()
+	features.bookmarks.begin_temporary()
+	if mode_id == "guest":
+		features.pip.close()
+		features.pc_windows.set_enabled(false)
+		close_media()
+		features.queue.previous_session = {}
+		WebPages.last_url = ""
+	if ui != null and ui.ui != null:
+		ui.ui.files._hide_form()
+		ui.ui.files.open_home()
 
 
 func _parse_args() -> Dictionary:
@@ -777,13 +798,13 @@ func _on_opened() -> void:
 			or src.get_kind() == "pc")
 	_apply_mode()
 	# A PC window is there only while its pane is: nothing to open again at the next start.
-	if src.get_kind() != "pc" and not src.is_placeholder:
+	if settings.privacy == "" and src.get_kind() != "pc" and not src.is_placeholder:
 		settings.set_value("player", "last_file", current_path)
 	_last_stats = {}
 	_last_stats_msec = Time.get_ticks_msec()
-	print("Opened %s (%d/%d in playlist): %s source, %s (%s)" % [current_path, playlist_index + 1, playlist.size(),
+	print("Opened (%d/%d in playlist): %s source, %s (%s)" % [playlist_index + 1, playlist.size(),
 			src.get_kind(), mode.describe(), mode_source])
-	if src.last_error != "":
+	if src.last_error != "" and settings.privacy == "":
 		print("  note: %s" % src.last_error)
 	_publish_file()
 

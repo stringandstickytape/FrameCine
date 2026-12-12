@@ -263,7 +263,7 @@ func _hand_over() -> void:
 	overlay.visible = false
 	nxt.update(0.0, at)
 	nxt.play()
-	print("Crossfade: %s takes over at %.2f s" % [p.get_file(), at])
+	print("Crossfade: next takes over at %.2f s" % at)
 	main.adopt_next(p, nxt)  # file_opened -> _drop() clears the rest.
 
 

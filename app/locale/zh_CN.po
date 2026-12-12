@@ -3167,6 +3167,21 @@ msgstr "替换"
 msgid "Pick a replacement below"
 msgstr "在下方选择替换窗口"
 
+msgid "Privacy"
+msgstr "隐私"
+
+msgid "Private session"
+msgstr "私人模式"
+
+msgid "Guest session"
+msgstr "访客模式"
+
+msgid "Until exit, history and the companion are off. Bookmarks and settings stay in memory. Restart to return to normal."
+msgstr "退出前将关闭历史记录和观看伙伴。书签和设置仅保存在内存中。重启后恢复正常模式。"
+
+msgid "Guest also closes playback and PC panes and hides previous queues and recent folders. Files, saved places and other services remain accessible."
+msgstr "访客模式还会停止播放、关闭电脑窗口并隐藏之前的队列和最近的文件夹。仍可访问文件、已保存的位置和其他服务。"
+
 msgid "Quick"
 msgstr "快捷控制"
 
