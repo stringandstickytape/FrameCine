@@ -34,8 +34,6 @@ var _path := ""
 var _good_pos := 0.0
 var _wanted_playing := false
 var _tries: Array[float] = []
-## Waiting for the reopened file: {path, position, playing}.
-var _pending := {}
 ## If reopening itself fails, the failure screen can still offer the original position.
 var failed_retry := {}
 
@@ -51,7 +49,7 @@ func _process(delta: float) -> void:
 		return
 	_timer = 0.0
 	var player: Node = main.player
-	if player == null or not player.has_source() or player.source.is_placeholder or not _pending.is_empty():
+	if player == null or not player.has_source() or player.source.is_placeholder or not player.session.recovery.is_empty():
 		return
 	var path := str(main.current_path)
 	if path != _path:
@@ -108,10 +106,9 @@ func retry_at(path: String, position: float, playing: bool) -> void:
 
 
 func _reopen(path: String, position: float, playing: bool) -> void:
-	_pending = {"path": path, "position": position, "playing": playing}
-	main.open_path(path, path != main.current_path)
-	if not _pending.is_empty():
-		_pending["opening"] = main.player.opening_id()
+	var siblings: Array[String] = []
+	main.open_path(path, path != main.current_path, siblings, false,
+			{"path": path, "position": position, "playing": playing})
 
 
 ## True for a VP9 film after a decoder fault on VP9 in this run: hardware VP9 is off, so it cannot be picked up.
@@ -126,10 +123,8 @@ func _vp9_is_off(source: Object) -> bool:
 
 func _on_file_opened(path: String) -> void:
 	failed_retry = {}
-	var p := _pending
-	_pending = {}
-	var same_attempt: bool = p.get("path") == path and p.get("opening", main.player.opening_id()) == main.player.opening_id()
-	if not same_attempt:
+	var p: Dictionary = main.player.session.recovery
+	if p.is_empty():
 		_tries.clear()
 		gave_up = ""
 		_good_pos = 0.0
@@ -138,6 +133,7 @@ func _on_file_opened(path: String) -> void:
 		return
 	if main.player.source.is_placeholder:
 		failed_retry = p
+		main.player.session.recovery = {}
 		return
 	if float(p.position) > 0.0:
 		main.features.resume.pending_position = -1.0
@@ -149,6 +145,7 @@ func _seek(position: float, playing: bool, opening: int) -> void:
 	var player: Node = main.player
 	if player == null or player.opening_id() != opening or not player.has_source() or player.source.is_placeholder:
 		return
+	player.session.recovery = {}
 	_good_pos = position
 	if position > 0.0 and player.can_seek():
 		player.seek(position)

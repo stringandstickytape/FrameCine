@@ -431,6 +431,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     playback intent, successful opening and asynchronous work. Cover opening, buffering, playing, pausing,
     seeking, recovering, ending and failure. Migrate incrementally with tests for resume, queue, gapless,
     crossfade, sleep, recovery and picture-in-picture interactions.
+    **Implemented.** PlaybackController owns a single PlaybackSession. The public paths, source,
+    opening ID, intent and seek target now share it. Resume defers to a retry on that attempt.
+    [Session contract](playback-session.md) includes the phase and handover rules. Rendered Linux
+    fork runs with local clips passed gapless (20), crossfade (14) and picture-in-picture (22).
 59. **Trustworthy desktop tests.** Run on a supported desktop engine and the playback fork. Fail on script
     errors, missing completion summaries and timeouts even after a zero exit. Separate desktop, engine and
     worn-headset suites. Add UI snapshots, repeated switches and long runs. At review, the desktop pane

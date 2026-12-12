@@ -274,7 +274,11 @@ var mode: VideoMode = VideoMode.new()
 ## Where the mode came from: "auto" (file name + size), "metadata" (the container's stereo / spherical metadata),
 ## "arg" (--mode), "file" (remembered), "sidecar" (<file>.vrmode.json next to it), "user", "pattern".
 var mode_source := "auto"
-var current_path := ""
+var current_path: String:
+	get:
+		return player.session.path if player != null else ""
+	set(value):
+		player.session.path = value
 var playlist: Array[String] = []
 var playlist_index := -1
 ## [path, what its NFO calls it] of the file on show, for display_title().
@@ -704,8 +708,8 @@ func _update_auto_resume() -> void:
 ## Opens a file (or stub:// pattern). With update_playlist, the playlist becomes `siblings` when given (the browser
 ## passes the video files it lists, so network folders aren't listed again on the main thread), else the file's
 ## folder (the test patterns for stub://; just the file for smb://).
-func open_path(path: String, update_playlist := true, siblings: Array[String] = [], ordered_series := false) -> void:
-	current_path = path
+func open_path(path: String, update_playlist := true, siblings: Array[String] = [], ordered_series := false,
+		retry := {}) -> void:
 	if update_playlist or playlist.find(path) < 0:
 		if features != null and features.queue != null:
 			features.queue.begin_playlist(ordered_series)
@@ -722,16 +726,15 @@ func open_path(path: String, update_playlist := true, siblings: Array[String] = 
 		else:
 			playlist = VideoSourceFactory.list_videos(path.get_base_dir())
 	playlist_index = playlist.find(path)
-	player.open(path)
+	player.open(path, retry)
 
 
 ## The gapless change (scripts/play/gapless.gd, ideas #44): `src`, chained behind the current file, took over at its
 ## end and plays; it becomes the open file as open_path() would make it, without the gap of opening. keep_old (picture
 ## in picture's swap, #87): the old source stays open and is returned.
 func adopt_next(path: String, src: VideoSource, keep_old := false) -> VideoSource:
-	current_path = path
 	playlist_index = playlist.find(path)
-	return player.adopt(src, keep_old)
+	return player.adopt(src, keep_old, path)
 
 
 func next_file() -> void:
@@ -850,7 +853,6 @@ func close_media() -> void:
 	player.close()
 	screen.set_shown(false)
 	screen.set_textures(null, null)
-	current_path = ""
 	playlist.clear()
 	playlist_index = -1
 	_publish_file()

@@ -143,6 +143,8 @@ func _on_file_opened(path: String) -> void:
 	if path.is_absolute_path() and not path.contains("://") and \
 			LibraryIndex.episode_numbers(path.get_file())[1] >= 0:
 		main.settings.set_value("resume", "last_episode", path)
+	if not main.player.session.recovery.is_empty():
+		return
 	var pos := position_for(path)
 	if pos <= 0.0:
 		return
