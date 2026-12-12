@@ -51,6 +51,8 @@ var box: VBoxContainer
 var _battery_status: Label
 var _overlay: Button
 var _stats_toggle: Button
+var _health_toggle: Button
+var _health_label: Label
 var _stats_label: Label
 var _stats: Node
 ## The controllers' look: the presets, the colour palette and the speed slider for a look that takes them.
@@ -134,7 +136,15 @@ func bind(p_app: Node) -> void:
 			_start_stats()
 		else:
 			_stop_stats())
-	box.add_child(W.hbox([_overlay, _stats_toggle]))
+	_health_toggle = W.toggle("Playback health", func(on: bool) -> void:
+		app.features.playback_health.set_enabled(on)
+		_sync_health())
+	box.add_child(W.flow([_overlay, _health_toggle, _stats_toggle]))
+	_health_label = W.label("")
+	W.content(_health_label)
+	_health_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_health_label.visible = false
+	box.add_child(_health_label)
 	_stats_label = W.label("", &"MutedLabel")
 	W.content(_stats_label)
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -455,6 +465,7 @@ func sync() -> void:
 	_sync_tablet()
 	W.set_on(_overlay, app.overlay_on)
 	W.set_on(_stats_toggle, _stats != null)
+	_sync_health()
 	var haptics: Node = app.features.haptics
 	W.set_on(_haptics, haptics.enabled)
 	W.set_slider(_strength, haptics.strength)
@@ -528,6 +539,7 @@ func _sync_language() -> void:
 
 ## A few times a second while the tab shows.
 func tick() -> void:
+	_sync_health()
 	if _stats != null and Time.get_ticks_msec() >= _stats_next_msec:
 		_stats_next_msec = Time.get_ticks_msec() + 500
 		_stats_label.text = "\n".join(StatsScript.summary_lines(_stats.collect()))
@@ -542,6 +554,14 @@ func tick() -> void:
 	companion_row.tick()
 	if I18n.languages().size() != _language_codes.size():
 		_sync_language()
+
+
+func _sync_health() -> void:
+	var health: Node = app.features.playback_health
+	W.set_on(_health_toggle, health.enabled)
+	_health_label.visible = health.enabled
+	if health.enabled:
+		_health_label.text = health.summary()
 
 
 func _start_stats() -> void:

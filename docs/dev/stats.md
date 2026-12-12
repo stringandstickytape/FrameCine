@@ -56,6 +56,26 @@ for line in Stats.summary_lines(d):       # four short lines of text, or use d d
 stats.queue_free()
 ```
 
+## Playback health
+
+[Playback health](../../app/scripts/play/playback_health.gd) samples the video source, MediaSource
+and the shared RoomPerf viewport timings about once a second. It compares cumulative counters only
+within continuous playback. The display shows counts for the latest interval and remembers the
+time of each recent finding in memory. It stores no paths or playback history.
+
+| Finding | Evidence |
+| --- | --- |
+| Network starvation | A new SMB stall, or empty network and video packet queues accompanied by audio starvation or a video shortfall during a blocked read. Normal prefetch waits alone do not count. |
+| Decoder overload | Two intervals below 80% of the frame rate required at the current speed, with packets waiting and no frames ready. Other evidence of network, audio, rendering or frame errors takes priority. |
+| Room rendering | For two intervals the larger of mean CPU and GPU render times exceeds the display period. This measures the whole main viewport, including the film and any visible panels. An unknown refresh rate disables this diagnosis. |
+| Audio buffering | A new audio underrun or two readings below 25 ms of buffered sound while more data is expected. A network stall takes priority over its audio symptoms. |
+| Damaged frames | The decoder's frame error count increased. This is evidence of a decoding error and does not establish that the file is corrupt. |
+
+Run `xvfb-run -a python3 tools/test_playback_health.py /path/to/player-engine` from the repository
+on Linux with FFmpeg and a Vulkan driver. This runs the counter cases and plays a temporary H.264/AAC
+file locally and over loopback HTTP. The server pauses delivery and then resumes. The test checks
+both the active diagnosis and the recent finding after playback recovers.
+
 ## Cost
 
 - **Out of the tree:** nothing.

@@ -1502,6 +1502,12 @@ func _help_after(row: Control) -> Label:
 ## text larger; reset. The front panel's size, distance and head follow are gone with it.
 func _layout_checks(ui: PaneUI) -> void:
 	await _rail(ui, PaneUI.Tab.SYSTEM)
+	await _click(_find_button(ui, "Playback health"))
+	_check("Views shows playback health", main.features.playback_health.enabled
+			and ui.system._health_label.is_visible_in_tree() and ui.system._health_label.text != "")
+	await _click(_find_button(ui, "Playback health"))
+	_check("Views stops playback health", not main.features.playback_health.is_processing()
+			and not ui.system._health_label.visible)
 	var tablet: Tablet = main.ui.tablet
 	_check("System: no Size, Distance, Follow my head or Tablet menu: the tablet is the only menu",
 			_buttons_or_labels(ui, PaneUI.Tab.SYSTEM, ["Size", "Distance", "Follow my head", "Tablet menu"]).is_empty())

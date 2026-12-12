@@ -156,6 +156,7 @@ const TrickPlay := preload("res://scripts/play/trick_play.gd")
 const LiveStream := preload("res://scripts/play/live_stream.gd")
 const Gapless := preload("res://scripts/play/gapless.gd")
 const DecoderRecovery := preload("res://scripts/play/decoder_recovery.gd")
+const PlaybackHealth := preload("res://scripts/play/playback_health.gd")
 const PictureInPicture := preload("res://scripts/play/picture_in_picture.gd")
 const SeekThumbnails := preload("res://scripts/play/seek_thumbnails.gd")
 const Crossfade := preload("res://scripts/play/crossfade.gd")
@@ -244,6 +245,7 @@ var trick: TrickPlay
 var live: LiveStream
 var gapless: Gapless
 var decoder_recovery: DecoderRecovery
+var playback_health: PlaybackHealth
 var pip: PictureInPicture
 var thumbs: SeekThumbnails
 var crossfade: Crossfade
@@ -339,6 +341,7 @@ func _ready() -> void:
 	live = _add(LiveStream.new(), "LiveStream")
 	gapless = _add(Gapless.new(), "Gapless")
 	decoder_recovery = _add(DecoderRecovery.new(), "DecoderRecovery")
+	playback_health = _add(PlaybackHealth.new(), "PlaybackHealth")
 	pip = _add(PictureInPicture.new(), "PictureInPicture")
 	thumbs = _add(SeekThumbnails.new(), "SeekThumbnails")
 	crossfade = _add(Crossfade.new(), "Crossfade")

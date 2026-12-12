@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:368
+#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:378
 msgid "Keyboard"
 msgstr ""
 
@@ -1125,6 +1125,94 @@ msgstr ""
 msgid "%.1f Mbit/s, %d stalls, %d reconnects"
 msgstr ""
 
+#: scripts/play/playback_health.gd:173
+msgid "Play a video to check playback health."
+msgstr ""
+
+#: scripts/play/playback_health.gd:175
+msgid "Paused"
+msgstr ""
+
+#: scripts/play/playback_health.gd:177
+msgid "Waiting for normal playback"
+msgstr ""
+
+#: scripts/play/playback_health.gd:180
+msgid "Measuring playback…"
+msgstr ""
+
+#: scripts/play/playback_health.gd:182
+msgid "No current playback problems detected"
+msgstr ""
+
+#: scripts/play/playback_health.gd:191
+#, c-format
+msgid "Last 30 s · %s"
+msgstr ""
+
+#: scripts/play/playback_health.gd:195
+#, c-format
+msgid "Decode %.1f / %.1f fps"
+msgstr ""
+
+#: scripts/play/playback_health.gd:197
+#, c-format
+msgid "Room %.1f / %.1f ms"
+msgstr ""
+
+#: scripts/play/playback_health.gd:198
+#, c-format
+msgid "%d dropped · %d frame errors · %d audio underruns"
+msgstr ""
+
+#: scripts/play/playback_health.gd:206
+msgid "Network starvation"
+msgstr ""
+
+#: scripts/play/playback_health.gd:207
+msgid "Decoder overload"
+msgstr ""
+
+#: scripts/play/playback_health.gd:208
+msgid "Room rendering"
+msgstr ""
+
+#: scripts/play/playback_health.gd:209
+msgid "Audio buffering"
+msgstr ""
+
+#: scripts/play/playback_health.gd:210
+msgid "Damaged frames"
+msgstr ""
+
+#: scripts/play/playback_health.gd:211
+msgid "Dropped frames"
+msgstr ""
+
+#: scripts/play/playback_health.gd:217
+msgid "Try a local copy or a faster connection."
+msgstr ""
+
+#: scripts/play/playback_health.gd:218
+msgid "Reduce playback speed or try a smaller video."
+msgstr ""
+
+#: scripts/play/playback_health.gd:219
+msgid "Try a simpler room or close other windows."
+msgstr ""
+
+#: scripts/play/playback_health.gd:220
+msgid "Try another audio track."
+msgstr ""
+
+#: scripts/play/playback_health.gd:221
+msgid "Check whether another copy plays through this point."
+msgstr ""
+
+#: scripts/play/playback_health.gd:222
+msgid "The cause is unclear. Check Stats for more detail."
+msgstr ""
+
 #: scripts/play/real_windows.gd:210
 msgid ""
 "Turn\n"
@@ -1615,7 +1703,7 @@ msgstr ""
 msgid "%s on this headset"
 msgstr ""
 
-#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:373
+#: ui/assistant_row.gd:163 ui/companion_panel.gd:183 ui/system_tab.gd:383
 msgid "Companion"
 msgstr ""
 
@@ -1923,7 +2011,7 @@ msgid "Getting ready: listening first"
 msgstr ""
 
 #: ui/edit_history.gd:93 ui/edit_history.gd:105 ui/mixed_reality_tab.gd:119 ui/object_section.gd:757
-#: ui/quick_tab.gd:40 ui/system_tab.gd:715 ui/ui_layer.gd:278 ui/ui_layer.gd:569
+#: ui/quick_tab.gd:40 ui/system_tab.gd:735 ui/ui_layer.gd:278 ui/ui_layer.gd:569
 #: ui/ui_layer.gd:1333 ui/ui_layer.gd:1337 ui/ui_layer.gd:1371
 msgid "Undo"
 msgstr ""
@@ -2132,7 +2220,7 @@ msgstr[1] ""
 msgid "Browse everything"
 msgstr ""
 
-#: ui/files_tab.gd:586 ui/files_tab.gd:420 ui/pc_windows_row.gd:32 ui/system_tab.gd:364
+#: ui/files_tab.gd:586 ui/files_tab.gd:420 ui/pc_windows_row.gd:32 ui/system_tab.gd:374
 msgid "PC windows"
 msgstr ""
 
@@ -2434,7 +2522,7 @@ msgstr ""
 msgid "Repeat: all"
 msgstr ""
 
-#: ui/files_tab.gd:412 ui/system_tab.gd:206
+#: ui/files_tab.gd:412 ui/system_tab.gd:216
 msgid "Test patterns"
 msgstr ""
 
@@ -3317,12 +3405,12 @@ msgstr ""
 msgid "%s, %s"
 msgstr ""
 
-#: ui/pane_ui.gd:706 ui/system_tab.gd:448
+#: ui/pane_ui.gd:706 ui/system_tab.gd:458
 #, c-format
 msgid "battery %d %%, charging"
 msgstr ""
 
-#: ui/pane_ui.gd:707 ui/system_tab.gd:448
+#: ui/pane_ui.gd:707 ui/system_tab.gd:458
 #, c-format
 msgid "battery %d %%"
 msgstr ""
@@ -3564,11 +3652,11 @@ msgstr ""
 msgid "3D"
 msgstr ""
 
-#: ui/picture_tab.gd:412 ui/system_tab.gd:193
+#: ui/picture_tab.gd:412 ui/system_tab.gd:203
 msgid "Left eye"
 msgstr ""
 
-#: ui/picture_tab.gd:412 ui/system_tab.gd:193
+#: ui/picture_tab.gd:412 ui/system_tab.gd:203
 msgid "Right eye"
 msgstr ""
 
@@ -4104,7 +4192,7 @@ msgstr ""
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:73 ui/sound_tab.gd:98 ui/system_tab.gd:603
+#: ui/quick_tab.gd:73 ui/sound_tab.gd:98 ui/system_tab.gd:623
 msgid "Speed"
 msgstr ""
 
@@ -5105,292 +5193,296 @@ msgstr ""
 msgid "words in English, such as brick or oak floor"
 msgstr ""
 
-#: ui/system_tab.gd:130
+#: ui/system_tab.gd:132
 msgid "Views"
 msgstr ""
 
-#: ui/system_tab.gd:131
+#: ui/system_tab.gd:133
 msgid "Info overlay"
 msgstr ""
 
-#: ui/system_tab.gd:132
+#: ui/system_tab.gd:134
 msgid "Stats"
 msgstr ""
 
-#: ui/system_tab.gd:144
+#: ui/system_tab.gd:139
+msgid "Playback health"
+msgstr ""
+
+#: ui/system_tab.gd:154
 msgid "Panel"
 msgstr ""
 
-#: ui/system_tab.gd:148
+#: ui/system_tab.gd:158
 msgid "Hold menu to recentre"
 msgstr ""
 
-#: ui/system_tab.gd:149
+#: ui/system_tab.gd:159
 #, c-format
 msgid "%.2f s"
 msgstr ""
 
-#: ui/system_tab.gd:152
+#: ui/system_tab.gd:162
 msgid "Left-handed"
 msgstr ""
 
-#: ui/system_tab.gd:153
+#: ui/system_tab.gd:163
 msgid "Reset layout"
 msgstr ""
 
-#: ui/system_tab.gd:161
+#: ui/system_tab.gd:171
 msgid "Language"
 msgstr ""
 
-#: ui/system_tab.gd:165
+#: ui/system_tab.gd:175
 msgid "The menus and the controller labels. Names of films and files stay as they are."
 msgstr ""
 
-#: ui/system_tab.gd:166
+#: ui/system_tab.gd:176
 msgid "The translations other than English were made automatically, by AI."
 msgstr ""
 
-#: ui/system_tab.gd:170
+#: ui/system_tab.gd:180
 msgid "Voice language"
 msgstr ""
 
-#: ui/system_tab.gd:173
+#: ui/system_tab.gd:183
 msgid "Same as the menus"
 msgstr ""
 
-#: ui/system_tab.gd:185
+#: ui/system_tab.gd:195
 msgid "Holding B types what you say into the selected window. English is tried; the others are not yet. A language other than English uses a second speech model, a one-time download of about 265 MB."
 msgstr ""
 
-#: ui/system_tab.gd:188
+#: ui/system_tab.gd:198
 msgid "Accessibility"
 msgstr ""
 
-#: ui/system_tab.gd:189
+#: ui/system_tab.gd:199
 msgid "Larger panel"
 msgstr ""
 
-#: ui/system_tab.gd:192
+#: ui/system_tab.gd:202
 msgid "One eye for 3D"
 msgstr ""
 
-#: ui/system_tab.gd:195
+#: ui/system_tab.gd:205
 msgid "Subtitles always on"
 msgstr ""
 
-#: ui/system_tab.gd:199
+#: ui/system_tab.gd:209
 msgid "Test and setup"
 msgstr ""
 
-#: ui/system_tab.gd:201
+#: ui/system_tab.gd:211
 msgid "Show the introduction again"
 msgstr ""
 
-#: ui/system_tab.gd:205
+#: ui/system_tab.gd:215
 msgid "Agent controls"
 msgstr ""
 
-#: ui/system_tab.gd:207
+#: ui/system_tab.gd:217
 msgid "Network hosts"
 msgstr ""
 
-#: ui/system_tab.gd:214
+#: ui/system_tab.gd:224
 msgid "Calibration cards"
 msgstr ""
 
-#: ui/system_tab.gd:224
+#: ui/system_tab.gd:234
 msgid "Measure bandwidth"
 msgstr ""
 
-#: ui/system_tab.gd:229
+#: ui/system_tab.gd:239
 msgid "Run benchmark"
 msgstr ""
 
-#: ui/system_tab.gd:240
+#: ui/system_tab.gd:250
 msgid "Stop tour"
 msgstr ""
 
-#: ui/system_tab.gd:248
+#: ui/system_tab.gd:258
 msgid "Hardware video"
 msgstr ""
 
-#: ui/system_tab.gd:253
+#: ui/system_tab.gd:263
 msgid "Rendering"
 msgstr ""
 
-#: ui/system_tab.gd:256
+#: ui/system_tab.gd:266
 msgid "Film drawn by the headset"
 msgstr ""
 
-#: ui/system_tab.gd:259
+#: ui/system_tab.gd:269
 msgid "Curved screen too"
 msgstr ""
 
-#: ui/system_tab.gd:269
+#: ui/system_tab.gd:279
 msgid "Battery"
 msgstr ""
 
-#: ui/system_tab.gd:273
+#: ui/system_tab.gd:283
 msgid "Refresh battery"
 msgstr ""
 
-#: ui/system_tab.gd:276
+#: ui/system_tab.gd:286
 msgid "Controllers"
 msgstr ""
 
-#: ui/system_tab.gd:279
+#: ui/system_tab.gd:289
 msgid "Haptic ticks"
 msgstr ""
 
-#: ui/system_tab.gd:281
+#: ui/system_tab.gd:291
 msgid "Tick strength"
 msgstr ""
 
-#: ui/system_tab.gd:286
+#: ui/system_tab.gd:296
 msgid "Jog wheel"
 msgstr ""
 
-#: ui/system_tab.gd:290
+#: ui/system_tab.gd:300
 msgid "One turn"
 msgstr ""
 
-#: ui/system_tab.gd:295
+#: ui/system_tab.gd:305
 msgid "Seek bar pictures"
 msgstr ""
 
-#: ui/system_tab.gd:299
+#: ui/system_tab.gd:309
 msgid "Zoom lens"
 msgstr ""
 
-#: ui/system_tab.gd:304
+#: ui/system_tab.gd:314
 msgid "Magnification"
 msgstr ""
 
-#: ui/system_tab.gd:310 ui/system_tab.gd:313
+#: ui/system_tab.gd:320 ui/system_tab.gd:323
 msgid "Phone remote"
 msgstr ""
 
-#: ui/system_tab.gd:321
+#: ui/system_tab.gd:331
 msgid "Unpair phones"
 msgstr ""
 
-#: ui/system_tab.gd:338
+#: ui/system_tab.gd:348
 msgid "Share files"
 msgstr ""
 
-#: ui/system_tab.gd:339
+#: ui/system_tab.gd:349
 msgid "Share this headset's files"
 msgstr ""
 
-#: ui/system_tab.gd:348
+#: ui/system_tab.gd:358
 msgid "Phones and computers on this network can download and upload files. Scan the code: it holds the pairing code, which is shown nowhere else."
 msgstr ""
 
-#: ui/system_tab.gd:359
+#: ui/system_tab.gd:369
 msgid "Development AI assistant"
 msgstr ""
 
-#: ui/system_tab.gd:371
+#: ui/system_tab.gd:381
 msgid "Type with either laser or controller tip. Hold the grip to move it, and the stick to resize it."
 msgstr ""
 
-#: ui/system_tab.gd:378
+#: ui/system_tab.gd:388
 msgid "Updates"
 msgstr ""
 
-#: ui/system_tab.gd:385
+#: ui/system_tab.gd:395
 msgid "Dev tools"
 msgstr ""
 
-#: ui/system_tab.gd:389
+#: ui/system_tab.gd:399
 msgid "Reload theme"
 msgstr ""
 
-#: ui/system_tab.gd:390
+#: ui/system_tab.gd:400
 msgid "Remote changes"
 msgstr ""
 
-#: ui/system_tab.gd:395
+#: ui/system_tab.gd:405
 msgid "Allow for an hour"
 msgstr ""
 
-#: ui/system_tab.gd:399 ui/ui_layer.gd:1131
+#: ui/system_tab.gd:409 ui/ui_layer.gd:1131
 msgid "Revoke"
 msgstr ""
 
-#: ui/system_tab.gd:407
+#: ui/system_tab.gd:417
 msgid "About"
 msgstr ""
 
-#: ui/system_tab.gd:412
+#: ui/system_tab.gd:422
 #, c-format
 msgid "Engine %s, %s"
 msgstr ""
 
-#: ui/system_tab.gd:445
+#: ui/system_tab.gd:455
 msgid "No headset battery detected"
 msgstr ""
 
-#: ui/system_tab.gd:450
+#: ui/system_tab.gd:460
 #, c-format
 msgid "Estimated empty at %s"
 msgstr ""
 
-#: ui/system_tab.gd:573
+#: ui/system_tab.gd:593
 msgid "Look"
 msgstr ""
 
-#: ui/system_tab.gd:690
+#: ui/system_tab.gd:710
 msgid "hot-reload on"
 msgstr ""
 
-#: ui/system_tab.gd:690
+#: ui/system_tab.gd:710
 msgid "hot-reload off"
 msgstr ""
 
-#: ui/system_tab.gd:692
+#: ui/system_tab.gd:712
 #, c-format
 msgid "%s; remote changes allowed for %d more min"
 msgstr ""
 
-#: ui/system_tab.gd:725
+#: ui/system_tab.gd:745
 #, c-format
 msgid "Measuring %s ..."
 msgstr ""
 
-#: ui/system_tab.gd:729
+#: ui/system_tab.gd:749
 #, c-format
 msgid "Can't measure: %s"
 msgstr ""
 
-#: ui/system_tab.gd:731
+#: ui/system_tab.gd:751
 #, c-format
 msgid "%.0f Mbit/s average, %.0f peak, opened in %d ms, %.0f MB read"
 msgstr ""
 
-#: ui/system_tab.gd:742
+#: ui/system_tab.gd:762
 msgid "This engine build can't run the benchmark."
 msgstr ""
 
-#: ui/system_tab.gd:764
+#: ui/system_tab.gd:784
 #, c-format
 msgid "Tour %s (kiosk): round %d, step %d of %d"
 msgstr ""
 
-#: ui/system_tab.gd:765
+#: ui/system_tab.gd:785
 #, c-format
 msgid "Tour %s: round %d, step %d of %d"
 msgstr ""
 
-#: ui/system_tab.gd:223
+#: ui/system_tab.gd:233
 msgid "a file on a share, e.g. smb://host/share/film.mkv"
 msgstr ""
 
-#: ui/system_tab.gd:262
+#: ui/system_tab.gd:272
 msgid "A curved screen as the headset's cylinder layer; off: drawn in the room, where things in front of it cover it"
 msgstr ""
 
-#: ui/system_tab.gd:302
+#: ui/system_tab.gd:312
 msgid "In 180 and 360: hold the grip and pull the trigger for a magnifier"
 msgstr ""
 

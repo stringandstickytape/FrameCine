@@ -1991,6 +1991,72 @@ msgstr "无法复制文件。请检查存储空间和网络连接。"
 msgid "Can't open the network folder"
 msgstr "无法打开网络文件夹"
 
+msgid "Play a video to check playback health."
+msgstr "播放视频以检查播放状况。"
+
+msgid "Paused"
+msgstr "已暂停"
+
+msgid "Waiting for normal playback"
+msgstr "等待正常播放"
+
+msgid "Measuring playback…"
+msgstr "正在检测播放状况…"
+
+msgid "No current playback problems detected"
+msgstr "当前未检测到播放问题"
+
+msgid "Last 30 s · %s"
+msgstr "过去 30 秒 · %s"
+
+msgid "Decode %.1f / %.1f fps"
+msgstr "解码 %.1f / %.1f 帧/秒"
+
+msgid "Room %.1f / %.1f ms"
+msgstr "房间 %.1f / %.1f 毫秒"
+
+msgid "%d dropped · %d frame errors · %d audio underruns"
+msgstr "丢帧 %d · 帧错误 %d · 音频缓冲耗尽 %d 次"
+
+msgid "Network starvation"
+msgstr "网络供给不足"
+
+msgid "Decoder overload"
+msgstr "解码器过载"
+
+msgid "Room rendering"
+msgstr "房间渲染"
+
+msgid "Audio buffering"
+msgstr "音频缓冲"
+
+msgid "Damaged frames"
+msgstr "视频帧损坏"
+
+msgid "Dropped frames"
+msgstr "丢帧"
+
+msgid "Try a local copy or a faster connection."
+msgstr "请尝试本地副本或更快的网络连接。"
+
+msgid "Reduce playback speed or try a smaller video."
+msgstr "请降低播放速度或尝试分辨率较低的视频。"
+
+msgid "Try a simpler room or close other windows."
+msgstr "请尝试更简单的房间或关闭其他窗口。"
+
+msgid "Try another audio track."
+msgstr "请尝试其他音轨。"
+
+msgid "Check whether another copy plays through this point."
+msgstr "请检查其他副本能否正常播放此处。"
+
+msgid "The cause is unclear. Check Stats for more detail."
+msgstr "原因尚不明确。请查看统计信息了解详情。"
+
+msgid "Playback health"
+msgstr "播放状况"
+
 msgid "Quick"
 msgstr "快捷控制"
 

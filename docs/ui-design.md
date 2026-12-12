@@ -77,6 +77,19 @@ expands the available format, connection counters and error message. **Browse fi
   saves a separate file under Movies. Playback can continue during the copy. Choose **Play local copy**
   to switch at the current position.
 
+### Playback health
+
+Turn on **System → Views → Playback health** during a video. Put the tablet away, play through
+the problem, then reopen the same view. The first readings take a couple of seconds. Pausing keeps
+recent findings visible for up to 30 seconds. Seeking, switching audio tracks or changing films
+starts a fresh check. Turn the switch off to stop measuring and clear the findings. It starts off
+each session.
+
+The view suggests what to try when the network runs dry, the decoder falls behind, drawing the room
+takes too long, sound runs out or the decoder reports damaged frames. A dropped frame alone has no
+clear cause. **Stats** shows the underlying rates and queue depths. See [how playback health is
+measured](dev/stats.md#playback-health) for the thresholds.
+
 ### Undo everyday changes
 
 Choose **Undo** in the footer after an edit, or open **Quick** to see which change you can undo

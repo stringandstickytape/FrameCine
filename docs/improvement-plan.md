@@ -161,6 +161,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     decoder on the Frame. The Linux test build still reports script cache and worker cleanup warnings.
 23. **Playback health.** Distinguish network starvation, decoder overload, room rendering cost, audio
     buffering and damaged frames using existing counters. Check against deliberately constrained playback.
+    **Implemented.** [System → Views → Playback health](ui-design.md#playback-health) can sample with the
+    tablet closed and keeps recent findings for 30 seconds. The [desktop test](../tools/test_playback_health.py)
+    played H.264/AAC locally and over loopback HTTP. A 12-second delivery pause drained both queues.
+    The monitor identified network starvation and cleared it when playback recovered. All 39 checks passed,
+    including controlled counter tests for all five diagnoses. Controller input (237), tablet (128), settings search (42) and localisation
+    (117) passed. Check thresholds on the Frame with a hardware decoder and a busy room. Linux still logs
+    script cache and worker cleanup warnings and an intermittent spatial audio callback error on exit.
 24. **Adaptive room quality.** Shed decorative effects and room detail first. Preserve tracking, input, film,
     sound and legible subtitles. Recover gradually when load falls and avoid oscillation.
 25. **Skip intros and recaps.** Start with chapter names and user markers. Explore local detection of repeated
