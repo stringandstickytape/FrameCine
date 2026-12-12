@@ -179,6 +179,14 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     Check tracking, controller response, subtitle legibility and thresholds in a busy room on the Frame.
 25. **Skip intros and recaps.** Start with chapter names and user markers. Explore local detection of repeated
     sequences across episodes. Offer Play next at credits and let viewers correct the markers.
+    **Implemented.** [Quick → Skip markers](ui-design.md#skip-intros-and-recaps) supports chapter suggestions,
+    per-file edits and optional local SRT/VTT comparison. The experiment needs repeated timed lines, so it
+    misses instrumental intros without captions. [Rendered playback](../tools/test_episode_skips.py) passed
+    37 checks with three generated episodes, including shifted openings, post-credits scenes and queue changes.
+    Desktop controller input (244), tablet (128), settings search (42) and localisation (117) passed.
+    Linux still logs script cache and cleanup warnings and an intermittent spatial audio callback error on exit.
+    Check prompt timing and
+    reachability on the Frame.
 26. **Scene bookmarks.** Store timestamp, thumbnail, optional note and spherical viewing orientation. Test
     revisiting a concert moment, lesson or VR demonstration.
 27. **Hold to compare picture settings.** Hold to see the original, release to restore the adjusted picture.

@@ -45,6 +45,31 @@ The card uses the same player and room controls as those tabs. When the media ch
 closes so a track number from one film cannot select a track in the next. The rail positions Quick
 second while preserving the numeric IDs that existing commands use.
 
+### Skip intros and recaps
+
+Open **Quick → Playback** during an opening or recap and press **Skip intro** or **Skip recap**.
+The seek keeps the current play or pause state. During credits, **Play next** opens the next item
+in the queue, even with continuous play off. It disappears at the end of the marked credits, so
+a later bonus scene plays normally. There is no wrap from the last item. A brief reminder appears
+once per kind when watching with the tablet closed, subject to cinema mode. All three actions are optional.
+
+For a seekable video, open **Skip markers** and choose **Intro**, **Recap** or **Credits**. Pause
+and scrub to each boundary, press **Set start here** or **Set end here**, then **Save**. You can
+change just one boundary of a suggestion. New credits run to the end of the video unless you set
+an earlier end. **Reset** discards a draft first. With no draft it removes the saved edit or
+suppression and brings back any suggestion. **Disable marker** hides that kind for this file.
+Edits follow the same per-file key as resume positions. A saved range takes priority when it
+overlaps a suggested range.
+
+Chapter names such as “Opening credits”, “OP”, “Previously on …” and “End credits” supply the
+initial times. Without an intro marker, **Compare local subtitles** tries a neighbouring episode
+in the queue with matching folder, series prefix and season and consecutive S01E02-style numbers.
+It checks same-basename .srt or .vtt files up to 512 KiB each, looking for at least four distinct
+matching lines spanning 15 seconds in the first five minutes. Timing can shift between episodes.
+This experiment works best with subtitled theme songs or recurring narration. It can miss
+instrumental openings and mistake repeated dialogue for an intro. The suggestion lasts for this
+opening of the file. Nothing is uploaded. To keep the times, set a boundary and save.
+
 ### Cinema mode
 
 With a film open, press **Quick → Cinema mode**. This starts or resumes the film and puts away the

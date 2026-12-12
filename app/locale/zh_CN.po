@@ -2072,6 +2072,72 @@ msgstr "渲染负载较高，已减少装饰效果。"
 msgid "Full detail. During video playback, reduce room effects first if rendering falls behind."
 msgstr "当前为完整画质。播放视频时如果渲染跟不上，会先减少房间特效。"
 
+msgid "Skip intro"
+msgstr "跳过片头"
+
+msgid "Skip recap"
+msgstr "跳过前情回顾"
+
+msgid "Play next"
+msgstr "播放下一集"
+
+msgid "%s in Quick"
+msgstr "在快捷面板中选择“%s”"
+
+msgid "Skip markers"
+msgstr "跳过标记"
+
+msgid "Intro"
+msgstr "片头"
+
+msgid "Recap"
+msgstr "前情回顾"
+
+msgid "Credits"
+msgstr "片尾"
+
+msgid "Disable marker"
+msgstr "停用标记"
+
+msgid "Set start here"
+msgstr "设为起点"
+
+msgid "Set end here"
+msgstr "设为终点"
+
+msgid "Compare local subtitles"
+msgstr "比较本地字幕"
+
+msgid "Scrub to the start and end, then save."
+msgstr "拖动进度条设置起点和终点，然后保存。"
+
+msgid "Marker disabled"
+msgstr "标记已停用"
+
+msgid "Chapter"
+msgstr "章节"
+
+msgid "Repeated subtitles"
+msgstr "重复字幕"
+
+msgid "Saved marker"
+msgstr "已保存的标记"
+
+msgid "Unsaved marker"
+msgstr "未保存的标记"
+
+msgid "Checking for repeated subtitles…"
+msgstr "正在检查重复字幕…"
+
+msgid "No repeated lines found in matching SRT or VTT files."
+msgstr "未在对应的 SRT 或 VTT 文件中找到重复的台词。"
+
+msgid "End must follow start and leave time to play."
+msgstr "终点须晚于起点，并留出剩余播放时间。"
+
+msgid "End must follow start."
+msgstr "终点须晚于起点。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

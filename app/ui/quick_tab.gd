@@ -7,12 +7,14 @@ const W := preload("res://ui/pane_widgets.gd")
 const SoundTab := preload("res://ui/sound_tab.gd")
 const RoomTab := preload("res://ui/room_tab.gd")
 const PinnedSettings := preload("res://ui/pinned_settings.gd")
+const SkipControls := preload("res://ui/skip_controls.gd")
 
 var app: Node
 var box := W.vbox()
 var pages: HFlowContainer
 var undo: Button
 var cinema: Button
+var skips := SkipControls.new()
 var playback := W.vbox()
 var pins := PinnedSettings.new()
 var volume: VBoxContainer
@@ -48,7 +50,8 @@ func bind(p_app: Node) -> void:
 	box.add_child(pins)
 	show_page(0)
 	cinema = W.toggle("Cinema mode", app.ui.cinema.set_active)
-	playback.add_child(W.hbox([cinema]))
+	skips.bind(app.features.skips, cinema)
+	playback.add_child(skips)
 	app.ui.cinema.changed.connect(_sync_cinema)
 	volume = W.slider_row("Volume", 0.0, 100.0, 1.0, func(v: float) -> String: return "%d %%" % roundi(v),
 			func(v: float) -> void: app.set_volume(v / 100.0))
@@ -140,6 +143,7 @@ func _sync_cinema() -> void:
 
 func sync() -> void:
 	_sync_cinema()
+	skips.sync()
 	if not visible:
 		return
 	_levels()

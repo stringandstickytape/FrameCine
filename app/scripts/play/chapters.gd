@@ -1,8 +1,7 @@
 extends Node
 
 ## Chapters (ideas #15): the file's chapter list, chapter skip, titles for the overlay and tick positions for the seek
-## bar. The list comes from the source's get_chapters(): MediaSource.get_chapters() once the engine has it (requested
-## from the engine fork; until then real files have none), and five chapters on every test pattern.
+## bar. The source uses MediaSource.get_chapters() when available. Test patterns have five chapters.
 ##
 ##   chapters                [{index, start, end, title}] sorted, ends filled in from the next start or the duration,
 ##                           empty titles named "Chapter N"

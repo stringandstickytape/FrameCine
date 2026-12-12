@@ -16,6 +16,7 @@ const StillVideo := preload("res://scripts/video/hw_video_source.gd")
 ##   subtitles  scripts/play/subtitles.gd: tracks, on/off, the lines now; the renderer below the picture (#67, #65)
 ##   catch_up   scripts/play/catch_up.gd: replay the last 10 s with subtitles forced on (#11)
 ##   chapters   scripts/play/chapters.gd: chapter list, skip, titles, seek-bar ticks (#15)
+##   skips      scripts/play/episode_skips.gd: optional intro, recap and credits actions
 ##   room_light scripts/env/room_light.gd: the user's room light times feature factors (sleep, playback)
 ##   sleep      scripts/comfort/sleep_timer.gd: dim, fade out, pause, save (#17)
 ##   light_follow scripts/env/light_follow.gd: the room dims while playing, up on pause or menu (#20)
@@ -99,6 +100,7 @@ const Resume := preload("res://scripts/play/resume.gd")
 const Subtitles := preload("res://scripts/play/subtitles.gd")
 const CatchUp := preload("res://scripts/play/catch_up.gd")
 const Chapters := preload("res://scripts/play/chapters.gd")
+const EpisodeSkips := preload("res://scripts/play/episode_skips.gd")
 const RoomLight := preload("res://scripts/env/room_light.gd")
 const RealWindows := preload("res://scripts/play/real_windows.gd")
 const SleepTimer := preload("res://scripts/comfort/sleep_timer.gd")
@@ -187,6 +189,7 @@ var resume: Resume
 var subtitles: Subtitles
 var catch_up: CatchUp
 var chapters: Chapters
+var skips: EpisodeSkips
 var room_light: RoomLight
 var sleep: SleepTimer
 var light_follow: LightFollow
@@ -314,6 +317,7 @@ func _ready() -> void:
 	angle = _add(ScreenAngle.new(), "ScreenAngle")
 	seat = _add(SeatChoice.new(), "SeatChoice")
 	up_next = _add(UpNext.new(), "UpNext")
+	skips = _add(EpisodeSkips.new(), "EpisodeSkips")
 	preshow = _add(Preshow.new(), "Preshow")
 	intermission = _add(Intermission.new(), "Intermission")
 	jog = _add(JogWheel.new(), "JogWheel")

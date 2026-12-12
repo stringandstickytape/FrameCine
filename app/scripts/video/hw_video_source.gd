@@ -661,7 +661,7 @@ func pick_subtitle_track(languages: PackedStringArray, forced_only := false) -> 
 	return -2
 
 
-## MediaSource.get_chapters() once the engine has it (requested from the engine fork), else [].
+## Engines without MediaSource.get_chapters() return an empty list.
 func get_chapters() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if _media != null and _media.has_method("get_chapters"):
