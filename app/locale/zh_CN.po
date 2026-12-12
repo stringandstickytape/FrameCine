@@ -3137,6 +3137,36 @@ msgstr "已导出 %s"
 msgid "No room packages in the exchange folder."
 msgstr "交换文件夹中没有房间包。"
 
+msgid "Save open apps to stream them again on reconnect. Monitors are excluded."
+msgstr "保存已打开的应用，重新连接时自动恢复串流。不包括显示器。"
+
+msgid "Save workspace"
+msgstr "保存工作区"
+
+msgid "Open an application window first."
+msgstr "请先打开应用窗口。"
+
+msgid "Restore workspace"
+msgstr "恢复工作区"
+
+msgid "Clear workspace"
+msgstr "清除工作区"
+
+msgid "Available"
+msgstr "可用"
+
+msgid "Unavailable"
+msgstr "不可用"
+
+msgid "Choose a window"
+msgstr "选择窗口"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Pick a replacement below"
+msgstr "在下方选择替换窗口"
+
 msgid "Quick"
 msgstr "快捷控制"
 

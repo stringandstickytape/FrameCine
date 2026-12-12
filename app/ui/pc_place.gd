@@ -24,6 +24,8 @@ var _dirty := false
 ## What the tiles were built from (_shape()): the PCs and their windows' ids, in order.
 var _built := []
 var _queued := false
+var _replacing := ""
+var _slot := -1
 
 
 func _init() -> void:
@@ -68,7 +70,7 @@ func _shape() -> Array:
 		var ids := []
 		for w: Dictionary in s.windows:
 			ids.append([str(w["id"]), str(w["kind"])])
-		out.append([str(s.client_id), str(s.pc_name), ids])
+		out.append([str(s.client_id), str(s.pc_name), ids, feature.workspace_state(s.client_id)])
 	return out
 
 
@@ -117,6 +119,7 @@ func _rebuild() -> void:
 		var head := W.label(str(s.pc_name), &"AccentLabel")
 		W.content(head)
 		add_child(head)
+		_workspace(s)
 		var flow := W.flow()
 		add_child(flow)
 		for w: Dictionary in s.windows:
@@ -124,6 +127,47 @@ func _rebuild() -> void:
 		if s.windows.is_empty():
 			add_child(W.help("No windows yet."))
 	_add_typing()
+
+
+func _choose(client: String, index: int) -> void:
+	_replacing = client
+	_slot = index
+	_built.clear()
+	_changed()
+
+
+func _workspace(s: RefCounted) -> void:
+	var client: String = s.client_id
+	var state: Array = feature.workspace_state(client)
+	var actions := W.flow()
+	add_child(actions)
+	var hint := W.help("Save open apps to stream them again on reconnect. Monitors are excluded.")
+	actions.add_child(W.button("Save workspace", func() -> void:
+		if not feature.save_workspace(client):
+			hint.text = tr("Open an application window first.")))
+	add_child(hint)
+	if state.is_empty():
+		return
+	actions.add_child(W.button("Restore workspace", func() -> void: feature.restore_workspace(client)))
+	actions.add_child(W.button("Clear workspace", func() -> void:
+		feature.clear_workspace(client)
+		_choose("", -1)))
+	for i in state.size():
+		var row: Array = state[i]
+		var status := ""
+		match row[1]:
+			"open": status = tr("Open")
+			"ready": status = tr("Available")
+			"missing": status = tr("Unavailable")
+			"choose": status = tr("Choose a window")
+		var label := W.ellipsis(W.label("%s · %s" % [row[0], status]))
+		W.content(label)
+		var line := W.hbox([label])
+		add_child(line)
+		if row[1] != "open":
+			line.add_child(W.button("Replace", _choose.bind(client, i)))
+	if _replacing == client:
+		add_child(W.hbox([W.label("Pick a replacement below"), W.button("Cancel", _choose.bind("", -1))]))
 
 
 func _tile(s: RefCounted, w: Dictionary) -> Button:
@@ -154,8 +198,14 @@ func _tile(s: RefCounted, w: Dictionary) -> Button:
 	var client: String = s.client_id
 	var id: String = w["id"]
 	b.pressed.connect(func() -> void:
+		if _replacing == client:
+			if feature.replace_slot(client, _slot, id):
+				_choose("", -1)
+			return
 		feature.open_window(client, id)
 		b.set_pressed_no_signal(true))
+	if _replacing == client and (w.kind != "window" or str(w.app).is_empty()):
+		b.disabled = true
 	tiles.append({"button": b, "pc": client, "id": id, "label": l, "picture": pic})
 	return b
 

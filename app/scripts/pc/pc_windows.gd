@@ -197,6 +197,10 @@ func _on_windows_changed() -> void:
 		var s := _session(pane.client_id)
 		if s != null and s.window(pane.window_id).is_empty() and not s.windows.is_empty():
 			close_pane(pane)
+	for s: PcSession in sessions():
+		if not s.windows.is_empty() and not s.has_meta("workspace_checked"):
+			s.set_meta("workspace_checked", true)
+			restore_workspace(s.client_id)
 	changed.emit()
 
 
@@ -242,13 +246,14 @@ func _head() -> Node3D:
 
 ## Opens a window of a connected PC as a pane in front of the viewer (or brings its pane back into focus). Null when
 ## the PC or the window isn't there.
-func open_window(client_id: String, window_id: String) -> PcPane:
+func open_window(client_id: String, window_id: String, select := true) -> PcPane:
 	var s := _session(client_id)
 	if s == null or s.window(window_id).is_empty():
 		return null
 	var existing := pane_for(client_id, window_id)
 	if existing != null:
-		set_focus(existing)
+		if select:
+			set_focus(existing)
 		return existing
 	var w := s.window(window_id)
 	var pane := PcPane.new()
@@ -268,11 +273,131 @@ func open_window(client_id: String, window_id: String) -> PcPane:
 	pane.attach(PcVideo.new())
 	pane.stream = s.open_stream(window_id, MAX_SIZE, full_fps(), FULL_KBPS)
 	panes.append(pane)
-	set_focus(pane)
+	if select:
+		set_focus(pane)
+	else:
+		_update_quality()
 	_update_sound()
 	print("PC windows: a pane opened (%d open)" % panes.size())
 	changed.emit()
 	return pane
+
+
+## One opt-in snapshot per pairing. Session ids, titles and thumbnails never enter it.
+func workspace(client: String) -> Array:
+	var data: Variant = _settings().get_value("pc_workspaces", client.sha256_text(), [])
+	if not data is Array:
+		return []
+	for slot: Variant in data:
+		if not slot is Dictionary or not slot.get("app") is String or slot.app.is_empty():
+			return []
+	return data
+
+
+func _application(s: PcSession, id: String) -> String:
+	var w := s.window(id)
+	return str(w.get("app", "")).strip_edges() if w.get("kind") == "window" else ""
+
+
+func save_workspace(client: String) -> bool:
+	var s := _session(client)
+	if s == null:
+		return false
+	var slots := []
+	for p: PcPane in panes:
+		if p.client_id != client:
+			continue
+		var app := _application(s, p.window_id)
+		if app.is_empty():
+			continue
+		p.set_meta("workspace_slot", slots.size())
+		slots.append({"app": app, "layout": Placement.capture(_head(), p), "screen": p.on_screen})
+	if slots.is_empty():
+		return false
+	_settings().set_value("pc_workspaces", client.sha256_text(), slots)
+	changed.emit()
+	return true
+
+
+func clear_workspace(client: String) -> void:
+	_settings().set_value("pc_workspaces", client.sha256_text(), null)
+	changed.emit()
+
+
+## Index once per list. A repeated app on either side needs a human choice.
+func _matches(s: PcSession, slots: Array) -> Dictionary:
+	var ids := {}
+	for w: Dictionary in s.windows:
+		if w.kind == "window":
+			var app := str(w.app).strip_edges()
+			ids[app] = "" if ids.has(app) else w.id
+	var seen := {}
+	for slot: Dictionary in slots:
+		if ids.has(slot.app) and seen.has(slot.app):
+			ids[slot.app] = ""
+		seen[slot.app] = true
+	return ids
+
+
+func workspace_state(client: String) -> Array:
+	var s := _session(client)
+	var state := []
+	if s == null:
+		return state
+	var slots := workspace(client)
+	if slots.is_empty():
+		return state
+	var ids := _matches(s, slots)
+	var opened := {}
+	for p: PcPane in panes:
+		if p.client_id == client and p.has_meta("workspace_slot"):
+			opened[p.get_meta("workspace_slot")] = _application(s, p.window_id)
+	for i in slots.size():
+		var app: String = slots[i].app
+		var status := "missing"
+		if opened.get(i) == app:
+			status = "open"
+		elif ids.has(app):
+			status = "choose" if ids[app] == "" else "ready"
+		state.append([app, status])
+	return state
+
+
+func restore_workspace(client: String) -> void:
+	var s := _session(client)
+	if s == null:
+		return
+	var slots := workspace(client)
+	var ids := _matches(s, slots)
+	for i in slots.size():
+		var id: String = ids.get(slots[i].app, "")
+		if not id.is_empty():
+			_restore_slot(client, id, i, slots[i])
+
+
+func _restore_slot(client: String, id: String, index: int, slot: Dictionary) -> void:
+	var p := open_window(client, id, false)
+	if p == null:
+		return
+	p.set_meta("workspace_slot", index)
+	Placement.apply(_head(), p, slot.get("layout"))
+	if slot.get("screen", false) and screen_pane == null and main.player.source == null:
+		show_on_screen(p, true)
+	changed.emit()
+
+
+func replace_slot(client: String, index: int, id: String) -> bool:
+	var s := _session(client)
+	var slots := workspace(client).duplicate(true)
+	if s == null or index < 0 or index >= slots.size():
+		return false
+	var app := _application(s, id)
+	if app.is_empty():
+		return false
+	slots[index].app = app
+	_settings().set_value("pc_workspaces", client.sha256_text(), slots)
+	_restore_slot(client, id, index, slots[index])
+	return true
 
 
 ## Session window ids and titles change. Match a paired computer, app and opening

@@ -17,20 +17,32 @@ static func _frame(head: Node3D) -> Transform3D:
 static func save(settings: RefCounted, key: String, head: Node3D, pane: Node3D) -> void:
 	if head == null or settings == null or key.is_empty():
 		return
-	var pose := _frame(head).affine_inverse() * pane.global_transform
-	if not _valid(pose):
+	var data := capture(head, pane)
+	if data.is_empty():
 		settings.set_value(SECTION, key, null)
 		return
 	var keys: PackedStringArray = settings.get_keys(SECTION)
 	if keys.size() >= LIMIT and not keys.has(key):
 		settings.set_value(SECTION, keys[0], null)
-	settings.set_value(SECTION, key, {"pose": pose, "width": pane.width})
+	settings.set_value(SECTION, key, data)
+
+
+static func capture(head: Node3D, pane: Node3D) -> Dictionary:
+	if head == null:
+		return {}
+	var pose := _frame(head).affine_inverse() * pane.global_transform
+	return {"pose": pose, "width": pane.width} if _valid(pose) else {}
 
 
 static func restore(settings: RefCounted, key: String, head: Node3D, pane: Node3D) -> bool:
 	if head == null or settings == null or key.is_empty():
 		return false
-	var data: Variant = settings.get_value(SECTION, key, {})
+	return apply(head, pane, settings.get_value(SECTION, key, {}))
+
+
+static func apply(head: Node3D, pane: Node3D, data: Variant) -> bool:
+	if head == null:
+		return false
 	if not data is Dictionary or not data.get("pose") is Transform3D or not _valid(data["pose"]):
 		return false
 	var width: Variant = data.get("width")

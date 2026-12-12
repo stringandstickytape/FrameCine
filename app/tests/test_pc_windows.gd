@@ -70,10 +70,9 @@ func _run() -> void:
 	var clients := ProjectSettings.globalize_path(OUT.path_join("clients.cfg"))
 	if FileAccess.file_exists(clients):
 		DirAccess.remove_absolute(clients)
-	if not ClassDB.class_has_method("MediaSource", "open_stream"):
-		print("test_pc_windows: this engine has no MediaSource.open_stream (branch frame/pc-windows); only the units ran")
-		_finish()
-		return
+	var streams := ClassDB.class_has_method("MediaSource", "open_stream")
+	if not streams:
+		print("test_pc_windows: no MediaSource.open_stream, running protocol, service and workspace checks without media")
 	OS.execute("python3", [_tool, "--make-clips"])
 
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate() as Node3D
@@ -86,7 +85,7 @@ func _run() -> void:
 			"tls_key_path": OUT.path_join("tls.key"), "tls_cert_path": OUT.path_join("tls.crt")}
 	pc.test_xr = true
 	await _test_service()
-	if pc.connected():
+	if pc.connected() and streams:
 		await _test_panes()
 		await _test_input()
 		await _test_focus()
@@ -185,6 +184,8 @@ func _test_sniff() -> void:
 
 func _fake(args: Array, wait := true) -> int:
 	var all := [_tool, "--host", "127.0.0.1", "--port", str(PORT), "--log", _log] + args
+	if not ClassDB.class_has_method("MediaSource", "open_stream"):
+		all.append("--control-only")
 	if wait:
 		return OS.execute("python3", PackedStringArray(all))
 	var pid := OS.create_process("python3", PackedStringArray(all))
@@ -765,8 +766,21 @@ func _test_sound() -> void:
 
 
 func _test_reconnect() -> void:
-	if pc.service == null or not FileAccess.file_exists(_token_file):
+	if pc.service == null or not pc.connected() or not FileAccess.file_exists(_token_file):
 		return
+	var client: String = pc.sessions()[0].client_id
+	pc.close_all()
+	main.camera.rotation = Vector3.ZERO
+	var film: Node3D = pc.open_window(client, "w:264")
+	film.global_position = main.camera.global_position + Vector3(0.2, 0, -1.4)
+	film.set_width(1.1)
+	pc.open_window(client, "w:1a2b")
+	pc.open_window(client, "m:0")
+	_check("workspaces are opt-in", pc.workspace(client).is_empty())
+	_check("save only applications", pc.save_workspace(client) and pc.workspace(client).size() == 2)
+	var snapshot := str(pc.workspace(client))
+	_check("no title or window id", not snapshot.contains("H.264 window") and not snapshot.contains("w:264"))
+	film.set_width(0.6)
 	for pid in _procs:
 		OS.kill(pid)
 	_procs.clear()
@@ -776,7 +790,34 @@ func _test_reconnect() -> void:
 	await _wait(func() -> bool: return pc.connected(), 20.0)
 	_check("the paired PC again with its token: connected", pc.connected() and pc.service.paired().size() == 1)
 	var id: String = pc.service.paired()[0]["id"]
+	await _wait(func() -> bool: return _pane("w:264") != null, 5.0)
+	var restored := _pane("w:264")
+	_check("unique app reopens without input focus", pc.panes.size() == 1 and restored != null and pc.focused == null)
+	_check("workspace size and position", restored != null and is_equal_approx(restored.width, 1.1)
+			and restored.global_position.is_equal_approx(main.camera.global_position + Vector3(0.2, 0, -1.4)))
+	_check("multiple matches need a choice", pc.workspace_state(id).has(["fake.exe", "choose"]))
+	_check("cannot substitute a monitor", not pc.replace_slot(id, 1, "m:0"))
+	var slots: Array = pc.workspace(id).duplicate(true)
+	slots[1].app = "removed.exe"
+	main.settings.set_value("pc_workspaces", id.sha256_text(), slots)
+	_check("missing app labelled", pc.workspace_state(id).has(["removed.exe", "missing"]))
+	var place := PcPlace.new()
+	root.add_child(place)
+	place.bind(pc)
+	place._choose(id, 1)
+	await _frames(2)
+	for tile: Dictionary in place.tiles:
+		if tile.id == "m:0":
+			_check("monitor disabled during replacement", tile.button.disabled)
+		if tile.id == "w:c0ffee":
+			tile.button.pressed.emit()
+	_check("pick replacement tile", pc.workspace_state(id).has(["fake.exe", "open"]))
+	place.queue_free()
+	pc.close_all()
+	pc._on_windows_changed()
+	_check("list refresh respects manual close", pc.panes.is_empty())
 	pc.service.forget(id)
+	_check("forget clears the saved workspace", pc.workspace(id).is_empty())
 	await _frames(3)
 	_check("forget: the PC goes and its token stops", not pc.connected() and pc.service.paired().is_empty())
 	pc.set_enabled(false)

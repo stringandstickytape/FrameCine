@@ -148,6 +148,8 @@ func forget(id: String) -> void:
 	if clients.by_id(id).is_empty():
 		return
 	clients.forget(id)
+	if settings != null:
+		settings.set_value("pc_workspaces", id.sha256_text(), null)
 	if _sessions.has(id):
 		(_sessions[id] as PcSession).close("forgotten")
 		_sessions.erase(id)

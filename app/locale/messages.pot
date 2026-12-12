@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:170 ui/system_tab.gd:394
+#: keyboard/floating_keyboard.gd:101 keyboard/floating_keyboard.gd:121 ui/pc_place.gd:220 ui/system_tab.gd:394
 msgid "Keyboard"
 msgstr ""
 
@@ -778,27 +778,27 @@ msgstr ""
 msgid "This personal room is unavailable. Check its base room and objects."
 msgstr ""
 
-#: scripts/env/room_package.gd:81
+#: scripts/env/room_package.gd:85
 msgid "Select an installed base room."
 msgstr ""
 
-#: scripts/env/room_package.gd:84
+#: scripts/env/room_package.gd:88
 msgid "Only built-in objects, bundled materials and studio sounds can travel."
 msgstr ""
 
-#: scripts/env/room_package.gd:107 scripts/env/room_package.gd:192
+#: scripts/env/room_package.gd:111 scripts/env/room_package.gd:196
 msgid "Room validation failed."
 msgstr ""
 
-#: scripts/env/room_package.gd:131
+#: scripts/env/room_package.gd:135
 msgid "Could not write the room package."
 msgstr ""
 
-#: scripts/env/room_package.gd:152 scripts/env/room_package.gd:169 scripts/env/room_package.gd:176
+#: scripts/env/room_package.gd:156 scripts/env/room_package.gd:173 scripts/env/room_package.gd:180
 msgid "Invalid room package."
 msgstr ""
 
-#: scripts/env/room_package.gd:196 ui/room_studio.gd:139
+#: scripts/env/room_package.gd:200 ui/room_studio.gd:140
 msgid "Choose another room name."
 msgstr ""
 
@@ -912,20 +912,20 @@ msgstr ""
 msgid "Could not undo a partial rename. Check the Library folder."
 msgstr ""
 
-#: scripts/pc/pc_service.gd:180
+#: scripts/pc/pc_service.gd:182
 #, c-format
 msgid "On the PC, run the PC windows app and type this code (%d min left)."
 msgstr ""
 
-#: scripts/pc/pc_service.gd:182
+#: scripts/pc/pc_service.gd:184
 msgid "No PC yet. Press Add a PC, then run the PC windows app on the PC."
 msgstr ""
 
-#: scripts/pc/pc_service.gd:185
+#: scripts/pc/pc_service.gd:187
 msgid "Waiting for a paired PC on this network."
 msgstr ""
 
-#: scripts/pc/pc_service.gd:186
+#: scripts/pc/pc_service.gd:188
 #, c-format
 msgid "%d PC connected."
 msgid_plural "%d PCs connected."
@@ -937,15 +937,15 @@ msgstr[1] ""
 msgid "Can't make the certificate: %s."
 msgstr ""
 
-#: scripts/pc/pc_windows.gd:294 ui/surface_frame.gd:217
+#: scripts/pc/pc_windows.gd:413 ui/surface_frame.gd:217
 msgid "Close"
 msgstr ""
 
-#: scripts/pc/pc_windows.gd:294
+#: scripts/pc/pc_windows.gd:413
 msgid "Back to a pane"
 msgstr ""
 
-#: scripts/pc/pc_windows.gd:294
+#: scripts/pc/pc_windows.gd:413
 msgid "Show on the big screen"
 msgstr ""
 
@@ -1882,8 +1882,9 @@ msgstr ""
 
 #: ui/assistant_row.gd:80 ui/bookmarks.gd:160 ui/companion_row.gd:321 ui/downloads_form.gd:91
 #: ui/fab_panel.gd:104 ui/files_tab.gd:243 ui/files_tab.gd:1163 ui/host_form.gd:60
-#: ui/library_form.gd:59 ui/pc_windows_row.gd:55 ui/pinned_settings.gd:128 ui/room_preview.gd:31
-#: ui/saved_queues_form.gd:79 ui/search_form.gd:43 ui/settings_search.gd:68 ui/url_form.gd:59
+#: ui/library_form.gd:59 ui/pc_place.gd:170 ui/pc_windows_row.gd:55 ui/pinned_settings.gd:128
+#: ui/room_preview.gd:31 ui/saved_queues_form.gd:79 ui/search_form.gd:43 ui/settings_search.gd:68
+#: ui/url_form.gd:59
 msgid "Cancel"
 msgstr ""
 
@@ -1987,7 +1988,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/personal_rooms.gd:66 ui/room_studio.gd:76
+#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/personal_rooms.gd:66 ui/room_studio.gd:77
 #: ui/skip_controls.gd:36 ui/sound_tab.gd:406 ui/viewing_profiles.gd:111
 msgid "Save"
 msgstr ""
@@ -3635,7 +3636,7 @@ msgstr ""
 msgid "Overcast"
 msgstr ""
 
-#: ui/journey_planner.gd:150 ui/room_studio.gd:58 ui/settings_catalogue.gd:96 ui/settings_search.gd:105
+#: ui/journey_planner.gd:150 ui/room_studio.gd:59 ui/settings_catalogue.gd:96 ui/settings_search.gd:105
 #: environments/bookshop_loft.env.json environments/giants_study.env.json environments/airship_1931.env.json environments/amber_autumn.env.json
 #: environments/aqueduct_road.env.json environments/cinema_coach_1935.env.json environments/clockwork_express.env.json environments/cloud_sea.env.json
 #: environments/dome_car_1955.env.json environments/enchanted_forest.env.json environments/giants_meadow.env.json environments/glass_fjord.env.json
@@ -4299,27 +4300,71 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: ui/pc_place.gd:95
+#: ui/pc_place.gd:97
 msgid "Monitor"
 msgstr ""
 
-#: ui/pc_place.gd:108
+#: ui/pc_place.gd:110
 msgid "PC windows is off. Turn it on in System, PC windows, and add your PC there."
 msgstr ""
 
-#: ui/pc_place.gd:125
+#: ui/pc_place.gd:128
 msgid "No windows yet."
 msgstr ""
 
-#: ui/pc_place.gd:165
-msgid "Type into the window in focus"
+#: ui/pc_place.gd:144
+msgid "Save open apps to stream them again on reconnect. Monitors are excluded."
+msgstr ""
+
+#: ui/pc_place.gd:145
+msgid "Save workspace"
+msgstr ""
+
+#: ui/pc_place.gd:147
+msgid "Open an application window first."
+msgstr ""
+
+#: ui/pc_place.gd:151
+msgid "Restore workspace"
+msgstr ""
+
+#: ui/pc_place.gd:152
+msgid "Clear workspace"
+msgstr ""
+
+#: ui/pc_place.gd:159 ui/url_form.gd:39
+msgid "Open"
+msgstr ""
+
+#: ui/pc_place.gd:160
+msgid "Available"
+msgstr ""
+
+#: ui/pc_place.gd:161
+msgid "Unavailable"
+msgstr ""
+
+#: ui/pc_place.gd:162
+msgid "Choose a window"
 msgstr ""
 
 #: ui/pc_place.gd:168
-msgid "Text to type"
+msgid "Replace"
 msgstr ""
 
 #: ui/pc_place.gd:170
+msgid "Pick a replacement below"
+msgstr ""
+
+#: ui/pc_place.gd:215
+msgid "Type into the window in focus"
+msgstr ""
+
+#: ui/pc_place.gd:218
+msgid "Text to type"
+msgstr ""
+
+#: ui/pc_place.gd:220
 msgid "Send"
 msgstr ""
 
@@ -4410,7 +4455,7 @@ msgstr ""
 msgid "Save personal room"
 msgstr ""
 
-#: ui/personal_rooms.gd:66 ui/room_studio.gd:76
+#: ui/personal_rooms.gd:66 ui/room_studio.gd:77
 msgid "Room name"
 msgstr ""
 
@@ -5303,101 +5348,101 @@ msgstr ""
 msgid "Built by %s"
 msgstr ""
 
-#: ui/room_studio.gd:44 ui/room_studio.gd:76
+#: ui/room_studio.gd:45 ui/room_studio.gd:77
 msgid "New copy"
 msgstr ""
 
-#: ui/room_studio.gd:44
+#: ui/room_studio.gd:45
 msgid "Export room"
 msgstr ""
 
-#: ui/room_studio.gd:46
+#: ui/room_studio.gd:47
 msgid "Browse packages"
 msgstr ""
 
-#: ui/room_studio.gd:47
+#: ui/room_studio.gd:48
 msgid "Import copy"
 msgstr ""
 
-#: ui/room_studio.gd:48
+#: ui/room_studio.gd:49
 msgid "Show current"
 msgstr ""
 
-#: ui/room_studio.gd:50
+#: ui/room_studio.gd:51
 msgid "Add plinth"
 msgstr ""
 
-#: ui/room_studio.gd:51
+#: ui/room_studio.gd:52
 msgid "Turn 15°"
 msgstr ""
 
-#: ui/room_studio.gd:52
+#: ui/room_studio.gd:53
 msgid "Undo edit"
 msgstr ""
 
-#: ui/room_studio.gd:53
+#: ui/room_studio.gd:54
 msgid "Next object"
 msgstr ""
 
-#: ui/room_studio.gd:54
+#: ui/room_studio.gd:55
 msgid "Left"
 msgstr ""
 
-#: ui/room_studio.gd:54
+#: ui/room_studio.gd:55
 msgid "Right"
 msgstr ""
 
-#: ui/room_studio.gd:55 ui/subtitles_tab.gd:99
+#: ui/room_studio.gd:56 ui/subtitles_tab.gd:99
 msgid "Nearer"
 msgstr ""
 
-#: ui/room_studio.gd:55
+#: ui/room_studio.gd:56
 msgid "Further"
 msgstr ""
 
-#: ui/room_studio.gd:56
+#: ui/room_studio.gd:57
 msgid "Change finish"
 msgstr ""
 
-#: ui/room_studio.gd:57
+#: ui/room_studio.gd:58
 msgid "Extra room sound"
 msgstr ""
 
-#: ui/room_studio.gd:58 environments/nave.env.json environments/pillow_fort_1993.env.json
+#: ui/room_studio.gd:59 environments/nave.env.json environments/pillow_fort_1993.env.json
 msgid "None"
 msgstr ""
 
-#: ui/room_studio.gd:58
+#: ui/room_studio.gd:59
 msgid "Crickets"
 msgstr ""
 
-#: ui/room_studio.gd:58
+#: ui/room_studio.gd:59
 msgid "Fire"
 msgstr ""
 
-#: ui/room_studio.gd:60
+#: ui/room_studio.gd:61
 msgid "Create a named copy. Select an object on the plan or use the Built-in objects section to place more."
 msgstr ""
 
-#: ui/room_studio.gd:121
+#: ui/room_studio.gd:122
 #, c-format
 msgid "%s · %d objects · %d triangles · %.1f MB · %d credits"
 msgstr ""
 
-#: ui/room_studio.gd:124
+#: ui/room_studio.gd:125
 msgid "Select a point to adjust it in 25 cm steps."
 msgstr ""
 
-#: ui/room_studio.gd:124
+#: ui/room_studio.gd:125
 msgid "Start with a copy of this room."
 msgstr ""
 
-#: ui/room_studio.gd:235
+#: ui/room_studio.gd:236
 #, c-format
 msgid "Exported %s"
 msgstr ""
 
-#: ui/room_studio.gd:243
+#: ui/room_studio.gd:244
 msgid "No room packages in the exchange folder."
 msgstr ""
 
@@ -7115,10 +7160,6 @@ msgstr ""
 
 #: ui/url_form.gd:32
 msgid "example.com, https://.../film.mkv or udp://@:1234"
-msgstr ""
-
-#: ui/url_form.gd:39
-msgid "Open"
 msgstr ""
 
 #: ui/url_form.gd:43

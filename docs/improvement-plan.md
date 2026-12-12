@@ -397,6 +397,10 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
 
 53. **PC workspaces.** Restore arrangements of browser, film and messaging windows on reconnection. Clearly
     mark unavailable applications and let viewers replace them.
+    **Implemented.** [Workspaces](pc-windows.md#workspaces) opt each pairing into reconnecting
+    selected applications. The simulated PC exercises real pairing and reconnect, ambiguous
+    matches, missing apps, replacement and forgetting. This build lacks the PC stream decoder,
+    so the control test omits video and audio.
 54. **PC sharing controls.** Expose window filtering in the Windows UI, plus view-only mode, an application
     allowlist, explicit monitor sharing and a visible indication of active streams.
 55. **Private and guest sessions.** Temporarily suppress viewing history, recent files, persisted bookmarks,

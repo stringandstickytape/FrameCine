@@ -47,7 +47,7 @@ WINDOWS = [
     {"id": "w:1a2b", "kind": "window", "title": "Test pattern", "app": "fake.exe", "w": 640, "h": 360, "clip": "a.hevc"},
     {"id": "w:c0ffee", "kind": "window", "title": "Resizing window", "app": "fake.exe", "w": 640, "h": 360,
      "clip": "a.hevc", "then": "b.hevc"},
-    {"id": "w:264", "kind": "window", "title": "H.264 window", "app": "fake.exe", "w": 640, "h": 360, "clip": "a.h264"},
+    {"id": "w:264", "kind": "window", "title": "H.264 window", "app": "film.exe", "w": 640, "h": 360, "clip": "a.h264"},
     {"id": "w:e0d", "kind": "window", "title": "Short stream", "app": "fake.exe", "w": 640, "h": 360, "clip": "a.hevc",
      "end": END_AFTER},
     {"id": "m:0", "kind": "monitor", "title": "Monitor 1", "app": "", "w": 640, "h": 360, "clip": "a.hevc"},
@@ -273,6 +273,8 @@ class Fake:
             self.send({"t": "pong", "n": m.get("n", 0)})
             return
         self.log.write({"t": "got", "msg": m})
+        if self.args.control_only and t in ("open", "sound"):
+            return
         if t == "list":
             self.send({"t": "windows", "list": self.windows()})
         elif t == "open":
@@ -371,6 +373,7 @@ class Fake:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--make-clips", action="store_true")
+    ap.add_argument("--control-only", action="store_true")
     ap.add_argument("--clips", default=os.path.expanduser("~/media-tests/pc-windows"))
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=47803)

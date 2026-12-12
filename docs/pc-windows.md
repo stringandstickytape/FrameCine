@@ -28,7 +28,22 @@ Status: phase 1 being built (2026-11-08). The headset's half is in (below, "The 
 The [saved layout](ui-design.md#returning-to-a-session) matches the paired PC, window kind and
 application. Multiple windows of one application take the first free slot in opening order.
 The saved keys are hashes and the values contain geometry only. No window title, picture or
-temporary window ID is stored. Disconnecting closes the panes. Choose windows again after reconnecting.
+temporary window ID is stored. Disconnecting closes the panes.
+
+### Workspaces
+
+In Files, open the applications you want and choose **Save workspace** under that PC.
+This opts the pairing into automatic streaming on reconnect, including PC sound. A snapshot
+holds executable names, pane sizes and positions relative to your head, and the big screen
+choice. It excludes monitors, titles, temporary IDs and pictures. Save again after moving
+panes to update it. **Clear workspace** stops automatic reopening. Forgetting the PC also
+deletes its workspace.
+
+The first nonempty window list restores unique matches once, leaving keyboard focus and
+any current film alone. A matching app can show different content after a restart. Use
+**Restore workspace** after starting a missing app, or **Replace** and pick an application
+tile to keep its layout. If several windows share the same executable, choose the window
+each session. A closed pane stays closed as the PC refreshes its window list.
 
 ## Phase 1 (now)
 
