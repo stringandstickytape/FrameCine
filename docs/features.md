@@ -2119,6 +2119,11 @@ a length is, for example, a media server's live TV or a camera's MPEG-TS. The en
 
 ## #44 Gapless playlist
 
+Background video shares a decoder budget with the features below. With picture in picture or a PC
+pane open, new gapless preparation and video crossfades wait. If playback reaches the end, the
+ordinary queue and Up next rules apply. Opening a pane releases pending preparation. A transition
+already in progress can finish. Music fades are independent. See [release measurements](release-budget.md).
+
 When the queue goes on by itself (continuous play, or a `--dir` run), the next file opens 10 s before the current
 one ends, on a second decoder session behind it. It takes over at the last frame, with no black and no wait. Meanwhile
 the up-next card (#34) counts down to the end: "Up next: <name>", "Playing in 8 s".
@@ -2198,6 +2203,10 @@ sound, and the film that was there goes to the corner. Both play on from where t
   memory, and the pane's controls (app-shell's).
 
 ## #40 Seek-bar thumbnails
+
+The thumbnail decoder yields to picture in picture, PC panes and upcoming video transitions.
+Saved thumbnail images for the current film remain available. Scrubbing after the competing
+view closes can start a fresh decoder.
 
 While the seek bar is hovered or scrubbed, a small picture of the film near that time (on the tablet's time
 bar since the front panel went, 2026-11-06: where the laser is on it, or where it is dragged, `ui/tablet.gd`). Off by default until the

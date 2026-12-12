@@ -83,6 +83,7 @@ func open(p: String) -> bool:
 	if not available() or not can_show(p):
 		return false
 	close()
+	main.features.reserve_view_decoder()
 	_open_id += 1
 	var id := _open_id
 	path = p

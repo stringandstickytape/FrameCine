@@ -4,8 +4,8 @@ Review of main at `0ae36ee`, 11 December 2026. The goal is to make choosing a fi
 watching to the end effortless. Keep local playback independent of online services. Protect the things that
 already work well, especially the film layer, spatial sound, controller legends and the choice of environments.
 
-Numbers are stable references to the original review. The first ten are the initial repair batch. The rest are
-proposals. Release groupings are suggestions and each item includes an outcome to check before calling it done.
+Numbers are stable references to the original review. The first ten are the initial repair batch.
+Release groupings are suggestions. Each entry records its scope, evidence and outstanding checks.
 Record desktop results separately from checks made while wearing the headset.
 
 | Suggested release | Focus | Main work |
@@ -384,7 +384,8 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     events. Save mixes independently and allow listening with the screen off.
     **Implemented.** The [room mixer](environments/sound.md#room-mixer) has seven controls, three
     independent slots and a session-only switch to hide the main picture during playback.
-    The mixer and audio-bus tests use the desktop player. Headset listening remains outstanding.
+    The desktop sound-bed run passed 545 checks including 96 rooms with music or ambient beds.
+    Headset listening remains outstanding.
 52. **Room creation and sharing.** Build a visual editor on the existing environment documents, trusted systems,
     validation and material library. Export portable data packages with previews, credits, dependencies and
     performance information. Verify import on a clean installation.
@@ -399,8 +400,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     mark unavailable applications and let viewers replace them.
     **Implemented.** [Workspaces](pc-windows.md#workspaces) opt each pairing into reconnecting
     selected applications. The simulated PC exercises real pairing and reconnect, ambiguous
-    matches, missing apps, replacement and forgetting. This build lacks the PC stream decoder,
-    so the control test omits video and audio.
+    matches, missing apps, replacement and forgetting. The initial control build omitted media.
+    The later PC stream build (cff3804cf8) passed 152 checks with fake PC audio and video
+    after warming the renderer. A cold run missed the 60 ms median pacing target by 3 ms.
 54. **PC sharing controls.** Expose window filtering in the Windows UI, plus view-only mode, an application
     allowlist, explicit monitor sharing and a visible indication of active streams.
     **Implemented.** The [Windows controls](../pc/README.md#sharing-controls) filter both previews
@@ -452,6 +454,12 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     after room changes, network recovery, two-hour A/V drift and shader stalls. Exercise simultaneous
     thumbnails, picture-in-picture, gapless, fades and PC streams. Use the results to coordinate scarce
     decoder sessions and set realistic budgets.
+    **Desktop measured, headset power pending.** The [release matrix](release-budget.md) includes
+    cold and reused-cache timings, frame drops, memory, a real loopback retry and decoded PC video.
+    Preparing the next film and generating thumbnails now yield to explicitly opened panes.
+    Warm runs passed 29 matrix checks. Separate rendered tests passed for thumbnails (13),
+    PC windows (152), gapless (20), crossfade (14) and picture in picture (22). Room changes
+    still exceed the 100 ms desktop threshold. The continuous clock test runs separately.
 
 ### Validation order
 

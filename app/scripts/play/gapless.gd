@@ -125,8 +125,9 @@ func _process(delta: float) -> void:
 	if left > LEAD_SECONDS or left < 0.5 or not src.has_method("can_chain") or not src.can_chain():
 		return
 	var p := next_for()
-	if p == "":
+	if p == "" or not main.features.can_prepare_video():
 		return
+	main.features.thumbs.release_decoder()
 	_start(src, p, left)
 
 
@@ -162,10 +163,22 @@ func _on_media(id: int, p: String, result: Dictionary) -> void:
 	print("Gapless: next ready")
 
 
+func release_preroll() -> void:
+	if state == "opening" or (state == "ready" and _source != null and _source.get_chained() != null):
+		_drop()
+
+
 func _on_next_started(nxt: Object) -> void:
 	var p := next_path
 	# Emitted inside the old texture's update(): adopt after it returns.
-	main.adopt_next.call_deferred(p, nxt)
+	_adopt.call_deferred(main.player.opening_id(), p, nxt)
+
+
+func _adopt(opening: int, p: String, nxt: Object) -> void:
+	if main.player.opening_id() != opening:
+		nxt.close()
+		return
+	main.adopt_next(p, nxt)
 
 
 ## Up next's "play now": drop the prepared item and open the next file at once, as before.

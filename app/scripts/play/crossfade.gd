@@ -111,6 +111,10 @@ func _process(delta: float) -> void:
 			return
 		var pl := plan()
 		if pl[0] != "" and left <= float(pl[1]) + OPEN_LEAD and left > float(pl[1]) * 0.5:
+			if src.get_kind() == "hw":
+				if not main.features.can_prepare_video():
+					return
+				main.features.thumbs.release_decoder()
 			_start(src, pl[0], pl[1])
 		return
 	if src != _from or left > _seconds + OPEN_LEAD + 1.0:
@@ -274,6 +278,11 @@ func _play_now() -> void:
 
 func _cancelled() -> void:
 	_drop()
+
+
+func release_preroll() -> void:
+	if active and not _started and _from != null and _from.get_kind() == "hw":
+		_drop()
 
 
 func _drop() -> void:

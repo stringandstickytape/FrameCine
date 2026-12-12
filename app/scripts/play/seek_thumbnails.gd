@@ -87,7 +87,7 @@ func set_enabled(on: bool) -> void:
 
 
 func request(seconds: float) -> void:
-	if not enabled:
+	if not enabled or not main.features.can_prepare_video():
 		return
 	_idle = 0.0
 	_pending = maxf(seconds, 0.0)
@@ -247,7 +247,13 @@ func _store() -> void:
 	thumbnail_ready.emit(t, it)
 
 
-func _close_session() -> void:
+## Cached stills need no decoder. Opening and in-flight grabs are invalidated.
+func release_decoder() -> void:
+	if state not in ["idle", "off"]:
+		_close_session(true)
+
+
+func _close_session(keep_stills := false) -> void:
 	_open_id += 1
 	if _tex != null:
 		_tex.close()
@@ -255,7 +261,8 @@ func _close_session() -> void:
 		_media.close()
 	_tex = null
 	_media = null
-	_cache.clear()
+	if not keep_stills:
+		_cache.clear()
 	_pending = -1.0
 	_render_wait = 0
 	_material.set_shader_parameter("y_tex", null)

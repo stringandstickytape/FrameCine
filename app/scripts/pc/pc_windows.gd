@@ -256,6 +256,7 @@ func open_window(client_id: String, window_id: String, select := true) -> PcPane
 			set_focus(existing)
 		return existing
 	var w := s.window(window_id)
+	main.features.reserve_view_decoder()
 	var pane := PcPane.new()
 	pane.name = "Pane%d" % (panes.size() + 1)
 	pane.client_id = client_id

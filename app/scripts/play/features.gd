@@ -395,6 +395,24 @@ func _ready() -> void:
 	companion = _add(Companion.new(), "Companion")
 
 
+## One optional video decoder alongside the main film. Explicitly opened panes
+## have priority. Music fades have no video decoder cost.
+func can_prepare_video() -> bool:
+	return (pip == null or pip.state == "") and (pc_windows == null or pc_windows.panes.is_empty()) \
+			and (gapless == null or gapless.state == "idle") and (crossfade == null or not crossfade.active)
+
+
+## Called before committing a decoder to an explicit view. Never interrupt a
+## handover that has already begun or close a pane the viewer asked to keep.
+func reserve_view_decoder() -> void:
+	if thumbs != null:
+		thumbs.release_decoder()
+	if gapless != null:
+		gapless.release_preroll()
+	if crossfade != null:
+		crossfade.release_preroll()
+
+
 func _add(node: Node, node_name: String) -> Node:
 	node.name = node_name
 	if "main" in node:
