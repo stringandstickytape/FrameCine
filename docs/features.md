@@ -1667,6 +1667,31 @@ lets the room go dark. Each side of the room takes the colour of the picture's s
 
 ## #26 Night mode and dialogue boost
 
+[Dialogue mode](ui-design.md#dialogue-mode) applies at least 35% levelling and
++7.5 dB of centre gain, preserving stronger active settings. It scales the spatial
+renderer’s wet signal to 30% of the chosen amount in flat and spherical views.
+The underlying manual values stay intact. The switch is saved in
+`[sound] dialogue_mode` and in viewing profiles. See
+[`tools/test_dialogue.py`](../tools/test_dialogue.py) for the comparison at matched
+integrated loudness.
+
+On Linux, `DIALOGUE_SWEEP=1 python3 tools/test_dialogue.py "$GODOT"` compared
+12 combinations on a 5.1 fixture with four seconds each of quiet centre speech,
+a chord progression and a loud noise effect. The engine produced a stereo mix at
+44.1 kHz. Both renders were matched to −23 LUFS using one gain per render.
+
+| Passage | Normal RMS (dBFS) | Dialogue RMS (dBFS) | Change |
+| --- | ---: | ---: | ---: |
+| Quiet speech | −55.66 | −47.13 | +8.53 dB |
+| Music | −43.08 | −35.72 | +7.36 dB |
+| Effects | −28.91 | −26.98 | +1.93 dB |
+
+35% with +7.5 dB was the lowest tested centre boost that improved the speech
+level by at least 1 dB relative to music and 6 dB relative to effects. Larger
+boosts also amplify other centre-channel material. Results depend on the mix.
+This comparison measures separated passages, so speech intelligibility over
+background music and the effect of spatial reflections need listening tests.
+
 - **What:** night mode turns loud passages down and quiet ones up, for watching at low volume. Dialogue boost
   raises the centre channel (0 to 12 dB), where the voices are, for audio that has one.
 - **How:** both are the engine's (MediaSource `night_mode`, `night_mode_strength` and `dialogue_boost`, fork

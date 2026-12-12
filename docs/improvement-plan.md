@@ -285,6 +285,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     with long track titles on the headset.
 36. **Dialogue listening mode.** Combine centre gain, night mode and spatial controls into one speech-focused
     option. Compare quiet dialogue, music and loud effects at matched listening volume.
+    **Implemented, headset listening pending.** [Dialogue mode](ui-design.md#dialogue-mode)
+    preserves the manual mix. [Matched measurements](features.md#26-night-mode-and-dialogue-boost)
+    across 12 settings favoured 35% levelling with +7.5 dB centre gain. Quiet speech gained 1.17 dB
+    relative to music and 6.59 dB relative to effects in two runs. The 45 audio checks included stereo,
+    5.1 and spatial room settings. Controller (286), assistant (288), profiles (30), spatial audio (73),
+    localisation (117) and search (42) passed. The Linux build lacks the binaural renderer. Headless
+    media tests logged rendering-device, script cache and resource cleanup errors.
 37. **Output calibration.** Remember latency, spatial tuning, volume and EQ per headset speaker, wired,
     Bluetooth or PC output. Combine with per-refresh-rate offsets and test switching during a film.
 38. **Reduce motion and flashes.** Give journeys, lightning, reactive light, visualisers, transitions and

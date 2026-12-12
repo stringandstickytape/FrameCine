@@ -118,6 +118,7 @@ Read: `sound` (read); `pc_audio_status` (read).
 | Live delay | `set_sound` `live_delay` (settings) |
 | Speed: 0.5x to 2x | `speed` (control) |
 | Night mode | `set_sound` `night_mode` (settings) |
+| Dialogue mode | `set_sound` `dialogue_mode` (settings). Read `sound.night` for the effective strength, boost and centre-channel availability. |
 | Evening out | `set_sound` `night_strength` (settings) |
 | Dialogue boost | `set_sound` `dialogue_boost` (settings) |
 | Speakers in the room | `set_sound` `speakers` (settings) |

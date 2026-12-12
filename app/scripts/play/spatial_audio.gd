@@ -99,6 +99,7 @@ var enabled := false
 var lfe := false
 var hrtf := DEFAULT_HRTF
 var reverb := 1.0
+var _dialogue_mode := false
 var output := "auto"
 var detected := "" # What the sound device looks like: "speakers", "headphones", "" (unknown).
 var active := false
@@ -169,6 +170,15 @@ func set_lfe(on: bool) -> void:
 	main.settings.set_value("speakers", "lfe", on if on else null)
 	_given = []
 	_update(true)
+
+
+func set_dialogue_mode(on: bool) -> void:
+	_dialogue_mode = on
+	_update(true)
+
+
+func effective_reverb() -> float:
+	return reverb * 0.3 if _dialogue_mode else reverb
 
 
 func set_reverb(amount: float) -> void:
@@ -407,10 +417,10 @@ func _room_layout(names: Array) -> Array:
 ## The renderer's room: the walls in the world, scaled by the reverb amount.
 func _room(no_walls: bool) -> Dictionary:
 	var room := _sound_room()
-	var wet := float(room.get("wet", 0.3)) * reverb
+	var wet := float(room.get("wet", 0.3)) * effective_reverb()
 	if no_walls:
 		# Only the late reverb: the box sizes it, nothing reflects.
-		var sphere_wet := float(SPHERE_ROOM.wet) * reverb
+		var sphere_wet := float(SPHERE_ROOM.wet) * effective_reverb()
 		return {"min": Vector3(-3, 0, -3), "max": Vector3(3, 2.8, 3), "reflect": 0.0, "rt60": SPHERE_ROOM.rt60,
 				"wet": sphere_wet, "enabled": sphere_wet > 0.0}
 	var env: Node3D = main.env

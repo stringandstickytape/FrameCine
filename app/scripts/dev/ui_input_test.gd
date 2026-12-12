@@ -1004,6 +1004,11 @@ func _places_checks(ui: PaneUI) -> void:
 	_check("search finds the favourite (%s)" % ", ".join(files.row_texts()), files.row_button("stub://flat_mono") != null)
 	main.features.library.remove_favourite(main.current_path)
 	await _rail(ui, PaneUI.Tab.SOUND)
+	if main.features.night.available():
+		await _click(_find_button(ui, "Dialogue mode"))
+		_check("dialogue switch shows the effective mix", main.features.night.dialogue_mode and ui.sound._dialogue_status.visible)
+		await _click(_find_button(ui, "Dialogue mode"))
+		_check("dialogue switch restores manual controls", not main.features.night.dialogue_mode and ui.sound._boost.visible)
 	await _click(_find_button(ui, "1.5x"))
 	_check("Sound: the speed choice sets 1.5x", is_equal_approx(main.features.speed.speed, 1.5))
 	main.features.speed.reset()

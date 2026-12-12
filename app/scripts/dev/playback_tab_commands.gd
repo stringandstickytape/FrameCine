@@ -716,7 +716,7 @@ static func _register_sound(host: Node) -> void:
 				+ "whether this player has them), the speakers in the room, and the sound on a PC.",
 		"level": "read", "assistant": "read",
 		"returns": "{volume, av_offset_ms, live, live_delay, night: {available, on, strength, dialogue_boost, "
-				+ "boost_applies}, speakers: {on, bass_channel, active, channels}, pc_audio}"})
+				+ "boost_applies, dialogue_mode, effective_strength, effective_boost}, speakers: {on, bass_channel, active, channels}, pc_audio}"})
 	var night_ok := func(m: Node) -> String:
 		return "" if bool(m.features.night.available()) else "this player has no night mode"
 	_register_setter(host, "set_sound", "The Sound tab's settings: A/V offset, live delay, night mode and dialogue "
@@ -731,6 +731,9 @@ static func _register_sound(host: Node) -> void:
 		_field("live_delay", "float", "for live streams: how far behind live to play, 0.1 to 2.5 s (a change "
 				+ "reopens a live stream)", func(m: Node) -> float: return float(m.features.live.latency),
 				func(m: Node, v: float) -> void: m.features.live.set_latency(v), {"min": 0.1, "max": 2.5}),
+		_field("dialogue_mode", "bool", "even out volume, lift the centre channel and reduce spatial echo",
+				func(m: Node) -> bool: return bool(m.features.night.dialogue_mode),
+				func(m: Node, v: bool) -> void: m.features.night.set_dialogue_mode(v), {"needs": night_ok}),
 		_field("night_mode", "bool", "evens out loud and quiet parts", func(m: Node) -> bool:
 				return bool(m.features.night.night), func(m: Node, v: bool) -> void: m.features.night.set_night(v),
 				{"needs": night_ok}),
@@ -830,6 +833,8 @@ static func _sound_state(m: Node) -> Dictionary:
 		"live": bool(f.live.live),
 		"live_delay": float(f.live.latency),
 		"night": {"available": bool(night.available()), "on": bool(night.night), "strength": float(night.strength),
+				"dialogue_mode": night.dialogue_mode, "effective_strength": night.effective_strength(),
+				"effective_boost": night.effective_boost(),
 				"dialogue_boost": float(night.boost_db), "boost_applies": bool(night.boost_applies())},
 		"speakers": {"on": bool(sp.enabled), "bass_channel": bool(sp.lfe), "active": bool(sp.active),
 				"available": bool(sp.available()), "channels": Array(sp.channels()), "hrtf": str(sp.hrtf),

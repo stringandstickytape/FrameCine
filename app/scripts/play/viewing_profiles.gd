@@ -70,6 +70,7 @@ func capture() -> Dictionary:
 		"depth": sub.depth, "background": sub.background,
 		"audio_languages": f.languages.audio_languages.duplicate(), "volume": main.volume,
 		"night": f.night.night, "strength": f.night.strength, "boost": f.night.boost_db,
+		"dialogue_mode": f.night.dialogue_mode,
 		"ambient": f.env_audio.environment_db, "dip": f.env_audio.dip,
 		"spatial": f.speakers.enabled, "reverb": f.speakers.reverb, "lfe": f.speakers.lfe,
 		"picture": f.picture.values.duplicate(), "steady": f.picture.steady,
@@ -85,7 +86,7 @@ func _starter(id: String) -> Dictionary:
 	p.merge({"light": 1.0, "dim": true, "play_level": 0.35, "seat": "", "nudge": Vector3.ZERO,
 			"height": 0.0, "yaw": 0.0, "curve": 0.0, "lying": false, "follow": false,
 			"captions": false, "size": 1.0, "position": "below", "offset": 0.0, "depth": 0.0,
-			"background": 0.0, "night": false, "strength": 1.0, "boost": 0.0, "ambient": -18.0,
+			"background": 0.0, "night": false, "dialogue_mode": false, "strength": 1.0, "boost": 0.0, "ambient": -18.0,
 			"dip": 1.0, "spatial": false, "reverb": 1.0, "lfe": false, "steady": true,
 			"tone_map": true, "edge": 0.0, "grain": 0.0, "weave": 0.0}, true)
 	p.picture = main.features.picture.defaults()
@@ -125,6 +126,8 @@ func read(id: String) -> Dictionary:
 			values.spherical_mode = "original"
 		if not values.has("original_bitmaps"):
 			values.original_bitmaps = false
+		if not values.has("dialogue_mode"):
+			values.dialogue_mode = false
 		if _matches(values, capture()):
 			return values
 	return {}
@@ -223,6 +226,7 @@ func _apply(p: Dictionary) -> bool:
 	f.night.set_strength(p.strength)
 	f.night.set_dialogue_boost(p.boost)
 	f.night.set_night(p.night)
+	f.night.set_dialogue_mode(p.dialogue_mode)
 	f.env_audio.set_environment_db(p.ambient)
 	f.env_audio.set_dip(p.dip)
 	f.speakers.set_reverb(p.reverb)

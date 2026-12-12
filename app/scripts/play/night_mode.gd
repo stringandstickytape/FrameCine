@@ -29,9 +29,28 @@ var main: Node3D
 var night := false
 var strength := 1.0
 var boost_db := 0.0
+var dialogue_mode := false
+
+
+## Leave the underlying mix intact. Preserve stronger custom choices.
+func effective_strength() -> float:
+	return maxf(0.35, strength if night else 0.0) if dialogue_mode else strength
+
+
+func effective_boost() -> float:
+	return maxf(7.5, boost_db) if dialogue_mode else boost_db
+
+
+func set_dialogue_mode(on: bool) -> void:
+	dialogue_mode = on
+	main.settings.set_value("sound", "dialogue_mode", true if on else null)
+	main.features.speakers.set_dialogue_mode(on)
+	_apply()
 
 
 func _ready() -> void:
+	dialogue_mode = bool(main.settings.get_value("sound", "dialogue_mode", false))
+	main.features.speakers.set_dialogue_mode(dialogue_mode)
 	night = bool(main.settings.get_value("sound", "night_mode", false))
 	strength = clampf(float(main.settings.get_value("sound", "night_strength", 1.0)), 0.0, 1.0)
 	boost_db = clampf(float(main.settings.get_value("sound", "dialogue_boost_db", 0.0)), 0.0, 12.0)
@@ -82,5 +101,5 @@ func boost_applies() -> bool:
 func _apply() -> void:
 	var src: Object = main.player.source
 	if src != null and src.has_method("set_audio_dynamics"):
-		src.set_audio_dynamics(night, strength, boost_db)
+		src.set_audio_dynamics(night or dialogue_mode, effective_strength(), effective_boost())
 	changed.emit()

@@ -764,16 +764,16 @@ msgstr ""
 msgid "Full detail. During video playback, reduce room effects first if rendering falls behind."
 msgstr ""
 
-#: scripts/env/room_settings.gd:204 ui/room_tab.gd:378 ui/sound_tab.gd:77
+#: scripts/env/room_settings.gd:204 ui/room_tab.gd:378 ui/sound_tab.gd:79
 msgid "off"
 msgstr ""
 
-#: scripts/env/room_settings.gd:209 ui/sound_tab.gd:77
+#: scripts/env/room_settings.gd:209 ui/sound_tab.gd:79
 #, c-format
 msgid "%+d dB"
 msgstr ""
 
-#: scripts/env/room_settings.gd:211 ui/sound_tab.gd:94
+#: scripts/env/room_settings.gd:211 ui/sound_tab.gd:96
 #, c-format
 msgid "%.1f s"
 msgstr ""
@@ -1363,23 +1363,23 @@ msgstr ""
 msgid "CIPIC subject 003"
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:136
+#: scripts/play/viewing_profiles.gd:139
 msgid "Enter a profile name."
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:140
+#: scripts/play/viewing_profiles.gd:143
 msgid "That profile name is already in use."
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:152
+#: scripts/play/viewing_profiles.gd:155
 msgid "Save the room before saving a profile."
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:186 ui/viewing_profiles.gd:83
+#: scripts/play/viewing_profiles.gd:189 ui/viewing_profiles.gd:83
 msgid "This profile is incomplete."
 msgstr ""
 
-#: scripts/play/viewing_profiles.gd:189 scripts/play/viewing_profiles.gd:197 ui/viewing_profiles.gd:88
+#: scripts/play/viewing_profiles.gd:192 scripts/play/viewing_profiles.gd:200 ui/viewing_profiles.gd:88
 msgid "This profile's room is unavailable."
 msgstr ""
 
@@ -1878,7 +1878,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/skip_controls.gd:36 ui/sound_tab.gd:357
+#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/skip_controls.gd:36 ui/sound_tab.gd:383
 #: ui/viewing_profiles.gd:111
 msgid "Save"
 msgstr ""
@@ -2783,7 +2783,7 @@ msgid "Audio %s · Subtitles %s"
 msgstr ""
 
 #: ui/folder_preferences.gd:103 ui/picture_tab.gd:235 ui/picture_tab.gd:39 ui/quick_tab.gd:167
-#: ui/quick_tab.gd:202 ui/room_tab.gd:25 ui/sound_tab.gd:137 environments/airship_1931.env.json
+#: ui/quick_tab.gd:202 ui/room_tab.gd:25 ui/sound_tab.gd:145 environments/airship_1931.env.json
 #: environments/bookshop_loft.env.json environments/cinema_coach_1935.env.json environments/cloud_temple.env.json environments/coach_trip_1988.env.json
 #: environments/dome_car_1955.env.json environments/flagship.env.json environments/ice_cinema.env.json environments/jet_1964.env.json
 #: environments/lighthouse_watchroom.env.json environments/mars_train.env.json environments/moon_ferry.env.json environments/night_ferry_1994.env.json
@@ -2805,7 +2805,7 @@ msgstr ""
 msgid "Clear setting?"
 msgstr ""
 
-#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:98 ui/system_tab.gd:636
+#: ui/folder_preferences.gd:8 ui/quick_tab.gd:82 ui/sound_tab.gd:100 ui/system_tab.gd:636
 msgid "Speed"
 msgstr ""
 
@@ -3146,7 +3146,7 @@ msgstr ""
 msgid "During this introduction, A continues and B goes back."
 msgstr ""
 
-#: ui/intro.gd:57 ui/sound_tab.gd:91
+#: ui/intro.gd:57 ui/sound_tab.gd:93
 msgid "Calibrate"
 msgstr ""
 
@@ -3841,7 +3841,7 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
-#: ui/picture_tab.gd:373 ui/picture_tab.gd:39 ui/sound_tab.gd:141
+#: ui/picture_tab.gd:373 ui/picture_tab.gd:39 ui/sound_tab.gd:149
 msgid "Auto"
 msgstr ""
 
@@ -4471,7 +4471,7 @@ msgstr ""
 msgid "Cinema mode"
 msgstr ""
 
-#: ui/quick_tab.gd:62 ui/sound_tab.gd:70
+#: ui/quick_tab.gd:62 ui/sound_tab.gd:72
 msgid "Volume"
 msgstr ""
 
@@ -4483,12 +4483,12 @@ msgstr ""
 msgid "This room has a fixed screen"
 msgstr ""
 
-#: ui/quick_tab.gd:143 ui/sound_tab.gd:229 ui/subtitles_tab.gd:241 ui/subtitles_tab.gd:424
+#: ui/quick_tab.gd:143 ui/sound_tab.gd:238 ui/subtitles_tab.gd:241 ui/subtitles_tab.gd:424
 #, c-format
 msgid "Track %d"
 msgstr ""
 
-#: ui/quick_tab.gd:161 ui/sound_tab.gd:215
+#: ui/quick_tab.gd:161 ui/sound_tab.gd:224
 msgid "No audio tracks"
 msgstr ""
 
@@ -4505,7 +4505,7 @@ msgstr ""
 msgid "%s (photo)"
 msgstr ""
 
-#: ui/quick_tab.gd:85 ui/sound_tab.gd:65
+#: ui/quick_tab.gd:85 ui/sound_tab.gd:67
 msgid "Audio track"
 msgstr ""
 
@@ -5117,192 +5117,215 @@ msgstr ""
 msgid "No repeated lines found in matching SRT or VTT files."
 msgstr ""
 
-#: ui/sound_tab.gd:69
+#: ui/sound_tab.gd:71
 msgid "Level and timing"
 msgstr ""
 
-#: ui/sound_tab.gd:76
+#: ui/sound_tab.gd:78
 msgid "Environment sound"
 msgstr ""
 
-#: ui/sound_tab.gd:80
+#: ui/sound_tab.gd:82
 msgid "The room's own sound: rain, birds, the projector, a train's wheels."
 msgstr ""
 
-#: ui/sound_tab.gd:82
+#: ui/sound_tab.gd:84
 msgid "Dip under the film"
 msgstr ""
 
-#: ui/sound_tab.gd:83
+#: ui/sound_tab.gd:85
 msgid "none"
 msgstr ""
 
-#: ui/sound_tab.gd:86
+#: ui/sound_tab.gd:88
 msgid "The room's sound goes down while the film plays, further in loud scenes. Lower this to hear more of the room during the film."
 msgstr ""
 
-#: ui/sound_tab.gd:88
+#: ui/sound_tab.gd:90
 msgid "A/V offset"
 msgstr ""
 
-#: ui/sound_tab.gd:88
+#: ui/sound_tab.gd:90
 #, c-format
 msgid "%+d ms"
 msgstr ""
 
-#: ui/sound_tab.gd:94
+#: ui/sound_tab.gd:96
 msgid "Live delay"
 msgstr ""
 
-#: ui/sound_tab.gd:112 ui/sound_tab.gd:113 ui/viewing_profiles.gd:99
+#: ui/sound_tab.gd:114 ui/sound_tab.gd:121 ui/viewing_profiles.gd:99
 msgid "Night mode"
 msgstr ""
 
 #: ui/sound_tab.gd:115
+msgid "Dialogue mode"
+msgstr ""
+
+#: ui/sound_tab.gd:123
 msgid "Evening out"
 msgstr ""
 
-#: ui/sound_tab.gd:118
+#: ui/sound_tab.gd:126
 msgid "Dialogue boost"
 msgstr ""
 
-#: ui/sound_tab.gd:118
+#: ui/sound_tab.gd:126
 #, c-format
 msgid "+%.1f dB"
 msgstr ""
 
-#: ui/sound_tab.gd:124 ui/sound_tab.gd:126 ui/viewing_profiles.gd:101
+#: ui/sound_tab.gd:132 ui/sound_tab.gd:134 ui/viewing_profiles.gd:101
 msgid "Spatial sound"
 msgstr ""
 
-#: ui/sound_tab.gd:129
+#: ui/sound_tab.gd:137
 msgid "Bass channel"
 msgstr ""
 
-#: ui/sound_tab.gd:136
+#: ui/sound_tab.gd:144
 msgid "Room echo and reverb"
 msgstr ""
 
-#: ui/sound_tab.gd:140
+#: ui/sound_tab.gd:148
 msgid "Sound plays on"
 msgstr ""
 
-#: ui/sound_tab.gd:141
+#: ui/sound_tab.gd:149
 msgid "Headset speakers"
 msgstr ""
 
-#: ui/sound_tab.gd:141
+#: ui/sound_tab.gd:149
 msgid "Headphones"
 msgstr ""
 
-#: ui/sound_tab.gd:145
+#: ui/sound_tab.gd:153
 msgid "Head measurements (HRTF)"
 msgstr ""
 
-#: ui/sound_tab.gd:152
+#: ui/sound_tab.gd:160
 msgid "Fetching..."
 msgstr ""
 
-#: ui/sound_tab.gd:158
+#: ui/sound_tab.gd:166
 msgid "Tune spatial sound"
 msgstr ""
 
-#: ui/sound_tab.gd:167
+#: ui/sound_tab.gd:175
 msgid "Fetched; choose it above."
 msgstr ""
 
-#: ui/sound_tab.gd:167
+#: ui/sound_tab.gd:175
 #, c-format
 msgid "Could not fetch %s: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:225
+#: ui/sound_tab.gd:234
 #, c-format
 msgid "%d ch"
 msgstr ""
 
-#: ui/sound_tab.gd:279
-msgid "Sound from speakers in the room, in front, behind and above you, outside your head; dialogue from the screen. It stays put when you turn your head."
+#: ui/sound_tab.gd:283
+#, c-format
+msgid "Centre +%.1f dB"
 msgstr ""
 
-#: ui/sound_tab.gd:282
-msgid "This player has no spatial sound (an older engine): the stereo mix plays."
+#: ui/sound_tab.gd:283
+msgid "No centre channel"
+msgstr ""
+
+#: ui/sound_tab.gd:284
+#, c-format
+msgid "Evening out %d%% · %s"
 msgstr ""
 
 #: ui/sound_tab.gd:286
+#, c-format
+msgid "Room echo reduced by 70%."
+msgstr ""
+
+#: ui/sound_tab.gd:305
+msgid "Sound from speakers in the room, in front, behind and above you, outside your head; dialogue from the screen. It stays put when you turn your head."
+msgstr ""
+
+#: ui/sound_tab.gd:308
+msgid "This player has no spatial sound (an older engine): the stereo mix plays."
+msgstr ""
+
+#: ui/sound_tab.gd:312
 msgid "the 360 sound field"
-msgstr ""
-
-#: ui/sound_tab.gd:287
-#, c-format
-msgid "From the room: %s. Headphones."
-msgstr ""
-
-#: ui/sound_tab.gd:288
-#, c-format
-msgid "From the room: %s. The headset's speakers."
-msgstr ""
-
-#: ui/sound_tab.gd:290
-msgid "At this speed the stereo mix plays."
-msgstr ""
-
-#: ui/sound_tab.gd:292
-msgid "The stereo mix plays for now (PC sound on, or no file open)."
-msgstr ""
-
-#: ui/sound_tab.gd:295
-#, c-format
-msgid "Tuned to your ears: head size %d %%."
 msgstr ""
 
 #: ui/sound_tab.gd:313
 #, c-format
-msgid "Fetch: %s"
+msgid "From the room: %s. Headphones."
+msgstr ""
+
+#: ui/sound_tab.gd:314
+#, c-format
+msgid "From the room: %s. The headset's speakers."
+msgstr ""
+
+#: ui/sound_tab.gd:316
+msgid "At this speed the stereo mix plays."
+msgstr ""
+
+#: ui/sound_tab.gd:318
+msgid "The stereo mix plays for now (PC sound on, or no file open)."
 msgstr ""
 
 #: ui/sound_tab.gd:321
 #, c-format
+msgid "Tuned to your ears: head size %d %%."
+msgstr ""
+
+#: ui/sound_tab.gd:339
+#, c-format
+msgid "Fetch: %s"
+msgstr ""
+
+#: ui/sound_tab.gd:347
+#, c-format
 msgid "Licence: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:333
+#: ui/sound_tab.gd:359
 #, c-format
 msgid "Download %s"
 msgstr ""
 
-#: ui/sound_tab.gd:339
+#: ui/sound_tab.gd:365
 msgid "Play on a PC"
 msgstr ""
 
-#: ui/sound_tab.gd:340
+#: ui/sound_tab.gd:366
 msgid "Play sound on a PC"
 msgstr ""
 
-#: ui/sound_tab.gd:392
+#: ui/sound_tab.gd:418
 #, c-format
 msgid "PC: %s"
 msgstr ""
 
-#: ui/sound_tab.gd:392
+#: ui/sound_tab.gd:418
 msgid "none set"
 msgstr ""
 
-#: ui/sound_tab.gd:394
+#: ui/sound_tab.gd:420
 msgid "The headset goes silent and holds its picture back to match the PC's speakers."
 msgstr ""
 
-#: ui/sound_tab.gd:398
+#: ui/sound_tab.gd:424
 #, c-format
 msgid "Playing on %s; the picture is held back %d ms."
 msgstr ""
 
-#: ui/sound_tab.gd:403
+#: ui/sound_tab.gd:429
 #, c-format
 msgid "Connecting to %s... (%s)"
 msgstr ""
 
-#: ui/sound_tab.gd:404
+#: ui/sound_tab.gd:430
 #, c-format
 msgid "Connecting to %s..."
 msgstr ""
@@ -5327,7 +5350,7 @@ msgstr ""
 msgid "original"
 msgstr ""
 
-#: ui/sound_tab.gd:357
+#: ui/sound_tab.gd:383
 msgid "The PC running tools/audio_sink.py: its address, or address:port"
 msgstr ""
 

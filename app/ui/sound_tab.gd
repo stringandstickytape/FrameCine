@@ -32,6 +32,8 @@ var _speed: HFlowContainer
 var _live_delay: VBoxContainer
 var _night_box: VBoxContainer
 var _night: Button
+var _dialogue: Button
+var _dialogue_status: Label
 var _night_strength: VBoxContainer
 var _boost: VBoxContainer
 var _speakers: Button
@@ -110,6 +112,12 @@ func bind(p_app: Node) -> void:
 	_night_box = W.vbox()
 	box.add_child(_night_box)
 	_night_box.add_child(W.section("Night mode"))
+	_dialogue = W.toggle("Dialogue mode", func(on: bool) -> void: night.set_dialogue_mode(on))
+	_night_box.add_child(W.hbox([_dialogue]))
+	_dialogue_status = W.label("", &"MutedLabel")
+	W.content(_dialogue_status)
+	_dialogue_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_night_box.add_child(_dialogue_status)
 	_night = W.toggle("Night mode", func(on: bool) -> void: night.set_night(on))
 	_night_box.add_child(W.hbox([_night]))
 	_night_strength = W.slider_row("Evening out", 0.0, 1.0, 0.05,
@@ -175,6 +183,7 @@ func bind(p_app: Node) -> void:
 	edits.watch_field(_offset, app.player, "av_offset", app.set_av_offset)
 	edits.watch_field(_speed, speed, "speed", speed.set_speed, "Speed")
 	edits.watch_field(_night, night, "night", night.set_night)
+	edits.watch_field(_dialogue, night, "dialogue_mode", night.set_dialogue_mode)
 	edits.watch_field(_night_strength, night, "strength", night.set_strength)
 	edits.watch_field(_boost, night, "boost_db", night.set_dialogue_boost)
 	edits.watch_field(_lfe, speakers, "lfe", speakers.set_lfe)
@@ -253,11 +262,28 @@ func _sync_night() -> void:
 		return
 	var night: Node = app.features.night
 	_night_box.visible = bool(night.available())
+	W.set_on(_dialogue, night.dialogue_mode)
+	_dialogue_status.visible = night.dialogue_mode
+	_dialogue_text()
+	_night.visible = not night.dialogue_mode
+	_boost.visible = not night.dialogue_mode
+	if _reverb != null:
+		_reverb.visible = not night.dialogue_mode
 	W.set_on(_night, bool(night.night))
 	W.set_slider(_night_strength, float(night.strength))
-	_night_strength.visible = bool(night.night)
+	_night_strength.visible = night.night and not night.dialogue_mode
 	W.set_slider(_boost, float(night.boost_db))
 	W.slider_of(_boost).editable = bool(night.boost_applies())
+
+
+func _dialogue_text() -> void:
+	var night: Node = app.features.night
+	if not night.dialogue_mode:
+		return
+	var centre := tr("Centre +%.1f dB") % night.effective_boost() if night.boost_applies() else tr("No centre channel")
+	_dialogue_status.text = tr("Evening out %d%% · %s") % [roundi(night.effective_strength() * 100), centre]
+	if app.features.speakers.active:
+		_dialogue_status.text += "\n" + tr("Room echo reduced by 70%.")
 
 
 ## Spatial sound's state: the settings, the HRTF sets, which channels play from where, or why the stereo mix plays.
@@ -407,6 +433,7 @@ func _sync_pc_audio() -> void:
 ## A few times a second while the tab shows: the connection and the delay.
 func tick() -> void:
 	_sync_pc_audio()
+	_dialogue_text()
 
 
 ## The address form takes the tab's place, like the Subtitles tab's Find a line.

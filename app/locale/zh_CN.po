@@ -2498,6 +2498,21 @@ msgstr "剧集 %s"
 msgid "Audio"
 msgstr "音频"
 
+msgid "Dialogue mode"
+msgstr "对白模式"
+
+msgid "Centre +%.1f dB"
+msgstr "中置声道 +%.1f dB"
+
+msgid "No centre channel"
+msgstr "无中置声道"
+
+msgid "Evening out %d%% · %s"
+msgstr "动态均衡 %d%% · %s"
+
+msgid "Room echo reduced by 70%."
+msgstr "房间回声降低了 70%。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

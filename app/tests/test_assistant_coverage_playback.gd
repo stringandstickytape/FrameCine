@@ -296,9 +296,10 @@ func _sound() -> void:
 	_check("set_sound: undo", is_equal_approx(main.player.av_offset, 0.0) and not f.speakers.lfe
 			and is_equal_approx(f.live.latency, f.live.DEFAULT_LATENCY))
 	_check("set_sound av_offset_ms 900 refused", not (await _run_cmd("set_sound", {"av_offset_ms": 900.0}))["ok"])
-	r = await _run_cmd("set_sound", {"night_mode": true})
+	r = await _run_cmd("set_sound", {"night_mode": true, "dialogue_mode": true})
 	if f.night.available():
 		_check("set_sound night_mode", r["ok"] and f.night.night)
+		_check("dialogue mode read back", f.night.dialogue_mode and r.result.night.dialogue_mode)
 		r["call"].undo.call()
 	else:
 		_check("set_sound night_mode refused where the player has none", not r["ok"]

@@ -103,6 +103,18 @@ bypasses exposure, target brightness and tone mapping. Brighter highlights can c
 Projection, stereo alignment and room presentation stay in place. Changing files, closing the
 tablet or losing focus ends the comparison.
 
+### Dialogue mode
+
+Choose **Sound → Night mode → Dialogue mode** for speech that is hard to follow.
+The player evens out quiet and loud scenes, raises the centre channel when present,
+and reduces echo when spatial sound is active. The panel shows the active settings.
+On stereo material the player can level the track but cannot isolate a voice from
+other sounds in the same channels.
+
+Switch off **Dialogue mode** to return to the manual mix. Volume, output device
+and speaker placement stay as you set them. The sound can take about a second to
+change while the player finishes the audio already in its queue.
+
 ### Sync subtitles
 
 Select a subtitle track, then open **Subtitles → Look and timing → Sync subtitles**.
