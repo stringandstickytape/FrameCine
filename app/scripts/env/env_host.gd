@@ -34,6 +34,8 @@ var signals: EnvSignals
 var timeline: EnvTimeline
 var rng := RandomNumberGenerator.new()
 var auto := true
+## Transient rendering budget from room_quality.gd. Keep document settings and cues intact.
+var quality_step := 0
 ## The room's settings: {name: value} (common and declared), and the declarations of the room's own.
 var settings := {}
 var declared := {}

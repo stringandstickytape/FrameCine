@@ -44,6 +44,10 @@ lights_and_shadows/positional_shadow/atlas_size=256
 
 [shader_globals]
 
+room_quality_step={
+"type": "int",
+"value": 0
+}
 env_light={
 "type": "float",
 "value": 0.1

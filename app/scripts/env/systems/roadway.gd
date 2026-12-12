@@ -522,13 +522,19 @@ func _update_world() -> void:
 		return
 	_world.transform = _car_xf.affine_inverse()
 	_ensure_far()
+	# Only change the live planter bands. Changing the document's detail here
+	# would discard the road and rebuild its chunks while the viewer is moving.
+	var step := quality_step()
+	var plants := "low" if step >= 2 else _detail()
+	if _planter.detail != plants:
+		_planter.set_detail(plants)
 	if _sync:
 		_planter.update_now(_car_xf.origin, _rebase)
 	else:
 		_planter.update(_car_xf.origin, _rebase)
 	if _halos_due:
 		_rebuild_halos()
-	_traffic.draw(_rebase, _car_xf.origin)
+	_traffic.draw(_rebase, _car_xf.origin, step)
 	# The sun stays where it is in the sky; the car turns under it.
 	var room_xf := _root.global_transform if _root.is_inside_tree() else Transform3D()
 	var sun_room := _car_xf.basis.inverse() * _sun_abs

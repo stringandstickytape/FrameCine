@@ -19,6 +19,7 @@
 // Included by room_material.gdshader and room_material_triplanar.gdshader (TRIPLANAR defined) and their lit forms,
 // after their shader_type and render_mode.
 
+global uniform int room_quality_step;
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 // X in RGB, Y in alpha (the packer's normal mode); Z is rebuilt.
 uniform sampler2D normal_map : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -282,9 +283,12 @@ struct Texel {
 Texel sample_maps(vec2 uv) {
 	Texel t;
 	t.albedo = texture(albedo_map, uv).rgb;
-	vec2 xy = texture(normal_map, uv).ga * 2.0 - 1.0;
-	float z = sqrt(max(1.0 - dot(xy, xy), 0.0));
-	t.normal = normalize(vec3(xy * normal_strength, z));
+	t.normal = vec3(0.0, 0.0, 1.0);
+	if (room_quality_step < 2) {
+		vec2 xy = texture(normal_map, uv).ga * 2.0 - 1.0;
+		float z = sqrt(max(1.0 - dot(xy, xy), 0.0));
+		t.normal = normalize(vec3(xy * normal_strength, z));
+	}
 	t.orm = texture(orm_map, uv).rgb;
 	return t;
 }
@@ -574,7 +578,7 @@ void fragment() {
 		}
 		fill += lamp_colour[i].rgb * level * (lambert * cone * window * window / (1.0 + d2));
 	}
-	if (caustics > 0.0 && !bake_pass) {
+	if (room_quality_step == 0 && caustics > 0.0 && !bake_pass) {
 		float ct = TIME * 0.045 * caustic_speed;
 		vec2 cuv = world_pos.xz / (caustic_scale * 4.0);
 		float ca = 1.0 - smoothstep(0.0, 0.28, texture(caustic_map, cuv + vec2(ct, ct * 0.37)).r);

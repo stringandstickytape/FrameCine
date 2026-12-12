@@ -168,6 +168,9 @@ func _shape_volume(corners: Array[Vector3]) -> void:
 func tick(delta: float) -> void:
 	if _beam_root == null:
 		return
+	if quality_step() > 0:
+		_beam_root.visible = false
+		return
 	if str(params["beam_style"]) == "volume":
 		_haze_time += delta
 		(_beam.material_override as ShaderMaterial).set_shader_parameter("haze_time", _haze_time)

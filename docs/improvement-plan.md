@@ -170,6 +170,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     script cache and worker cleanup warnings and an intermittent spatial audio callback error on exit.
 24. **Adaptive room quality.** Shed decorative effects and room detail first. Preserve tracking, input, film,
     sound and legible subtitles. Recover gradually when load falls and avoid oscillation.
+    **Implemented.** [Adaptive room quality](ui-design.md#adaptive-room-quality) starts on. The
+    [rendered test](../tools/test_room_quality.py) used a 1 ms test budget and real H.264, AAC and
+    embedded captions. Its 38 checks passed, including both reductions, recovery and resistance to oscillation.
+    Controller input (239), room settings (34), materials (95), projector (10), atmosphere (38), weather (46),
+    M1 Grand Tour (48), hill road traffic (9), playback health (29) and localisation (117) passed on desktop.
+    Linux still logs script cache and cleanup warnings and an intermittent spatial audio callback error on exit.
+    Check tracking, controller response, subtitle legibility and thresholds in a busy room on the Frame.
 25. **Skip intros and recaps.** Start with chapter names and user markers. Explore local detection of repeated
     sequences across episodes. Offer Play next at credits and let viewers correct the markers.
 26. **Scene bookmarks.** Store timestamp, thumbnail, optional note and spherical viewing orientation. Test

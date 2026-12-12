@@ -47,6 +47,7 @@ void fragment() {
 
 var main: Node3D
 var beam := false
+var reduced := false
 var grain := 0.0
 var weave := 0.0
 var beam_mesh: MeshInstance3D
@@ -137,7 +138,7 @@ func set_weave(v: float) -> void:
 
 
 func beam_applies() -> bool:
-	return beam and main.player.has_source() and main.screen.is_shown() and not main.mode.is_spherical()
+	return beam and not reduced and main.player.has_source() and main.screen.is_shown() and not main.mode.is_spherical()
 
 
 func apex() -> Vector3:

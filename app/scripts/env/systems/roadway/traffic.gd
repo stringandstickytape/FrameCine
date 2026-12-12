@@ -743,9 +743,9 @@ func _lamp_bits(v: Veh) -> int:
 
 
 ## Every vehicle where it is, in the road world's frame (absolute less `rebase`); car_world: the viewer's car there.
-func draw(rebase: PackedFloat64Array, car_world: Vector3) -> void:
+func draw(rebase: PackedFloat64Array, car_world: Vector3, quality_step := 0) -> void:
 	var batches := {}
-	var glow_on := _glow > 0.02
+	var glow_on := _glow > 0.02 and quality_step == 0
 	_parts.clear()
 	for v: Veh in _vehicles:
 		var tr: Dictionary = _trains["%d|%s" % [v.cls, v.variant]]
@@ -793,6 +793,8 @@ func draw(rebase: PackedFloat64Array, car_world: Vector3) -> void:
 			var dist := xf.origin.distance_to(car_world)
 			var ld: PackedFloat32Array = part["lods"]
 			var lod := 0 if dist < ld[0] else (1 if dist < ld[1] else (2 if dist < ld[2] else 3))
+			if quality_step >= 2 and lod < 2:
+				lod += 1
 			if lod <= 2:
 				var pk := "%s|%d" % [id, lod]
 				if not batches.has(pk):

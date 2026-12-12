@@ -21,6 +21,7 @@ const DEFAULT_FLOORS := {"void": 0.0}
 
 var main: Node3D
 var enabled := false
+var reduced := false
 var strength := 0.25
 var floor_y := NAN
 var _quad: MeshInstance3D
@@ -98,7 +99,7 @@ func _place() -> void:
 	# Not while the screen is tipped up (lying down): there is no sensible floor image of a ceiling screen.
 	var upright: bool = absf(main.screen.global_transform.basis.z.normalized().y) < 0.1
 	_wanted = enabled and available() and not main.mode.is_spherical() and upright
-	_quad.visible = _wanted and main.screen.is_shown()
+	_quad.visible = _wanted and not reduced and main.screen.is_shown()
 	if not _wanted:
 		return
 	var screen: Node3D = main.screen
@@ -124,7 +125,7 @@ func _place() -> void:
 func _process(_delta: float) -> void:
 	if main.screen.global_transform != _placed_for:
 		_place()
-	_quad.visible = _wanted and main.screen.is_shown()
+	_quad.visible = _wanted and not reduced and main.screen.is_shown()
 	if not _quad.visible:
 		return
 	var src: ShaderMaterial = main.screen.material

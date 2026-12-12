@@ -2057,6 +2057,21 @@ msgstr "原因尚不明确。请查看统计信息了解详情。"
 msgid "Playback health"
 msgstr "播放状况"
 
+msgid "Adaptive room quality"
+msgstr "自适应房间画质"
+
+msgid "Room detail stays fixed."
+msgstr "房间细节保持不变。"
+
+msgid "Simpler room surfaces and scenery. Detail returns gradually when rendering catches up."
+msgstr "房间表面和景物已简化。渲染恢复流畅后会逐步还原细节。"
+
+msgid "Fewer decorative effects while the room is busy."
+msgstr "渲染负载较高，已减少装饰效果。"
+
+msgid "Full detail. During video playback, reduce room effects first if rendering falls behind."
+msgstr "当前为完整画质。播放视频时如果渲染跟不上，会先减少房间特效。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

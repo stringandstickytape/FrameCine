@@ -619,7 +619,9 @@ func _publish() -> void:
 
 
 func _apply() -> void:
-	var f := falling_amount()
+	# Keep the weather channels, wetness and sound at the authored levels.
+	var step := quality_step()
+	var f := falling_amount() * (1.0 if step == 0 else (0.4 if step == 1 else 0.0))
 	for a: Array in _areas:
 		var p: GPUParticles3D = a[0]
 		p.amount_ratio = f
@@ -637,6 +639,9 @@ func _apply() -> void:
 			if _pane.visible != show:
 				_pane.visible = show
 	if _puddle_material != null:
+		_puddle.visible = step == 0
+		if not _puddle.visible:
+			return
 		_puddle_material.set_shader_parameter("rain", rain_amount())
 		_puddle_material.set_shader_parameter("strength", float(params["puddle_reflect"]))
 		_place_puddle()

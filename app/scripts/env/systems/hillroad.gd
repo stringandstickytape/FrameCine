@@ -3592,7 +3592,7 @@ func _place() -> void:
 	if _traffic != null:
 		_traffic.call("set_look", clampf(1.0 - smoothstep(0.12, 0.55, _day_level), 0.0, 1.0), _headlight_now,
 				clampf((1.0 - _day_level) * 1.1 + _fog_density * 0.9, 0.0, 1.2), _wet_level)
-		_traffic.call("draw", _rebase_x, _rebase_z, _car_xf.origin)
+		_traffic.call("draw", _rebase_x, _rebase_z, _car_xf.origin, quality_step())
 	# Global world->room inverse (3 affine rows), cyclopean viewer world pos, and world-space sun direction.
 	var inv := (_root.global_transform if _root.is_inside_tree() else Transform3D()).affine_inverse()
 	RenderingServer.global_shader_parameter_set("hill_room_inv_x",

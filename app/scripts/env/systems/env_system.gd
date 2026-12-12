@@ -103,6 +103,10 @@ func main_node() -> Node:
 	return host.main_node() if host != null else null
 
 
+func quality_step() -> int:
+	return host.quality_step if host != null else 0
+
+
 func float_param(param: String) -> float:
 	return float(params.get(param, 0.0))
 

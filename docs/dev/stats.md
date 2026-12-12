@@ -76,6 +76,31 @@ on Linux with FFmpeg and a Vulkan driver. This runs the counter cases and plays 
 file locally and over loopback HTTP. The server pauses delivery and then resumes. The test checks
 both the active diagnosis and the recent finding after playback recovers.
 
+## Adaptive room quality
+
+[RoomQuality](../../app/scripts/env/room_quality.gd) shares RoomPerf's viewport timing with playback
+health. It runs independently of that display. It watches active film playback with a known refresh
+rate and samples mean CPU and GPU render times once per second. Pausing or seeking holds the current
+detail and discards the timing interval. A refresh rate change starts a fresh check.
+
+After two seconds to settle, three seconds over budget trigger one reduction. Using over 95% of
+the budget while missing the display rate also counts. A low frame rate alone leaves detail alone.
+
+1. Suppress beam, dust, breath, floor and puddle reflections, caustics and traffic halos. Reduce the
+   number of falling particles while keeping weather, time and audio running.
+2. Skip room material normal maps, fog layers and precipitation. Show simpler vehicle models and
+   use the road planter's low detail bands. Road chunks, vehicle simulation and the user's detail
+   setting stay intact.
+
+The player restores one level after 12 seconds below 72% of budget while holding the frame rate.
+Each change gets another two seconds to settle. If a restoration causes overload again within ten
+seconds, the next attempt requires a further 20% reduction in measured cost for that step.
+
+Run `xvfb-run -a python3 tools/test_room_quality.py /path/to/player-engine` with FFmpeg and a Vulkan
+driver. The test uses an artificial 1 ms budget with measured viewport timings during H.264/AAC
+playback, then controlled CPU and GPU timings to check both reductions, recovery and repeated load.
+Check the thresholds again at real headset refresh rates.
+
 ## Cost
 
 - **Out of the tree:** nothing.

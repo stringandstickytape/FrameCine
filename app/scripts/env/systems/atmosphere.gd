@@ -274,7 +274,7 @@ func _apply_all() -> void:
 		_fog_materials[i].set_shader_parameter("opacity", 0.7 * fog * _fog_weights[i])
 		_fog_materials[i].set_shader_parameter("fog_color", color_param("fog_colour"))
 	if _fog != null:
-		_fog.visible = fog > 0.001
+		_fog.visible = fog > 0.001 and quality_step() < 2
 	if _breath_material != null:
 		_breath_material.set_shader_parameter("opacity", 0.35 * float(params["breath"]))
 
@@ -282,9 +282,12 @@ func _apply_all() -> void:
 # --- Each frame -------------------------------------------------------------------------------------------------------
 
 func tick(delta: float) -> void:
+	var step := quality_step()
+	if _fog != null:
+		_fog.visible = float(params["fog"]) > 0.001 and step < 2
 	if _beam != null:
 		var any := float(params["beam_haze"]) + float(params["beam_dust"]) + float(params["beam_smoke"]) > 0.001
-		_beam.visible = any and _beam_shows() and _beam.mesh != null
+		_beam.visible = step == 0 and any and _beam_shows() and _beam.mesh != null
 	if _breath != null:
 		_tick_breath(delta)
 
@@ -311,7 +314,7 @@ func _head() -> Variant:
 
 
 func _tick_breath(delta: float) -> void:
-	_breath.visible = float(params["breath"]) > 0.001
+	_breath.visible = quality_step() == 0 and float(params["breath"]) > 0.001
 	if not _breath.visible:
 		return
 	_breath_wait -= delta

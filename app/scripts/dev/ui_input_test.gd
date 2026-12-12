@@ -1508,6 +1508,11 @@ func _layout_checks(ui: PaneUI) -> void:
 	await _click(_find_button(ui, "Playback health"))
 	_check("Views stops playback health", not main.features.playback_health.is_processing()
 			and not ui.system._health_label.visible)
+	await _click(_find_button(ui, "Adaptive room quality"))
+	_check("Rendering can keep full room detail", not main.features.room_quality.enabled
+			and ui.system._adaptive_help.is_visible_in_tree())
+	await _click(_find_button(ui, "Adaptive room quality"))
+	_check("Rendering can adapt again", main.features.room_quality.enabled)
 	var tablet: Tablet = main.ui.tablet
 	_check("System: no Size, Distance, Follow my head or Tablet menu: the tablet is the only menu",
 			_buttons_or_labels(ui, PaneUI.Tab.SYSTEM, ["Size", "Distance", "Follow my head", "Tablet menu"]).is_empty())

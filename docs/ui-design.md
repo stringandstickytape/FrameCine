@@ -90,6 +90,17 @@ takes too long, sound runs out or the decoder reports damaged frames. A dropped 
 clear cause. **Stats** shows the underlying rates and queue depths. See [how playback health is
 measured](dev/stats.md#playback-health) for the thresholds.
 
+### Adaptive room quality
+
+**System → Rendering → Adaptive room quality** starts on. The line below the switch shows the
+current level. If the room consistently takes too long to draw during a film, the player first cuts
+decorative effects such as projector beams, reflections and rain particles. Under continued load it
+simplifies room surfaces and scenery. It brings the detail back first, then the effects.
+
+The film, subtitles, controllers and audio keep their own settings. You can change room preferences
+while detail is reduced. Switching adaptation off, changing rooms or ending the film restores the
+room with your latest choices. [Rendering thresholds and test procedure](dev/stats.md#adaptive-room-quality)
+
 ### Undo everyday changes
 
 Choose **Undo** in the footer after an edit, or open **Quick** to see which change you can undo

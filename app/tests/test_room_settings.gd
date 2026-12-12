@@ -53,6 +53,11 @@ func _run() -> void:
 
 	# The menu, built from the declarations.
 	main.set_environment("cinema")
+	# Range sends value_changed while inside the tree. Only the selected card
+	# is attached, so exercise the same control the viewer actually uses.
+	main.ui.show_panel()
+	main.ui.ui.show_tab(main.ui.ui.Tab.ROOM)
+	main.ui.ui.show_section("Current")
 	await _frames(3)
 	var tab: Node = main.ui.ui.room
 	tab.sync()
@@ -73,7 +78,9 @@ func _run() -> void:
 	_check("stored as [room:cinema] dim", main.settings.get_value("room:cinema", "dim", null) == false)
 	_check("dim during the film off: light follows playback holds the light", is_equal_approx(
 			main.features.light_follow.wanted(), 1.0))
-	W.slider_of(controls["house_level"]).value = 0.5
+	var slider := W.slider_of(controls["house_level"])
+	_check("the current room slider is on the tablet", slider.is_visible_in_tree())
+	slider.value = 0.5
 	await _frames(2)
 	_check("the slider sets the house lights (%.2f)" % rs.value("house_level"), is_equal_approx(rs.value("house_level"), 0.5))
 	_check("the room has it (%s)" % main.env.host.setting("house_level"),

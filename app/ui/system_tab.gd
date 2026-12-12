@@ -70,6 +70,8 @@ var _left_handed: Button
 var _palette_box: HFlowContainer
 var _palette_buttons := {}
 var _film_layer: Button
+var _adaptive_room: Button
+var _adaptive_help: Label
 var _cylinder_layers: Button
 var _film_layer_help: Label
 ## The Panel section's sliders, by [pane] key.
@@ -261,6 +263,14 @@ func bind(p_app: Node) -> void:
 		hw_row.bind(app.features.hwvideo)
 
 	box.add_child(W.section("Rendering"))
+	var quality: Node = app.features.room_quality
+	_adaptive_room = W.toggle("Adaptive room quality", func(on: bool) -> void:
+		quality.set_enabled(on)
+		_adaptive_help.text = quality.status())
+	box.add_child(W.flow([_adaptive_room]))
+	_adaptive_help = W.help(quality.status())
+	W.content(_adaptive_help)
+	box.add_child(_adaptive_help)
 	# Film layer (#70, a prototype): the flat film drawn by the headset's compositor, for comparison.
 	var film_layer: Node = app.features.film_layer
 	_film_layer = W.toggle("Film drawn by the headset", func(on: bool) -> void:
@@ -471,6 +481,8 @@ func sync() -> void:
 	W.set_slider(_strength, haptics.strength)
 	W.set_on(_thumbs, bool(app.features.thumbs.enabled))
 	W.set_on(_film_layer, bool(app.features.film_layer.enabled))
+	W.set_on(_adaptive_room, app.features.room_quality.enabled)
+	_adaptive_help.text = app.features.room_quality.status()
 	W.set_on(_cylinder_layers, bool(app.features.film_layer.cylinder_layers))
 	_film_layer_help.text = app.features.film_layer.status()
 	var jog: Node = app.features.jog
@@ -540,6 +552,7 @@ func _sync_language() -> void:
 ## A few times a second while the tab shows.
 func tick() -> void:
 	_sync_health()
+	_adaptive_help.text = app.features.room_quality.status()
 	if _stats != null and Time.get_ticks_msec() >= _stats_next_msec:
 		_stats_next_msec = Time.get_ticks_msec() + 500
 		_stats_label.text = "\n".join(StatsScript.summary_lines(_stats.collect()))

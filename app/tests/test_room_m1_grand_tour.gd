@@ -432,6 +432,15 @@ func _settings(room: Node3D, rw: Node) -> void:
 	# Detail: the view, the plants' levels and density.
 	var medium_bands: Array = rw.planter().bands("hedge_hawthorn_a")
 	var tree_bands: Array = rw.planter().bands("oak_a")
+	var first: int = rw._chunks.keys()[0]
+	var chunk: Node = rw._chunks[first].node
+	room.host.quality_step = 2
+	rw._update_world()
+	check("adaptive plants change without rebuilding the road", rw.planter().detail == "low"
+			and room.host.setting("detail") == "medium" and rw._chunks[first].node == chunk)
+	room.host.quality_step = 0
+	rw._update_world()
+	check("plant detail recovers at the same place", rw.planter().detail == "medium" and rw._chunks[first].node == chunk)
 	room.host.set_setting("detail", "low")
 	for i in 4:
 		room.host.step(0.25)

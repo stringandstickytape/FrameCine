@@ -38,7 +38,9 @@ static func attach(m: Node, args: Dictionary) -> void:
 	n.name = "LongFrames"
 	n.main = m
 	m.add_child(n)
-	RenderingServer.viewport_set_measure_render_time(m.get_viewport().get_viewport_rid(), true)
+	# Share viewport timing so pausing a film or disabling adaptive room
+	# quality cannot switch off the long-frame logger's measurements.
+	preload("res://scripts/assistant/room_perf.gd").ensure(m.get_tree()).hold(n, true)
 	print("Long frames: logged (more than %.1f refresh periods)" % LIMIT)
 
 

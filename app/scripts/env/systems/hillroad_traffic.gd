@@ -303,10 +303,10 @@ func set_look(night: float, lamps: float, glow: float, wet: float) -> void:
 
 
 ## Every vehicle where it is, in the road world's frame (absolute less the rebase); car_world: the viewer's car there.
-func draw(rebase_x: float, rebase_z: float, car_world: Vector3) -> void:
+func draw(rebase_x: float, rebase_z: float, car_world: Vector3, quality_step := 0) -> void:
 	for pk: String in _batches:
 		(_batches[pk] as Array).clear()
-	var glow_on := _glow > 0.02
+	var glow_on := _glow > 0.02 and quality_step == 0
 	var pools_on := _head > 0.01
 	var lane := float(road.call("lane_offset"))
 	var road_len := float(road.call("road_length"))
@@ -331,6 +331,8 @@ func draw(rebase_x: float, rebase_z: float, car_world: Vector3) -> void:
 		var custom := VehicleLibrary.pack_custom(v.body, bits, v.odo, v.body2, v.phase)
 		var dist := pos.distance_to(car_world)
 		var lod := 0 if dist < v.lods[0] else (1 if dist < v.lods[1] else (2 if dist < v.lods[2] else 3))
+		if quality_step >= 2 and lod < 2:
+			lod += 1
 		if lod > 2:
 			continue
 		var pk := "%s|%d" % [v.model, lod]
