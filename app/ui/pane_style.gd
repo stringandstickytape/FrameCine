@@ -110,6 +110,11 @@ static func constant(token: StringName) -> int:
 	return active().get_constant(token, TOKENS)
 
 
+static func opacity(ink: Color, amount: float) -> Color:
+	ink.a *= amount
+	return ink
+
+
 static func font(token: StringName) -> Font:
 	return active().get_font(token, TOKENS)
 

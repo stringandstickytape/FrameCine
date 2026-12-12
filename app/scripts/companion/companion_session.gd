@@ -197,7 +197,7 @@ func _init(opts: Dictionary) -> void:
 	scheduler.strict = bool(settings.get("strict_silence", false))
 	scheduler.set_chattiness(settings["chattiness"])
 	scheduler.show.connect(_on_show)
-	scheduler.hide.connect(func(id: String) -> void: toast_hide.emit(id))
+	scheduler.hide.connect(_on_hide)
 	scheduler.remark_done.connect(_on_remark_done)
 	provider.line.connect(_on_line)
 	provider.finished.connect(_on_finished)
@@ -686,6 +686,10 @@ func _requeue(inf: Dictionary, result: Dictionary, now: int) -> void:
 	if str(inf["kind"]) == "ended":
 		_ended_tries += 1
 		_ended_sent = _ended_tries >= ENDED_TRIES
+
+
+func _on_hide(id: String) -> void:
+	toast_hide.emit(id)
 
 
 func _on_show(toast: Dictionary) -> void:

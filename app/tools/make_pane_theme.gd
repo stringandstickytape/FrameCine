@@ -34,6 +34,11 @@ const FONT_RESOURCES := {
 	"medium": "res://ui/fonts/fira_sans_condensed_medium.res",
 	"semibold": "res://ui/fonts/fira_sans_condensed_semibold.res",
 }
+## Controls with dynamic text sizes use the theme's current scale.
+static func size_text(control: Control, pixels: int) -> void:
+	control.add_theme_font_size_override(&"font_size", pixels)
+
+
 const OUT_DEFAULT := "res://ui/themes/default.tres"
 
 ## The doc's tokens. Colours are [hex, alpha]. "accent*" alphas are fractions of the accent colour.
@@ -181,6 +186,7 @@ static func build(options: Dictionary = {}) -> Theme:
 	t.set_color("font_color", "Label", c["text"])
 	t.set_font("font", "Label", fonts["regular"])
 	_label_variation(t, "MutedLabel", fonts["regular"], SIZES["body"], c["muted"])
+	_label_variation(t, "AccentCapsLabel", fonts["label"], SIZES["label"], c["accent"])
 	_label_variation(t, "CapsLabel", fonts["label"], SIZES["label"], c["muted"])
 	_label_variation(t, "TitleLabel", fonts["semibold"], SIZES["title"], c["text"])
 	_label_variation(t, "TimeLabel", fonts["medium"], SIZES["body"], c["text"])

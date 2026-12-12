@@ -35,15 +35,15 @@ msgstr ""
 msgid "the browser"
 msgstr ""
 
-#: scripts/main.gd:871 scripts/video/stub_video_source.gd:151
+#: scripts/main.gd:873 scripts/video/stub_video_source.gd:151
 msgid "Playback failed"
 msgstr ""
 
-#: scripts/main.gd:879
+#: scripts/main.gd:881
 msgid "PC window"
 msgstr ""
 
-#: scripts/main.gd:1613
+#: scripts/main.gd:1615
 #, c-format
 msgid "PUSH: %s"
 msgstr ""
@@ -798,7 +798,7 @@ msgstr ""
 msgid "Invalid room package."
 msgstr ""
 
-#: scripts/env/room_package.gd:200 ui/room_studio.gd:140
+#: scripts/env/room_package.gd:200 ui/room_studio.gd:141
 msgid "Choose another room name."
 msgstr ""
 
@@ -832,7 +832,7 @@ msgstr ""
 msgid "%.1f s"
 msgstr ""
 
-#: scripts/env/room_settings.gd:213 ui/journey_planner.gd:155 ui/library_view.gd:340 ui/library_view.gd:556
+#: scripts/env/room_settings.gd:213 ui/journey_planner.gd:156 ui/library_view.gd:340 ui/library_view.gd:556
 #: ui/room_tab.gd:390
 #, c-format
 msgid "%d min"
@@ -937,7 +937,7 @@ msgstr[1] ""
 msgid "Can't make the certificate: %s."
 msgstr ""
 
-#: scripts/pc/pc_windows.gd:419 ui/surface_frame.gd:217
+#: scripts/pc/pc_windows.gd:419 ui/surface_frame.gd:216
 msgid "Close"
 msgstr ""
 
@@ -1024,19 +1024,19 @@ msgstr ""
 msgid "right eye first"
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:89
+#: scripts/play/decoder_recovery.gd:87
 msgid "The video decoder keeps stopping on this video."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:90
+#: scripts/play/decoder_recovery.gd:88
 msgid "This can be a headset firmware bug."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:91 scripts/play/hw_video.gd:68
+#: scripts/play/decoder_recovery.gd:89 scripts/play/hw_video.gd:68
 msgid "If other videos stop too, restart the headset."
 msgstr ""
 
-#: scripts/play/decoder_recovery.gd:98
+#: scripts/play/decoder_recovery.gd:96
 msgid "The video decoder stopped. Picking up where it was."
 msgstr ""
 
@@ -1989,7 +1989,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/personal_rooms.gd:66 ui/room_studio.gd:77
+#: ui/bookmarks.gd:160 ui/host_form.gd:56 ui/personal_rooms.gd:66 ui/room_studio.gd:78
 #: ui/skip_controls.gd:36 ui/sound_tab.gd:406 ui/viewing_profiles.gd:111
 msgid "Save"
 msgstr ""
@@ -2204,7 +2204,7 @@ msgstr ""
 msgid "Thinking"
 msgstr ""
 
-#: ui/companion_row.gd:309 ui/journey_planner.gd:150 ui/room_gallery.gd:55 environments/airship_1931.env.json
+#: ui/companion_row.gd:309 ui/journey_planner.gd:151 ui/room_gallery.gd:55 environments/airship_1931.env.json
 #: environments/amber_autumn.env.json environments/aqueduct_road.env.json environments/bernina_line.env.json environments/cambrian_coast.env.json
 #: environments/cinema_coach_1935.env.json environments/clockwork_express.env.json environments/cloud_sea.env.json environments/conwy_valley.env.json
 #: environments/dawlish_sea_wall.env.json environments/dome_car_1955.env.json environments/durham_berwick.env.json environments/enchanted_forest.env.json
@@ -3413,7 +3413,7 @@ msgstr ""
 
 #: ui/help_texts.gd:78
 #, c-format
-msgid "The room's echoes and reverb. Off: dry sound, the film only. 100 %: the room as it is built; more: the speakers seem farther."
+msgid "Hear natural room echo at 100 %. Zero plays only film audio."
 msgstr ""
 
 #: ui/help_texts.gd:79
@@ -3600,63 +3600,63 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
-#: ui/journey_planner.gd:36
+#: ui/journey_planner.gd:37
 #, c-format
 msgid "Arrived at %s"
 msgstr ""
 
-#: ui/journey_planner.gd:38
+#: ui/journey_planner.gd:39
 #, c-format
 msgid "%s → %s · %.1f km · %d min left"
 msgstr ""
 
-#: ui/journey_planner.gd:112
+#: ui/journey_planner.gd:113
 msgid "Save for tomorrow"
 msgstr ""
 
-#: ui/journey_planner.gd:113
+#: ui/journey_planner.gd:114
 msgid "End journey"
 msgstr ""
 
-#: ui/journey_planner.gd:115
+#: ui/journey_planner.gd:116
 msgid "Tap the carriage map to move along this leg. The film keeps its place."
 msgstr ""
 
-#: ui/journey_planner.gd:119
+#: ui/journey_planner.gd:120
 msgid "Install train rooms to plan a journey."
 msgstr ""
 
-#: ui/journey_planner.gd:135
+#: ui/journey_planner.gd:136
 msgid "Reverse"
 msgstr ""
 
-#: ui/journey_planner.gd:136
+#: ui/journey_planner.gd:137
 msgid "All stops"
 msgstr ""
 
-#: ui/journey_planner.gd:136
+#: ui/journey_planner.gd:137
 msgid "Nonstop"
 msgstr ""
 
-#: ui/journey_planner.gd:137
+#: ui/journey_planner.gd:138
 #, c-format
 msgid "From %s"
 msgstr ""
 
-#: ui/journey_planner.gd:139
+#: ui/journey_planner.gd:140
 #, c-format
 msgid "To %s"
 msgstr ""
 
-#: ui/journey_planner.gd:146
+#: ui/journey_planner.gd:147
 msgid "Add connection"
 msgstr ""
 
-#: ui/journey_planner.gd:148
+#: ui/journey_planner.gd:149
 msgid "Remove leg"
 msgstr ""
 
-#: ui/journey_planner.gd:150 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
+#: ui/journey_planner.gd:151 environments/bernina_line.env.json environments/cambrian_coast.env.json environments/conwy_valley.env.json
 #: environments/dawlish_sea_wall.env.json environments/durham_berwick.env.json environments/exmoor_coast.env.json environments/garden_drive.env.json
 #: environments/hartside_winter.env.json environments/hope_valley.env.json environments/kirkstone_pass.env.json environments/llanberis_pass.env.json
 #: environments/m1_grand_tour.env.json environments/new_forest.env.json environments/norfolk_coast.env.json environments/north_york_moors.env.json
@@ -3664,7 +3664,7 @@ msgstr ""
 msgid "Overcast"
 msgstr ""
 
-#: ui/journey_planner.gd:150 ui/room_studio.gd:59 ui/settings_catalogue.gd:96 ui/settings_search.gd:105
+#: ui/journey_planner.gd:151 ui/room_studio.gd:60 ui/settings_catalogue.gd:96 ui/settings_search.gd:105
 #: environments/bookshop_loft.env.json environments/giants_study.env.json environments/airship_1931.env.json environments/amber_autumn.env.json
 #: environments/aqueduct_road.env.json environments/cinema_coach_1935.env.json environments/clockwork_express.env.json environments/cloud_sea.env.json
 #: environments/dome_car_1955.env.json environments/enchanted_forest.env.json environments/giants_meadow.env.json environments/glass_fjord.env.json
@@ -3677,7 +3677,7 @@ msgstr ""
 msgid "Rain"
 msgstr ""
 
-#: ui/journey_planner.gd:150 environments/airship_1931.env.json environments/amber_autumn.env.json environments/aqueduct_road.env.json
+#: ui/journey_planner.gd:151 environments/airship_1931.env.json environments/amber_autumn.env.json environments/aqueduct_road.env.json
 #: environments/back_seat_2004.env.json environments/cinema_coach_1935.env.json environments/clockwork_express.env.json environments/cloud_sea.env.json
 #: environments/coach_trip_1988.env.json environments/dome_car_1955.env.json environments/giants_meadow.env.json environments/glass_fjord.env.json
 #: environments/jet_1964.env.json environments/lantern_pass.env.json environments/lantern_sea.env.json environments/liner_1936.env.json
@@ -3689,44 +3689,44 @@ msgstr ""
 msgid "Fog"
 msgstr ""
 
-#: ui/journey_planner.gd:150
+#: ui/journey_planner.gd:151
 msgid "Storm"
 msgstr ""
 
-#: ui/journey_planner.gd:151
+#: ui/journey_planner.gd:152
 #, c-format
 msgid "Depart %02d:00"
 msgstr ""
 
-#: ui/journey_planner.gd:152
+#: ui/journey_planner.gd:153
 msgid "Arrive at sunset"
 msgstr ""
 
-#: ui/journey_planner.gd:152
+#: ui/journey_planner.gd:153
 msgid "Arrive at night"
 msgstr ""
 
-#: ui/journey_planner.gd:154
+#: ui/journey_planner.gd:155
 msgid "Sleeper · right"
 msgstr ""
 
-#: ui/journey_planner.gd:154
+#: ui/journey_planner.gd:155
 msgid "Window · left"
 msgstr ""
 
-#: ui/journey_planner.gd:155
+#: ui/journey_planner.gd:156
 msgid "Fit remaining film"
 msgstr ""
 
-#: ui/journey_planner.gd:156
+#: ui/journey_planner.gd:157
 msgid "Start journey"
 msgstr ""
 
-#: ui/journey_planner.gd:158
+#: ui/journey_planner.gd:159
 msgid "Continue journey"
 msgstr ""
 
-#: ui/journey_planner.gd:163
+#: ui/journey_planner.gd:164
 msgid "Tap any option to cycle. Add a leg to continue from your destination."
 msgstr ""
 
@@ -4491,7 +4491,7 @@ msgstr ""
 msgid "Save personal room"
 msgstr ""
 
-#: ui/personal_rooms.gd:66 ui/room_studio.gd:77
+#: ui/personal_rooms.gd:66 ui/room_studio.gd:78
 msgid "Room name"
 msgstr ""
 
@@ -5424,101 +5424,101 @@ msgstr ""
 msgid "Built by %s"
 msgstr ""
 
-#: ui/room_studio.gd:45 ui/room_studio.gd:77
+#: ui/room_studio.gd:46 ui/room_studio.gd:78
 msgid "New copy"
 msgstr ""
 
-#: ui/room_studio.gd:45
+#: ui/room_studio.gd:46
 msgid "Export room"
 msgstr ""
 
-#: ui/room_studio.gd:47
+#: ui/room_studio.gd:48
 msgid "Browse packages"
 msgstr ""
 
-#: ui/room_studio.gd:48
+#: ui/room_studio.gd:49
 msgid "Import copy"
 msgstr ""
 
-#: ui/room_studio.gd:49
+#: ui/room_studio.gd:50
 msgid "Show current"
 msgstr ""
 
-#: ui/room_studio.gd:51
+#: ui/room_studio.gd:52
 msgid "Add plinth"
 msgstr ""
 
-#: ui/room_studio.gd:52
+#: ui/room_studio.gd:53
 msgid "Turn 15°"
 msgstr ""
 
-#: ui/room_studio.gd:53
+#: ui/room_studio.gd:54
 msgid "Undo edit"
 msgstr ""
 
-#: ui/room_studio.gd:54
+#: ui/room_studio.gd:55
 msgid "Next object"
 msgstr ""
 
-#: ui/room_studio.gd:55
+#: ui/room_studio.gd:56
 msgid "Left"
 msgstr ""
 
-#: ui/room_studio.gd:55
+#: ui/room_studio.gd:56
 msgid "Right"
 msgstr ""
 
-#: ui/room_studio.gd:56 ui/subtitles_tab.gd:99
+#: ui/room_studio.gd:57 ui/subtitles_tab.gd:99
 msgid "Nearer"
 msgstr ""
 
-#: ui/room_studio.gd:56
+#: ui/room_studio.gd:57
 msgid "Further"
 msgstr ""
 
-#: ui/room_studio.gd:57
+#: ui/room_studio.gd:58
 msgid "Change finish"
 msgstr ""
 
-#: ui/room_studio.gd:58
+#: ui/room_studio.gd:59
 msgid "Extra room sound"
 msgstr ""
 
-#: ui/room_studio.gd:59 environments/nave.env.json environments/pillow_fort_1993.env.json
+#: ui/room_studio.gd:60 environments/nave.env.json environments/pillow_fort_1993.env.json
 msgid "None"
 msgstr ""
 
-#: ui/room_studio.gd:59
+#: ui/room_studio.gd:60
 msgid "Crickets"
 msgstr ""
 
-#: ui/room_studio.gd:59
+#: ui/room_studio.gd:60
 msgid "Fire"
 msgstr ""
 
-#: ui/room_studio.gd:61
+#: ui/room_studio.gd:62
 msgid "Create a named copy. Select an object on the plan or use the Built-in objects section to place more."
 msgstr ""
 
-#: ui/room_studio.gd:122
+#: ui/room_studio.gd:123
 #, c-format
 msgid "%s · %d objects · %d triangles · %.1f MB · %d credits"
 msgstr ""
 
-#: ui/room_studio.gd:125
+#: ui/room_studio.gd:126
 msgid "Select a point to adjust it in 25 cm steps."
 msgstr ""
 
-#: ui/room_studio.gd:125
+#: ui/room_studio.gd:126
 msgid "Start with a copy of this room."
 msgstr ""
 
-#: ui/room_studio.gd:236
+#: ui/room_studio.gd:237
 #, c-format
 msgid "Exported %s"
 msgstr ""
 
-#: ui/room_studio.gd:244
+#: ui/room_studio.gd:245
 msgid "No room packages in the exchange folder."
 msgstr ""
 

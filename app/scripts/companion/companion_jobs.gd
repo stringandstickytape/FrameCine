@@ -100,11 +100,11 @@ static func efforts(provider: String, job: String) -> Array:
 
 ## {provider, model, effort} of a job from the settings.
 func job(name: String) -> Dictionary:
-	var provider := str(_get(name + "_provider", DEFAULT_PROVIDER.get(name, "anthropic")))
+	var provider := str(_setting_or(name + "_provider", DEFAULT_PROVIDER.get(name, "anthropic")))
 	if not provider in providers_for(name):
 		provider = str(DEFAULT_PROVIDER.get(name, "anthropic"))
-	return {"provider": provider, "model": str(_get(name + "_model", "")),
-		"effort": str(_get(name + "_effort", default_effort(name)))}
+	return {"provider": provider, "model": str(_setting_or(name + "_model", "")),
+		"effort": str(_setting_or(name + "_effort", default_effort(name)))}
 
 
 func why_not(name: String) -> String:
@@ -138,5 +138,5 @@ func _make(name: String) -> Object:
 	return (s as GDScript).new(Keys.get_key(p)) if s is GDScript else null
 
 
-func _get(key: String, default: Variant) -> Variant:
+func _setting_or(key: String, default: Variant) -> Variant:
 	return settings.get_value("companion", key, default) if settings != null else default

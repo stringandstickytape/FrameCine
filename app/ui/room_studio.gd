@@ -1,5 +1,6 @@
 extends VBoxContainer
 
+const PaneStyle := preload("res://ui/pane_style.gd")
 const W := preload("res://ui/pane_widgets.gd")
 const Exchange := preload("res://scripts/env/room_package.gd")
 const Objects := preload("res://scripts/assistant/object_library.gd")
@@ -266,30 +267,30 @@ func _draw_plan() -> void:
 	for p: Array in points:
 		extent = extent.max(Vector2(p[2], p[3]).abs())
 	var scale_m := minf((centre.x - 19) / extent.x, (centre.y - 19) / extent.y)
-	map.draw_rect(Rect2(Vector2.ZERO, map.size), Color("191e26"))
+	map.draw_rect(Rect2(Vector2.ZERO, map.size), PaneStyle.color(&"surface"))
 	for i in range(-8, 9):
 		for axis in [Vector2.RIGHT, Vector2.DOWN]:
 			var at: Vector2 = centre + axis * scale_m * i
 			var span: Vector2 = axis.orthogonal().abs() * centre
 			if Rect2(Vector2.ZERO, map.size).has_point(at):
-				map.draw_line(at - span, at + span, Color("303741"), 1)
-	map.draw_colored_polygon(PackedVector2Array([centre + Vector2(0, -9), centre + Vector2(-7, 7), centre + Vector2(7, 7)]), Color.WHITE)
+				map.draw_line(at - span, at + span, PaneStyle.color(&"edge"), 1)
+	map.draw_colored_polygon(PackedVector2Array([centre + Vector2(0, -9), centre + Vector2(-7, 7), centre + Vector2(7, 7)]), PaneStyle.color(&"text"))
 	for i in points.size():
 		var p: Array = points[i]
 		var dot := centre + Vector2(p[2], p[3]) * scale_m
 		_dots.append(dot)
-		var paint := Color("efc858") if i == selected else Color("6db6c1")
+		var paint := PaneStyle.color(&"accent") if i == selected else PaneStyle.color(&"muted")
 		var half := (Vector2(p[4], p[5]) * scale_m * 0.5).max(Vector2(10, 8))
 		var angle := deg_to_rad(-float(p[6]))
 		if p[1] in ["box", "plane"]:
 			var rect := PackedVector2Array()
 			for v: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 				rect.append(dot + (half * v).rotated(angle))
-			map.draw_colored_polygon(rect, Color(paint, 0.5))
+			map.draw_colored_polygon(rect, PaneStyle.opacity(paint, 0.5))
 			rect.append(rect[0])
 			map.draw_polyline(rect, paint, 2.0, true)
 		else:
-			map.draw_circle(dot, 11, Color(paint, 0.6), true, -1, true)
+			map.draw_circle(dot, 11, PaneStyle.opacity(paint, 0.6), true, -1, true)
 		map.draw_line(dot, dot + Vector2(0, -15).rotated(angle), paint, 2, true)
 		map.draw_circle(dot, 4, paint, true, -1, true)
 

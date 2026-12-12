@@ -159,7 +159,7 @@ func _ready() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(viewport)
 	_root = PanelContainer.new()
-	_root.theme = PaneStyle.theme()
+	_root.theme = PaneStyle.active()
 	_root.theme_type_variation = &"PaneRoot"
 	var sb := PaneStyle.theme().get_stylebox(&"panel", &"PaneRoot")
 	if sb != null:
@@ -172,7 +172,7 @@ func _ready() -> void:
 	_flash.name = "Flash"
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_flash.color = Color(PaneStyle.color(&"accent"), 0.0)
+	_flash.color = PaneStyle.opacity(PaneStyle.color(&"accent"), 0.0)
 	_flash.visible = false
 	viewport.add_child(_flash)
 	var box := W.vbox()
@@ -244,7 +244,7 @@ func _ready() -> void:
 func _small_button(text: String, action: String) -> Button:
 	var b: Button = W.button(text, func() -> void: pass)
 	b.custom_minimum_size = Vector2(0, SMALL_BUTTON_PX)
-	b.add_theme_font_size_override(&"font_size", PaneStyle.font_size(&"label"))
+	PaneStyle.MakeTheme.size_text(b, PaneStyle.font_size(&"label"))
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.set_meta(&"action", action)
@@ -357,7 +357,7 @@ func _build(rec: Dictionary) -> Control:
 				var src := _wrapped(W.label(tr("Sources: %s") % "; ".join(PackedStringArray(rec["sources"])),
 						&"MutedLabel"))
 				W.content(src)
-				src.add_theme_font_size_override(&"font_size", PaneStyle.font_size(&"label"))
+				PaneStyle.MakeTheme.size_text(src, PaneStyle.font_size(&"label"))
 				inner.add_child(src)
 			card.add_child(inner)
 			box.add_child(_indented(card, false))
@@ -401,11 +401,9 @@ func _mark_new() -> void:
 	for rec: Dictionary in items:
 		var l: Label = rec["time"]
 		var on := int(rec["new_until"]) > now
-		if on != l.has_theme_color_override(&"font_color"):
-			if on:
-				l.add_theme_color_override(&"font_color", PaneStyle.color(&"accent"))
-			else:
-				l.remove_theme_color_override(&"font_color")
+		var style := &"AccentCapsLabel" if on else &"CapsLabel"
+		if style != l.theme_type_variation:
+			l.theme_type_variation = style
 			_dirty = 2
 
 
@@ -429,7 +427,7 @@ func _process(delta: float) -> void:
 	if flash_left > 0.0:
 		flash_left = maxf(flash_left - delta, 0.0)
 		var k := flash_left / FLASH_SECONDS
-		_flash.color = Color(PaneStyle.color(&"accent"), FLASH_ALPHA * k * k)
+		_flash.color = PaneStyle.opacity(PaneStyle.color(&"accent"), FLASH_ALPHA * k * k)
 		_flash.visible = flash_left > 0.0
 		_dirty = maxi(_dirty, 1)
 	var want := active and can_show()

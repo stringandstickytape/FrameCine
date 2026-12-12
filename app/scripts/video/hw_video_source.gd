@@ -396,7 +396,7 @@ func get_plane_texture(plane: int) -> Texture2D:
 
 
 func is_p010() -> bool:
-	return _tex != null and _tex.get_packing() == HWVideoTexture.PACKING_P010
+	return _tex != null and _tex.get_packing() == ClassDB.class_get_integer_constant("HWVideoTexture", "PACKING_P010")
 
 
 func get_visible_uv_rect() -> Rect2:

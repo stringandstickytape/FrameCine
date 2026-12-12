@@ -590,7 +590,7 @@ func _network_checks(ui: PaneUI) -> void:
 		# need an engine build without MediaBrowser.
 		_check("a host that doesn't resolve offers recovery (%s)" % ", ".join(files.row_texts()),
 				"Can't open the network folder" in files.row_texts() and files.row_button("Reconnect") != null)
-		print("SKIP simulated share browsing: this engine build has a real MediaBrowser")
+		print("Network coverage: native MediaBrowser recovery. Stock Godot exercises simulated shares.")
 	else:
 		await _simulated_share_checks(files)
 
@@ -643,7 +643,14 @@ func _simulated_share_checks(files: Node) -> void:
 	_check("smb:// file opens like a local one, half SBS guessed (%s)" % main.mode.to_id(),
 			str(main.current_path).begins_with("smb://nas.local/Movies/3D/Animated.Feature") and main.mode.to_id() == "flat_sbs_half")
 	_check("playlist is the share folder's videos", main.playlist.size() == 2)
-	main.ui.show_panel()
+	# Stock Godot lists simulated shares but has no media decoder. Leave the
+	# recovery page through its real control before navigating to the parent.
+	var failure: Control = main.ui.ui.failure
+	_check("simulated media has a visible recovery page", failure.is_visible_in_tree())
+	if failure.visible:
+		await _click(failure.browse)
+		files.open_folder("smb://nas.local/Movies/3D")
+		await _wait_listing(files)
 	await _seconds(0.3)
 	await _click(files.row_button(".."))
 	await _wait_listing(files)

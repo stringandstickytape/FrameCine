@@ -343,7 +343,7 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     **Implemented.** [Queue editing](features.md#78-shuffle-repeat-queue-editing) includes controller
     drag, stick-accessible move buttons and named queues. Explicit restoration keeps both the
     selected path and the original order for turning shuffle off. Tests round-trip settings on disk.
-    The Linux debug fork reports three settings and host resources still in use on test exit.
+    The three settings and host resources reported at exit cleared after preloading the main scene in item 59.
     Track this with the engine diagnostics in item 59.
 45. **Broader search.** Search titles, metadata, episode names, artists, folders and history. Respect the
     existing policy against unsolicited network scans and show where results came from.
@@ -441,6 +441,12 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     suite reported five failures, the controller suite reported success alongside parse errors and the
     integrated features suite did not finish cleanly. Investigate optional hardware symbols and helper
     methods named `_get` that conflict with native methods.
+    **Implemented.** [Runbook and separate suites](player-regressions.md). Windows stock Godot
+    4.7.2 and Linux playback 4.7.2 (3705e22cf) passed pane (109), playback session (15), repairs
+    (39) and features (201). Controller checks passed on stock (324, simulated shares) and fork
+    (320, native browser). Linux passed 100 switches (401), three tablet snapshots (15) and rendered
+    transitions (56). Companion resource retention fixed. A separate panel run still reports a WAV
+    and its playback object at shutdown. Worn-headset checks remain separate.
 60. **Measured performance budget.** Keep a fixed film, room and interaction matrix for each release. Record
     time to first frame, seek latency, dropped frames, worst and 99th-percentile frame time, power, memory
     after room changes, network recovery, two-hour A/V drift and shader stalls. Exercise simultaneous

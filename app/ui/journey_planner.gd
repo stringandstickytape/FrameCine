@@ -1,5 +1,6 @@
 extends VBoxContainer
 
+const PaneStyle := preload("res://ui/pane_style.gd")
 const W := preload("res://ui/pane_widgets.gd")
 const Planner := preload("res://scripts/env/journey_planner.gd")
 const TIMES := [8, 12, 15, 17]
@@ -170,7 +171,7 @@ func _draw_map(map: Control, line: Dictionary, part: Dictionary) -> void:
 	var left := Vector2(12, 16)
 	var span := Vector2(map.size.x - 24, 0)
 	var accent := status.get_theme_color("font_color")
-	var muted := Color(accent, 0.35)
+	var muted := PaneStyle.opacity(accent, 0.35)
 	map.draw_line(left, left + span, muted, 3.0, true)
 	var dots := PackedVector2Array()
 	for metres: float in points:
@@ -179,4 +180,4 @@ func _draw_map(map: Control, line: Dictionary, part: Dictionary) -> void:
 	for i in points.size():
 		var stop: bool = part.local and i > mini(a, b) and i < maxi(a, b)
 		map.draw_circle(dots[i], 8.0 if i in [a, b] else 4.0, accent if stop or i in [a, b] else muted, true, -1, true)
-	map.draw_circle(dots[a], 4.0, Color.BLACK)
+	map.draw_circle(dots[a], 4.0, PaneStyle.color(&"accent_ink"))

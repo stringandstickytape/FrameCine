@@ -75,7 +75,7 @@ const SOUND := {
 	"Dialogue boost": "Makes voices louder. Only for 5.1 sound and more.",
 	"Spatial sound": "Sound from speakers around you and above you, not inside your head.",
 	"Bass channel": "Plays the film's separate bass channel (the .1 of 5.1) too.",
-	"Room echo and reverb": "The room's echoes and reverb. Off: dry sound, the film only. 100 %: the room as it is built; more: the speakers seem farther.",
+	"Room echo and reverb": "Hear natural room echo at 100 %. Zero plays only film audio.",
 	"Auto": "The headset sees what the sound plays on: its own speakers or headphones.",
 	"Headset speakers": "Settings for the headset's own speakers.",
 	"Wired": "Settings for earbuds or headphones.",

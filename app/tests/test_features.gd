@@ -306,15 +306,12 @@ func _run() -> void:
 
 	# #25 container metadata first: a stand-in source that reports spherical metadata wins over the name.
 	var meta_src := _meta_source({"projection": "equirectangular", "stereo_mode": "2d"}, "/nowhere/clip_SBS.mkv")
-	main.current_path = "/nowhere/clip_SBS.mkv"
-	main.player.close()
-	main.player._use_source(meta_src)
+	main.adopt_next("/nowhere/clip_SBS.mkv", meta_src)
 	await _frames(2)
 	_check("metadata mode wins over the name (%s, %s)" % [main.mode.to_id(), main.mode_source],
 			main.mode.to_id() == "360_mono" and main.mode_source == "metadata")
 	var none_src := _meta_source({}, "/nowhere/clip_SBS.mkv")
-	main.player.close()
-	main.player._use_source(none_src)
+	main.adopt_next("/nowhere/clip_SBS.mkv", none_src)
 	await _frames(2)
 	_check("no metadata: the name's guess (%s, %s)" % [main.mode.to_id(), main.mode_source],
 			main.mode.to_id() == "flat_sbs_half" and main.mode_source == "auto")

@@ -936,6 +936,10 @@ corner_radius_bottom_left = 6
 [resource]
 default_font = SubResource("FontVariation_mnxfg")
 default_font_size = 15
+AccentCapsLabel/base_type = &"Label"
+AccentCapsLabel/colors/font_color = Color(0.6117647, 0.79607844, 0.9098039, 1)
+AccentCapsLabel/font_sizes/font_size = 11
+AccentCapsLabel/fonts/font = SubResource("FontVariation_yiu60")
 AccentLabel/base_type = &"Label"
 AccentLabel/colors/font_color = Color(0.6117647, 0.79607844, 0.9098039, 1)
 AccentLabel/font_sizes/font_size = 15

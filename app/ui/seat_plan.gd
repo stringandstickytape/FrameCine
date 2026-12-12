@@ -136,7 +136,7 @@ func _draw() -> void:
 		elif i == _hover:
 			draw_circle(p, _dot + 1.0, text)
 		else:
-			draw_circle(p, _dot, muted * Color(1, 1, 1, 0.75))
+			draw_circle(p, _dot, PaneStyle.opacity(muted, 0.75))
 	# The room's own spot: a diamond, filled when in use.
 	var s := _px(_spot)
 	var r := maxf(_dot + 3.0, 7.0)

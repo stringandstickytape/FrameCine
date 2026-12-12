@@ -37,7 +37,6 @@ const TEXT_SHARE := 0.5
 const GLOW_SHARE := 0.34
 const GLOW_POINTED := 0.0
 const GLOW_SELECTED := 0.4
-const GLOW_COLOUR := Color(0.2, 0.5, 1.0)
 const FONT_SIZE := 64
 
 var content_size := Vector2(1.0, 0.5625)
@@ -261,7 +260,7 @@ func _paint() -> void:
 		return
 	var ground := PaneStyle.color(&"surface")
 	ground.a = 1.0
-	var lit := ground.lerp(GLOW_COLOUR, 0.3)
+	var lit := ground.lerp(PaneStyle.color(&"accent"), 0.3)
 	var ink := PaneStyle.color(&"text")
 	(_bar.material_override as StandardMaterial3D).albedo_color = lit if hover == "bar" else ground
 	(_close.material_override as StandardMaterial3D).albedo_color = lit if hover == "close" else ground.lerp(ink, 0.06)
@@ -271,7 +270,7 @@ func _paint() -> void:
 		var part: Array = _stack_parts[id]
 		((part[0] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = lit if hover == id else ground
 		(part[1] as Label3D).modulate = ink
-	_glow_mat.set_shader_parameter("colour", GLOW_COLOUR)
+	_glow_mat.set_shader_parameter("colour", PaneStyle.color(&"accent"))
 
 
 func _process(delta: float) -> void:

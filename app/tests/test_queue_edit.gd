@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Main := preload("res://scenes/main.tscn")
 const Saved := preload("res://scripts/play/saved_queues.gd")
 const Queue := preload("res://scripts/play/play_queue.gd")
 const Store := preload("res://scripts/config_store.gd")
@@ -12,7 +13,7 @@ var failed := 0
 
 
 func _init() -> void:
-	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main = Main.instantiate()
 	main.settings.read_only = true
 	root.add_child(main)
 	current_scene = main

@@ -220,7 +220,7 @@ static func backoff_seconds(level: int, retry_after: String) -> float:
 ## thumbnails and the download thumb_gap; a thumbnail waits while a page or the download is waiting. None during a
 ## back-off. Returns the transport's {code, headers, body, error}, or an error ({ok: false, ...}). job: its cancel
 ## stops it before it is sent. kind "file": a download to `file`.
-func _get(url: String, kind: String, file := "", job := {}) -> Dictionary:
+func _fetch_url(url: String, kind: String, file := "", job := {}) -> Dictionary:
 	if not is_inside_tree():
 		await _tree().process_frame
 	gate.transport = transport
@@ -236,7 +236,7 @@ func _headers(kind: String) -> PackedStringArray:
 
 ## One of Fab's pages as JSON: {ok: true, data} or an error.
 func _json(url: String, job := {}) -> Dictionary:
-	var r: Dictionary = await _get(url, "api", "", job)
+	var r: Dictionary = await _fetch_url(url, "api", "", job)
 	if r.has("ok"):
 		return r
 	return _answer(r, true)
@@ -403,7 +403,7 @@ func thumbnail(url: String) -> Image:
 	var path := _thumb_path(url)
 	if FileAccess.file_exists(path):
 		return _image(FileAccess.get_file_as_bytes(path))
-	var r: Dictionary = await _get(url, "thumb")
+	var r: Dictionary = await _fetch_url(url, "thumb")
 	if r.has("ok") or str(r.get("error", "")) != "" or int(r.get("code", 0)) != 200:
 		return null
 	var bytes: PackedByteArray = r.get("body", PackedByteArray())
@@ -636,7 +636,7 @@ func _run_job(job: Dictionary) -> void:
 	var dir := root.path_join("tmp")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var path := dir.path_join(str(job["uid"]) + ".zip")
-	var got: Dictionary = await _get(url, "file", path, job)
+	var got: Dictionary = await _fetch_url(url, "file", path, job)
 	if not got.has("ok"):
 		got = _answer(got, false)
 	if _stopped(job, got):

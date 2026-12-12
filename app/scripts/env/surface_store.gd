@@ -114,7 +114,7 @@ static func _err(code: String, message: String, more := {}) -> Dictionary:
 
 
 ## One GET in its turn (host_gate.gd), with the app's own User-Agent (Poly Haven's terms, 2.4).
-func _get(url: String, kind: String, site: String, file := "", job := {}) -> Dictionary:
+func _fetch_url(url: String, kind: String, site: String, file := "", job := {}) -> Dictionary:
 	if not is_inside_tree():
 		await _tree().process_frame
 	gate.transport = transport
@@ -125,7 +125,7 @@ func _get(url: String, kind: String, site: String, file := "", job := {}) -> Dic
 
 
 func _json(url: String, site: String, job := {}) -> Dictionary:
-	var r: Dictionary = await _get(url, "api", site, "", job)
+	var r: Dictionary = await _fetch_url(url, "api", site, "", job)
 	if r.has("ok"):
 		return r
 	return _answer(r, site, true)
@@ -415,7 +415,7 @@ func thumbnail(result: Dictionary) -> Image:
 	var path := root.path_join("thumbs").path_join(url.md5_text() + ".img")
 	if FileAccess.file_exists(path):
 		return SurfaceImport.image_of(FileAccess.get_file_as_bytes(path))
-	var r: Dictionary = await _get(url, "thumb", str(result.get("source", "")))
+	var r: Dictionary = await _fetch_url(url, "thumb", str(result.get("source", "")))
 	if r.has("ok") or str(r.get("error", "")) != "" or int(r.get("code", 0)) != 200:
 		return null
 	var bytes: PackedByteArray = r.get("body", PackedByteArray())
@@ -558,7 +558,7 @@ func _run_polyhaven(job: Dictionary) -> void:
 	var paths := {}
 	for slot: String in files:
 		var path := dir.path_join("%s_%s.jpg" % [job["id"], slot])
-		var got: Dictionary = await _get(str(files[slot]), "file", "polyhaven", path, job)
+		var got: Dictionary = await _fetch_url(str(files[slot]), "file", "polyhaven", path, job)
 		if not got.has("ok"):
 			got = _answer(got, "polyhaven", false)
 		if _stopped(job, got):
@@ -627,7 +627,7 @@ func _run_ambientcg(job: Dictionary) -> void:
 	var dir := root.path_join("tmp")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var path := dir.path_join(str(job["id"]) + ".zip")
-	var got: Dictionary = await _get(str(known["zip"]), "file", "ambientcg", path, job)
+	var got: Dictionary = await _fetch_url(str(known["zip"]), "file", "ambientcg", path, job)
 	if not got.has("ok"):
 		got = _answer(got, "ambientcg", false)
 	if _stopped(job, got):

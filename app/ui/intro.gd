@@ -372,11 +372,11 @@ func _apply_sizes() -> void:
 	if body <= 0:
 		body = PaneStyle.font_size(&"body")
 	var text_px := roundi(body * TEXT_SCALE)
-	_title.add_theme_font_size_override("font_size", roundi(body * TITLE_SCALE))
-	_note.add_theme_font_size_override("font_size", text_px)
-	_model.add_theme_font_size_override("font_size", text_px)
+	PaneStyle.MakeTheme.size_text(_title, roundi(body * TITLE_SCALE))
+	PaneStyle.MakeTheme.size_text(_note, text_px)
+	PaneStyle.MakeTheme.size_text(_model, text_px)
 	for l in _lines.get_children():
-		(l as Control).add_theme_font_size_override("font_size", text_px)
+		PaneStyle.MakeTheme.size_text((l as Control), text_px)
 	for b: Button in [_primary, _secondary, _retry]:
-		b.add_theme_font_size_override("font_size", text_px)
+		PaneStyle.MakeTheme.size_text(b, text_px)
 		b.custom_minimum_size = Vector2(maxf(160.0, text_px * 6.0), PaneStyle.constant(&"button_height") * 1.4)

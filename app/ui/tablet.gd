@@ -231,7 +231,7 @@ func show_at(head: Transform3D) -> void:
 	visible = true
 	if app != null:
 		_update_now_playing()
-	_fade_to(1.0, float(_get(style(), "fade/in")))
+	_fade_to(1.0, float(_style_value(style(), "fade/in")))
 
 
 func hide_tablet() -> void:
@@ -240,7 +240,7 @@ func hide_tablet() -> void:
 	release()
 	_shown = false
 	_hover = -1.0
-	_fade_to(0.0, float(_get(style(), "fade/out")))
+	_fade_to(0.0, float(_style_value(style(), "fade/out")))
 
 
 ## True from show_at() to hide_tablet() (it may still be fading in, or fading out after).
@@ -309,7 +309,7 @@ func _fit_title() -> void:
 	if _title_fit >= 0.0:
 		return
 	var r: Rect2 = pane_rects()["now_playing"]
-	var pad := float(_get(style(), "now_playing/padding"))
+	var pad := float(_style_value(style(), "now_playing/padding"))
 	var room := maxf(r.size.x - 2.0 * pad - _text_width(time_label, time_label.text) - TEXT_GAP, 0.0)
 	_title_fit = room
 	var text := _title_full
@@ -352,7 +352,7 @@ func set_header(chapter: String, status: String) -> void:
 	_chapter_full = chapter
 	status_label.text = status
 	var r: Rect2 = pane_rects()["now_playing"]
-	var pad := float(_get(style(), "now_playing/padding"))
+	var pad := float(_style_value(style(), "now_playing/padding"))
 	var room := maxf(r.size.x - 2.0 * pad - _text_width(status_label, status) - TEXT_GAP, 0.0)
 	chapter_label.text = _cut(chapter_label, chapter, room)
 
@@ -417,7 +417,7 @@ func _update_thumb() -> void:
 	var x := clampf(bar.position.x + bar.size.x * f, -r.size.x * 0.5 + size.x * 0.5, r.size.x * 0.5 - size.x * 0.5)
 	var y := half + THUMB_GAP + size.y * 0.5
 	thumb.position = Vector3(x, y, LIFT * 4.0)
-	var time_style: Dictionary = (_get(style(), "now_playing/time") as Dictionary).duplicate()
+	var time_style: Dictionary = (_style_value(style(), "now_playing/time") as Dictionary).duplicate()
 	time_style["color"] = _colour(style(), "now_playing/time/color", palette()["ink"]).to_html()
 	place_text(thumb_label, time_style, Vector2(x, y + size.y * 0.5 + THUMB_GAP + float(time_style["size"]) * 0.5))
 	thumb_label.text = W.clock(t)
@@ -483,7 +483,7 @@ func is_grabbing() -> bool:
 
 ## The menu's rectangle in the tablet's space: the main pane, inset.
 func panel_rect() -> Rect2:
-	var inset := float(_get(style(), "panel/inset"))
+	var inset := float(_style_value(style(), "panel/inset"))
 	var main: Rect2 = (pane_rects()["main"] as Rect2).grow(-inset)
 	var np: Rect2 = pane_rects()["now_playing"]
 	# Up over the gap into the now playing pane's band, half an inset short of the band's top.
@@ -493,23 +493,23 @@ func panel_rect() -> Rect2:
 ## The menu's top, in its pixels: {band: the band's height (the transport and toggles' row), gap: from the band's
 ## bottom to where the main pane's inside begins}. ui/pane_ui.gd lays its first rows out on these.
 func menu_band() -> Dictionary:
-	var inset := float(_get(style(), "panel/inset"))
-	var px := float(_get(style(), "panel/px_per_m"))
+	var inset := float(_style_value(style(), "panel/inset"))
+	var px := float(_style_value(style(), "panel/px_per_m"))
 	return {"band": roundi((CONTROLS_HEIGHT - inset * 0.5) * px), "gap": roundi((GAP + inset) * px)}
 
 
 func panel_pixels() -> Vector2i:
-	var px := float(_get(style(), "panel/px_per_m"))
+	var px := float(_style_value(style(), "panel/px_per_m"))
 	var size := panel_rect().size
 	return Vector2i(roundi(size.x * px), roundi(size.y * px))
 
 
 func panel_render_scale() -> float:
-	return float(_get(style(), "panel/render_scale"))
+	return float(_style_value(style(), "panel/render_scale"))
 
 
 func panel_text_scale() -> float:
-	return float(_get(style(), "panel/text_scale"))
+	return float(_style_value(style(), "panel/text_scale"))
 
 
 ## Where the menu goes: on the main pane, a little in front of it.
@@ -590,14 +590,14 @@ func end_scrub() -> void:
 func bar_rect() -> Rect2:
 	var s := style()
 	var r: Rect2 = pane_rects()["now_playing"]
-	var pad := float(_get(s, "now_playing/padding"))
-	var h := float(_get(s, "now_playing/bar/height"))
+	var pad := float(_style_value(s, "now_playing/padding"))
+	var h := float(_style_value(s, "now_playing/bar/height"))
 	return Rect2(-r.size.x * 0.5 + pad, -_block_height(s) * 0.5 + INFO_SHIFT, r.size.x - 2.0 * pad, h)
 
 
 ## The text row's height (its capitals), metres.
 static func _text_height(s: Dictionary) -> float:
-	return maxf(float(_get(s, "now_playing/title/size")), float(_get(s, "now_playing/time/size"))) * CAP_MIDDLE * 2.0
+	return maxf(float(_style_value(s, "now_playing/title/size")), float(_style_value(s, "now_playing/time/size"))) * CAP_MIDDLE * 2.0
 
 
 ## The lines and the bar are centred in the now playing pane above its band: their middle this far above the pane's.
@@ -606,13 +606,13 @@ const INFO_SHIFT := CONTROLS_HEIGHT * 0.5
 
 ## The small status line's height (its capitals), metres.
 static func _status_height(s: Dictionary) -> float:
-	return float(_get(s, "now_playing/status/size")) * CAP_MIDDLE * 2.0
+	return float(_style_value(s, "now_playing/status/size")) * CAP_MIDDLE * 2.0
 
 
 ## The status line, the text row and the bar together, top to bottom: they are centred in the pane as one.
 static func _block_height(s: Dictionary) -> float:
-	return _status_height(s) + _text_height(s) + 2.0 * float(_get(s, "now_playing/spacing")) \
-			+ float(_get(s, "now_playing/bar/height"))
+	return _status_height(s) + _text_height(s) + 2.0 * float(_style_value(s, "now_playing/spacing")) \
+			+ float(_style_value(s, "now_playing/bar/height"))
 
 
 ## Where in the film a point (global) on or near the time bar is, 0 to 1; -1 when it isn't on the bar (BAR_HIT round
@@ -693,11 +693,11 @@ static func validate(doc: Variant, partial := false, schema: Dictionary = SCHEMA
 ## "palettes", or the first of them.
 func palette() -> Dictionary:
 	var s := style()
-	var all: Variant = _get(s, "palettes")
+	var all: Variant = _style_value(s, "palettes")
 	if not (all is Dictionary) or (all as Dictionary).is_empty():
 		# Changed away from outside: the shipped ones.
-		all = _get(_defaults, "palettes")
-	var want := str(_get(s, "palette"))
+		all = _style_value(_defaults, "palettes")
+	var want := str(_style_value(s, "palette"))
 	var doc: Dictionary = all[want] if all.has(want) else all[all.keys()[0]]
 	var out := {}
 	for k: String in doc:
@@ -708,7 +708,7 @@ func palette() -> Dictionary:
 ## The palettes on offer, in the document's order: [{id, name}].
 func palette_names() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var all: Variant = _get(style(), "palettes")
+	var all: Variant = _style_value(style(), "palettes")
 	if all is Dictionary:
 		for id: String in all:
 			out.append({"id": id, "name": str((all[id] as Dictionary).get("name", id))})
@@ -716,8 +716,8 @@ func palette_names() -> Array[Dictionary]:
 
 
 func palette_id() -> String:
-	var all: Variant = _get(style(), "palettes")
-	var want := str(_get(style(), "palette"))
+	var all: Variant = _style_value(style(), "palettes")
+	var want := str(_style_value(style(), "palette"))
 	if all is Dictionary and (all as Dictionary).has(want):
 		return want
 	return str((all as Dictionary).keys()[0]) if all is Dictionary and not (all as Dictionary).is_empty() else ""
@@ -730,7 +730,7 @@ func menu_colours() -> Dictionary:
 
 ## A colour from the style at path when it is given, else the palette's.
 func _colour(s: Dictionary, path: String, fallback: Color) -> Color:
-	var v: Variant = _get(s, path)
+	var v: Variant = _style_value(s, path)
 	return Color.html(v) if v is String and Color.html_is_valid(v) else fallback
 
 
@@ -745,27 +745,27 @@ func _apply_style() -> void:
 		if role == "pane":
 			m.set_shader_parameter("fill_color", _colour(s, "pane/fill", pal["plate"]))
 			m.set_shader_parameter("border_color", _colour(s, "pane/border", pal["edge"]))
-			m.set_shader_parameter("corner_radius", float(_get(s, "pane/corner_radius")))
-			m.set_shader_parameter("border_width", float(_get(s, "pane/border_width")))
+			m.set_shader_parameter("corner_radius", float(_style_value(s, "pane/corner_radius")))
+			m.set_shader_parameter("border_width", float(_style_value(s, "pane/border_width")))
 		else:
 			var fallback: Color = pal["accent"] if role == "played" else (pal["ink2"] if role == "tick" else menu["bar_track"])
 			m.set_shader_parameter("fill_color", _colour(s, "now_playing/bar/" + role, fallback))
-			m.set_shader_parameter("corner_radius", float(_get(s, "now_playing/bar/corner_radius")))
+			m.set_shader_parameter("corner_radius", float(_style_value(s, "now_playing/bar/corner_radius")))
 			m.set_shader_parameter("border_width", 0.0)
 	var r: Rect2 = pane_rects()["now_playing"]
-	var pad := float(_get(s, "now_playing/padding"))
+	var pad := float(_style_value(s, "now_playing/padding"))
 	# The middle of each line: the capitals' middle goes there. The status line on top, then the title and time.
 	var status_mid := _block_height(s) * 0.5 - _status_height(s) * 0.5 + INFO_SHIFT
-	var text_mid := _block_height(s) * 0.5 - _status_height(s) - float(_get(s, "now_playing/spacing")) \
+	var text_mid := _block_height(s) * 0.5 - _status_height(s) - float(_style_value(s, "now_playing/spacing")) \
 			- _text_height(s) * 0.5 + INFO_SHIFT
 	for row: Array in [[chapter_label, -r.size.x * 0.5 + pad], [status_label, r.size.x * 0.5 - pad]]:
-		var st: Dictionary = (_get(s, "now_playing/status") as Dictionary).duplicate()
+		var st: Dictionary = (_style_value(s, "now_playing/status") as Dictionary).duplicate()
 		st["color"] = _colour(s, "now_playing/status/color", pal["ink2"]).to_html()
 		place_text(row[0], st, Vector2(float(row[1]), status_mid))
 	for row: Array in [[title_label, "title", -r.size.x * 0.5 + pad, pal["ink"]],
 			[time_label, "time", r.size.x * 0.5 - pad, pal["ink2"]]]:
 		var key: String = row[1]
-		var text_style: Dictionary = (_get(s, "now_playing/" + key) as Dictionary).duplicate()
+		var text_style: Dictionary = (_style_value(s, "now_playing/" + key) as Dictionary).duplicate()
 		text_style["color"] = _colour(s, "now_playing/%s/color" % key, row[3]).to_html()
 		place_text(row[0], text_style, Vector2(float(row[2]), text_mid))
 	var bar := bar_rect()
@@ -812,7 +812,7 @@ func _alpha(l: Label3D) -> float:
 
 
 ## a/b/c of a nested dictionary (null when it isn't there).
-static func _get(d: Dictionary, path: String) -> Variant:
+static func _style_value(d: Dictionary, path: String) -> Variant:
 	var v: Variant = d
 	for part in path.split("/"):
 		if not (v is Dictionary) or not (v as Dictionary).has(part):
