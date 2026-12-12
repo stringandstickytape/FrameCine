@@ -59,7 +59,7 @@ handlers are not duplicated here.
 | Add host | `host_add` (files) |
 | Edit hosts (a mode), then a host | `host_edit`, `host_remove` (files). The mode itself is UI only |
 | Edit pages, then a page | `web_page_remove` (files) |
-| Edit queue, then a file | `queue_remove` (control) |
+| Edit queue, then Remove on a file | `queue_remove` (control) |
 | Edit favourites, then one | `favourite_remove` (files) |
 | Favourite (a folder) | `favourite_add`, `favourite_remove` (files) |
 | In corner, then a video | `open_in_corner` (control). Swap, close and size belong to playback (`pip_*`) |

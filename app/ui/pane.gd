@@ -278,7 +278,8 @@ func pointer_button(pixel: Vector2, pressed: bool) -> void:
 	if pressed:
 		_coast = null
 		_press_pixel = pixel
-		_drag_scroll = scroll_under(hovered_control())
+		var hovered := hovered_control()
+		_drag_scroll = null if hovered != null and hovered.has_meta("queue_drag") else scroll_under(hovered)
 		if _drag_scroll != null:
 			_press_scroll = _drag_scroll.scroll_vertical
 	else:

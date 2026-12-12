@@ -18,6 +18,7 @@ extends Node
 
 signal changed
 
+const Saved := preload("res://scripts/play/saved_queues.gd")
 const REPEATS: Array[String] = ["off", "one", "all"]
 
 var main: Node3D
@@ -28,6 +29,7 @@ var continuous := false
 var _unshuffled: Array[String] = []
 var _rng := RandomNumberGenerator.new()
 var _before_series := {}
+var previous_session := {}
 
 
 ## Episode selections have their own order. Leave saved preferences alone unless explicitly changed.
@@ -44,6 +46,9 @@ func begin_playlist(ordered: bool) -> void:
 
 
 func _ready() -> void:
+	var previous: Variant = main.settings.get_value("queue", "session", {})
+	if previous is Dictionary:
+		previous_session = previous
 	repeat = str(main.settings.get_value("queue", "repeat", "off"))
 	if repeat not in REPEATS:
 		repeat = "off"
@@ -75,7 +80,7 @@ func set_repeat(r: String) -> void:
 	_before_series.erase("repeat")
 	repeat = r
 	main.settings.set_value("queue", "repeat", r)
-	changed.emit()
+	_sync()
 
 
 func cycle_repeat() -> void:
@@ -140,14 +145,19 @@ func play_next(path: String) -> void:
 		main.playlist.remove_at(i)
 	if path == main.current_path and i >= 0:
 		return
-	_sync()
+	main.playlist_index = main.playlist.find(main.current_path)
 	main.playlist.insert(main.playlist_index + 1, path)
+	if shuffle and not _unshuffled.is_empty():
+		_unshuffled.erase(path)
+		_unshuffled.insert(_unshuffled.find(main.current_path) + 1, path)
 	_sync()
 
 
 func append(path: String) -> void:
 	if main.playlist.find(path) < 0:
 		main.playlist.append(path)
+		if shuffle and not _unshuffled.is_empty():
+			_unshuffled.append(path)
 		_sync()
 
 
@@ -155,6 +165,7 @@ func append(path: String) -> void:
 func remove(index: int) -> void:
 	if index < 0 or index >= main.playlist.size() or index == main.playlist_index:
 		return
+	_unshuffled.erase(main.playlist[index])
 	main.playlist.remove_at(index)
 	_sync()
 
@@ -166,12 +177,20 @@ func move(from: int, to: int) -> void:
 	var p: String = main.playlist[from]
 	main.playlist.remove_at(from)
 	main.playlist.insert(to, p)
+	if shuffle and not _unshuffled.is_empty():
+		# Preserve an explicit move next to its drop target when shuffle is turned off.
+		_unshuffled.erase(p)
+		var target: String = main.playlist[to - 1 if from < to else to + 1]
+		var anchor := _unshuffled.find(target)
+		if anchor >= 0:
+			_unshuffled.insert(anchor + int(from < to), p)
 	_sync()
 
 
 ## Drops everything after the current file.
 func clear_upcoming() -> void:
 	main.playlist = main.playlist.slice(0, main.playlist_index + 1)
+	_unshuffled = _unshuffled.filter(func(p: String) -> bool: return p in main.playlist)
 	_sync()
 
 
@@ -210,16 +229,58 @@ func on_ended() -> bool:
 	return false
 
 
+func snapshot() -> Dictionary:
+	return Saved.validate({"paths": main.playlist, "selected": main.current_path if main.playlist_index >= 0 else "",
+			"original": _unshuffled if shuffle else [], "shuffle": shuffle, "repeat": repeat})
+
+
+func restore(value: Variant) -> bool:
+	var data := Saved.validate(value)
+	if data.is_empty():
+		return false
+	var path: String = data.selected if data.selected != "" else data.paths[0]
+	if path.is_absolute_path() and not path.contains("://") and not FileAccess.file_exists(path):
+		return false
+	begin_playlist(true)
+	shuffle = data.shuffle
+	repeat = data.repeat if data.repeat in REPEATS else "off"
+	main.playlist = data.paths
+	_unshuffled = data.original
+	if shuffle and _unshuffled.is_empty():
+		_unshuffled = main.playlist.duplicate()
+	if main.current_path == path and main.player.has_source():
+		_sync()
+	else:
+		main.open_path(path, false)
+	return true
+
+
 func _sync() -> void:
 	main.playlist_index = main.playlist.find(main.current_path)
+	var data := snapshot()
+	if not data.is_empty():
+		main.settings.set_value("queue", "session", data)
+	var next: int = main.playlist_index + 1
+	var path: String = main.playlist[next] if next < main.playlist.size() else ""
+	# An already prepared transition must not play the item that used to be next.
+	for key in ["gapless", "crossfade", "up_next"]:
+		var feature: Node = main.features.get(key)
+		if feature != null and feature.next_path != "" and feature.next_path != path:
+			if key == "up_next":
+				feature.cancel()
+			else:
+				feature._drop()
 	changed.emit()
 
 
 static func _same_items(a: Array, b: Array) -> bool:
 	if a.size() != b.size():
 		return false
+	var found := {}
+	for p: Variant in b:
+		found[p] = true
 	for p: Variant in a:
-		if p not in b:
+		if not found.has(p):
 			return false
 	return true
 

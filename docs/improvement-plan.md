@@ -340,6 +340,11 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     seasons. The tablet reports missing runtimes separately and counts double bills as one file.
 44. **Queue editing.** Expose Play next, append, drag to reorder, saved queues and restoration. Verify the
     current item stays selected through shuffle, edits and restart.
+    **Implemented.** [Queue editing](features.md#78-shuffle-repeat-queue-editing) includes controller
+    drag, stick-accessible move buttons and named queues. Explicit restoration keeps both the
+    selected path and the original order for turning shuffle off. Tests round-trip settings on disk.
+    The Linux debug fork reports three settings and host resources still in use on test exit.
+    Track this with the engine diagnostics in item 59.
 45. **Broader search.** Search titles, metadata, episode names, artists, folders and history. Respect the
     existing policy against unsolicited network scans and show where results came from.
 

@@ -18,6 +18,7 @@ const StubVideoSource := preload("res://scripts/video/stub_video_source.gd")
 const VideoSourceFactory := preload("res://scripts/video/video_source_factory.gd")
 const MediaServers := preload("res://scripts/net/media_servers.gd")
 const LiveStream := preload("res://scripts/play/live_stream.gd")
+const SavedQueuesForm := preload("res://ui/saved_queues_form.gd")
 const DownloadsForm := preload("res://ui/downloads_form.gd")
 const LibraryForm := preload("res://ui/library_form.gd")
 const Manage := preload("res://scripts/library/library_manage.gd")
@@ -128,7 +129,11 @@ var _last_local := ""
 var _scroll_memory: ScrollMemory
 var _discovery: Node
 var _found: Array[Dictionary] = []
-var _queue_bar: HBoxContainer
+var _queue_bar: HFlowContainer
+var _saved_queues: SavedQueuesForm
+var _saved_button: Button
+var _next_button: Button
+var _append_button: Button
 var _shuffle: Button
 var _repeat: Button
 var _continuous: Button
@@ -209,6 +214,10 @@ func _ready() -> void:
 		_downloads.open(app)
 		form_shown.emit(true))
 	bar.add_child(_downloads_button)
+	_saved_button = W.button("Saved queues", func() -> void:
+		_set_list_visible(false)
+		_saved_queues.open(_queue())
+		form_shown.emit(true))
 	_history_panel = VBoxContainer.new()
 	_history_panel.visible = false
 	right.add_child(_history_panel)
@@ -226,13 +235,15 @@ func _ready() -> void:
 	_history_panel.add_child(_move_note)
 	_move_button = W.button("Check for moves", _check_move)
 	_manage_button = W.button("Add to Library", _show_library_form)
-	_history_panel.add_child(W.flow([_manage_button, _mark_watched, _mark_unwatched, _remove_continue, _move_button,
+	_next_button = W.button("Play next", _queue_selection.bind(true))
+	_append_button = W.button("Append to queue", _queue_selection.bind(false))
+	_history_panel.add_child(W.flow([_next_button, _append_button, _manage_button, _mark_watched, _mark_unwatched, _remove_continue, _move_button,
 			W.button("Cancel", func() -> void: _history_mode(false))]))
 	listing_changed.connect(func() -> void:
 		_history_button.visible = resume_data() != null and _rows.any(_can_mark)
 		if not _history_button.visible:
 			_history_mode(false))
-	_queue_bar = W.hbox()
+	_queue_bar = W.flow()
 	_shuffle = W.toggle("Shuffle", func(on: bool) -> void: _queue().set_shuffle(on))
 	_repeat = W.button("Repeat: off", func() -> void:
 		_queue().cycle_repeat()
@@ -246,6 +257,7 @@ func _ready() -> void:
 	_queue_bar.add_child(_repeat)
 	_queue_bar.add_child(_continuous)
 	_queue_bar.add_child(_gapless)
+	_queue_bar.add_child(_saved_button)
 	_queue_bar.add_child(W.button("Clear upcoming", func() -> void:
 		_queue().clear_upcoming()
 		_refresh()))
@@ -319,6 +331,11 @@ func _ready() -> void:
 	_downloads.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_downloads.closed.connect(_hide_form)
 	add_child(_downloads)
+	_saved_queues = SavedQueuesForm.new()
+	_saved_queues.visible = false
+	_saved_queues.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_saved_queues.closed.connect(_hide_form)
+	add_child(_saved_queues)
 	_build_places()
 	var refresh_if := func(place: String) -> void:
 		if current == place and not is_form_open():
@@ -643,7 +660,7 @@ func is_busy() -> bool:
 
 
 func is_form_open() -> bool:
-	return _form.visible or _url_form.visible or _search_form.visible or _library_form.visible or _downloads.visible
+	return _form.visible or _url_form.visible or _search_form.visible or _library_form.visible or _downloads.visible or _saved_queues.visible
 
 
 ## "24 items", "3 folders, 12 videos"; "" while loading.
@@ -668,6 +685,7 @@ func count_text() -> String:
 
 func _refresh() -> void:
 	_downloads_button.visible = current == LibraryIndex.root()
+	_saved_button.visible = current == QUEUE_FOLDER and _queue() != null
 	_add_button.visible = current == NETWORK_FOLDER
 	_edit_button.visible = (current == NETWORK_FOLDER and not NetworkHosts.hosts.is_empty()) \
 			or (current == BROWSER_FOLDER and not WebPages.pages.is_empty()) \
@@ -678,7 +696,7 @@ func _refresh() -> void:
 	_queue_bar.visible = current == QUEUE_FOLDER and _queue() != null
 	_favourite_folder.visible = not _is_virtual(current) and _library() != null
 	_in_corner.visible = _feature("pip") != null and current not in [HOME_FOLDER, BROWSE_FOLDER, NETWORK_FOLDER, BROWSER_FOLDER, PATTERNS_FOLDER,
-			ANDROID_FOLDER, PC_FOLDER]
+			ANDROID_FOLDER, PC_FOLDER, QUEUE_FOLDER, FAVOURITES_FOLDER, SEARCH_FOLDER] and current != LibraryIndex.root()
 	if not _in_corner.visible:
 		_in_corner.set_pressed_no_signal(false)
 	if _favourite_folder.visible:
@@ -1290,7 +1308,7 @@ static func _size_text(n: int) -> String:
 
 
 func _can_mark(row: Dictionary) -> bool:
-	return row["kind"] in ["file", "watch"] and row.get("path", "") != ""
+	return row["kind"] in ["file", "watch", "favourite", "result"] and row.get("path", "") != "" and not row.get("is_dir", false)
 
 
 func _history_mode(on: bool) -> void:
@@ -1305,6 +1323,8 @@ func _history_mode(on: bool) -> void:
 		_mark_unwatched.visible = false
 		_remove_continue.visible = false
 		_manage_button.visible = false
+		_next_button.visible = false
+		_append_button.visible = false
 
 
 func _select_history(row: Dictionary) -> void:
@@ -1312,6 +1332,8 @@ func _select_history(row: Dictionary) -> void:
 	_history_size = int(row.get("size", 0))
 	_reset_probe()
 	_history_title.text = row["text"]
+	_next_button.visible = _queue() != null and app.current_path != _history_path
+	_append_button.visible = _next_button.visible and not _history_path in app.playlist
 	_manage_button.visible = Manage.supported(_history_path)
 	_manage_button.text = tr("Edit Library details") if LibraryIndex.is_inside(_history_path) else tr("Add to Library")
 	var entry: Dictionary = resume_data().entry_for(_history_path)
@@ -1398,6 +1420,18 @@ func _move_checked(id: int, result: Dictionary) -> void:
 				app.ui.notify(tr("History and file settings restored."))
 
 
+func _queue_selection(next: bool) -> void:
+	var path := _history_path
+	_history_mode(false)
+	if path == "" or _queue() == null:
+		return
+	if next:
+		_queue().play_next(path)
+	else:
+		_queue().append(path)
+	app.ui.ui.show_toast(tr("Queued next: %s") % path.get_file() if next else tr("Queued: %s") % path.get_file())
+
+
 func _change_history(action: String) -> void:
 	var path := _history_path
 	_history_mode(false)
@@ -1472,10 +1506,7 @@ func _on_row_pressed(index: int) -> void:
 			var target := str(h.get("name", "")) if str(h.get("name", "")) != "" else str(h.get("address", ""))
 			_show_form(-1, {"host": target})
 		"queued":
-			if _edit_queue:
-				_queue().remove(int(row["index"]))
-				_refresh()
-			else:
+			if not _edit_queue:
 				_queue().jump(int(row["index"]))
 		"favourite":
 			if _edit_favourites:
@@ -1544,7 +1575,7 @@ func _show_url_form(url: String, saved_page: bool) -> void:
 
 func _set_list_visible(on: bool) -> void:
 	for c in get_children():
-		if c is Control and c != _form and c != _url_form and c != _search_form and c != _library_form and c != _downloads:
+		if c is Control and c != _form and c != _url_form and c != _search_form and c != _library_form and c != _downloads and c != _saved_queues:
 			(c as Control).visible = on and (_places_shown or not (c == _places_scroll or c == _places_rule))
 
 
@@ -1555,6 +1586,7 @@ func _hide_form(refresh := true) -> void:
 	_search_form.visible = false
 	_library_form.visible = false
 	_downloads.visible = false
+	_saved_queues.visible = false
 	_set_list_visible(true)
 	if was:
 		form_shown.emit(false)
@@ -1725,10 +1757,40 @@ func start_discovery() -> void:
 	_refresh()
 
 
-## The play queue (#78): the files in order, the playing one marked. A row jumps there; "Edit queue" removes.
+## In edit mode the label is the drag handle. The separate buttons also work with stick focus.
+func _queue_controls(b: Button, i: int, total: int, playing: bool) -> void:
+	var line := W.hbox()
+	_list.remove_child(b)
+	line.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.toggle_mode = false
+	b.set_meta("queue_drag", true)
+	b.set_drag_forwarding(func(_at: Vector2) -> Variant:
+		var preview := W.label("")
+		W.content(preview)
+		preview.text = str(b.get_meta("text")).left(34)
+		b.set_drag_preview(preview)
+		return {"source": i, "list": _request},
+		func(_at: Vector2, value: Variant) -> bool:
+			return value is Dictionary and value.get("list") == _request and value.has("source"),
+		func(_at: Vector2, value: Variant) -> void:
+			_queue().move(value.source, i))
+	var up := W.button("Up", func() -> void: _queue().move(i, i - 1))
+	var down := W.button("Down", func() -> void: _queue().move(i, i + 1))
+	var remove := W.button("Remove", func() -> void: _queue().remove(i))
+	up.disabled = i == 0
+	down.disabled = i == total - 1
+	remove.disabled = playing
+	line.add_child(up)
+	line.add_child(down)
+	line.add_child(remove)
+	_list.add_child(line)
+
+
+## A normal row jumps to that file.
 func _list_queue() -> void:
 	var q := _queue()
-	_clear(tr("Queue: pick a file to remove") if _edit_queue else tr("Queue"))
+	_clear(tr("Drag to reorder") if _edit_queue else tr("Queue"))
 	if q == null:
 		return
 	_shuffle.set_pressed_no_signal(bool(q.shuffle))
@@ -1748,9 +1810,9 @@ func _list_queue() -> void:
 		var title := str(it.get("title", ""))
 		if current_item:
 			title = tr("Playing: %s") % title
-		elif _edit_queue:
-			title = tr("Remove: %s") % title
 		_add_row(title, {"kind": "queued", "path": it.get("path", ""), "index": i})
+		if _edit_queue:
+			_queue_controls(_rows.back().button, i, items.size(), current_item)
 	listing_changed.emit()
 
 

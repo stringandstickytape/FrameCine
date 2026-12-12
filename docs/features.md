@@ -565,8 +565,24 @@ metadata, the name.
 The playlist (the folder, or the files the browser passed) as a proper queue. It edits `main.playlist` in place and
 keeps `main.playlist_index` on the current file, so next and previous (A / B, N / P) follow it unchanged.
 
-- **Shuffle:** the files after the current one are shuffled; turning it off restores the original order, with files
-  added meanwhile at the end. A new folder is shuffled afresh.
+In **Source → Manage**, pick a file and choose **Play next** or **Append to queue**.
+Play next also moves an existing entry. Append appears for new files. In **Queue → Edit queue**,
+drag a title onto another title, or choose **Up** or **Down**. **Remove** is disabled for the
+playing file. Leave edit mode to jump to a file.
+
+Open **Queue → Saved queues** to save a named list or play a saved selection.
+**Restore previous session** opens the selection and queue from the previous run on request.
+Launching the app does not start a saved queue or connect to a saved share. Saves include
+the ordered paths, selected file, repeat mode, shuffle and the order to use after shuffle.
+Viewing progress uses the normal resume settings. Choose **Remove** and confirm to forget a
+named list. The player keeps the media files.
+
+Settings store up to 32 named queues with up to 2000 entries each. Only local media, test
+patterns and files on saved SMB hosts are eligible. Stream URLs, browser and PC sessions
+are excluded. The automatic snapshot keeps the last eligible nonempty queue.
+
+- **Shuffle:** turning shuffle off restores the original order with explicit edits applied.
+  An item moved during shuffle stays beside its drop target. A new folder is shuffled afresh.
 - **Repeat:** "off", "one" (the file again) or "all" (back to the first after the last; reshuffled when shuffle is
   on).
 - **Continuous:** plays on through the queue at the end of a file. A `--dir` run always does. Off by default, as

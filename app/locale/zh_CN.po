@@ -1685,8 +1685,8 @@ msgstr "左右"
 msgid "TB"
 msgstr "上下"
 
-msgid "Queue: pick a file to remove"
-msgstr "队列：选择要移除的文件"
+msgid "Drag to reorder"
+msgstr "拖动以重新排序"
 
 msgid "Queue"
 msgstr "队列"
@@ -2782,6 +2782,42 @@ msgstr "播放 %d 个文件后关机"
 
 msgid "Play %d then close"
 msgstr "播放 %d 个文件后关闭应用"
+
+msgid "Saved queues"
+msgstr "已保存的队列"
+
+msgid "Append to queue"
+msgstr "添加到队尾"
+
+msgid "Queued next: %s"
+msgstr "下一个播放：%s"
+
+msgid "Queued: %s"
+msgstr "已加入队列：%s"
+
+msgid "Save queue"
+msgstr "保存队列"
+
+msgid "Queue name"
+msgstr "队列名称"
+
+msgid "Restore previous session"
+msgstr "恢复上次会话"
+
+msgid "Select a queue to play from its saved selection."
+msgstr "选择一个队列，从上次选择的文件开始播放。"
+
+msgid "Save up to 2000 local files, saved share files or test patterns."
+msgstr "最多可保存 2000 个本地文件、已保存的共享文件或测试图案。"
+
+msgid "Queue saved."
+msgstr "已保存队列。"
+
+msgid "Use a new name up to 64 characters. You can save 32 queues."
+msgstr "请使用不超过 64 个字符的新名称。最多可保存 32 个队列。"
+
+msgid "Check the selected file and saved shares. The queue was not changed."
+msgstr "请检查所选文件和已保存的共享。队列未更改。"
 
 msgid "Quick"
 msgstr "快捷控制"

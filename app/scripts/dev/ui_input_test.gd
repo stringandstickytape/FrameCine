@@ -1012,6 +1012,20 @@ func _places_checks(ui: PaneUI) -> void:
 	await _click(_find_button(ui, "Queue"))
 	_check("Queue place lists the playlist with the playing file (%d rows)" % files.row_texts().size(),
 			files.current == "queue://" and files.row_button("Playing: ") != null)
+	await _click(files._edit_button)
+	await _frames(3)
+	var first: String = main.playlist[0]
+	var selected: String = main.current_path
+	await _drag(files._rows[0].button.get_global_rect().get_center(), files._rows[1].button.get_global_rect().get_center())
+	_check("drag queued title by laser", main.playlist[1] == first and main.playlist[main.playlist_index] == selected)
+	await _click(files._edit_button)
+	await _click(files._saved_button)
+	var saved: Node = files._saved_queues
+	await _click(saved._save)
+	await _type_on_keyboard(ui, "queue")
+	await _click(_find_button(ui, "Save queue"))
+	_check("named queue saved", saved._lists.get_child_count() > 0)
+	await _click(_find_button(ui, "Back"))
 	var at: int = main.playlist_index
 	await _click(files.row_button("stub://flat_mono"))
 	await _frames(3)
