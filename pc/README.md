@@ -30,7 +30,26 @@ The code builds at `/W4 /WX` (warnings are errors).
 2. In the headset: System, **PC windows**, on, **Add a PC**. It shows six digits.
 3. Type them into the window's **Pairing code** and press **Pair**. From then on the two find each other by
    themselves whenever both are on; the window can stay closed (the tray icon opens it again).
-4. In the headset, Files, **PC windows**: pick a window or a monitor.
+4. In the headset, Files, **PC windows**, pick a window. Monitors require explicit sharing on the PC.
+
+### Sharing controls
+
+Before pairing, use **Apply sharing** to limit the window list, previews and streams.
+**Only these apps** accepts comma-separated executable names like `firefox.exe, vlc.exe`.
+An empty checked list shares no applications. **Title starts with** adds a case-sensitive filter.
+An application name identifies all windows of that executable name, regardless of installation path.
+New rules close excluded streams. A later title change takes effect at the next list refresh.
+
+**View only** blocks remote keyboard, typing, focus and mouse actions. Otherwise the paired
+headset can control the desktop, including shortcuts that affect other applications. Window
+filters limit pictures. PC sound is system-wide. **Share entire monitors until exit** makes
+everything visible on those monitors shareable, including other applications and notifications.
+The monitor permission resets on exit. Other filters and view-only mode are stored in
+`sharing.json` beside the pairing. Command-line restrictions still apply.
+
+The tray icon turns red during streaming. Its tooltip and the window report video streams
+and sound. **Stop sharing** or Ctrl+Alt+Shift+F12 stops streams and hides the list for
+this run until you allow sharing again.
 
 The window shows the headset (found, connected, paired), the code field, what is being sent, the video encoder in
 use, **API keys for the companion**, **Forget headset** and **Quit**. Closing the window keeps the app in the tray;

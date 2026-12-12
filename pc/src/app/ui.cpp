@@ -24,13 +24,16 @@ constexpr UINT_PTR kWatchTimer = 1;
 
 enum : int { IdStatus = 100, IdMessage, IdCodeLabel, IdCode, IdPair, IdSendingLabel, IdSending, IdEncoder, IdForget,
              IdQuit, IdKeysGroup, IdKeyProviderLabel, IdKeyProvider, IdKeyLabel, IdKey, IdKeySend, IdKeyClear,
-             IdKeyStatus, IdMenuShow = 200, IdMenuQuit };
+             IdKeyStatus, IdViewOnly, IdMonitors, IdRestricted, IdApps, IdPrefixLabel, IdPrefix, IdApply,
+             IdSharingInfo, IdRules, IdStop, IdMenuShow = 200, IdMenuQuit };
 
 struct State {
     Session* session = nullptr;
     HWND wnd = nullptr;
     HFONT font = nullptr;
     HICON icon = nullptr;
+    HICON active_icon = nullptr;
+    bool active = false;
     UINT taskbar_created = 0;
     NOTIFYICONDATAW nid{};
     bool tray_added = false;
@@ -38,7 +41,7 @@ struct State {
 State g;
 
 // A small icon drawn here, so the exe carries no image files: a dark rounded square with a window in it.
-HICON make_icon(int size) {
+HICON make_icon(int size, bool active = false) {
     BITMAPV5HEADER bh{};
     bh.bV5Size = sizeof bh;
     bh.bV5Width = size;
@@ -68,7 +71,7 @@ HICON make_icon(int size) {
             const bool border = in_frame && (x == m || x == size - m - 1 || y == size - m - 1 ||
                                              y < m + size / 10 + std::max(2, size / 8));
             if (border) c = 0xFFFFFFFF;
-            else if (in_frame) c = 0xFF6FA8FF;
+            else if (in_frame) c = active ? 0xFFEF3424 : 0xFF6FA8FF;
             px[y * size + x] = c;
         }
     }
@@ -110,10 +113,30 @@ void layout() {
     y += line + scale(14);
     place(IdSendingLabel, 0, w, line);
     y += line;
-    place(IdSending, 0, w, scale(110));
-    y += scale(116);
+    place(IdSending, 0, w, scale(88));
+    y += scale(94);
     place(IdEncoder, 0, w, line * 2);
     y += line * 2 + scale(6);
+    const int left_bottom = y;
+    const int column = w + pad;
+    y = pad;
+    place(IdViewOnly, column, w, line);
+    y += line;
+    place(IdMonitors, column, w, line);
+    y += line;
+    place(IdRestricted, column, w, line);
+    y += line;
+    place(IdApps, column, w, line + scale(2));
+    y += line + scale(6);
+    place(IdPrefixLabel, column, scale(140), line);
+    place(IdPrefix, column + scale(140), w - scale(140), line + scale(2));
+    y += line + scale(8);
+    place(IdSharingInfo, column, w, line * 3);
+    y += line * 3;
+    place(IdApply, column, scale(160), line + scale(6));
+    y = std::max(left_bottom, y + line + scale(12));
+    place(IdRules, column, w, line * 4);
+    MoveWindow(GetDlgItem(g.wnd, IdStop), pad + column, y + line * 4, scale(190), line + scale(6), TRUE);
     // The companion's API keys: a group of its own.
     const int gy = y, in = scale(10);
     y += line;
@@ -130,10 +153,10 @@ void layout() {
     y += line * 3 + scale(4);
     MoveWindow(GetDlgItem(g.wnd, IdKeysGroup), pad, gy, w, y - gy, TRUE);
     y += scale(10);
-    place(IdForget, 0, scale(130), line + scale(6));
-    place(IdQuit, w - scale(90), scale(90), line + scale(6));
+    place(IdForget, column, scale(130), line + scale(6));
+    place(IdQuit, column + w - scale(90), scale(90), line + scale(6));
     y += line + scale(6) + pad;
-    RECT rc{0, 0, scale(420), y};
+    RECT rc{0, 0, column + w + 2 * pad, y};
     AdjustWindowRectExForDpi(&rc, static_cast<DWORD>(GetWindowLongPtrW(g.wnd, GWL_STYLE)), FALSE, 0,
                              GetDpiForWindow(g.wnd));
     SetWindowPos(g.wnd, nullptr, 0, 0, rc.right - rc.left, rc.bottom - rc.top, SWP_NOMOVE | SWP_NOZORDER);
@@ -145,7 +168,7 @@ void tray(DWORD what) {
     g.nid.uID = kTrayId;
     g.nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP | NIF_SHOWTIP;
     g.nid.uCallbackMessage = kTrayMsg;
-    g.nid.hIcon = g.icon;
+    g.nid.hIcon = g.active ? g.active_icon : g.icon;
     if (what == NIM_ADD) {
         g.tray_added = Shell_NotifyIconW(NIM_ADD, &g.nid) != FALSE;
         g.nid.uVersion = NOTIFYICON_VERSION_4;
@@ -178,6 +201,15 @@ void refresh() {
     if (!g.session->sending()) enc += L"   |   SENDING STOPPED (Ctrl+Alt+Shift+F12 to allow)";
     else if (input::hands_off()) enc += L"   |   HANDS OFF: the headset's mouse and keys are ignored (Ctrl+Alt+F12)";
     SetDlgItemTextW(g.wnd, IdEncoder, enc.c_str());
+    const auto options = g.session->sharing();
+    const auto& rules = options.sharing;
+    std::wstring applied = rules.view_only ? L"View only" : L"Desktop control allowed";
+    applied += rules.restricted ? L"  |  App list enabled" : L"  |  All apps";
+    if (!rules.prefix.empty() || !options.only_titles.empty()) applied += L"  |  Title filter on";
+    applied += rules.monitors && options.monitors ? L"\r\nEntire monitors shared" : L"\r\nMonitors hidden";
+    applied += L"\r\nCtrl+Alt+Shift+F12 toggles all sharing.";
+    SetDlgItemTextW(g.wnd, IdRules, applied.c_str());
+    SetDlgItemTextW(g.wnd, IdStop, g.session->sending() ? L"Stop sharing" : L"Allow sharing");
     EnableWindow(GetDlgItem(g.wnd, IdForget), s.paired);
     // The API keys: only while paired and connected to a headset that takes them.
     const bool keys_on = s.paired && s.connected && s.keys_known;
@@ -198,7 +230,11 @@ void refresh() {
         ks += to_wide(s.keys_message);
     }
     SetDlgItemTextW(g.wnd, IdKeyStatus, ks.c_str());
-    const std::wstring tip = std::wstring(L"PC windows: ") +
+    g.active = !s.sending.empty() || s.sound;
+    const auto live = L"Sharing " + std::to_wstring(s.sending.size()) + L" video streams" +
+                      (s.sound ? L" and PC sound" : L"");
+    SetDlgItemTextW(g.wnd, IdSendingLabel, g.active ? live.c_str() : L"No active streams");
+    const std::wstring tip = g.active ? live : std::wstring(L"PC windows: ") +
                              (s.connected ? L"connected" : s.paired ? L"waiting for the headset" : L"not paired");
     wcsncpy_s(g.nid.szTip, tip.c_str(), _TRUNCATE);
     if (g.tray_added) tray(NIM_MODIFY);
@@ -276,6 +312,23 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             mk(L"STATIC", L"Being sent to the headset:", SS_LEFT, IdSendingLabel);
             mk(L"LISTBOX", L"", LBS_NOINTEGRALHEIGHT | LBS_NOSEL | WS_VSCROLL | WS_BORDER, IdSending);
             mk(L"STATIC", L"", SS_LEFT, IdEncoder);
+            const auto options = g.session->sharing();
+            const auto& rules = options.sharing;
+            mk(L"BUTTON", L"View only (block headset input)", BS_AUTOCHECKBOX | WS_TABSTOP, IdViewOnly);
+            mk(L"BUTTON", L"Share entire monitors until exit", BS_AUTOCHECKBOX | WS_TABSTOP, IdMonitors);
+            mk(L"BUTTON", L"Only these apps (e.g. firefox.exe, vlc.exe)", BS_AUTOCHECKBOX | WS_TABSTOP, IdRestricted);
+            mk(L"EDIT", to_wide(rules.apps).c_str(), ES_AUTOHSCROLL | WS_TABSTOP | WS_BORDER, IdApps);
+            mk(L"STATIC", L"Title starts with", SS_LEFT | SS_CENTERIMAGE, IdPrefixLabel);
+            mk(L"EDIT", to_wide(rules.prefix).c_str(), ES_AUTOHSCROLL | WS_TABSTOP | WS_BORDER, IdPrefix);
+            for (int id : {IdApps, IdPrefix}) SendDlgItemMessageW(h, id, EM_LIMITTEXT, 1024, 0);
+            CheckDlgButton(h, IdViewOnly, rules.view_only ? BST_CHECKED : BST_UNCHECKED);
+            CheckDlgButton(h, IdRestricted, rules.restricted ? BST_CHECKED : BST_UNCHECKED);
+            EnableWindow(GetDlgItem(h, IdMonitors), options.monitors);
+            mk(L"STATIC", L"Filters apply to windows. A monitor shows everything on it. PC sound includes all apps. "
+                          L"Use view only to prevent desktop control.", SS_LEFT, IdSharingInfo);
+            mk(L"BUTTON", L"Apply sharing", WS_TABSTOP, IdApply);
+            mk(L"STATIC", L"", SS_LEFT, IdRules);
+            mk(L"BUTTON", L"Stop sharing", WS_TABSTOP, IdStop);
             mk(L"BUTTON", L"API keys for the companion (sent to the headset, not kept here)", BS_GROUPBOX,
                IdKeysGroup);
             mk(L"STATIC", L"Provider:", SS_LEFT | SS_CENTERIMAGE, IdKeyProviderLabel);
@@ -345,6 +398,27 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                     SetDlgItemTextW(h, IdCode, L"");
                     return 0;
                 }
+                case IdStop:
+                    SendMessageW(h, WM_HOTKEY, HotStopAll, 0);
+                    return 0;
+                case IdApply: {
+                    Sharing rules;
+                    rules.view_only = IsDlgButtonChecked(h, IdViewOnly) == BST_CHECKED;
+                    rules.monitors = IsDlgButtonChecked(h, IdMonitors) == BST_CHECKED;
+                    rules.restricted = IsDlgButtonChecked(h, IdRestricted) == BST_CHECKED;
+                    wchar_t buf[1025]{};
+                    GetDlgItemTextW(h, IdApps, buf, 1025);
+                    rules.apps = to_utf8(buf);
+                    GetDlgItemTextW(h, IdPrefix, buf, 1025);
+                    rules.prefix = to_utf8(buf);
+                    g.session->apply_sharing(rules);
+                    if (!save_sharing(rules)) {
+                        MessageBoxW(h, L"Applied for this run only. Windows could not save your filters.",
+                                    L"PC windows", MB_ICONWARNING);
+                    }
+                    refresh();
+                    return 0;
+                }
                 case IdKeySend: send_key(); return 0;
                 case IdKeyClear: clear_key(); return 0;
                 case IdForget:
@@ -401,6 +475,7 @@ int run(HINSTANCE inst, Session& session, bool show_now) {
     INITCOMMONCONTROLSEX icc{sizeof icc, ICC_STANDARD_CLASSES};
     InitCommonControlsEx(&icc);
     g.icon = make_icon(GetSystemMetrics(SM_CXSMICON) * 2);
+    g.active_icon = make_icon(GetSystemMetrics(SM_CXSMICON) * 2, true);
     WNDCLASSEXW wc{sizeof wc};
     wc.lpfnWndProc = proc;
     wc.hInstance = inst;
@@ -427,6 +502,8 @@ int run(HINSTANCE inst, Session& session, bool show_now) {
     }
     session.set_on_change(nullptr);
     if (g.font) DeleteObject(g.font);
+    DestroyIcon(g.icon);
+    DestroyIcon(g.active_icon);
     return 0;
 }
 

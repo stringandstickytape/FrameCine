@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include "../core/sharing.h"
 
 namespace pcw {
 
@@ -20,5 +21,7 @@ struct Pairing {
 std::optional<Pairing> load_pairing();
 bool save_pairing(const Pairing& p);
 void forget_pairing();
+Sharing load_sharing();
+bool save_sharing(const Sharing& sharing);
 
 }  // namespace pcw

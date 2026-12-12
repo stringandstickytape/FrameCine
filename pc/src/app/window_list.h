@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../core/mapping.h"
+#include "../core/sharing.h"
 
 namespace pcw {
 
@@ -28,6 +29,7 @@ struct WindowInfo {
 };
 
 struct ListOptions {
+    Sharing sharing;
     bool monitors = true;
     // Test-only: list only windows whose title starts with this, and monitors without thumbnails, so the
     // end-to-end test never sees the PC's real windows.

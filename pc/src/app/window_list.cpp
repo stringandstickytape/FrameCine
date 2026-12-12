@@ -96,6 +96,7 @@ BOOL CALLBACK window_proc(HWND h, LPARAM p) {
     }
     if (w.w <= 0 || w.h <= 0) return TRUE;
     w.app = exe_name(h);
+    if (!st->opt->sharing.allows(w.app, to_utf8(w.title))) return TRUE;
     st->out->push_back(std::move(w));
     return TRUE;
 }
@@ -162,7 +163,7 @@ std::vector<WindowInfo> list_windows(const ListOptions& opt) {
     std::vector<WindowInfo> out;
     EnumState st{&opt, &out};
     EnumWindows(window_proc, reinterpret_cast<LPARAM>(&st));
-    if (opt.monitors) {
+    if (opt.monitors && opt.sharing.monitors) {
         const auto mons = monitors();
         for (size_t i = 0; i < mons.size(); ++i) {
             MONITORINFOEXW mi{};

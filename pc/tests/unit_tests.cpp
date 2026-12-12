@@ -13,6 +13,7 @@
 #include "../src/core/media.h"
 #include "../src/core/protocol.h"
 #include "../src/core/stats.h"
+#include "../src/core/sharing.h"
 
 static int g_failures = 0;
 static int g_checks = 0;
@@ -410,7 +411,36 @@ static void test_api_keys() {
     CHECK(wk.empty());
 }
 
+static void test_sharing() {
+    Sharing r;
+    CHECK(!r.monitors);
+    CHECK(r.accepts_input(true, true));
+    CHECK(!r.accepts_input(false, true));
+    CHECK(!r.accepts_input(true, false));
+    CHECK(r.allows("player.exe", "Film"));
+    r.restricted = true;
+    CHECK(!r.allows("player.exe", "Film"));
+    r.apps = "Editor.exe,  PLAYER.exe ; mail.exe";
+    CHECK(r.allows("player.exe", "Film"));
+    CHECK(r.allows("mail.exe", "Inbox"));
+    CHECK(!r.allows("otherplayer.exe", "Film"));
+    CHECK(!r.allows("", "Film"));
+    r.prefix = "Film ";
+    CHECK(!r.allows("player.exe", "Help"));
+    CHECK(!r.allows("player.exe", "My Film "));
+    CHECK(r.allows("player.exe", "Film A"));
+    r.monitors = true;
+    r.view_only = true;
+    CHECK(!r.accepts_input(true, true));
+    const auto restored = Sharing::decode(r.encode());
+    CHECK(!restored.monitors && restored.view_only && restored.restricted);
+    CHECK(restored.apps == r.apps && restored.prefix == r.prefix);
+    const auto broken = Sharing::decode("{}");
+    CHECK(!broken.monitors && broken.view_only && !broken.allows("editor.exe", ""));
+}
+
 int main() {
+    test_sharing();
     test_api_keys();
     test_packet_framing();
     test_json();

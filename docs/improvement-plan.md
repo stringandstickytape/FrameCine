@@ -403,6 +403,9 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     so the control test omits video and audio.
 54. **PC sharing controls.** Expose window filtering in the Windows UI, plus view-only mode, an application
     allowlist, explicit monitor sharing and a visible indication of active streams.
+    **Implemented.** The [Windows controls](../pc/README.md#sharing-controls) filter both previews
+    and streams. Monitor grants expire at exit. MSVC build and policy tests passed. Live Windows
+    capture, remote input and tray appearance still need a paired-device check.
 55. **Private and guest sessions.** Temporarily suppress viewing history, recent files, persisted bookmarks,
     companion memory and unnecessary title logging. Check the next launch for traces in these features.
 56. **Privacy dashboard and accurate documentation.** Reconcile the README with direct provider integrations

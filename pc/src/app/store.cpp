@@ -83,4 +83,30 @@ void forget_pairing() {
     DeleteFileW(path().c_str());
 }
 
+Sharing load_sharing() {
+    const auto file = config_dir() + L"\\sharing.json";
+    HANDLE f = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE)
+        return GetLastError() == ERROR_FILE_NOT_FOUND ? Sharing{} : Sharing::decode("");
+    std::string data(65536, '\0');
+    DWORD n = 0;
+    const BOOL ok = ReadFile(f, data.data(), static_cast<DWORD>(data.size()), &n, nullptr);
+    CloseHandle(f);
+    return Sharing::decode(ok && n < data.size() ? data.substr(0, n) : "");
+}
+
+bool save_sharing(const Sharing& sharing) {
+    const auto file = config_dir() + L"\\sharing.json", temp = file + L".new";
+    HANDLE f = CreateFileW(temp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return false;
+    const auto data = sharing.encode();
+    DWORD n = 0;
+    const bool ok = WriteFile(f, data.data(), static_cast<DWORD>(data.size()), &n, nullptr) &&
+                    n == data.size() && FlushFileBuffers(f);
+    CloseHandle(f);
+    if (ok && MoveFileExW(temp.c_str(), file.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
+    DeleteFileW(temp.c_str());
+    return false;
+}
+
 }  // namespace pcw

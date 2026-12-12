@@ -559,8 +559,7 @@ def run_e2e(a, out):
         check(bool(mine), "windows: the test window is listed")
         check(not others, "windows: only the test's windows (--only-titles)")
         mons = [w for w in lst if w.get("kind") == "monitor"]
-        check(bool(mons) and all(w.get("id", "").startswith("m:") and w.get("w", 0) > 0 for w in mons),
-              "windows: %d monitor(s) listed with sizes" % len(mons))
+        check(not mons, "windows: monitors excluded until explicitly shared")
         if mine:
             w0 = mine[0]
             check(w0.get("app") == "pcw-testwin.exe" and w0.get("kind") == "window", "windows: kind and app name")

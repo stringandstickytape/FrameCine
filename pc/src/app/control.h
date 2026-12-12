@@ -73,6 +73,8 @@ public:
     // refused until it is allowed again.
     void set_sending(bool on);
     bool sending() const { return sending_.load(); }
+    ListOptions sharing();
+    void apply_sharing(Sharing settings);
     // Sends the companion's API key for `provider` to the headset on the control connection and wipes `key`, whatever
     // happens; nothing of it is kept or logged. "" when sent (the headset's answer comes in the status), else why not.
     std::string send_api_key(const std::string& provider, std::string& key);
@@ -93,12 +95,14 @@ private:
                       const std::string& code);
     void handle(const json::Value& m);
     void send(const json::Value& m);
-    void send_windows();
+    void revoke_missing(const std::vector<WindowInfo>& list);
     void stop_streams();
     void changed();
     Link link() const;
 
     Options opt_;
+    std::mutex sharing_lock_;
+    uint64_t sharing_version_ = 0;
     std::string pc_name_;
     // The last connect failure logged, when, and how many like it since (session_once).
     std::string last_fail_;

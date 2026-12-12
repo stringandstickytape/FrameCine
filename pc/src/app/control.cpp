@@ -25,6 +25,7 @@ json::Value msg(const char* type) {
 }  // namespace
 
 Session::Session(Options options) : opt_(std::move(options)), pc_name_(pc_name()) {
+    opt_.list.sharing = load_sharing();
     pairing_ = load_pairing();
     pending_code_ = opt_.code;
     {
@@ -209,10 +210,56 @@ std::string Session::clear_api_key(const std::string& provider) {
 }
 
 void Session::set_sending(bool on) {
+    std::lock_guard guard(sharing_lock_);
     sending_ = on;
+    ++sharing_version_;
+    list_wanted_ = true;
     logf("control: sending %s at the PC", on ? "allowed again" : "stopped");
-    if (!on) stop_streams();
+    if (!on) {
+        revoke_missing({});
+        stop_streams();
+    }
     changed();
+}
+
+ListOptions Session::sharing() {
+    std::lock_guard guard(sharing_lock_);
+    return opt_.list;
+}
+
+void Session::apply_sharing(Sharing settings) {
+    std::lock_guard guard(sharing_lock_);
+    opt_.list.sharing = std::move(settings);
+    ++sharing_version_;
+    input::release_all();
+    revoke_missing(list_windows(opt_.list));
+    list_wanted_ = true;
+    wake_cv_.notify_all();
+    changed();
+}
+
+void Session::revoke_missing(const std::vector<WindowInfo>& list) {
+    std::vector<std::unique_ptr<VideoStream>> removed;
+    std::unique_ptr<AudioStream> sound;
+    {
+        std::lock_guard g(streams_lock_);
+        for (auto it = streams_.begin(); it != streams_.end();) {
+            const auto& id = it->second->id();
+            if (std::any_of(list.begin(), list.end(), [&](const auto& w) { return w.target.id == id; })) {
+                ++it;
+            } else {
+                removed.push_back(std::move(it->second));
+                it = streams_.erase(it);
+            }
+        }
+        if (streams_.empty()) sound = std::move(audio_);
+    }
+    if (sound) sound->stop();
+    if (!removed.empty()) input::release_all();
+    for (auto& stream : removed) {
+        stream->stop();
+        send(msg("closed").set("id", stream->id()));
+    }
 }
 
 void Session::stop_streams() {
@@ -471,6 +518,7 @@ void Session::handle(const json::Value& m) {
         list_wanted_ = true;
         wake_cv_.notify_all();
     } else if (t == "open") {
+        std::lock_guard guard(sharing_lock_);
         if (!sending_) {
             notice("sending is stopped at the PC (Ctrl+Alt+Shift+F12 to allow it)");
             return;
@@ -479,6 +527,11 @@ void Session::handle(const json::Value& m) {
         r.stream = static_cast<int>(m.integer("stream", -1));
         r.id = m.str("id");
         if (r.stream < 1 || r.id.empty()) return;
+        const auto allowed = list_windows(opt_.list);
+        if (std::none_of(allowed.begin(), allowed.end(), [&](const auto& w) { return w.target.id == r.id; })) {
+            send(msg("closed").set("id", r.id));
+            return;
+        }
         if (const json::Value* mx = m.get("max"); mx && mx->is_array() && mx->items().size() == 2) {
             r.max_w = std::clamp(static_cast<int>(mx->items()[0].as_number()), 64, 8192);
             r.max_h = std::clamp(static_cast<int>(mx->items()[1].as_number()), 64, 8192);
@@ -517,10 +570,12 @@ void Session::handle(const json::Value& m) {
             s->stop();
         }
     } else if (t == "sound") {
-        const bool on = m.flag("on") && sending_;
+        std::lock_guard guard(sharing_lock_);
+        bool on = m.flag("on") && sending_;
         std::unique_ptr<AudioStream> old;
         {
             std::lock_guard g(streams_lock_);
+            on = on && !streams_.empty();
             if (on && !audio_) {
                 audio_ = std::make_unique<AudioStream>(link(), [this](const json::Value& v) { send(v); });
             } else if (!on) {
@@ -530,7 +585,20 @@ void Session::handle(const json::Value& m) {
         if (old) old->stop();
         logf("control: sound %s", on ? "on" : "off");
     } else if (t == "mouse" || t == "key" || t == "text" || t == "focus") {
+        std::lock_guard guard(sharing_lock_);
         const std::string id = m.str("id");
+        {
+            std::lock_guard g(streams_lock_);
+            const bool streamed = std::any_of(streams_.begin(), streams_.end(),
+                [&](const auto& item) { return item.second->id() == id; });
+            if (!opt_.list.sharing.accepts_input(sending_, streamed)) return;
+        }
+        auto target = find_target(id);
+        if (!target) return;
+        if ((t == "key" || t == "text") && !target->monitor && GetForegroundWindow() != target->hwnd) {
+            input::release_all();
+            return;
+        }
         if (t == "key") {
             if (!input::key(m.str("key"), m.flag("down"), static_cast<int>(m.integer("location")))) logf("input: unknown key name");
             return;
@@ -539,8 +607,6 @@ void Session::handle(const json::Value& m) {
             input::text(m.str("text"));
             return;
         }
-        auto target = find_target(id);
-        if (!target) return;
         if (t == "focus") {
             input::focus(*target);
             return;
@@ -638,7 +704,7 @@ void Session::watch_loop() {
                     ++it;
                 }
             }
-            if (audio_ && audio_->finished()) audio_done = std::move(audio_);
+            if (audio_ && (streams_.empty() || audio_->finished())) audio_done = std::move(audio_);
         }
         for (auto& s : done) s->stop();
         if (audio_done) audio_done->stop();
@@ -647,13 +713,18 @@ void Session::watch_loop() {
             // The window list: sent when asked, and when it changed (at most once a second).
             if (list_wanted_ || now >= next_list) {
                 next_list = now + 1'000'000;
-                const auto list = list_windows(opt_.list);
+                std::unique_lock guard(sharing_lock_);
+                const auto version = sharing_version_;
+                const auto options = opt_.list;
+                const auto list = sending_ ? list_windows(options) : std::vector<WindowInfo>{};
+                revoke_missing(list);
+                const bool asked = list_wanted_.exchange(false);
+                guard.unlock();
                 std::string sig;
                 for (const auto& w : list) {
                     sig += w.target.id + '\x1f' + to_utf8(w.title) + '\x1f' + std::to_string(w.w) + 'x' +
                            std::to_string(w.h) + (w.minimised ? "m" : "") + '\x1e';
                 }
-                const bool asked = list_wanted_.exchange(false);
                 if ((asked || sig != last_signature) && (asked || now - last_sent_list >= 1'000'000)) {
                     last_signature = sig;
                     last_sent_list = now;
@@ -662,7 +733,7 @@ void Session::watch_loop() {
                         Thumb& th = thumbs[w.target.id];
                         // A thumbnail is made again when it is older than 10 s, or when the list was asked for.
                         if (th.made_us == 0 || now - th.made_us > 10'000'000 || asked) {
-                            std::string fresh = thumbnail_base64(w, 256, opt_.list.only_titles.empty());
+                            std::string fresh = thumbnail_base64(w, 256, options.only_titles.empty());
                             if (fresh != th.data) th.sent = false;
                             th.data = std::move(fresh);
                             th.made_us = now;
@@ -691,6 +762,8 @@ void Session::watch_loop() {
                     }
                     json::Value m = msg("windows");
                     m.set("list", std::move(arr));
+                    guard.lock();
+                    if (version != sharing_version_) continue;
                     send(m);
                     logf("control: sent the list (%zu windows and monitors)", list.size());
                 }

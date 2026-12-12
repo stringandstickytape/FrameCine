@@ -13,7 +13,8 @@ Status: phase 1 being built (2026-11-08). The headset's half is in (below, "The 
    minutes.
 3. The PC app shows the headset's name and asks for the code; once given, the PC is paired (kept on both sides) and
    connects by itself from then on, whenever both are on.
-4. In the headset: the PC's windows and monitors are listed with their thumbnails (Files tab, the PC's place). Pick
+4. Choose [sharing controls](../pc/README.md#sharing-controls) on Windows. In the headset,
+   Files shows permitted windows and any explicitly shared monitors with their thumbnails. Pick
    one: it opens as a pane in front of you. **Show on the big screen** puts it where the film goes, with the room's
    presentation.
 5. Hold the trigger on the title bar to move a pane. Turn your hand to turn the pane. While holding,
