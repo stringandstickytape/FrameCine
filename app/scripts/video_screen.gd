@@ -109,8 +109,9 @@ func set_override(mat: Material) -> void:
 		_before_override = null
 
 
-func set_visible_rect(r: Rect2) -> void:
+func set_visible_rect(r: Rect2, crop := Rect2(0, 0, 1, 1)) -> void:
 	material.set_shader_parameter("visible_rect", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+	material.set_shader_parameter("subtitle_crop", Vector4(crop.position.x, crop.position.y, crop.size.x, crop.size.y))
 
 
 func set_mode(m: VideoMode, p_frame_size: Vector2) -> void:

@@ -8,8 +8,8 @@ extends Node3D
 ## top-aligned ASS lines (\an7-9) first. Text lines are RichTextLabels with the style from subtitle_style.gd (bold,
 ## italic, underline, strike-out, colour, outline colour, relative size), left / centre / right by the line's
 ## alignment. Bitmap lines (PGS, VobSub, DVB: the engine's `images` [{rect, image}] on a `canvas_size`) keep their
-## size relative to the picture and their positions relative to each other, set in the same band; their place on the
-## frame is not kept (a top-of-frame sign shows in the band like the rest).
+## relative size and spacing in the band by default. On flat films, original_bitmaps instead draws them in the
+## video shader at their original coordinates, including both eyes of stereo artwork.
 ##
 ## Place and size:
 ##   flat       the band is the picture's width; text height is TEXT_HEIGHT of the picture's height times `scale_factor`.
@@ -31,6 +31,7 @@ extends Node3D
 ## Settings: [subtitles] size, position, spherical_mode, offset, depth, background.
 
 signal spherical_mode_changed
+signal original_bitmaps_changed
 
 const Heading := preload("res://scripts/play/subtitle_heading.gd")
 const Style := preload("res://scripts/play/subtitle_style.gd")
@@ -59,6 +60,8 @@ var main: Node3D
 var scale_factor := 1.0
 var position_mode := "below"
 var spherical_mode := "original"
+var original_bitmaps := false
+var _bitmap := preload("res://scripts/play/subtitle_bitmap.gd").new()
 var _heading := Heading.new()
 var offset := 0.0
 var depth := 0.0
@@ -78,6 +81,7 @@ var _placed_for := Transform3D()
 
 
 func _ready() -> void:
+	original_bitmaps = bool(main.settings.get_value("subtitles", "original_bitmaps", false))
 	scale_factor = clampf(float(main.settings.get_value("subtitles", "size", 1.0)), 0.5, 3.0)
 	position_mode = str(main.settings.get_value("subtitles", "position", "below"))
 	if not position_mode in POSITIONS:
@@ -135,7 +139,7 @@ func set_text(t: String) -> void:
 
 
 func is_showing() -> bool:
-	return _quad != null and _quad.visible
+	return _bitmap.showing() or (_quad != null and _quad.visible)
 
 
 func get_canvas_size() -> Vector2i:
@@ -156,6 +160,13 @@ func set_position_mode(m: String) -> void:
 	position_mode = m if m in POSITIONS else "below"
 	main.settings.set_value("subtitles", "position", position_mode)
 	_rebuild()
+
+
+func set_original_bitmaps(on: bool) -> void:
+	original_bitmaps = on
+	main.settings.set_value("subtitles", "original_bitmaps", true if on else null)
+	_rebuild()
+	original_bitmaps_changed.emit()
 
 
 func set_spherical_mode(mode: String) -> void:
@@ -200,6 +211,9 @@ func _rebuild() -> void:
 	for c in _canvas.get_children():
 		_canvas.remove_child(c)
 		c.queue_free()
+	var original: bool = original_bitmaps and not main.mode.is_spherical()
+	_bitmap.update(main.screen.material, _primary + _secondary if original else [])
+	_band = Vector2.ZERO
 	if _primary.is_empty() and _secondary.is_empty():
 		_quad.visible = false
 		return
@@ -220,6 +234,8 @@ func _rebuild() -> void:
 	var y := pad
 	for group: Array in [[_secondary, true], [_primary, false]]:
 		for e: Dictionary in _ordered(group[0]):
+			if original and e.get("bitmap", false):
+				continue
 			var h := _add_event(e, y, font_px, group[1])
 			if h > 0:
 				y += h + roundi(font_px * 0.15)

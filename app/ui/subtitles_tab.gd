@@ -24,6 +24,8 @@ var _size: VBoxContainer
 var _delay: VBoxContainer
 var _second: VBoxContainer
 var _place: HFlowContainer
+var _bitmaps: Button
+var _bitmap_help: Label
 var _spherical: HFlowContainer
 var _spherical_help: Label
 var _offset: VBoxContainer
@@ -74,6 +76,10 @@ func bind(p_app: Node) -> void:
 	_place = W.choices(["Below the picture", "Inside the picture"], func(i: int) -> void:
 		display.set_position_mode("below" if i == 0 else "inside"))
 	box.add_child(_place)
+	_bitmaps = W.toggle("Original bitmap positions", func(on: bool) -> void: display.set_original_bitmaps(on))
+	box.add_child(_bitmaps)
+	_bitmap_help = W.help("Picture subtitles move with the film and can be cropped. Text stays in the band.")
+	box.add_child(_bitmap_help)
 	_spherical = W.choices(["Original heading", "Gentle follow", "After a large turn"], func(i: int) -> void:
 		display.set_spherical_mode(Heading.MODES[i]))
 	box.add_child(_spherical)
@@ -139,6 +145,7 @@ func bind(p_app: Node) -> void:
 	subs.track_changed.connect(func(_i: int, _e: bool) -> void: sync())
 	app.mode_changed.connect(func(_m: Variant, _auto: String) -> void: _sync_placement())
 	display.spherical_mode_changed.connect(_sync_placement)
+	display.original_bitmaps_changed.connect(_sync_placement)
 	sub_delay.changed.connect(func(_d: float) -> void: sync())
 	sync()
 
@@ -147,6 +154,9 @@ func _sync_placement() -> void:
 	var display: Node = app.features.subtitles.display
 	var sphere: bool = app.mode.is_spherical()
 	_place.visible = not sphere
+	_bitmaps.visible = not sphere
+	_bitmap_help.visible = not sphere and display.original_bitmaps
+	W.set_on(_bitmaps, display.original_bitmaps)
 	_offset.visible = not sphere
 	_spherical.visible = sphere
 	_spherical_help.visible = sphere

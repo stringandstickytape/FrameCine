@@ -709,13 +709,17 @@ SubViewport, which renders again only when the lines change. The quad is hidden 
 - **Alignment:** left, centre or right comes from the line's ASS alignment. Top-aligned lines (signs) go first in
   the band, not at the top of the frame.
 - **Picture subtitles** (PGS, VobSub, DVB): the engine's bitmap events (`images` of `{rect, image}` on a
-  `canvas_size`) are drawn in the same band. They keep their size relative to the picture and their positions
-  relative to each other. Their place on the frame is not kept. An open-ended event lasts until the next event of
+  `canvas_size`) are drawn in the same band by default. They keep their size relative to the picture and their positions
+  relative to each other. An open-ended event lasts until the next event of
   the same kind (an empty picture event clears it), at most 30 s.
   - On a 3D rip (side by side or top and bottom), the canvas is the whole frame and each eye's half carries its own
-    copy of the caption. Only the first half's images are drawn, on that half, stretched back to the eye's aspect
+    copy of the caption. In the band only the first half's images are drawn, stretched back to the eye's aspect
     for half-width or half-height rips (`eye_images()`). The caption's depth is the band's own depth setting, not
     the rip's.
+  - [Original bitmap positions](ui-design.md#original-bitmap-positions) composites both halves of the original
+    artwork into the flat picture using the same eye selection, crop and zoom as the video. The screen and
+    film layers share this shader. Only the area containing artwork is uploaded, capped at 4096 pixels per
+    side and about four megapixels. A text change on the second track reuses the same texture.
 - **Place and size:**
   - Flat: the band is the picture's width. The text is 5 % of the picture's height times the size setting.
   - "Below" (default): the band's top edge is just under the picture, and the band grows down.

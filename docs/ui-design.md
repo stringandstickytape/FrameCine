@@ -103,6 +103,17 @@ bypasses exposure, target brightness and tone mapping. Brighter highlights can c
 Projection, stereo alignment and room presentation stay in place. Changing files, closing the
 tablet or losing focus ends the comparison.
 
+### Original bitmap positions
+
+For a flat film, open **Subtitles → Look and timing → Original bitmap positions** to keep
+picture subtitles such as signs over the objects they label. Each eye sees the artwork from
+its own half of a stereo film. Cropping, zooming or panning can move a caption out of view.
+Switch the option off to bring picture subtitles back into the adjustable band.
+
+The band is the default and always carries text, including a second language. Its size,
+position and depth controls affect only the band. Viewing profiles remember the choice.
+Spherical videos always use the band.
+
 ### Spherical subtitle placement
 
 While watching a 180°, 360° or fisheye video, open **Subtitles → Look and timing**.

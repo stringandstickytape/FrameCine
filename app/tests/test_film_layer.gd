@@ -154,6 +154,27 @@ func _run() -> void:
 				if not l.get_pixel(x, y).is_equal_approx(r.get_pixel(x, y)):
 					differ += 1
 		_check("the eyes' pictures differ on a 3D pattern (%d samples)" % differ, differ > 5)
+		main.player.pause()
+		var display: Node = main.features.subtitles.display
+		var sign := Image.create_empty(20, 10, false, Image.FORMAT_RGBA8)
+		sign.fill(Color.RED)
+		var other := sign.duplicate() as Image
+		other.fill(Color.GREEN)
+		display.set_original_bitmaps(true)
+		display.show_events([{"bitmap": true, "canvas_size": Vector2i(400, 100), "images": [
+				{"rect": Rect2i(90, 45, 20, 10), "image": sign},
+				{"rect": Rect2i(290, 45, 20, 10), "image": other}]}])
+		await _frames(2)
+		await RenderingServer.frame_post_draw
+		var a: Color = film.viewports[0].get_texture().get_image().get_pixel(960, 540)
+		var b: Color = film.viewports[1].get_texture().get_image().get_pixel(960, 540)
+		_check("paused layers show each eye's own sign", a.r > 0.8 and a.g < 0.1 and b.g > 0.8 and b.r < 0.1)
+		display.show_events([])
+		film._update()
+		_check("clearing removes signs from paused layers", film._materials[0].get_shader_parameter("subtitle_tex") == null
+				and film._materials[1].get_shader_parameter("subtitle_tex") == null)
+		display.set_original_bitmaps(false)
+		main.player.play()
 	main.features.two_d.set_eye(0)
 	await _frames(2)
 	_check("3D shown as 2D: one layer", film.layers.size() == 1 and film.layers[0].get("eye_visibility") == 0)

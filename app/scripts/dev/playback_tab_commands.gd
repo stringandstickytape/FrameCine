@@ -849,7 +849,7 @@ static func _register_subtitles(host: Node) -> void:
 				+ "track and its choices, the look (size, position, offset, nearer, background), the delay, and the "
 				+ "subtitle files found next to the video.",
 		"level": "read", "assistant": "read",
-		"returns": "{on, track, second: {index, options: [{index, title, language}]}, size, position, spherical_mode, offset, "
+		"returns": "{on, track, second: {index, options: [{index, title, language}]}, size, position, spherical_mode, original_bitmaps, offset, "
 				+ "nearer, background, delay, find_files, files, replaying}"})
 	var display := func(m: Node) -> Node: return m.features.subtitles.display
 	_register_setter(host, "set_subtitle_options", "The Subtitles tab's look and timing: size, below or inside the "
@@ -864,6 +864,9 @@ static func _register_subtitles(host: Node) -> void:
 				func(m: Node) -> String: return str(display.call(m).spherical_mode),
 				func(m: Node, v: String) -> void: display.call(m).set_spherical_mode(v),
 				{"enum": ["original", "follow", "turn"]}),
+		_field("original_bitmaps", "bool", "keep picture subtitles at their original positions on flat films",
+				func(m: Node) -> bool: return bool(display.call(m).original_bitmaps),
+				func(m: Node, v: bool) -> void: display.call(m).set_original_bitmaps(v)),
 		_field("offset", "float", "moves the text up (+) or down (-), -0.5 to 0.5 of the picture's height",
 				func(m: Node) -> float: return float(display.call(m).offset),
 				func(m: Node, v: float) -> void: display.call(m).set_offset(v), {"min": -0.5, "max": 0.5}),
@@ -916,6 +919,7 @@ static func _subtitle_state(m: Node) -> Dictionary:
 		"second": {"index": int(subs.secondary), "options": options},
 		"size": _r(float(d.scale_factor)), "position": str(d.position_mode), "offset": _r(float(d.offset)),
 		"spherical_mode": str(d.spherical_mode),
+		"original_bitmaps": bool(d.original_bitmaps),
 		"nearer": _r(float(d.depth)), "background": _r(float(d.background)), "delay": _r(float(f.sub_delay.delay)),
 		"find_files": bool(f.sub_files.enabled), "files": files, "replaying": bool(f.catch_up.active),
 	}

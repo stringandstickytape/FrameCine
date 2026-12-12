@@ -12,6 +12,10 @@ uniform sampler2D uv_tex : filter_linear, repeat_disable;
 uniform bool p010 = false;
 // Visible rectangle in UV of the decoded buffer (xy = offset, zw = size): the decoder pads the height to 32 lines.
 uniform vec4 visible_rect = vec4(0.0, 0.0, 1.0, 1.0);
+// Original bitmap subtitles use the decoded picture's coordinates, free of codec padding.
+uniform sampler2D subtitle_tex : filter_linear, repeat_disable;
+uniform vec4 subtitle_rect = vec4(0.0);
+uniform vec4 subtitle_crop = vec4(0.0, 0.0, 1.0, 1.0);
 // 0: mono (the whole frame to both eyes). 1: side by side, left half = left eye. 2: top/bottom, top = left eye.
 // Half-width / half-height (anamorphic) layouts sample the same rectangles; only the screen's aspect differs.
 uniform int stereo_layout = 0;
@@ -491,6 +495,20 @@ vec3 video_pixel_filtered(vec2 mesh_uv, vec2 mesh_dx, vec2 mesh_dy, int view_ind
 	}
 	if (rgb_source && cursor_alpha > 0.0) {
 		rgb = draw_cursor(rgb, uv, length(duv_dx * vec2(textureSize(rgb_tex, 0))));
+	}
+	if (subtitle_rect.z > 0.0) {
+		// The same eye, convergence, pan, zoom and crop as the picture. Keep the
+		// bilinear footprint in this eye even where the two captions meet.
+		vec2 origin = (rect.xy - visible_rect.xy) / visible_rect.zw;
+		vec2 extent = rect.zw / visible_rect.zw;
+		vec2 a = (subtitle_crop.xy + origin * subtitle_crop.zw - subtitle_rect.xy) / subtitle_rect.zw;
+		vec2 span = extent * subtitle_crop.zw / subtitle_rect.zw;
+		vec2 q = a + p * span;
+		if (all(greaterThanEqual(q, vec2(0.0))) && all(lessThan(q, vec2(1.0)))) {
+			vec2 inset = min(0.5 * span, 0.5 / vec2(textureSize(subtitle_tex, 0)));
+			vec4 caption = textureLod(subtitle_tex, clamp(q, a + inset, a + span - inset), 0.0);
+			rgb = mix(rgb, caption.rgb, caption.a);
+		}
 	}
 	if (outside || (circle_mask && length(p - 0.5) > 0.5)) {
 		rgb = vec3(0.0);

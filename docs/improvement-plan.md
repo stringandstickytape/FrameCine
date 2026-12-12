@@ -248,6 +248,13 @@ and [app_settings.gd](../app/scripts/app_settings.gd).
     comfort while wearing the Frame.
 32. **Original subtitle positions.** Preserve bitmap signs and captions in their intended screen positions as an
     option alongside the existing band. Check stereo placement, cropping and two simultaneous tracks.
+    **Implemented, headset check pending.** [Original bitmap positions](ui-design.md#original-bitmap-positions)
+    keeps each eye's artwork on flat films. The band remains the default. All 24 [rendered checks](../app/tests/test_bitmap_positions.gd)
+    passed using synthetic signs, a second text track, side-by-side and top/bottom stereo, swapped eyes,
+    codec padding, cropping, zoom and pan. The 46 rendered film layer checks included changing and clearing
+    each eye's artwork while paused. Controller (278), playback (201), commands (284), profiles (30)
+    and spherical placement (57) passed on Linux. Check a real stereo subtitle track and comfort on the Frame.
+    Linux still logs script cache and worker cleanup warnings.
 33. **Subtitle sync wizard.** Mark when several displayed lines are spoken, estimate offset and optionally use
     samples near both ends to correct drift. Preview and undo before saving.
 34. **Local subtitle generation.** Explore the offline speech stack, background processing, cached SRT files

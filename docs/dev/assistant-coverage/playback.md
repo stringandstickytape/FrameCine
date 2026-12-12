@@ -138,6 +138,7 @@ Read: `subtitle_settings` (read); `subtitle_lines` (read, core).
 | Size | `set_subtitle_options` `size` (settings) |
 | Below the picture, Inside the picture | `set_subtitle_options` `position` (settings) |
 | Original heading, Gentle follow, After a large turn | `set_subtitle_options` `spherical_mode` (`original`, `follow`, `turn`) |
+| Original bitmap positions for flat films | `set_subtitle_options` `original_bitmaps` (boolean) |
 | Offset | `set_subtitle_options` `offset` (settings) |
 | Nearer | `set_subtitle_options` `nearer` (settings) |
 | Background | `set_subtitle_options` `background` (settings) |

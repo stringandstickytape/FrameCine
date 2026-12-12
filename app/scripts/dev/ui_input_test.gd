@@ -982,7 +982,11 @@ func _places_checks(ui: PaneUI) -> void:
 	_check("Subtitles: Inside the picture moves the band (%s)" % main.features.subtitles.display.position_mode,
 			str(main.features.subtitles.display.position_mode) == "inside")
 	await _click(_find_button(ui, "Below the picture"))
+	await _click(_find_button(ui, "Original bitmap positions"))
+	_check("original bitmap positions enabled", main.features.subtitles.display.original_bitmaps
+			and ui.subtitles._bitmap_help.visible)
 	main.set_video_mode(VideoMode.from_id("360_mono"), false)
+	_check("spherical bitmap captions stay in the band", not ui.subtitles._bitmaps.visible and not ui.subtitles._bitmap_help.visible)
 	await _frames(3)
 	await _click(_find_button(ui, "Gentle follow"))
 	_check("spherical captions can follow", main.features.subtitles.display.spherical_mode == "follow"
@@ -993,6 +997,9 @@ func _places_checks(ui: PaneUI) -> void:
 	_check("original subtitle heading", main.features.subtitles.display.spherical_mode == "original")
 	main.set_video_mode(VideoMode.from_id("flat_mono"), false)
 	_check("flat subtitle controls return", ui.subtitles._place.visible and not ui.subtitles._spherical.visible)
+	await _frames(3)
+	await _click(_find_button(ui, "Original bitmap positions"))
+	_check("bitmap band restored", not main.features.subtitles.display.original_bitmaps)
 	main.set_video_mode(prior_mode, false)
 	await _click(_find_button(ui, "Find a line"))
 	var find = ui.subtitles._find_form

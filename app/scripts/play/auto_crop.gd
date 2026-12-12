@@ -166,7 +166,7 @@ func _apply() -> void:
 	var on: bool = crop != Rect2(0, 0, 1, 1) and not main.mode.is_spherical()
 	if on:
 		screen.set_mode(main.mode, full * crop.size)
-		screen.set_visible_rect(Rect2(vis.position + crop.position * vis.size, crop.size * vis.size))
+		screen.set_visible_rect(Rect2(vis.position + crop.position * vis.size, crop.size * vis.size), crop)
 		aspect = main.mode.display_aspect(full * crop.size)
 	else:
 		if _applied:

@@ -2342,6 +2342,12 @@ msgstr "大幅转头后移动"
 msgid "Keep subtitles in place, follow your head or wait for a large turn."
 msgstr "让字幕固定在视频正前方、缓慢跟随视线，或等大幅转头后再移动。"
 
+msgid "Original bitmap positions"
+msgstr "保留位图字幕原始位置"
+
+msgid "Picture subtitles move with the film and can be cropped. Text stays in the band."
+msgstr "图像字幕随画面移动，可能会被裁剪。文字字幕仍显示在字幕栏内。"
+
 msgid "Quick"
 msgstr "快捷控制"
 

@@ -66,6 +66,7 @@ func capture() -> Dictionary:
 		"forced": f.languages.forced_auto, "subtitle_languages": f.languages.subtitle_languages.duplicate(),
 		"size": sub.scale_factor, "position": sub.position_mode, "offset": sub.offset,
 		"spherical_mode": sub.spherical_mode,
+		"original_bitmaps": sub.original_bitmaps,
 		"depth": sub.depth, "background": sub.background,
 		"audio_languages": f.languages.audio_languages.duplicate(), "volume": main.volume,
 		"night": f.night.night, "strength": f.night.strength, "boost": f.night.boost_db,
@@ -122,6 +123,8 @@ func read(id: String) -> Dictionary:
 		# Old profiles predate the spherical placement choice.
 		if not values.has("spherical_mode"):
 			values.spherical_mode = "original"
+		if not values.has("original_bitmaps"):
+			values.original_bitmaps = false
 		if _matches(values, capture()):
 			return values
 	return {}
@@ -212,6 +215,7 @@ func _apply(p: Dictionary) -> bool:
 	sub.set_scale_factor(p.size)
 	sub.set_position_mode(p.position)
 	sub.set_spherical_mode(p.spherical_mode)
+	sub.set_original_bitmaps(p.original_bitmaps)
 	sub.set_offset(p.offset)
 	sub.set_depth(p.depth)
 	sub.set_background(p.background)
